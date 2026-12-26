@@ -518,7 +518,7 @@ This is generated C# (`Fibra.Html.DivProps` and so on), built from React's DOM t
 
 - **Text is always escaped.** Text children and attribute values are set as text and attributes, never parsed as HTML, so a string with `<script>` in it shows as those characters.
 - **Raw HTML** goes only through React's escape hatch, `dangerouslySetInnerHTML={new() { __html = html }}`. Each use is warning **CSX0202**, so it can be reviewed.
-- **`javascript:` URLs** in `href`, `src`, `action` and `formAction` are blocked at runtime, as React 19 does: the renderer refuses the value and logs an error. A constant `javascript:` URL is compile error **CSX0203**.
+- **`javascript:` URLs** in `href`, `src`, `action`, `formAction`, `data` and `xlinkHref` are blocked at runtime, as React 19 does: the renderer refuses the value and logs an error. A constant `javascript:` URL is compile error **CSX0203**.
 
 ### 5.6 Error boundaries
 

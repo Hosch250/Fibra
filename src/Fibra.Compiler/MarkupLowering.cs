@@ -226,9 +226,9 @@ internal sealed partial class MarkupLowering(string source, ComponentIndex compo
             MarkupHole hole when SyntaxFactory.ParseExpression(Lower(hole.Code).Text) is LiteralExpressionSyntax literal => literal.Token.ValueText,
             _ => "",
         };
-        // Browsers skip these characters.
-        constant = constant.TrimStart().Replace("\t", "").Replace("\r", "").Replace("\n", "");
-        if (attribute.Name is "href" or "src" or "action" or "formAction" or "xlinkHref" && constant.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
+        // The renderer blocks the same ones (PropsWriter). Browsers skip control characters at the start, and these three anywhere.
+        constant = string.Concat(constant.SkipWhile(c => c <= ' ').Where(c => c is not ('\t' or '\r' or '\n')));
+        if (attribute.Name is "href" or "src" or "action" or "formAction" or "xlinkHref" or "data" && constant.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
             Report(DiagnosticIds.ScriptUrl, "javascript: URLs are blocked. Use an event handler instead.", attribute.Value!.Span);
     }
 

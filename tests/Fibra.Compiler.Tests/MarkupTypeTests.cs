@@ -59,5 +59,7 @@ public class MarkupTypeTests
     [InlineData("<p [|dangerouslySetInnerHTML|]={new() { __html = \"<b>\" }}/>", "CSX0202")]
     [InlineData("<a href=[|\"JavaScript:void(0)\"|]>x</a>", "CSX0203")]
     [InlineData("<form action=[|{\" javascript:x\"}|]/>", "CSX0203")]
+    [InlineData("<object data=[|\"javascript:x\"|]/>", "CSX0203")]
+    [InlineData("<a href=[|{\"\\u0001java\\nscript:x\"}|]>x</a>", "CSX0203")]
     public Task Unsafe_html_is_reported(string markup, string id) => Harness.Expect($"Node A() => {markup};", id);
 }
