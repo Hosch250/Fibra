@@ -9,4 +9,5 @@ editors/vscode/LICENSE
 .vscode-test/
 *.vsix
 artifacts/
+test-results/
 .idea/

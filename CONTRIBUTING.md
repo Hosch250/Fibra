@@ -12,6 +12,8 @@ dotnet test tests/Fibra.Testing.Tests
 dotnet test tests/Fibra.Router.Tests
 ```
 
+`npm test` in `tests/browser` tests the JavaScript side of the renderer, with a small app and some of the samples. Build the solution and run `npm ci` first. Set `FIBRA_BROWSER` to `msedge` or `chrome` to use an installed browser, or run `npx playwright install chromium`. `npm run test:published` does the same with published apps.
+
 `npm test` in `editors/vscode` tests the extension in a VS Code window of its own, which it downloads. Set `VSCODE_PATH` to use an installed one. Run `npm run server` first.
 
 `./gradlew testInRider` in `editors/rider` does the same in Rider. [Its readme](editors/rider/README.md) has the details.

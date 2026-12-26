@@ -1,0 +1,25 @@
+using System.Collections.Immutable;
+
+/// <summary>Logs events, in the order in which the handlers get them.</summary>
+Node Events() {
+  var (log, setLog) = UseState<ImmutableList<string>>([]);
+  void Add(string what) => setLog.Update(old => old.Add(what));
+  return (
+    <section>
+      <div id="outer" style={new() { padding = 20 }} onClickCapture={() => Add("capture")} onClick={() => Add("outer")}
+           onMouseEnter={() => Add("enter outer")} onMouseLeave={() => Add("leave outer")}>
+        <button id="inner" onClick={e => Add($"inner {e.Detail} {e.ShiftKey}")}
+                onMouseEnter={() => Add("enter inner")} onMouseLeave={() => Add("leave inner")}>Inner</button>
+        <button id="stop" onClick={e => { e.StopPropagation(); Add("stop"); }}>Stop</button>
+        <button id="disabled" disabled onClick={() => Add("disabled")}><span id="in-disabled">Disabled</span></button>
+      </div>
+      <a id="link" href="#elsewhere" onClick={e => { e.PreventDefault(); Add("link"); }}>Link</a>
+      <div onScroll={() => Add("outer scroll")}>
+        <div id="scroller" style={new() { height = 20, overflow = "auto" }} onScroll={() => Add("scroll")}><div style={new() { height = 200 }}/></div>
+      </div>
+      <input id="keys" onKeyDown={async e => { await Task.Yield(); Add($"key {e.Key}"); }} onFocus={() => Add("focus")} onBlur={() => Add("blur")}/>
+      <button id="clear" onClick={() => setLog([])}>Clear</button>
+      <output id="events">{string.Join(", ", log)}</output>
+    </section>
+  );
+}

@@ -1,0 +1,23 @@
+/// <summary>Controls whose value the component holds, and a form with defaults.</summary>
+Node Controls() {
+  var (text, setText) = UseState("");
+  var (number, setNumber) = UseState(1.5);
+  var (isOn, setIsOn) = UseState(false);
+  var (saved, setSaved) = UseState("Ann");
+  return (
+    <section>
+      <input id="upper" value={text} onChange={e => setText(e.Target.Value.ToUpperInvariant())}/>
+      <input id="fixed" value="fixed" onChange={() => { }}/>
+      <input id="number" type="number" step="any" value={number} onChange={e => { if (!double.IsNaN(e.Target.ValueAsNumber)) setNumber(e.Target.ValueAsNumber); }}/>
+      <input id="check" type="checkbox" checked={isOn} onChange={e => setIsOn(e.Target.Checked)}/>
+      <output id="control-state">{text}|{number}|{isOn ? "on" : "off"}</output>
+      <form id="form" action={data => setSaved(data.Get("name")!)}>
+        <input id="name" name="name" defaultValue={saved}/>
+        <select id="size" name="size" defaultValue="M"><option>S</option><option>M</option><option>L</option></select>
+        <input name="reset" type="hidden"/>
+        <button id="save">Save</button>
+      </form>
+      <output id="saved">{saved}</output>
+    </section>
+  );
+}

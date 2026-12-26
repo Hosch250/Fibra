@@ -1,0 +1,15 @@
+/// <summary>What the page has to set in a way of its own: SVG, HTML, media, and the focus.</summary>
+Node Attributes() {
+  var (isOn, setIsOn) = UseState(false);
+  var (html, setHtml) = UseState("<i>one</i>");
+  return (
+    <section>
+      <button id="switch" onClick={() => { setIsOn(on => !on); setHtml("<b>two</b>"); }}>Switch</button>
+      <div id="titled" title={isOn ? "Grüße, 世界 🌍" : null} data-on={isOn ? "yes" : "no"}>{isOn ? "Grüße, 世界 🌍" : "<b>plain</b>"}</div>
+      <svg id="svg" viewBox="0 0 10 10"><use id="use" xlinkHref="#shape"/><foreignObject><p id="in-svg">HTML</p></foreignObject></svg>
+      <video id="video" muted={isOn}/>
+      <div id="html" dangerouslySetInnerHTML={new() { __html = html }}/>
+      {isOn ? <input id="focused" autoFocus/> : null}
+    </section>
+  );
+}

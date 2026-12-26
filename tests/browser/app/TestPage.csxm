@@ -1,0 +1,13 @@
+/// <summary>One part for each file of tests. They find what they need by id.</summary>
+Node TestPage() => (
+  <main>
+    <Portals/>
+    <Waiting/>
+    <Moves/>
+    <Roots/>
+    <Styles/>
+    <Controls/>
+    <Attributes/>
+    <Events/>
+  </main>
+);

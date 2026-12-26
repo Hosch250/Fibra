@@ -1,0 +1,14 @@
+/// <summary>Content that's hidden while other content loads, and gets new styles and text at the same time.</summary>
+Node Waiting() {
+  var (isOpen, setIsOpen) = UseState(false);
+  return (
+    <section>
+      <button id="load" onClick={() => setIsOpen(true)}>Load</button>
+      <Suspense fallback={<p id="fallback">Loading…</p>}>
+        <p id="waiting" style={new() { display = isOpen ? "inline" : "block" }}>Styled</p>
+        <span id="waiting-text">{isOpen ? "after" : "before"}</span>
+        {isOpen ? <div id="loaded"><LazyHelp.HelpText/></div> : null}
+      </Suspense>
+    </section>
+  );
+}

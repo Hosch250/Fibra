@@ -1,0 +1,12 @@
+/// <summary>Shorthands that change while the part that they'd replace doesn't.</summary>
+Node Styles() {
+  var (count, setCount) = UseState(0);
+  return (
+    <section>
+      <button id="restyle" onClick={() => setCount(c => c + 1)}>Restyle</button>
+      <div id="margin" style={new() { margin = count, marginLeft = 40 }}>margin</div>
+      <div id="border" style={new() { borderColor = count % 2 == 0 ? "blue" : "green", borderLeftColor = "red" }}>border</div>
+      <div id="custom" style={new() { ["--w"] = $"{count}px", opacity = 0.5 }}>custom</div>
+    </section>
+  );
+}

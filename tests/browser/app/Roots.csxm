@@ -1,0 +1,21 @@
+/// <summary>A second root, which comes and goes.</summary>
+Node Roots() {
+  var root = UseRef<Root>();
+
+  void Mount() {
+    root.Current = Fibra.Dom.CreateRoot("#second");
+    root.Current.Render(<Ticker/>);
+  }
+
+  return (
+    <section>
+      <button id="mount" onClick={Mount}>Mount</button>
+      <button id="unmount" onClick={() => root.Current?.Unmount()}>Unmount</button>
+    </section>
+  );
+}
+
+Node Ticker() {
+  var (clicks, setClicks) = UseState(0);
+  return <button id="ticker" onClick={() => setClicks(c => c + 1)}>{clicks}</button>;
+}

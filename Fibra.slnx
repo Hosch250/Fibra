@@ -34,6 +34,7 @@
     <Project Path="src/Fibra.Testing/Fibra.Testing.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/browser/app/BrowserTestApp.csproj" />
     <Project Path="tests/Fibra.Compiler.Tests/Fibra.Compiler.Tests.csproj" />
     <Project Path="tests/Fibra.LanguageServer.Tests/Fibra.LanguageServer.Tests.csproj" />
     <Project Path="tests/Fibra.Router.Tests/Fibra.Router.Tests.csproj" />

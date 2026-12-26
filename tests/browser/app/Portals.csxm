@@ -1,0 +1,12 @@
+/// <summary>A dialog outside of the root's element, whose events still reach the parts around it here.</summary>
+Node Portals() {
+  var (isOpen, setIsOpen) = UseState(false);
+  var (clicks, setClicks) = UseState(0);
+  return (
+    <section onClick={() => setClicks(c => c + 1)}>
+      <button id="portal-toggle" onClick={() => setIsOpen(!isOpen)}>Dialog</button>
+      <output id="portal-clicks">{clicks}</output>
+      {isOpen ? <Portal target={Document.Body}><div id="dialog"><button id="in-dialog">Inside</button></div></Portal> : null}
+    </section>
+  );
+}

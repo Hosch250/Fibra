@@ -1,0 +1,13 @@
+/// <summary>Elements that move, and one that comes before a node that the page may have wrapped in another.</summary>
+Node Moves() {
+  var (count, setCount) = UseState(0);
+  string[] names = count % 2 == 0 ? ["a", "b", "c"] : ["c", "a", "b"];
+  return (
+    <section>
+      <button id="next" onClick={() => setCount(c => c + 1)}>Next</button>
+      <div id="wrapped">{count % 2 == 1 ? <b>odd</b> : null}<i id="wrapped-last">end {count}</i></div>
+      <ul id="list">{names.Select(name => <li key={name} id={$"item-{name}"}><input aria-label={name}/></li>)}</ul>
+      <p id="count">{count}</p>
+    </section>
+  );
+}

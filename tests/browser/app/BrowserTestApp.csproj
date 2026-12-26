@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <!-- The HTML that a test sets is its own. -->
+    <NoWarn>$(NoWarn);CSX0202</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Its component loads on demand, so it can make a Suspense wait. -->
+    <ProjectReference Include="../../../samples/Lazy/Help/LazyHelp.csproj" />
+  </ItemGroup>
+  <Import Project="../../../src/Fibra.Sdk/FromSource.targets" />
+</Project>
