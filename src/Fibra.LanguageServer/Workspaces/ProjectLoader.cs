@@ -51,6 +51,11 @@ internal sealed class ProjectLoader(Action<string> log)
     public static bool IsSearched(string folder) =>
         Path.GetFileName(folder) is var name && !name.StartsWith('.') && !SkippedFolders.Contains(name, Snapshot.PathComparer);
 
-    public static bool IsBelow(string folder, string parent) =>
-        !Path.GetRelativePath(parent, folder).StartsWith("..", StringComparison.Ordinal);
+    /// <summary>Also true for the parent itself.</summary>
+    public static bool IsBelow(string folder, string parent)
+    {
+        var path = Path.GetRelativePath(parent, folder);
+        // It stays a complete path when the other one is on another drive.
+        return !Path.IsPathRooted(path) && path.Split('/', '\\')[0] != "..";
+    }
 }

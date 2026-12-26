@@ -61,4 +61,12 @@ public sealed class ProjectLoaderTests : IDisposable
         foreach (var link in Directory.GetDirectories(_root).SelectMany(Directory.GetDirectories).Where(d => new DirectoryInfo(d).LinkTarget is not null)) Directory.Delete(link);
         Directory.Delete(_root, recursive: true);
     }
+
+    [Fact]
+    public void Folders_on_another_drive_or_with_two_dots_in_the_name()
+    {
+        Assert.True(ProjectLoader.IsBelow(Path.GetFullPath("/a/..b"), Path.GetFullPath("/a")));
+        Assert.False(ProjectLoader.IsBelow(Path.GetFullPath("/ab"), Path.GetFullPath("/a")));
+        if (OperatingSystem.IsWindows()) Assert.False(ProjectLoader.IsBelow(@"D:\b", @"C:\a"));
+    }
 }
