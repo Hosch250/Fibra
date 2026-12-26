@@ -12,59 +12,37 @@ internal sealed class CommitReader(byte[] bytes, Dictionary<int, PageNode> nodes
     {
         while (_position < bytes.Length)
         {
-            var operation = bytes[_position++];
-            var id = Int();
-            if (operation <= 3) Create(operation, id);
-            else if (operation <= 8) ApplyContent(operation, nodes[id]);
-            else if (operation is <= 13 or 21 or 22) ApplyControl(operation, nodes[id]);
-            else ApplyTree(operation, id);
+            var operation = (DomOperation)bytes[_position++];
+            Apply(operation, Int());
         }
     }
 
-    private void Create(byte operation, int id) => add(id, operation switch
-    {
-        1 => new(String()),
-        2 => new(String()) { IsSvg = true },
-        _ => new("") { Text = String() },
-    });
-
-    private void ApplyContent(byte operation, PageNode node)
+    private void Apply(DomOperation operation, int id)
     {
         switch (operation)
         {
-            case 4: node.Text = String(); break;
-            case 5: node.Attributes[String()] = String(); break;
-            case 6: node.Attributes.Remove(String()); break;
-            case 7: node.SetStyle(String(), String()); break;
-            case 8: node.InnerHtml = String(); break;
-        }
-    }
-
-    private void ApplyControl(byte operation, PageNode node)
-    {
-        switch (operation)
-        {
-            case 9: node.ShowValue(String()); break;
-            case 10: node.SetDefaultValue(String(), shows: Int() == 1); break;
-            case 11: node.IsChecked = Int() == 1; break;
-            case 12: node.SetDefaultChecked(Int() == 1, shows: Int() == 1); break;
-            case 13: node.SelectValues(Strings()); break;
-            case 21: node.SetDefaultSelected(Strings(), shows: Int() == 1); break;
-            case 22: node.ResetFields(); break;
-        }
-    }
-
-    private void ApplyTree(byte operation, int id)
-    {
-        switch (operation)
-        {
-            case 14: nodes[id].Insert(nodes[Int()], Int() is not DomBuffer.AtEnd and var before ? nodes[before] : null); break;
-            case 15: nodes[id].Remove(); break;
-            case 16: nodes.Remove(id); break;
-            case 17: nodes[id].IsHeldBack = true; break;
-            case 18: nodes[id].IsHeldBack = false; break;
-            case 19: eventTypes.Add(String()); break;
-            case 20: focused.Add(nodes[id]); break;
+            case DomOperation.CreateElement: add(id, new(String())); break;
+            case DomOperation.CreateSvgElement: add(id, new(String()) { IsSvg = true }); break;
+            case DomOperation.CreateText: add(id, new("") { Text = String() }); break;
+            case DomOperation.SetText: nodes[id].Text = String(); break;
+            case DomOperation.SetAttribute: nodes[id].Attributes[String()] = String(); break;
+            case DomOperation.RemoveAttribute: nodes[id].Attributes.Remove(String()); break;
+            case DomOperation.SetStyle: nodes[id].SetStyle(String(), String()); break;
+            case DomOperation.SetHtml: nodes[id].InnerHtml = String(); break;
+            case DomOperation.SetValue: nodes[id].ShowValue(String()); break;
+            case DomOperation.SetDefaultValue: nodes[id].SetDefaultValue(String(), shows: Int() == 1); break;
+            case DomOperation.SetChecked: nodes[id].IsChecked = Int() == 1; break;
+            case DomOperation.SetDefaultChecked: nodes[id].SetDefaultChecked(Int() == 1, shows: Int() == 1); break;
+            case DomOperation.SetSelected: nodes[id].SelectValues(Strings()); break;
+            case DomOperation.Insert: nodes[id].Insert(nodes[Int()], Int() is not DomBuffer.AtEnd and var before ? nodes[before] : null); break;
+            case DomOperation.Remove: nodes[id].Remove(); break;
+            case DomOperation.Forget: nodes.Remove(id); break;
+            case DomOperation.Hide: nodes[id].IsHeldBack = true; break;
+            case DomOperation.Show: nodes[id].IsHeldBack = false; break;
+            case DomOperation.Listen: eventTypes.Add(String()); break;
+            case DomOperation.Focus: focused.Add(nodes[id]); break;
+            case DomOperation.SetDefaultSelected: nodes[id].SetDefaultSelected(Strings(), shows: Int() == 1); break;
+            case DomOperation.ResetForm: nodes[id].ResetFields(); break;
             default: throw new InvalidDataException($"Unknown operation {operation}.");
         }
     }

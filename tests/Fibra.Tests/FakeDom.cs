@@ -83,37 +83,37 @@ internal sealed class CommitReader(byte[] bytes, Dictionary<int, FakeNode> nodes
     {
         while (_position < bytes.Length)
         {
-            var operation = bytes[_position++];
+            var operation = (DomOperation)bytes[_position++];
             Apply(operation, Int());
         }
     }
 
-    private void Apply(byte operation, int id)
+    private void Apply(DomOperation operation, int id)
     {
         switch (operation)
         {
-            case 1: nodes[id] = new() { Tag = String() }; Log("create"); break;
-            case 2: nodes[id] = new() { Tag = String(), IsSvg = true }; Log("create"); break;
-            case 3: nodes[id] = new() { Text = String() }; Log("create"); break;
-            case 4: nodes[id].Text = String(); Log("text"); break;
-            case 5: nodes[id].Attributes[String()] = String(); Log("attribute"); break;
-            case 6: nodes[id].Attributes.Remove(String()); Log("attribute"); break;
-            case 7: SetStyle(nodes[id].Style, String(), String()); break;
-            case 8: nodes[id].InnerHtml = String(); break;
-            case 9: nodes[id].Value = String(); break;
-            case 10: nodes[id].Set("defaultValue", String()); Int(); break;
-            case 11: nodes[id].Checked = Int() == 1; break;
-            case 12: nodes[id].Set("defaultChecked", Int() == 1); Int(); break;
-            case 13: nodes[id].Selected = Strings(); break;
-            case 14: Insert(nodes[id], nodes[Int()], Int()); break;
-            case 15: nodes[id].Remove(); Log("remove"); break;
-            case 16: nodes.Remove(id); break;
-            case 17: nodes[id].IsHidden = true; break;
-            case 18: nodes[id].IsHidden = false; break;
-            case 19: listeners.Add((id, String())); break;
-            case 20: Log("focus"); break;
-            case 21: SetDefaultSelected(nodes[id], Strings(), shows: Int() == 1); break;
-            case 22: Reset(nodes[id]); Log("reset"); break;
+            case DomOperation.CreateElement: nodes[id] = new() { Tag = String() }; Log("create"); break;
+            case DomOperation.CreateSvgElement: nodes[id] = new() { Tag = String(), IsSvg = true }; Log("create"); break;
+            case DomOperation.CreateText: nodes[id] = new() { Text = String() }; Log("create"); break;
+            case DomOperation.SetText: nodes[id].Text = String(); Log("text"); break;
+            case DomOperation.SetAttribute: nodes[id].Attributes[String()] = String(); Log("attribute"); break;
+            case DomOperation.RemoveAttribute: nodes[id].Attributes.Remove(String()); Log("attribute"); break;
+            case DomOperation.SetStyle: SetStyle(nodes[id].Style, String(), String()); break;
+            case DomOperation.SetHtml: nodes[id].InnerHtml = String(); break;
+            case DomOperation.SetValue: nodes[id].Value = String(); break;
+            case DomOperation.SetDefaultValue: nodes[id].Set("defaultValue", String()); Int(); break;
+            case DomOperation.SetChecked: nodes[id].Checked = Int() == 1; break;
+            case DomOperation.SetDefaultChecked: nodes[id].Set("defaultChecked", Int() == 1); Int(); break;
+            case DomOperation.SetSelected: nodes[id].Selected = Strings(); break;
+            case DomOperation.Insert: Insert(nodes[id], nodes[Int()], Int()); break;
+            case DomOperation.Remove: nodes[id].Remove(); Log("remove"); break;
+            case DomOperation.Forget: nodes.Remove(id); break;
+            case DomOperation.Hide: nodes[id].IsHidden = true; break;
+            case DomOperation.Show: nodes[id].IsHidden = false; break;
+            case DomOperation.Listen: listeners.Add((id, String())); break;
+            case DomOperation.Focus: Log("focus"); break;
+            case DomOperation.SetDefaultSelected: SetDefaultSelected(nodes[id], Strings(), shows: Int() == 1); break;
+            case DomOperation.ResetForm: Reset(nodes[id]); Log("reset"); break;
             default: throw new InvalidDataException($"Unknown operation {operation}.");
         }
     }

@@ -23,7 +23,8 @@ class Reader {
   strings() { return Array.from({ length: this.int() }, () => this.string()); }
 }
 
-// Indexed by operation number, in the order of DomBuffer.Op. Each gets (root, id, reader).
+// Indexed by operation number, in the order of DomOperation.cs. A test compares the names in the comments with it.
+// Each gets (root, id, reader).
 const operations = [
   null,
   /* CreateElement */ (root, id, r) => root.add(id, document.createElement(r.string())),
