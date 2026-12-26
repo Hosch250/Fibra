@@ -39,11 +39,18 @@ internal sealed class PropsWriter(DomBuffer buffer, Action<string> listen, Actio
     private void WriteStyle(int node, IReadOnlyDictionary<string, string> old, IReadOnlyDictionary<string, string> style)
     {
         if (ReferenceEquals(old, style)) return;
-        // Removals first, because a shorthand such as "margin" covers others.
+        // Removals first. Writing a shorthand such as "margin" also changes "margin-left", which then has to be written again.
+        List<string> written = [];
         foreach (var name in old.Keys)
-            if (!style.ContainsKey(name)) buffer.SetStyle(node, name, "");
+            if (!style.ContainsKey(name)) SetStyle(name, "");
         foreach (var (name, value) in style)
-            if (old.GetValueOrDefault(name) != value) buffer.SetStyle(node, name, value);
+            if (old.GetValueOrDefault(name) != value || written.Exists(other => Shorthands.AreRelated(other, name))) SetStyle(name, value);
+
+        void SetStyle(string name, string value)
+        {
+            buffer.SetStyle(node, name, value);
+            written.Add(name);
+        }
     }
 
     /// <summary>

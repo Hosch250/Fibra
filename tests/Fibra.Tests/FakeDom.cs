@@ -142,6 +142,8 @@ internal sealed class CommitReader(byte[] bytes, Dictionary<int, FakeNode> nodes
 
     private static void SetStyle(Dictionary<string, string> style, string name, string value)
     {
+        // A shorthand such as "margin" replaces "margin-left".
+        foreach (var part in style.Keys.Where(key => key.StartsWith(name + "-")).ToList()) style.Remove(part);
         if (value == "") style.Remove(name);
         else style[name] = value;
     }

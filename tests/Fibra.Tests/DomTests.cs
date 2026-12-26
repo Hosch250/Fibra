@@ -200,4 +200,12 @@ public class DomTests
             Assert.Equal(changed.Select(_ => "text"), host.Operations);
         }
     }
+
+    [Fact]
+    public void A_shorthand_that_changes_keeps_the_styles_that_come_after_it()
+    {
+        Assert.Equal("""<p style="margin: 1px; margin-left: 2px"></p>""", _host.Render(Html.p(new() { style = new() { margin = 1, marginLeft = 2 } })));
+        Assert.Equal("""<p style="margin: 3px; margin-left: 2px"></p>""", _host.Render(Html.p(new() { style = new() { margin = 3, marginLeft = 2 } })));
+        Assert.Equal("""<p style="margin-left: 2px"></p>""", _host.Render(Html.p(new() { style = new() { marginLeft = 2 } })));
+    }
 }
