@@ -32,7 +32,7 @@ const operations = [
   /* SetText */ (root, id, r) => setText(root.nodes.get(id), r.string()),
   /* SetAttribute */ (root, id, r) => setAttribute(root.nodes.get(id), r.string(), r.string()),
   /* RemoveAttribute */ (root, id, r) => removeAttribute(root.nodes.get(id), r.string()),
-  /* SetStyle */ (root, id, r) => root.nodes.get(id).style.setProperty(r.string(), r.string()),
+  /* SetStyle */ (root, id, r) => setStyle(root.nodes.get(id), r.string(), r.string()),
   /* SetHtml */ (root, id, r) => { root.nodes.get(id).innerHTML = r.string(); },
   /* SetValue */ (root, id, r) => setValue(root.nodes.get(id), r.string()),
   /* SetDefaultValue */ (root, id, r) => setDefault(root.nodes.get(id), "value", "defaultValue", r.string(), r.int()),
@@ -59,6 +59,12 @@ export function applyCommit(root, bytes) {
 function setText(node, text) {
   if (hidden.has(node)) hidden.set(node, text);
   else node.nodeValue = text;
+}
+
+/** A hidden node gets its display when it's shown again. */
+function setStyle(node, name, value) {
+  if (name === "display" && hidden.has(node)) hidden.set(node, [value, ""]);
+  else node.style.setProperty(name, value);
 }
 
 function setAttribute(node, name, value) {
