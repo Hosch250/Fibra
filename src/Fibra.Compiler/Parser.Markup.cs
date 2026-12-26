@@ -17,6 +17,8 @@ public sealed partial class Parser
 
     private MarkupElement ParseElement()
     {
+        if (TakeUnclosed() is { } known) return known;
+        var (firstDiagnostic, firstLookup) = (_diagnostics.Count, _lookedUp.Count);
         var start = _position++; // <
         var name = IsNameStart(Current) ? ParseTagName() : "";
         var nameSpan = name == "" ? new TextSpan(start, 1) : TextSpan.FromBounds(start + 1, _position);
@@ -27,14 +29,18 @@ public sealed partial class Parser
         TextSpan? closeNameSpan = null;
         var hasChildren = ParseAttributes(name, nameSpan, attributes);
         var openTagEnd = _position;
+        var end = ChildrenEnd.CloseTag;
         if (hasChildren)
         {
             _openElements.Push(name);
-            if (ParseChildren(children) == ChildrenEnd.CloseTag) closeNameSpan = _closeNameSpan;
+            end = ParseChildren(children);
+            if (end == ChildrenEnd.CloseTag) closeNameSpan = _closeNameSpan;
             else Report(DiagnosticIds.UnclosedElement, $"The element '<{name}>' is never closed.", start, name.Length + 1);
             _openElements.Pop();
         }
-        return new(name, nameSpan, typeArguments, attributes, children, TextSpan.FromBounds(start, _position), openTagEnd, closeNameSpan);
+        var element = new MarkupElement(name, nameSpan, typeArguments, attributes, children, TextSpan.FromBounds(start, _position), openTagEnd, closeNameSpan);
+        if (end == ChildrenEnd.EndOfFile) RememberUnclosed(element, firstDiagnostic, firstLookup);
+        return element;
     }
 
     private string ParseTagName()
@@ -157,6 +163,7 @@ public sealed partial class Parser
         var expected = _openElements.Peek();
         _position += 2; // </
         var name = IsNameStart(Current) ? ParseTagName() : "";
+        if (name != expected) _lookedUp.Add(name);
         if (name != expected && _openElements.Contains(name))
         {
             _position = start;
