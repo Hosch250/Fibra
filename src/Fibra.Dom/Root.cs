@@ -10,6 +10,7 @@ public sealed partial class Root
     private readonly IDomHost _host;
     private readonly DomBuffer _buffer = new();
     private readonly EffectQueue _effects;
+    private readonly EndlessEffectWarning _endlessEffects;
     private readonly TreeRenderer _renderer;
     private readonly TransitionWork _transition;
     private readonly Committer _committer;
@@ -31,6 +32,7 @@ public sealed partial class Root
     {
         _host = host;
         _effects = new(this);
+        _endlessEffects = new(this);
         _tree = new(this, FiberKind.Root, null, null, null) { Pending = Array.Empty<Node?>() };
         _renderer = new(this, _tree);
         _transition = new(_renderer, host);
@@ -65,6 +67,7 @@ public sealed partial class Root
             fiber.IsDirty = true; // HookDispatcher renders it again right away
             return;
         }
+        if (_effects.IsRunning) _endlessEffects.Updated(fiber);
         _transition.Discard();
         fiber.MarkDirty();
         RequestFlush();
@@ -96,6 +99,7 @@ public sealed partial class Root
         _isFlushScheduled = false;
         _transition.Park();
         _effects.Flush();
+        if (DevelopmentWarnings.AreOn) _endlessEffects.Check();
         RenderChanges();
         ResetForms();
     });

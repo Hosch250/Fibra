@@ -71,4 +71,21 @@ public class RootLifetimeTests
         _host.Root.Unmount();
         Assert.Same(error, Assert.Single(_host.Errors));
     }
+
+    /// <param name="runs">How often the effect sets state before it stops.</param>
+    [Theory]
+    [InlineData(200, 1)]
+    [InlineData(40, 0)]
+    public void An_effect_that_keeps_setting_state_gets_one_warning(int runs, int warnings)
+    {
+        _host.Render(Probe.Create(() =>
+        {
+            var (n, setN) = UseState(0);
+            void Next() { if (n < runs) setN(n + 1); }
+            UseEffect(Next, Deps.None);
+            return n;
+        }));
+        Assert.Equal($"{runs}", _host.Settle());
+        Assert.Equal(warnings, _host.Warnings.Count(w => w.Contains("<Probe>")));
+    }
 }

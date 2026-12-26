@@ -6,6 +6,7 @@ internal sealed class EffectQueue(Root root)
     private List<(Fiber Fiber, EffectCell Effect)> _effects = [];
     private List<(Fiber Fiber, EffectCell Effect)> _cleanups = [];
 
+    public bool IsRunning { get; private set; }
     public bool IsEmpty => _effects.Count == 0 && _cleanups.Count == 0;
 
     public void Add(Fiber fiber, EffectCell effect) => _effects.Add((fiber, effect));
@@ -18,9 +19,11 @@ internal sealed class EffectQueue(Root root)
     {
         var (effects, cleanups) = (_effects, _cleanups);
         (_effects, _cleanups) = ([], []);
+        IsRunning = true;
         foreach (var (fiber, effect) in cleanups.Concat(effects)) Guard(fiber, effect.CleanUp);
         foreach (var (fiber, effect) in effects)
             if (!fiber.IsRemoved) Guard(fiber, effect.Run);
+        IsRunning = false;
     }
 
     /// <summary>Runs app code whose exceptions belong to the nearest ErrorBoundary.</summary>

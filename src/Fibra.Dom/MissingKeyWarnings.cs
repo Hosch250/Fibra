@@ -16,8 +16,8 @@ internal sealed class MissingKeyWarnings(Root root)
         var component = ComponentOf(parent);
         if (!_reported.Add((component, TypeOf(element)))) return;
 
-        var place = component is null ? "" : $" in <{NameOf(component)}>";
-        root.Warn($"A list{place} has a <{NameOf(TypeOf(element))}> without a key. Give each element a key that belongs to its item, " +
+        var place = component is null ? "" : $" in <{ComponentNames.Of(component)}>";
+        root.Warn($"A list{place} has a <{ComponentNames.Of(TypeOf(element))}> without a key. Give each element a key that belongs to its item, " +
             "such as key={item.Id}, or state can end up with the wrong item when the list changes.");
     }
 
@@ -34,12 +34,4 @@ internal sealed class MissingKeyWarnings(Root root)
         LazyElement lazy => lazy.Component,
         _ => element.GetType(),
     };
-
-    private static string NameOf(object type)
-    {
-        if (type is not Type { Name: var name }) return type.ToString()!;
-        name = name.Split('`')[0];
-        // The body of a [Lazy] component can be in a class of its own.
-        return name.StartsWith("__", StringComparison.Ordinal) && name.EndsWith("Code", StringComparison.Ordinal) ? name[2..^4] : name;
-    }
 }
