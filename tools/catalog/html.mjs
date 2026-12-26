@@ -118,8 +118,11 @@ function propsClass({ name, base, dom, isAbstract }, members, aliases, events = 
   return [`public ${kind}partial class ${name} : ${base}`, "{", ...lines.map(l => "    " + l), "}", ""];
 }
 
+/** "xlink:href" for "xlinkHref". React knows these by themselves, so they aren't among its aliases. */
+const withNamespace = name => /^(xlink|xml)[A-Z]/.test(name) ? name.replace(/^(xlink|xml)/, "$1:").toLowerCase() : undefined;
+
 function attributeLine({ name, type }, isSvg, aliases) {
-  const domName = aliases.get(name) ?? (name === "className" ? "class" : isSvg && name !== "tabIndex" ? name : name.toLowerCase());
+  const domName = aliases.get(name) ?? withNamespace(name) ?? (name === "className" ? "class" : isSvg && name !== "tabIndex" ? name : name.toLowerCase());
   const [csharp, method] = attributeType(type);
   return `public ${csharp}? ${escape(name)} { init => ${method}("${domName}", value); }`;
 }

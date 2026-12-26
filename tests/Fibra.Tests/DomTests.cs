@@ -46,6 +46,14 @@ public class DomTests
     }
 
     [Fact]
+    public void Attributes_with_a_namespace_have_its_prefix()
+    {
+        Assert.Equal("""<use xlink:href="#a" xml:lang="de"></use>""", _host.Render(Html.use(new() { xlinkHref = "#a", xmlLang = "de" })));
+        Assert.Equal("<use></use>", _host.Render(Html.use(new() { xlinkHref = "javascript:x" })));
+        Assert.Contains("xlink:href", Assert.Single(_host.Warnings));
+    }
+
+    [Fact]
     public void Raw_html_replaces_the_children()
     {
         Assert.Equal("<p><b>x</b></p>", _host.Render(Html.p(new() { dangerouslySetInnerHTML = new() { __html = "<b>x</b>" } })));
