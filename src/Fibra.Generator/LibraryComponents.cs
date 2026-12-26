@@ -7,14 +7,19 @@ namespace Fibra.Generator;
 /// <summary>Finds the components in referenced assemblies that code here needs to know more about.</summary>
 public static class LibraryComponents
 {
+    // An assembly stays the same object until it changes, but the compilation changes with every edit.
     private static readonly ConditionalWeakTable<IAssemblySymbol, HtmlCatalog> Catalogs = new();
+    private static readonly ConditionalWeakTable<IAssemblySymbol, ComponentSignature[]> Signatures = new();
+    private static readonly ConditionalWeakTable<IAssemblySymbol, LazyProxy[]> Proxies = new();
 
     public static ComponentIndex Find(Compilation compilation)
     {
         var html = compilation.SourceModule.ReferencedAssemblySymbols.FirstOrDefault(a => a.Name == "Fibra.Html");
-        return new(compilation.FibraLibraries().SelectMany(PublicTypes).Select(Signature).OfType<ComponentSignature>(),
+        return new(compilation.FibraLibraries().SelectMany(assembly => Signatures.GetValue(assembly, ReadSignatures)),
             html is null ? null : Catalogs.GetValue(html, ReadCatalog));
     }
+
+    private static ComponentSignature[] ReadSignatures(IAssemblySymbol assembly) => [.. PublicTypes(assembly).Select(Signature).OfType<ComponentSignature>()];
 
     private static HtmlCatalog ReadCatalog(IAssemblySymbol assembly)
     {
@@ -32,14 +37,18 @@ public static class LibraryComponents
         return names;
     }
 
-    /// <summary>The generated classes that [Lazy] components are reached through.</summary>
-    public static IEnumerable<(INamedTypeSymbol Type, string Component)> LazyEntries(Compilation compilation) =>
-        from assembly in compilation.FibraLibraries()
-        where assembly.HasAttribute("LazyAssemblyAttribute")
-        from type in PublicTypes(assembly)
-        let component = LazyComponent(type)
-        where component is not null
-        select (type, component);
+    /// <summary>One for each [Lazy] component.</summary>
+    internal static IEnumerable<LazyProxy> LazyProxies(Compilation compilation) =>
+        compilation.FibraLibraries().SelectMany(assembly => Proxies.GetValue(assembly, WriteProxies));
+
+    /// <summary>From the generated classes that the components are reached through.</summary>
+    private static LazyProxy[] WriteProxies(IAssemblySymbol assembly) => !assembly.HasAttribute("LazyAssemblyAttribute") ? [] :
+    [
+        .. from type in PublicTypes(assembly)
+           let component = LazyComponent(type)
+           where component is not null
+           select LazyProxy.For(type, component)
+    ];
 
     private static IEnumerable<INamedTypeSymbol> PublicTypes(IAssemblySymbol assembly) =>
         assembly.GlobalNamespace.AllTypes().Where(type => type.DeclaredAccessibility == Accessibility.Public);

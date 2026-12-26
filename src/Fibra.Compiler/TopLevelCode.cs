@@ -9,9 +9,20 @@ namespace Fibra.Compiler;
 /// it takes the "}" of a class before one for a mistake, and reads the function as a member of the class.
 /// </summary>
 /// <param name="Root">Has a comment of the same length in the line's place, so positions stay right.</param>
-/// <param name="Namespace">The line that was taken out. Null if there's none, or it has errors that Roslyn should report.</param>
-public sealed record TopLevelCode(CompilationUnitSyntax Root, FileScopedNamespaceDeclarationSyntax? Namespace)
+/// <param name="Hidden">The line that was taken out. Null if there's none, or it has errors that Roslyn should report.</param>
+public sealed record TopLevelCode(CompilationUnitSyntax Root, FileScopedNamespaceDeclarationSyntax? Hidden)
 {
+    /// <summary>A namespace that's still in the parsed code, because something is wrong with it.</summary>
+    public FileScopedNamespaceDeclarationSyntax? VisibleNamespace => Root.Members.OfType<FileScopedNamespaceDeclarationSyntax>().FirstOrDefault();
+
+    public FileScopedNamespaceDeclarationSyntax? Namespace => Hidden ?? VisibleNamespace;
+
+    public IEnumerable<UsingDirectiveSyntax> Usings => Root.Usings.Concat(VisibleNamespace?.Usings ?? []);
+
+    /// <summary>Members before a file-scoped namespace are an error in C#, but they shouldn't disappear.</summary>
+    public IEnumerable<MemberDeclarationSyntax> Members =>
+        Root.Members.Where(m => m is not FileScopedNamespaceDeclarationSyntax).Concat(VisibleNamespace?.Members ?? []);
+
     public static TopLevelCode Parse(string code, CSharpParseOptions? options, CancellationToken cancel = default)
     {
         var root = ParseRoot(code, options, cancel);

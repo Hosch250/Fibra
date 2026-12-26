@@ -23,7 +23,7 @@ public sealed class CsxGenerator : IIncrementalGenerator
         var declarations = files.Combine(settings).Combine(parseOptions).Select((input, cancel) =>
         {
             var ((file, project), options) = input;
-            return Lowering.FindDeclarations(Text(file, cancel), file.Path, project.DefaultNamespace(file.Path), options);
+            return FileDeclarations.Find(Text(file, cancel), file.Path, project.DefaultNamespace(file.Path), options);
         });
         var ownComponents = declarations.SelectMany((found, _) => found.Components).Collect();
         context.RegisterSourceOutput(ownComponents.Combine(settings).Select((both, _) => !both.Right.SplitsLazy && both.Left.Any(c => c.IsLazy)), (output, loadsOnDemand) =>

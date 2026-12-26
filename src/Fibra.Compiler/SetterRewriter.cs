@@ -12,6 +12,7 @@ namespace Fibra.Compiler;
 /// </summary>
 internal static class SetterRewriter
 {
+    /// <summary>Returns the same object when there's nothing to rewrite.</summary>
     public static MappedText Rewrite(MappedText code, SyntaxNode root, HashSet<TextSpan> callbackNames)
     {
         var setters = root.DescendantNodes().OfType<SingleVariableDesignationSyntax>()
@@ -29,6 +30,7 @@ internal static class SetterRewriter
             output.Add(code, TextSpan.FromBounds(position, name.Span.End)).AddFor(new(code.ToSource(name.Span).End - 1, 0), member);
             position = name.Span.End;
         }
+        if (position == 0) return code;
         return output.Add(code, TextSpan.FromBounds(position, code.Text.Length)).Build();
 
         string? MemberFor(IdentifierNameSyntax name) =>

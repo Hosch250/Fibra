@@ -23,7 +23,7 @@ internal sealed record FibraProject(
         new(path, Settings.DefaultNamespace(path), Index, bodies, ParseOptions) { SplitsLazy = Settings.SplitsLazy };
 
     public FibraProject WithFile(string path, SourceText text) =>
-        this with { Declarations = Declarations.SetItem(path, Lowering.FindDeclarations(text.ToString(), path, Settings.DefaultNamespace(path), ParseOptions)) };
+        this with { Declarations = Declarations.SetItem(path, FileDeclarations.Find(text.ToString(), path, Settings.DefaultNamespace(path), ParseOptions)) };
 
     /// <summary>Whether files have to be lowered again after a change from the other project state.</summary>
     public bool HasSameIndex(FibraProject other) => Index.Equals(other.Index);
