@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Composition;
 using Fibra.Analyzers;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -40,5 +41,5 @@ public sealed class CallUpdateFix : TextFixProvider
     /// <summary>What's called, when the node is in a lambda that is passed to a Setter.</summary>
     public static ExpressionSyntax? SetterCalledWith(SyntaxNode node, SemanticModel model, CancellationToken cancel) =>
         node.FirstAncestorOrSelf<AnonymousFunctionExpressionSyntax>()?.Parent is ArgumentSyntax { Parent: ArgumentListSyntax { Arguments.Count: 1, Parent: InvocationExpressionSyntax call } }
-        && HookCall.IsInFibra(model.GetTypeInfo(call.Expression, cancel).Type, "Setter") ? call.Expression : null;
+        && model.GetTypeInfo(call.Expression, cancel).Type.IsInFibra("Setter") ? call.Expression : null;
 }

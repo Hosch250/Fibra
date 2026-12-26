@@ -48,7 +48,7 @@ public sealed class ContextGenerator : IIncrementalGenerator
     {
         var declaration = (ClassDeclarationSyntax)context.Node;
         if (context.SemanticModel.GetDeclaredSymbol(declaration, cancel) is not INamedTypeSymbol type) return null;
-        if (type.BaseType is not { Name: "Context", ContainingNamespace.Name: "Fibra", TypeArguments: [var value] }) return null;
+        if (!type.BaseType.IsInFibra("Context") || type.BaseType is not { TypeArguments: [var value] }) return null;
 
         var space = type.ContainingNamespace.IsGlobalNamespace ? "" : type.ContainingNamespace.ToDisplayString();
         var location = declaration.Identifier.GetLocation();

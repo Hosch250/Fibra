@@ -27,7 +27,7 @@ internal static class TagSymbols
 
     /// <summary>Null when the type can't be used as a tag.</summary>
     public static IMethodSymbol? CreateOf(INamedTypeSymbol type) => type.GetMembers("Create").OfType<IMethodSymbol>()
-        .FirstOrDefault(m => m is { IsStatic: true, DeclaredAccessibility: Accessibility.Public, ReturnType.Name: "Element" } && IsFibra(m.ReturnType));
+        .FirstOrDefault(m => m is { IsStatic: true, DeclaredAccessibility: Accessibility.Public } && m.ReturnType.IsInFibra("Element"));
 
     /// <summary>The methods for HTML and SVG elements, such as "Html.div".</summary>
     public static IEnumerable<IMethodSymbol> HtmlTags(Compilation compilation) => compilation.GetTypeByMetadataName("Fibra.Html")?.GetMembers().OfType<IMethodSymbol>()
@@ -42,13 +42,7 @@ internal static class TagSymbols
     }
 
     public static bool IsIntrinsicProps(ITypeSymbol type) =>
-        IsFibra(type) && type.ContainingType?.Name == "Html" && type.Name.EndsWith("Props", StringComparison.Ordinal);
+        type.ContainingType.IsInFibra("Html") && type.Name.EndsWith("Props", StringComparison.Ordinal);
 
-    public static bool IsRest(IParameterSymbol parameter) => HasAttribute(parameter, "RestAttribute");
-
-    public static bool HasAttribute(ISymbol symbol, string name) =>
-        symbol.GetAttributes().Any(a => a.AttributeClass is { } type && type.Name == name && IsFibra(type));
-
-    private static bool IsFibra(ITypeSymbol type) =>
-        type.ContainingNamespace is { Name: "Fibra", ContainingNamespace.IsGlobalNamespace: true };
+    public static bool IsRest(IParameterSymbol parameter) => parameter.HasAttribute("RestAttribute");
 }

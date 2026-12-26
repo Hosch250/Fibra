@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -43,7 +44,7 @@ public sealed class SetterAnalyzer : DiagnosticAnalyzer
     /// <summary>"setCount" for "setCount.Update(…)". By type, because the call doesn't bind when the updater is wrong.</summary>
     private static string? UpdatedSetter(InvocationExpressionSyntax call, SemanticModel model, CancellationToken cancel) =>
         call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Update", Expression: var setter }
-        && HookCall.IsInFibra(model.GetTypeInfo(setter, cancel).Type, "Setter") ? setter.ToString() : null;
+        && model.GetTypeInfo(setter, cancel).Type.IsInFibra("Setter") ? setter.ToString() : null;
 
     private static string? WhyStale(StateSet set, SemanticModel model, CancellationToken cancel)
     {

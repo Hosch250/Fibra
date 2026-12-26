@@ -49,28 +49,23 @@ internal static class TagCompletion
     /// <summary>A variable that holds a component (spec 2.4). A tag's name must start uppercase.</summary>
     private static bool IsComponentValue(ISymbol symbol) => char.IsUpper(symbol.Name.FirstOrDefault()) && symbol switch
     {
-        ILocalSymbol local => local.Type.Name == "Component",
-        IParameterSymbol parameter => parameter.Type.Name == "Component",
+        ILocalSymbol local => local.Type.IsInFibra("Component"),
+        IParameterSymbol parameter => parameter.Type.IsInFibra("Component"),
         _ => false,
     };
 
     private static bool IsVisible(ISymbol symbol) => !symbol.Name.StartsWith("__", StringComparison.Ordinal);
 
     private static bool HasComponents(INamespaceSymbol space) =>
-        space.GetTypeMembers().Any(RelatedSymbols.IsComponent) || space.GetNamespaceMembers().Any(HasComponents);
+        space.AllTypes().Any(RelatedSymbols.IsComponent);
 
     /// <summary>Those that need a using directive.</summary>
     private static IEnumerable<INamedTypeSymbol> OtherComponents(SemanticModel model, List<ISymbol> inScope, int position)
     {
         var known = inScope.OfType<INamedTypeSymbol>().ToHashSet<ISymbol>(SymbolEqualityComparer.Default);
-        return model.Compilation.SourceModule.ReferencedAssemblySymbols
-            .Where(a => a.Modules.Any(m => m.ReferencedAssemblies.Any(r => r.Name == "Fibra.Core")))
-            .Append(model.Compilation.Assembly)
-            .SelectMany(a => TypesIn(a.GlobalNamespace))
+        return model.Compilation.FibraLibraries().Append(model.Compilation.Assembly)
+            .SelectMany(a => a.GlobalNamespace.AllTypes())
             .Where(type => RelatedSymbols.IsComponent(type) && !type.ContainingNamespace.IsGlobalNamespace && !known.Contains(type) && model.IsAccessible(position, type))
             .DistinctBy(type => type.ToDisplayString(NameOnly));
     }
-
-    private static IEnumerable<INamedTypeSymbol> TypesIn(INamespaceSymbol space) =>
-        space.GetTypeMembers().Concat(space.GetNamespaceMembers().SelectMany(TypesIn));
 }

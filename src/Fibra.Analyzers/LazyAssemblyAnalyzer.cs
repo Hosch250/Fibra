@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -36,7 +37,7 @@ public sealed class LazyAssemblyAnalyzer : DiagnosticAnalyzer
             // Other programs, such as test projects, load every assembly by themselves.
             if (!isApp && !IsLibrary(start.Compilation)) return;
             var lazy = new HashSet<IAssemblySymbol>(start.Compilation.SourceModule.ReferencedAssemblySymbols
-                .Where(a => Has(a, "LazyAssemblyAttribute")), SymbolEqualityComparer.Default);
+                .Where(a => a.HasAttribute("LazyAssemblyAttribute")), SymbolEqualityComparer.Default);
             if (lazy.Count > 0)
                 start.RegisterSyntaxNodeAction(c => CheckName(c, lazy), SyntaxKind.IdentifierName, SyntaxKind.GenericName);
         });
@@ -53,7 +54,7 @@ public sealed class LazyAssemblyAnalyzer : DiagnosticAnalyzer
     private static void CheckComponent(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
-        if (!type.ContainingNamespace.GetTypeMembers($"__{type.Name}Entry").Any(t => Has(t, "LazyEntryAttribute"))) return;
+        if (!type.ContainingNamespace.GetTypeMembers($"__{type.Name}Entry").Any(t => t.HasAttribute("LazyEntryAttribute"))) return;
         // A generic component has a second class of the same name, without type parameters.
         if (type.Arity == 0 && type.ContainingNamespace.GetTypeMembers(type.Name).Length > 1) return;
         context.ReportDiagnostic(Diagnostic.Create(LazyInApp, type.Locations[0], type.Name));
@@ -62,7 +63,7 @@ public sealed class LazyAssemblyAnalyzer : DiagnosticAnalyzer
     private static void CheckEntry(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
-        if (type.GetAttributes().FirstOrDefault(a => IsNamed(a, "LazyEntryAttribute")) is not { } entry) return;
+        if (type.FindAttribute("LazyEntryAttribute") is not { } entry) return;
         foreach (var parameter in type.GetMembers("Create").OfType<IMethodSymbol>().SelectMany(m => m.Parameters))
             if (FindOwnType(parameter.Type, type.ContainingAssembly) is { } own)
                 context.ReportDiagnostic(Diagnostic.Create(OwnPropType, LocationOf(parameter), entry.ConstructorArguments[0].Value, own.Name));
@@ -90,10 +91,5 @@ public sealed class LazyAssemblyAnalyzer : DiagnosticAnalyzer
     }
 
     private static bool IsInProxy(SyntaxNodeAnalysisContext context) =>
-        context.ContainingSymbol is { } symbol && (Has(symbol, "LazyProxyAttribute") || symbol.ContainingType is { } type && Has(type, "LazyProxyAttribute"));
-
-    private static bool Has(ISymbol symbol, string attribute) => symbol.GetAttributes().Any(a => IsNamed(a, attribute));
-
-    private static bool IsNamed(AttributeData attribute, string name) =>
-        attribute.AttributeClass is { ContainingNamespace.Name: "Fibra" } type && type.Name == name;
+        context.ContainingSymbol is { } symbol && (symbol.HasAttribute("LazyProxyAttribute") || symbol.ContainingType is { } type && type.HasAttribute("LazyProxyAttribute"));
 }

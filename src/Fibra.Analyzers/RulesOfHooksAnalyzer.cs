@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -66,5 +67,5 @@ public sealed class RulesOfHooksAnalyzer : DiagnosticAnalyzer
     /// <summary>The method that a component's body is generated into, or Render in a component written by hand.</summary>
     private static bool IsComponentBody(IMethodSymbol method) =>
         method.Name is "Body" or "Render" && method.IsStatic
-        && method.ContainingType.AllInterfaces.Any(i => i is { Name: "IComponent", ContainingNamespace.Name: "Fibra" });
+        && method.ContainingType.AllInterfaces.Any(i => i.IsInFibra("IComponent"));
 }

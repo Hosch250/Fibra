@@ -94,6 +94,15 @@ public class NavigationTests
         Assert.Contains(text, hover.Contents.Value);
     }
 
+    /// <summary>Only Fibra's own Optional is left out, which stands for a default.</summary>
+    [Fact]
+    public async Task Hover_shows_another_type_named_Optional()
+    {
+        var hover = await HoverAt(("Test.csxm", "Node Card(Acme.Optional<int> size) => <p/>;\nNode A() => <Card si$$ze={new()}/>;"),
+            ("Optional.cs", "namespace Acme;\npublic record struct Optional<T>(T Value);"));
+        Assert.Contains("Optional<int> size", hover!.Contents.Value);
+    }
+
     [Fact]
     public async Task No_hover_on_text() => Assert.Null(await HoverAt(("Test.csxm", "Node A() => <p>so$$me</p>;")));
 }

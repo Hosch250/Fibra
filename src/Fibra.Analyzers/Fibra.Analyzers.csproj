@@ -12,6 +12,9 @@
     <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../Fibra.Compiler/Fibra.Compiler.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Fibra.CodeFixes" />
   </ItemGroup>
 </Project>

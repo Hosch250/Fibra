@@ -1,3 +1,4 @@
+using Fibra.Compiler;
 using Fibra.LanguageServer.Workspaces;
 using Microsoft.CodeAnalysis;
 
@@ -19,7 +20,7 @@ internal static class RelatedSymbols
 
     /// <summary>Whether it's the class of a component, or a proxy for one.</summary>
     public static bool IsComponent(INamedTypeSymbol type) =>
-        TagSymbols.HasAttribute(type, "ComponentAttribute") || TagSymbols.HasAttribute(type, "LazyProxyAttribute");
+        type.HasAttribute("ComponentAttribute") || type.HasAttribute("LazyProxyAttribute");
 
     /// <summary>Null when the symbol isn't a prop. A helper class stands for its component.</summary>
     private static INamedTypeSymbol? ComponentOfProp(ISymbol symbol)

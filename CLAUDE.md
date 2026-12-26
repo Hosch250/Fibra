@@ -8,7 +8,7 @@ To write or change `.csxm` files, use the `fibra` skill in `.claude/skills/fibra
 
 | Folder | |
 |---|---|
-| `src/Fibra.Compiler` | parser and lowering from `.csxm` to C#. `ExpressionTracker` decides where markup can start. `ErrorWording` rewords compiler errors |
+| `src/Fibra.Compiler` | parser and lowering from `.csxm` to C#. `ExpressionTracker` decides where markup can start. `ErrorWording` rewords compiler errors. `FibraSymbols` recognizes Fibra's own types: use it instead of comparing names |
 | `src/Fibra.Generator` | the source generator, which runs the compiler |
 | `src/Fibra.Analyzers`, `src/Fibra.CodeFixes` | rules on the lowered C# (CSX1xxx), and their fixes |
 | `src/Fibra.Core` | `Node`, `Element`, hooks, contexts. Doesn't know about the browser |

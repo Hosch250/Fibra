@@ -12,7 +12,7 @@ public static class LibraryComponents
     public static ComponentIndex Find(Compilation compilation)
     {
         var html = compilation.SourceModule.ReferencedAssemblySymbols.FirstOrDefault(a => a.Name == "Fibra.Html");
-        return new(Libraries(compilation).SelectMany(PublicTypes).Select(Signature).OfType<ComponentSignature>(),
+        return new(compilation.FibraLibraries().SelectMany(PublicTypes).Select(Signature).OfType<ComponentSignature>(),
             html is null ? null : Catalogs.GetValue(html, ReadCatalog));
     }
 
@@ -34,49 +34,34 @@ public static class LibraryComponents
 
     /// <summary>The generated classes that [Lazy] components are reached through.</summary>
     public static IEnumerable<(INamedTypeSymbol Type, string Component)> LazyEntries(Compilation compilation) =>
-        from assembly in Libraries(compilation)
-        where HasAttribute(assembly, "LazyAssemblyAttribute")
+        from assembly in compilation.FibraLibraries()
+        where assembly.HasAttribute("LazyAssemblyAttribute")
         from type in PublicTypes(assembly)
         let component = LazyComponent(type)
         where component is not null
         select (type, component);
 
-    private static IEnumerable<IAssemblySymbol> Libraries(Compilation compilation) => compilation.SourceModule.ReferencedAssemblySymbols
-        .Where(assembly => assembly.Modules.Any(m => m.ReferencedAssemblies.Any(a => a.Name == "Fibra.Core")));
-
     private static IEnumerable<INamedTypeSymbol> PublicTypes(IAssemblySymbol assembly) =>
-        Types(assembly.GlobalNamespace).Where(type => type.DeclaredAccessibility == Accessibility.Public);
-
-    private static IEnumerable<INamedTypeSymbol> Types(INamespaceSymbol space) =>
-        space.GetTypeMembers().Concat(space.GetNamespaceMembers().SelectMany(Types));
+        assembly.GlobalNamespace.AllTypes().Where(type => type.DeclaredAccessibility == Accessibility.Public);
 
     /// <summary>Null when the type isn't a component.</summary>
     private static ComponentSignature? Signature(INamedTypeSymbol type)
     {
         var name = LazyComponent(type) ?? type.Name;
-        if (name == type.Name && !HasAttribute(type, "ComponentAttribute")) return null;
+        if (name == type.Name && !type.HasAttribute("ComponentAttribute")) return null;
         if (type.GetMembers("Create").OfType<IMethodSymbol>().FirstOrDefault()?.Parameters is not { } parameters) return null;
-        var rest = parameters.FirstOrDefault(p => HasAttribute(p, "RestAttribute"));
+        var rest = parameters.FirstOrDefault(p => p.HasAttribute("RestAttribute"));
 
         var kind = rest is null ? RestKind.None : rest.Type.Name == "Props" ? RestKind.Component : RestKind.Intrinsic;
         var props = parameters.Where(p => p.Name != rest?.Name && p.Name != "key").Select(p => p.Name).ToList();
-        var children = parameters.FirstOrDefault(p => p.Name == "children") is { } parameter ? PropType(parameter) : null;
-        var callbacks = parameters.Where(p => PropType(p) is INamedTypeSymbol { Name: "Action", Arity: 1, ContainingNamespace.Name: "System" });
+        var children = parameters.FirstOrDefault(p => p.Name == "children") is { } parameter ? parameter.Type.WithoutOptional() : null;
+        var callbacks = parameters.Where(p => p.Type.WithoutOptional() is INamedTypeSymbol { Name: "Action", Arity: 1, ContainingNamespace.Name: "System" });
         return new(name, props, rest is null ? "" : "@" + rest.Name, kind, rest?.Type.Name ?? "",
             ChildrenFunction: children?.TypeKind == TypeKind.Delegate ? children.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat).TrimEnd('?') : null,
             Callbacks: [.. callbacks.Select(p => p.Name)]);
     }
 
-    /// <summary>A prop with a default is an Optional&lt;T&gt; parameter.</summary>
-    private static ITypeSymbol PropType(IParameterSymbol parameter) =>
-        parameter.Type is INamedTypeSymbol { Name: "Optional", TypeArguments: [var inner] } ? inner : parameter.Type;
-
     /// <summary>The component's name when the type is its lazy entry.</summary>
     private static string? LazyComponent(INamedTypeSymbol type) =>
-        FindAttribute(type, "LazyEntryAttribute")?.ConstructorArguments[0].Value as string;
-
-    public static bool HasAttribute(ISymbol symbol, string name) => FindAttribute(symbol, name) is not null;
-
-    private static AttributeData? FindAttribute(ISymbol symbol, string name) =>
-        symbol.GetAttributes().FirstOrDefault(a => a.AttributeClass is { ContainingNamespace.Name: "Fibra" } type && type.Name == name);
+        type.FindAttribute("LazyEntryAttribute")?.ConstructorArguments[0].Value as string;
 }

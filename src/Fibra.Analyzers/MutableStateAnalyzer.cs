@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -40,7 +41,7 @@ public sealed class MutableStateAnalyzer : DiagnosticAnalyzer
         if (ImmutableNameFor(state) is not { } better) return;
         // Any other comparer may find a list equal to itself after a change in it.
         if (HookCall.ArgumentFor(call, hook, "comparer") is { } comparer
-            && HookCall.IsInFibra(context.SemanticModel.GetTypeInfo(comparer, context.CancellationToken).Type, "AlwaysChangedComparer")) return;
+            && context.SemanticModel.GetTypeInfo(comparer, context.CancellationToken).Type.IsInFibra("AlwaysChangedComparer")) return;
         context.ReportDiagnostic(Diagnostic.Create(Mutable, HookCall.NameOf(call.Expression)!.GetLocation(),
             state.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat), better));
     }

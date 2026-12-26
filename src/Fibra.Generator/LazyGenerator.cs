@@ -1,4 +1,5 @@
 using System.Text;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
@@ -59,7 +60,7 @@ public sealed class LazyGenerator : IIncrementalGenerator
 
     private static string WriteParameter(IParameterSymbol parameter)
     {
-        var rest = LibraryComponents.HasAttribute(parameter, "RestAttribute") ? "[global::Fibra.Rest] " : "";
+        var rest = parameter.HasAttribute("RestAttribute") ? "[global::Fibra.Rest] " : "";
         // The entry's own optional parameters are all "= default".
         return $"{rest}{parameter.Type.ToDisplayString(FullName)} @{parameter.Name}{(parameter.IsOptional ? " = default" : "")}";
     }

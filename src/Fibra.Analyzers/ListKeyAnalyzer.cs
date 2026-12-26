@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -109,24 +110,24 @@ public sealed class ListKeyAnalyzer : DiagnosticAnalyzer
     };
 
     /// <summary>A sequence of elements. The content of a tag is a list to C# too, but its places don't change.</summary>
-    private static bool IsList(ITypeSymbol? type) => type is not null && !HookCall.IsInFibra(type, "Children")
+    private static bool IsList(ITypeSymbol? type) => type is not null && !type.IsInFibra("Children")
         && (type is IArrayTypeSymbol array ? IsRenderable(array.ElementType)
             : type.AllInterfaces.Concat(type is INamedTypeSymbol own ? [own] : []).Any(i => i is { Name: "IEnumerable", TypeArguments: [var item] } && IsRenderable(item)));
 
     private static bool IsRenderable(ITypeSymbol type) =>
         type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [var inner] } ? IsRenderable(inner)
-            : HookCall.IsInFibra(type, "Node") || HookCall.IsInFibra(type, "Element");
+            : type.IsInFibra("Node", "Element");
 
     private static void Check(List<ExpressionSyntax> values, SyntaxNodeAnalysisContext context)
     {
         foreach (var element in values.OfType<InvocationExpressionSyntax>())
         {
             if (element.Expression is not MemberAccessExpressionSyntax tag) continue;
-            if (context.SemanticModel.GetSymbolInfo(element, context.CancellationToken).Symbol is not IMethodSymbol method || !HookCall.IsInFibra(method.ReturnType, "Element")) continue;
-            var isHtml = HookCall.IsInFibra(method.ContainingType, "Html");
+            if (context.SemanticModel.GetSymbolInfo(element, context.CancellationToken).Symbol is not IMethodSymbol method || !method.ReturnType.IsInFibra("Element")) continue;
+            var isHtml = method.ContainingType.IsInFibra("Html");
             if (isHtml ? !LacksKey(element) : !method.Parameters.Any(p => p.Name == "key") || HookCall.ArgumentFor(element, method, "key") is not null) continue;
             // In "Card.Create(…)", "Card" is the tag's name. A fragment has none, and "Create" stands for its "<".
-            var isNamed = !isHtml && !HookCall.IsInFibra(method.ContainingType, "Fragment");
+            var isNamed = !isHtml && !method.ContainingType.IsInFibra("Fragment");
             context.ReportDiagnostic(Diagnostic.Create(NoKey, isNamed ? tag.Expression.GetLocation() : tag.Name.GetLocation()));
         }
     }

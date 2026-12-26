@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -59,7 +60,7 @@ public sealed class ExhaustiveDepsAnalyzer : DiagnosticAnalyzer
     private static bool IsStable(ISymbol symbol, SyntaxNodeAnalysisContext context)
     {
         if (symbol is not ILocalSymbol local) return false;
-        if (local.Type is { Name: "Setter" or "Ref" or "TransitionStarter", ContainingNamespace.Name: "Fibra" }) return true;
+        if (local.Type.IsInFibra("Setter", "Ref", "TransitionStarter")) return true;
         // var onTick = UseEffectEvent(…)
         var declaration = local.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax(context.CancellationToken);
         if (declaration is VariableDeclaratorSyntax { Initializer.Value: InvocationExpressionSyntax value }) return HookCall.NameOf(value.Expression)?.Identifier.ValueText == "UseEffectEvent";

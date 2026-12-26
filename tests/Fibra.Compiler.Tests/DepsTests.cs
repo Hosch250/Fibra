@@ -35,6 +35,18 @@ public class DepsTests
     [InlineData("var b = UseMemo(() => <Badge text=\"a\" key=\"b\">c</Badge>, []); Show(b);")]
     public Task Accepts_complete_and_stable_deps(string body) => Expect(body);
 
+    /// <summary>Only Fibra's own Ref is the same on every render.</summary>
+    [Fact]
+    public async Task A_type_with_the_name_of_one_of_Fibra_is_not_stable()
+    {
+        var result = await Harness.Compile(new()
+        {
+            ["Ref.cs"] = "namespace Acme.Fibra;\npublic record Ref(int Id);",
+            ["A.csxm"] = "Node A(int id) { var other = new Acme.Fibra.Ref(id); UseEffect(() => Console.Write(other), []); return null; }",
+        });
+        Assert.Equal("CSX1003", Assert.Single(result.Diagnostics).Id);
+    }
+
     private static Task Expect(string body, params string[] ids) => Harness.Expect($$"""
         record User(int Id, string Name);
         static class Helpers { public static void Show(object? x) { } public static void Rename(int id, string name) { } }

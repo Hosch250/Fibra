@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -30,7 +31,7 @@ public sealed class AsyncTransitionAnalyzer : DiagnosticAnalyzer
     {
         var call = (InvocationExpressionSyntax)context.Node;
         if (call.ArgumentList.Arguments is not [{ Expression: AnonymousFunctionExpressionSyntax { AsyncKeyword: { RawKind: not 0 } keyword } }]) return;
-        var isStarter = HookCall.IsInFibra(context.SemanticModel.GetTypeInfo(call.Expression, context.CancellationToken).Type, "TransitionStarter");
+        var isStarter = context.SemanticModel.GetTypeInfo(call.Expression, context.CancellationToken).Type.IsInFibra("TransitionStarter");
         if (!isStarter && HookCall.Find(call, context.SemanticModel, context.CancellationToken, "StartTransition") is null) return;
         var properties = isStarter ? ImmutableDictionary<string, string?>.Empty.Add(HasAsyncProperty, "") : null;
         context.ReportDiagnostic(Diagnostic.Create(NotAwaited, keyword.GetLocation(), properties));

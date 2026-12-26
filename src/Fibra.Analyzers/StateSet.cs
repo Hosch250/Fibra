@@ -1,3 +1,4 @@
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -23,7 +24,7 @@ internal sealed record StateSet(InvocationExpressionSyntax Call, ILocalSymbol Se
 
     /// <summary>The setter that a name stands for, or null.</summary>
     public static ILocalSymbol? SetterOf(ExpressionSyntax name, SemanticModel model, CancellationToken cancel) =>
-        model.GetSymbolInfo(name, cancel).Symbol is ILocalSymbol local && HookCall.IsInFibra(local.Type, "Setter") ? local : null;
+        model.GetSymbolInfo(name, cancel).Symbol is ILocalSymbol local && local.Type.IsInFibra("Setter") ? local : null;
 
     /// <summary>Where the value uses the state that the call sets.</summary>
     public IEnumerable<IdentifierNameSyntax> Reads(SemanticModel model, CancellationToken cancel) => Value.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()

@@ -33,7 +33,7 @@ internal static class AttributeCompletion
 
     private static CompletionItem Item(Completion.Request request, ISymbol symbol, ITypeSymbol type, bool isRequired, bool hasValue)
     {
-        type = WithoutOptional(type);
+        type = type.WithoutOptional();
         var plain = type.WithNullableAnnotation(NullableAnnotation.None);
         var value = type.SpecialType == SpecialType.System_String ? "=\"$1\"$0" : IsBool(type) ? "" : "={$1}$0";
         return new(symbol.Name, symbol.Name.StartsWith("on", StringComparison.Ordinal) ? CompletionItemKind.Event : CompletionItemKind.Property)
@@ -45,10 +45,6 @@ internal static class AttributeCompletion
             TextEdit = new(request.Name, symbol.Name + (hasValue ? "" : value)),
         };
     }
-
-    /// <summary>A prop with a default is an Optional&lt;T&gt; parameter.</summary>
-    private static ITypeSymbol WithoutOptional(ITypeSymbol type) =>
-        type is INamedTypeSymbol { Name: "Optional", TypeArguments: [var inner] } ? inner : type;
 
     private static bool IsBool(ITypeSymbol type) => type.SpecialType == SpecialType.System_Boolean
         || type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [{ SpecialType: SpecialType.System_Boolean }] };

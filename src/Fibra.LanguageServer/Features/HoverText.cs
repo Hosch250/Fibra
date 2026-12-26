@@ -56,7 +56,5 @@ internal static class HoverText
         catch (System.Xml.XmlException) { return null; }
     }
 
-    /// <summary>A prop with a default is an Optional&lt;T&gt; parameter.</summary>
-    private static string TypeOf(IParameterSymbol prop) =>
-        (prop.Type is INamedTypeSymbol { Name: "Optional", TypeArguments: [var inner] } ? inner : prop.Type).ToDisplayString(TypeFormat);
+    private static string TypeOf(IParameterSymbol prop) => prop.Type.WithoutOptional().ToDisplayString(TypeFormat);
 }

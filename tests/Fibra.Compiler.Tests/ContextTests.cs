@@ -26,6 +26,16 @@ public class ContextTests
     }
 
     [Fact]
+    public async Task A_class_with_another_base_named_Context_is_left_alone()
+    {
+        var result = await Harness.Compile(new()
+        {
+            ["Theme.cs"] = "namespace Acme.Fibra;\npublic abstract class Context<T>;\npublic sealed class DbContext : Context<int>;",
+        });
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
     public Task Use_follows_the_rules_of_hooks() => Harness.Expect("""
         partial class ThemeContext : Context<string?> { public static string? Default => null; }
         Node A(bool on) => on ? <p>{ThemeContext.[|Use|]()}</p> : null;

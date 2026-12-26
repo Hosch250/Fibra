@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using Fibra.Compiler;
-using Fibra.LanguageServer.Features;
 using Fibra.LanguageServer.Workspaces;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -33,7 +32,7 @@ internal sealed record PackageSymbol(string AssemblyPath, string TypeName, IName
     /// <summary>The proxy for a [Lazy] component is in the app, but what it stands for is where its entry is (spec 5.11).</summary>
     private static IAssemblySymbol DeclaringAssembly(Compilation compilation, INamedTypeSymbol type)
     {
-        if (!TagSymbols.HasAttribute(type, "LazyProxyAttribute")) return type.ContainingAssembly;
+        if (!type.HasAttribute("LazyProxyAttribute")) return type.ContainingAssembly;
         var entry = compilation.GetTypesByMetadataName(InNamespace(type, $"__{type.Name}Entry")).FirstOrDefault();
         return entry?.ContainingAssembly ?? type.ContainingAssembly;
     }

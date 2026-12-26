@@ -1,3 +1,4 @@
+using Fibra.Compiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -19,7 +20,7 @@ internal static class HookCall
     /// <summary>The method when it's one of these hooks, or else null. Names are cheap to check, so that comes first.</summary>
     public static IMethodSymbol? Find(InvocationExpressionSyntax call, SemanticModel model, CancellationToken cancel, params string[] hooks) =>
         NameOf(call.Expression) is { } name && hooks.Contains(name.Identifier.ValueText)
-        && model.GetSymbolInfo(call, cancel).Symbol is IMethodSymbol { ContainingType: { Name: "State", ContainingNamespace.Name: "Fibra" } } method ? method : null;
+        && model.GetSymbolInfo(call, cancel).Symbol is IMethodSymbol method && method.ContainingType.IsInFibra("State") ? method : null;
 
     /// <summary>What a call passes for a parameter, by name or by position. Null when it passes nothing.</summary>
     public static ExpressionSyntax? ArgumentFor(InvocationExpressionSyntax call, IMethodSymbol method, string parameter)
@@ -46,6 +47,4 @@ internal static class HookCall
     };
 
     public static string WithoutTrivia(SyntaxNode node) => string.Concat(node.DescendantTokens().Select(t => t.Text));
-
-    public static bool IsInFibra(ITypeSymbol? type, string name) => type is { ContainingNamespace: { Name: "Fibra", ContainingNamespace.IsGlobalNamespace: true } } && type.Name == name;
 }
