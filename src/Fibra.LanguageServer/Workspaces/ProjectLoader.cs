@@ -30,8 +30,22 @@ internal sealed class ProjectLoader(Action<string> log)
             .Where(project => csxFolders.Any(csx => IsBelow(csx!, Path.GetDirectoryName(project)!)));
     }
 
-    public static IEnumerable<string> Files(string folder) => Directory.EnumerateFiles(folder).Concat(
-        Directory.EnumerateDirectories(folder).Where(IsSearched).SelectMany(Files));
+    public static IEnumerable<string> Files(string folder) => ReadOrNone(() => Directory.GetFiles(folder)).Concat(
+        ReadOrNone(() => Directory.GetDirectories(folder)).Where(sub => IsSearched(sub) && !IsLoop(sub)).SelectMany(Files));
+
+    /// <summary>Without permission, or when the folder was just deleted, the others still count.</summary>
+    private static string[] ReadOrNone(Func<string[]> read)
+    {
+        try { return read(); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    /// <summary>Whether it's a link to a folder that it's in.</summary>
+    private static bool IsLoop(string folder)
+    {
+        try { return Directory.ResolveLinkTarget(folder, returnFinalTarget: true) is { } target && IsBelow(folder, target.FullName); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return true; }
+    }
 
     /// <summary>Not hidden folders, or what a build writes.</summary>
     public static bool IsSearched(string folder) =>

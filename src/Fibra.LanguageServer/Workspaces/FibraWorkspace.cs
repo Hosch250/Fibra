@@ -81,7 +81,13 @@ internal sealed class FibraWorkspace(Func<CancellationToken, Task<Solution>> loa
 
     private async Task LoadAsync()
     {
-        _current = await Snapshot.CreateAsync(await load(CancellationToken.None), CancellationToken.None);
+        try { _current = await Snapshot.CreateAsync(await load(CancellationToken.None), CancellationToken.None); }
+        catch
+        {
+            // For the next request, or the old projects would stay.
+            Reload();
+            throw;
+        }
         lock (_lock) foreach (var (path, text) in _open) _pending[path] = text;
     }
 
