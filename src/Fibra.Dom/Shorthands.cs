@@ -11,6 +11,7 @@ internal static class Shorthands
         ["row"] = "gap", ["column"] = "gap", ["columns"] = "gap",
         ["align"] = "place", ["justify"] = "place",
         ["white"] = "text",
+        ["word"] = "overflow", // "word-wrap" is the old name of "overflow-wrap"
     };
 
     /// <summary>Also true for some that don't, such as "border-top" and "border-left". Writing those again is harmless.</summary>
