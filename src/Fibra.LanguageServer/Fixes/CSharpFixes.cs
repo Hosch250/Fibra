@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Fibra.CodeFixes;
 using Fibra.LanguageServer.Features;
 using Fibra.LanguageServer.Workspaces;
@@ -9,7 +10,11 @@ namespace Fibra.LanguageServer.Fixes;
 /// <summary>The fixes that .cs files have too, moved from the lowered code to the .csxm file.</summary>
 internal static class CSharpFixes
 {
-    private static readonly TextFixProvider[] Providers = [new AddDependencyFix(), new UseUpdaterFix(), new CallUpdateFix(), new TakeTokenFix(), new AsyncTransitionFix(), new ImmutableStateFix()];
+    /// <summary>All of Fibra.CodeFixes, which a test checks.</summary>
+    public static readonly ImmutableArray<TextFixProvider> Providers =
+    [
+        new AddDependencyFix(), new UseUpdaterFix(), new CallUpdateFix(), new TakeTokenFix(), new AsyncTransitionFix(), new ImmutableStateFix(),
+    ];
 
     public static IEnumerable<TextFix> For(CheckedFile check, Diagnostic diagnostic, CancellationToken cancel) => Providers
         .Where(p => p.FixableDiagnosticIds.Contains(diagnostic.Id))

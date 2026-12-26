@@ -52,17 +52,19 @@ internal static class Harness
                 specificDiagnosticOptions: [new("CS1591", ReportDiagnostic.Suppress)]));
 
         var driver = CSharpGeneratorDriver.Create(
-            [new CsxGenerator().AsSourceGenerator(), new ContextGenerator().AsSourceGenerator(), new LazyGenerator().AsSourceGenerator(),
-                new StylesGenerator().AsSourceGenerator()],
+            CreateAll<IIncrementalGenerator>(typeof(CsxGenerator)).Select(GeneratorExtensions.AsSourceGenerator),
             files.Where(f => !f.Key.EndsWith(".cs")).Select(f => new AdditionalFile(Directory + f.Key, f.Value)),
             options, new ProjectOptions(designTime, splitsLazy));
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var generatorDiagnostics);
 
-        var analyzed = await output.WithAnalyzers([new RulesOfHooksAnalyzer(), new ExhaustiveDepsAnalyzer(), new LazyAssemblyAnalyzer(),
-            new AsyncEffectAnalyzer(), new AsyncTransitionAnalyzer(), new ListKeyAnalyzer(), new MutableStateAnalyzer(), new SetterAnalyzer()]).GetAllDiagnosticsAsync();
+        var analyzed = await output.WithAnalyzers([.. CreateAll<DiagnosticAnalyzer>(typeof(SetterAnalyzer))]).GetAllDiagnosticsAsync();
         var diagnostics = generatorDiagnostics.Concat(analyzed).Where(d => d.Severity >= DiagnosticSeverity.Warning || d.Id.StartsWith("CSX"));
         return new(output, [.. diagnostics]);
     }
+
+    /// <summary>All that the assembly of a type has, as in a build.</summary>
+    private static IEnumerable<T> CreateAll<T>(Type inAssembly) => inAssembly.Assembly.GetTypes()
+        .Where(type => type.IsAssignableTo(typeof(T)) && !type.IsAbstract).Select(type => (T)Activator.CreateInstance(type)!);
 
     private static (string Source, List<TextSpan> Spans) ReadMarks(string marked)
     {

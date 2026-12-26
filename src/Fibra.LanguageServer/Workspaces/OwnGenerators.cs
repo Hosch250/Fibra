@@ -21,20 +21,17 @@ internal sealed class OwnGenerators : IAnalyzerAssemblyLoader
     public Assembly LoadFromPath(string fullPath) => Own;
 }
 
-[Generator]
-internal sealed class Contexts : IIncrementalGenerator
+/// <summary>Roslyn only finds generators that are in the file itself. A test checks that each of Fibra.Generator has one.</summary>
+internal abstract class Own<TGenerator> : IIncrementalGenerator where TGenerator : IIncrementalGenerator, new()
 {
-    public void Initialize(IncrementalGeneratorInitializationContext context) => new ContextGenerator().Initialize(context);
+    public void Initialize(IncrementalGeneratorInitializationContext context) => new TGenerator().Initialize(context);
 }
 
 [Generator]
-internal sealed class LazyComponents : IIncrementalGenerator
-{
-    public void Initialize(IncrementalGeneratorInitializationContext context) => new LazyGenerator().Initialize(context);
-}
+internal sealed class Contexts : Own<ContextGenerator>;
 
 [Generator]
-internal sealed class Styles : IIncrementalGenerator
-{
-    public void Initialize(IncrementalGeneratorInitializationContext context) => new StylesGenerator().Initialize(context);
-}
+internal sealed class LazyComponents : Own<LazyGenerator>;
+
+[Generator]
+internal sealed class Styles : Own<StylesGenerator>;

@@ -14,6 +14,7 @@ internal static class FibraTooling
 {
     private static readonly string[] Replaced = ["Fibra.Generator.dll", "Fibra.Compiler.dll", "Fibra.Analyzers.dll", "Fibra.CodeFixes.dll"];
 
+    /// <summary>All of Fibra.Analyzers, which a test checks.</summary>
     public static readonly ImmutableArray<DiagnosticAnalyzer> Analyzers =
     [
         new RulesOfHooksAnalyzer(), new ExhaustiveDepsAnalyzer(), new LazyAssemblyAnalyzer(), new AsyncEffectAnalyzer(), new AsyncTransitionAnalyzer(),
