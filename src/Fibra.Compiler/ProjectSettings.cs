@@ -23,7 +23,7 @@ public sealed record ProjectSettings(string RootNamespace, string AssemblyName, 
     public string RelativePath(string path) => CssFiles.RelativePath(Directory, path);
 
     /// <summary>The name of the C# file that is generated for a file.</summary>
-    public string HintName(string path) => RelativePath(path).Replace('/', '.') + ".g.cs";
+    public string HintName(string path) => HintNames.Of(Directory, path);
 
     /// <summary>RootNamespace plus the folder path, as Razor does it.</summary>
     public string DefaultNamespace(string path)

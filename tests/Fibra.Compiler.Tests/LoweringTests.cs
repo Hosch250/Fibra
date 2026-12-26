@@ -48,6 +48,16 @@ public class LoweringTests
         Assert.Equal(converted, result.Compilation.SyntaxTrees.Single(t => t.FilePath.EndsWith("A.csxm.g.cs")).ToString().Contains(".Invoke"));
     }
 
+    /// <summary>With equal names, Roslyn would drop the code of every file.</summary>
+    [Fact]
+    public async Task Files_with_similar_paths_are_all_generated()
+    {
+        string[] paths = ["Pages/Home.csxm", "Pages.Home.csxm", "Home.csxm", "../Shared/Home.csxm", "../Shared.Home.csxm", "R&D/Home #1.csxm"];
+        var result = await Harness.Compile(paths.Select((path, i) => (path, i)).ToDictionary(p => p.path, p => $"Node C{p.i}() => <p/>;"));
+        Assert.Empty(result.Diagnostics);
+        Assert.Equal(paths.Length, result.Compilation.SyntaxTrees.Count(t => t.FilePath.EndsWith(".csxm.g.cs")));
+    }
+
     [Fact]
     public async Task Setters_convert_for_components_of_a_library_too()
     {
