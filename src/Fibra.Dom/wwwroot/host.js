@@ -18,6 +18,10 @@ export async function connect(runtime) {
   runtime.setModuleImports("fibra-browser", browserImports);
   runtime.setModuleImports("fibra-dom", {
     createRoot: (id, selector) => { roots[id] = new Root(id, selector); },
+    releaseRoot(id) {
+      roots[id].release();
+      delete roots[id];
+    },
     commit: (root, memory) => roots[root].commit(memory.slice()), // copies out of WebAssembly memory
     scheduleFlush: root => queueMicrotask(() => dotnetDom.Flush(root)),
     // A task queued just before a frame runs right after that frame is painted. In a hidden tab there are no frames.
@@ -31,8 +35,8 @@ export async function connect(runtime) {
       transitionChannel.port2.postMessage(null);
     },
     registerContainer: (root, id, element) => { roots[root].nodes.set(id, element); },
-    getNode: (root, id) => roots[root].nodes.get(id),
-    getId: (root, element) => roots[root].ids.get(element) ?? 0,
+    getNode: (root, id) => roots[root]?.nodes.get(id),
+    getId: (root, element) => roots[root]?.ids.get(element) ?? 0,
     loadAssembly: createLazyLoader(runtime),
   });
   dotnetDom = (await runtime.getAssemblyExports("Fibra.Dom")).Fibra.Dom;
@@ -50,6 +54,8 @@ class Root {
     this.id = id;
     const container = document.querySelector(selector);
     if (!container) throw new Error(`Fibra: no element matches "${selector}".`);
+    if (roots.some(root => root.nodes.get(0) === container))
+      console.error(`Fibra warning: "${selector}" already has a root. Unmount that one first, or call Render on it again.`);
     container.replaceChildren();
     this.nodes.set(0, container);
   }
@@ -72,6 +78,10 @@ class Root {
   listen(id, type) {
     if (!this.listeners.has(id)) this.listeners.set(id, new AbortController());
     listen(this, this.nodes.get(id), type, this.listeners.get(id).signal);
+  }
+
+  release() {
+    for (const listeners of this.listeners.values()) listeners.abort();
   }
 
   /** The target of a portal stays on the page, so the portal's listeners have to go. */

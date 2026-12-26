@@ -26,6 +26,8 @@ internal interface IDomHost
     IJsObject GetNode(int id);
     /// <summary>The id of an element that this root rendered, or 0.</summary>
     int GetId(IJsObject element);
+    /// <summary>The root is done. It may still get calls that were scheduled before.</summary>
+    void Release();
     void ReportError(Exception error);
     void Warn(string message);
 }

@@ -48,28 +48,6 @@ public sealed partial class Root
     internal SuspenseState Suspense { get; } = new();
     internal MissingKeyWarnings MissingKeys { get; }
 
-    public void Render(Node? tree)
-    {
-        _transition.Discard();
-        _tree.Pending = new[] { tree };
-        _tree.IsDirty = true;
-        Flush();
-    }
-
-    /// <summary>Removes everything, and runs the cleanups.</summary>
-    public void Unmount()
-    {
-        Render(null);
-        _effects.Flush();
-        Culture.Changed -= OnCultureChanged;
-    }
-
-    private void OnCultureChanged()
-    {
-        _renderAll = true;
-        RequestFlush();
-    }
-
     /// <inheritdoc cref="IComponentInstance.BeginUpdate"/>
     internal bool BeginUpdate()
     {
@@ -166,6 +144,7 @@ public sealed partial class Root
             else action();
         }
         finally { _isFlushing = false; }
+        if (_isUnmounted) Release();
         if (!_effects.IsEmpty) _host.ScheduleEffects();
         _transition.Schedule();
     }
@@ -257,6 +236,11 @@ public sealed partial class Root
     /// </summary>
     internal void CaptureError(Fiber fiber, Exception error)
     {
+        if (_isUnmounted)
+        {
+            ReportUnhandled(error);
+            return;
+        }
         _transition.Discard();
         for (var parent = fiber.Parent; parent is not null; parent = parent.Parent)
         {

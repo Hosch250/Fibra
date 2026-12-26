@@ -467,6 +467,8 @@ Fibra.Dom.CreateRoot("#app").Render(App.Create());
 
 `App.Create()` is the same generated method a tag lowers to (6.3), so a root component with props takes them as named arguments: `App.Create(theme: Theme.Dark)`. `.csxm` files can't contain top-level statements (2.2), so this is the one place where you can't write `<App/>`. Allowing top-level statements in a single `Program.csxm`, as C# allows in one file per project, can be added later if people ask for it.
 
+`CreateRoot` returns the root. Its `Unmount()` removes everything, runs the cleanups and ends the root: the element is free for a new one, and rendering again throws. An element can only have one root at a time, and a second one gives a warning.
+
 ### 5.3 Events
 
 - A handler can be `() => …`, `e => …`, an `async` version of either, or a method with one of those signatures. The property's type is a union:

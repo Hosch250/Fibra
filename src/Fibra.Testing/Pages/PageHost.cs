@@ -60,6 +60,8 @@ internal sealed class PageHost : IDomHost
 
     public IJsObject GetNode(int id) => _nodes[id];
     public int GetId(IJsObject element) => element is PageNode node ? _ids.GetValueOrDefault(node) : 0;
+    /// <summary>A page has one root, and ends with it.</summary>
+    public void Release() { }
     public void ReportError(Exception error) => Errors.Add(error);
     public void Warn(string message) => Warnings.Add(message);
 }

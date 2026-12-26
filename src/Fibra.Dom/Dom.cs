@@ -10,15 +10,16 @@ namespace Fibra;
 [SupportedOSPlatform("browser")]
 public static partial class Dom
 {
-    private static readonly List<Root> Roots = [];
+    private static readonly Dictionary<int, Root> Roots = [];
+    private static int _lastId;
 
     /// <summary>Creates a root in the element that matches a CSS selector. It replaces the element's content.</summary>
     public static Root CreateRoot(string selector)
     {
-        var id = Roots.Count;
+        var id = ++_lastId;
         JsCreateRoot(id, selector);
         var root = new Root(new BrowserHost(id));
-        Roots.Add(root);
+        Roots.Add(id, root);
         return root;
     }
 
@@ -32,12 +33,20 @@ public static partial class Dom
         public void RegisterContainer(int id, IJsObject element) => JsRegisterContainer(root, id, JsHandle.ToNative(element));
         public IJsObject GetNode(int id) => new JsHandle(() => JsGetNode(root, id));
         public int GetId(IJsObject element) => JsGetId(root, JsHandle.ToNative(element));
+        public void Release()
+        {
+            Roots.Remove(root);
+            JsReleaseRoot(root);
+        }
         public void ReportError(Exception error) => Console.Error.WriteLine($"Fibra: unhandled exception. {error}");
         public void Warn(string message) => Console.Error.WriteLine($"Fibra warning: {message}");
     }
 
     [JSImport("createRoot", "fibra-dom")]
     private static partial void JsCreateRoot(int root, string selector);
+
+    [JSImport("releaseRoot", "fibra-dom")]
+    private static partial void JsReleaseRoot(int root);
 
     [JSImport("commit", "fibra-dom")]
     private static partial void JsCommit(int root, [JSMarshalAs<JSType.MemoryView>] Span<byte> operations);
@@ -74,17 +83,20 @@ public static partial class Dom
         catch (CultureNotFoundException) { /* The app has no data for it, so .NET's own choice stays. */ }
     }
 
+    // The browser can still have calls for a root that was unmounted.
+    private static Root? Find(int root) => Roots.GetValueOrDefault(root);
+
     [JSExport]
     internal static void Dispatch(int root, int node, string type, JSObject browserEvent) =>
-        Roots[root].Dispatch(node, type, new JsHandle(browserEvent));
+        Find(root)?.Dispatch(node, type, new JsHandle(browserEvent));
 
     [JSExport]
     internal static void DispatchEnterLeave(int root, string kind, int from, int to, JSObject browserEvent) =>
-        Roots[root].DispatchEnterLeave(kind, from, to, new JsHandle(browserEvent));
+        Find(root)?.DispatchEnterLeave(kind, from, to, new JsHandle(browserEvent));
 
     [JSExport]
-    internal static void Flush(int root) => Roots[root].Flush();
+    internal static void Flush(int root) => Find(root)?.Flush();
 
     [JSExport]
-    internal static void ContinueTransition(int root) => Roots[root].ContinueTransition();
+    internal static void ContinueTransition(int root) => Find(root)?.ContinueTransition();
 }

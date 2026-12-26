@@ -21,6 +21,7 @@ internal sealed class FakeHost : IDomHost
     /// <summary>What the next commit throws, once it has been applied.</summary>
     public Exception? CommitError { get; set; }
     public bool HasTransition { get; private set; }
+    public int Releases { get; private set; }
     /// <summary>How far the clock moves whenever the renderer looks at it. With 5 ms, a transition stops after every fiber.</summary>
     public TimeSpan Tick { get; set; }
     private TimeSpan _now;
@@ -104,6 +105,7 @@ internal sealed class FakeHost : IDomHost
     void IDomHost.RegisterContainer(int id, IJsObject element) => _nodes[id] = (FakeNode)element;
     IJsObject IDomHost.GetNode(int id) => _nodes[id];
     int IDomHost.GetId(IJsObject element) => element is FakeNode node && _nodes.ContainsValue(node) ? IdOf(node) : 0;
+    void IDomHost.Release() => Releases++;
     void IDomHost.ReportError(Exception error) => Errors.Add(error);
     void IDomHost.Warn(string message) => Warnings.Add(message);
 }
