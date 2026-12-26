@@ -39,7 +39,7 @@ const operations = [
   /* SetChecked */ (root, id, r) => { root.nodes.get(id).checked = r.int() === 1; },
   /* SetDefaultChecked */ (root, id, r) => setDefault(root.nodes.get(id), "checked", "defaultChecked", r.int() === 1, r.int()),
   /* SetSelected */ (root, id, r) => setSelected(root.nodes.get(id), r.strings()),
-  /* Insert */ (root, id, r) => root.nodes.get(id).insertBefore(root.nodes.get(r.int()), root.nodes.get(r.int() || -1) ?? null),
+  /* Insert */ (root, id, r) => insert(root.nodes.get(id), root.nodes.get(r.int()), root.nodes.get(r.int() || -1)),
   /* Remove */ (root, id) => root.nodes.get(id).remove(),
   /* Forget */ (root, id) => root.forget(id),
   /* Hide */ (root, id) => hide(root.nodes.get(id)),
@@ -53,7 +53,22 @@ const operations = [
 
 export function applyCommit(root, bytes) {
   const reader = new Reader(bytes);
-  while (!reader.isDone) operations[reader.byte()](root, reader.int(), reader);
+  let failure;
+  while (!reader.isDone) {
+    try { operations[reader.byte()](root, reader.int(), reader); }
+    catch (error) {
+      // The browser refused this one, after its arguments were read. The others can still be applied.
+      if (!(error instanceof DOMException)) throw error;
+      failure ??= error;
+    }
+  }
+  if (failure) throw failure;
+}
+
+/** Something else can have moved "before", such as the browser's translation, which wraps text in elements of its own. */
+function insert(parent, node, before = null) {
+  while (before && before.parentNode !== parent) before = before.parentNode;
+  parent.insertBefore(node, before);
 }
 
 function setText(node, text) {

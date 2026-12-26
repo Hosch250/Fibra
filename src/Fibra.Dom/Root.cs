@@ -292,7 +292,10 @@ public sealed partial class Root
 
     internal void SendOperations()
     {
-        if (!_buffer.IsEmpty) _host.Commit(_buffer.Take());
+        if (_buffer.IsEmpty) return;
+        // The rest of the commit still has to happen, or its effects and flags would be left for the next one.
+        try { _host.Commit(_buffer.Take()); }
+        catch (Exception error) { ReportUnhandled(error); }
     }
 
     internal static string NewId() => $"fibra-{Interlocked.Increment(ref _lastId)}";

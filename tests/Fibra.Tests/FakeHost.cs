@@ -8,7 +8,7 @@ internal sealed class FakeHost : IDomHost
 
     public Root Root { get; }
     public FakeNode Container => _nodes[DomBuffer.Container];
-    public string Html => string.Concat(Container.Children.Select(child => child.Html));
+    public string Html => _brokenBy is null ? string.Concat(Container.Children.Select(child => child.Html)) : throw new InvalidOperationException("The renderer sent a wrong operation.", _brokenBy);
 
     public int Commits { get; private set; }
     /// <summary>What the last commits did: "create", "insert", "move", "remove", "text", "attribute", "focus".</summary>
@@ -18,10 +18,14 @@ internal sealed class FakeHost : IDomHost
     public List<string> Warnings { get; } = [];
     public int Scheduled { get; private set; }
     public bool HasEffects { get; private set; }
+    /// <summary>What the next commit throws, once it has been applied.</summary>
+    public Exception? CommitError { get; set; }
     public bool HasTransition { get; private set; }
     /// <summary>How far the clock moves whenever the renderer looks at it. With 5 ms, a transition stops after every fiber.</summary>
     public TimeSpan Tick { get; set; }
     private TimeSpan _now;
+    /// <summary>The root would only report it, and the test would go on.</summary>
+    private Exception? _brokenBy;
 
     public FakeHost() => Root = new(this);
 
@@ -86,7 +90,11 @@ internal sealed class FakeHost : IDomHost
     void IDomHost.Commit(byte[] operations)
     {
         Commits++;
-        new CommitReader(operations, _nodes, _listeners, Operations).Apply();
+        try { new CommitReader(operations, _nodes, _listeners, Operations).Apply(); }
+        catch (Exception wrong) { _brokenBy = wrong; }
+        if (CommitError is not { } error) return;
+        CommitError = null;
+        throw error;
     }
 
     void IDomHost.ScheduleFlush() => Scheduled++;
