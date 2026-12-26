@@ -41,10 +41,10 @@ const operations = [
   /* SetSelected */ (root, id, r) => setSelected(root.nodes.get(id), r.strings()),
   /* Insert */ (root, id, r) => root.nodes.get(id).insertBefore(root.nodes.get(r.int()), root.nodes.get(r.int() || -1) ?? null),
   /* Remove */ (root, id) => root.nodes.get(id).remove(),
-  /* Forget */ (root, id) => root.nodes.delete(id),
+  /* Forget */ (root, id) => root.forget(id),
   /* Hide */ (root, id) => hide(root.nodes.get(id)),
   /* Show */ (root, id) => show(root.nodes.get(id)),
-  /* Listen */ (root, id, r) => root.listen(root.nodes.get(id), r.string()),
+  /* Listen */ (root, id, r) => root.listen(id, r.string()),
   /* Focus */ (root, id) => root.focusLater(id),
   /* SetDefaultSelected */ (root, id, r) => setDefaultSelected(root.nodes.get(id), r.strings(), r.int()),
   // Not node.reset(), because a field can be called "reset".

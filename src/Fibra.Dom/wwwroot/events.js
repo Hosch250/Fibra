@@ -9,10 +9,11 @@ const TEXTLESS_INPUTS = new Set(["checkbox", "radio", "file"]);
 
 const handledBy = Symbol("fibra.handledBy");
 
-/** Adds the browser listeners behind one of React's event types. */
-export function listen(root, container, type) {
+/** Adds the browser listeners behind one of React's event types, until the signal ends them. */
+export function listen(root, container, type, signal) {
+  const [, kind] = /^(mouse|pointer)(?:enter|leave)$/.exec(type) ?? [];
   const add = (nativeType, handler, options = {}) =>
-    container.addEventListener(nativeType, event => { if (claim(root, type, event)) handler(event); }, options);
+    container.addEventListener(nativeType, event => { if (claim(root, kind ?? type, event)) handler(event); }, { ...options, signal });
 
   if (type === "change") {
     // React's onChange: every keystroke for text, and the browser's own change event for the rest.
@@ -20,11 +21,10 @@ export function listen(root, container, type) {
     add("change", event => { if (!changesByKeystroke(event.target)) dispatch(root, type, event); });
     return;
   }
-  const [, kind] = /^(mouse|pointer)(?:enter|leave)$/.exec(type) ?? [];
   if (kind) {
     // One listener gives both, so the second of the pair has nothing to add.
-    if (container[handledBy]?.has(kind + root.id)) return;
-    (container[handledBy] ??= new Set()).add(kind + root.id);
+    if (signal[handledBy]?.has(kind)) return;
+    (signal[handledBy] ??= new Set()).add(kind);
     add(kind + "out", event => root.dispatchEnterLeave(kind, root.idOf(event.target), root.idOf(event.relatedTarget), event));
     // Coming in from outside the root, there's no "out" event to go by.
     add(kind + "over", event => { if (!root.idOf(event.relatedTarget)) root.dispatchEnterLeave(kind, 0, root.idOf(event.target), event); });

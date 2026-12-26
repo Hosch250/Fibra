@@ -42,6 +42,7 @@ export async function connect(runtime) {
 class Root {
   nodes = new Map(); // id -> DOM node; 0 is the container
   ids = new WeakMap(); // DOM node -> id, without the containers
+  listeners = new Map(); // container id -> what ends its listeners
   isCommitting = false;
   focusIds = [];
 
@@ -67,7 +68,18 @@ class Root {
   }
 
   focusLater(id) { this.focusIds.push(id); }
-  listen(container, type) { listen(this, container, type); }
+
+  listen(id, type) {
+    if (!this.listeners.has(id)) this.listeners.set(id, new AbortController());
+    listen(this, this.nodes.get(id), type, this.listeners.get(id).signal);
+  }
+
+  /** The target of a portal stays on the page, so the portal's listeners have to go. */
+  forget(id) {
+    this.nodes.delete(id);
+    this.listeners.get(id)?.abort();
+    this.listeners.delete(id);
+  }
 
   /** The id of the closest element that this root rendered, or 0. */
   idOf(node) {
