@@ -56,6 +56,7 @@ public class LoweringTests
         var result = await Harness.Compile(paths.Select((path, i) => (path, i)).ToDictionary(p => p.path, p => $"Node C{p.i}() => <p/>;"));
         Assert.Empty(result.Diagnostics);
         Assert.Equal(paths.Length, result.Compilation.SyntaxTrees.Count(t => t.FilePath.EndsWith(".csxm.g.cs")));
+        Assert.All(["App.Pages.C0", "App.C1", "App.C2", "App.C3", "App.C4", "App.R_D.C5"], name => Assert.NotNull(result.Compilation.GetTypeByMetadataName(name)));
     }
 
     [Fact]

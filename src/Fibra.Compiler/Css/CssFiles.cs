@@ -10,11 +10,21 @@ public static class CssFiles
     /// <summary>With forward slashes. A file from outside the project, such as a linked one, counts as at its root.</summary>
     public static string RelativePath(string projectDirectory, string path)
     {
-        var directory = projectDirectory.Replace('\\', '/').TrimEnd('/') + "/";
-        path = path.Replace('\\', '/');
-        return path.StartsWith(directory, StringComparison.OrdinalIgnoreCase)
-            ? path[directory.Length..]
-            : path[(path.LastIndexOf('/') + 1)..];
+        var (project, file) = (Parts(projectDirectory), Parts(path));
+        var isInside = project.Count > 0 && file.Count > project.Count && project.SequenceEqual(file.Take(project.Count), StringComparer.OrdinalIgnoreCase);
+        return isInside ? string.Join("/", file.Skip(project.Count)) : file[^1];
+    }
+
+    /// <summary>The folders and the file in a path. MSBuild leaves ".." in the paths of linked files, so it's resolved here.</summary>
+    public static List<string> Parts(string path)
+    {
+        var parts = new List<string>();
+        foreach (var part in path.Split('/', '\\'))
+        {
+            if (part == ".." && parts.Count > 0) parts.RemoveAt(parts.Count - 1);
+            else if (part is not ("" or "." or "..")) parts.Add(part);
+        }
+        return parts;
     }
 
     /// <summary>What makes a file's class names unique. The same on every machine, so that builds are reproducible.</summary>

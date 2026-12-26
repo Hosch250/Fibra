@@ -69,5 +69,14 @@ public class CssModuleTests
         Assert.NotEqual(suffix, CssFiles.Suffix("Lib", "Pages/A.module.css"));
     }
 
+    [Theory]
+    [InlineData("/home/app/Pages/A.csxm", "Pages/A.csxm")]
+    [InlineData("/home/app/Pages/../A.csxm", "A.csxm")]
+    // MSBuild leaves the dots in the path of a linked file.
+    [InlineData("/home/app/../Shared/A.csxm", "A.csxm")]
+    [InlineData("/home/apple/A.csxm", "A.csxm")]
+    public void Files_from_outside_the_project_count_as_at_its_root(string path, string relative) =>
+        Assert.Equal(relative, CssFiles.RelativePath("/home/app/", path));
+
     private static void Expect(string css, string expected) => Assert.Equal(expected, new CssModule(css).AddSuffix("+"));
 }
