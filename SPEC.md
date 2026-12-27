@@ -891,7 +891,7 @@ Editor ──LSP──► Fibra.LanguageServer
 - Requests at a `.csxm` position are mapped to the generated position, answered with Roslyn's feature APIs (`CompletionService`, `QuickInfoService`, `SymbolFinder`, `Renamer`, `Classifier`, code fixes), and the results are mapped back. Generated locations that come from another `.csxm` file map back to that file.
 - Questions only about markup, which Roslyn can't answer, are handled by the server itself:
   - tag-name completion after `<`: intrinsic elements plus the `IComponent` types in scope, found through Roslyn's `LookupSymbols`;
-  - auto-closing tags, matching-tag highlighting, Emmet expansion (9.2.1), and folding of markup.
+  - auto-closing tags, matching-tag highlighting, Emmet expansion (9.2.1), and folding (9.2).
 
 ### 9.2 Feature matrix
 
@@ -906,6 +906,10 @@ Editor ──LSP──► Fibra.LanguageServer
 | Hover | Roslyn quick info. On a tag, the component signature and XML docs |
 | Go to definition and find references | Roslyn, mapped back to `.csxm`; for packages, see section 8. The definition of a style constant (5.12) is the first use of its class in the CSS file |
 | Rename | the server, from Roslyn's references. A component or prop is several C# symbols (6.3), which are renamed as one; both tags of an element are renamed |
+| Outline | the server, from the C# as it's written: components with their local functions, and types with their members. Elements aren't in it |
+| Search for symbols | the server: the outlines of all `.csxm` files. Those of `.cs` files are left to the editor's C# support |
+| Folding | the server: elements, blocks, brackets, comments, `#region` and using directives. Editors then don't fold by indentation |
+| Signature help | the server, from Roslyn's symbols, because Roslyn's own isn't public. In calls and `new` within C#; for a component, completion and hover show the props |
 | Diagnostics | parser errors (CSX0xxx) + mapped Roslyn errors (CSxxxx) + analyzers (CSX1xxx and up) |
 | Semantic coloring | the Roslyn classifier for C# spans, the server for markup |
 | Formatting | the server formats markup; C# goes through Roslyn's formatter, with a placeholder for each element (9.6) |

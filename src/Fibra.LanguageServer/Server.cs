@@ -55,6 +55,10 @@ internal sealed class Server
         definitionProvider = true,
         referencesProvider = true,
         documentHighlightProvider = true,
+        documentSymbolProvider = true,
+        workspaceSymbolProvider = true,
+        foldingRangeProvider = true,
+        signatureHelpProvider = new { triggerCharacters = new[] { "(", "," } },
         codeActionProvider = new { codeActionKinds = new[] { CodeAction.QuickFix } },
         renameProvider = new { prepareProvider = true },
         linkedEditingRangeProvider = true,
@@ -175,6 +179,22 @@ internal sealed class Server
     [JsonRpcMethod("textDocument/documentHighlight", UseSingleObjectParameterDeserialization = true)]
     public Task<List<DocumentHighlight>?> Highlight(PositionParams parameters, CancellationToken cancel) => OnFile<List<DocumentHighlight>>(parameters.TextDocument, async (snapshot, file) =>
         [.. (await Highlights.GetAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel)).Select(span => new DocumentHighlight(file.Text.ToRange(span)))], cancel);
+
+    [JsonRpcMethod("textDocument/documentSymbol", UseSingleObjectParameterDeserialization = true)]
+    public Task<List<DocumentSymbol>?> DocumentSymbols(DocumentParams parameters, CancellationToken cancel) => OnFile<List<DocumentSymbol>>(parameters.TextDocument,
+        async (snapshot, file) => Outline.Of(file.Text, file.Lowered.Syntax, snapshot.ProjectOf(file).ParseOptions, cancel), cancel);
+
+    [JsonRpcMethod("workspace/symbol", UseSingleObjectParameterDeserialization = true)]
+    public async Task<List<SymbolInformation>> WorkspaceSymbols(WorkspaceSymbolParams parameters, CancellationToken cancel) =>
+        SymbolSearch.Find(await _workspace.GetSnapshotAsync(cancel), parameters.Query, cancel);
+
+    [JsonRpcMethod("textDocument/foldingRange", UseSingleObjectParameterDeserialization = true)]
+    public Task<List<FoldingRange>?> FoldingRanges(DocumentParams parameters, CancellationToken cancel) => OnFile<List<FoldingRange>>(parameters.TextDocument,
+        async (snapshot, file) => Folding.Of(file.Text, file.Lowered.Syntax, snapshot.ProjectOf(file).ParseOptions), cancel);
+
+    [JsonRpcMethod("textDocument/signatureHelp", UseSingleObjectParameterDeserialization = true)]
+    public Task<SignatureHelp?> SignatureHelp(PositionParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument,
+        (snapshot, file) => SignatureHelper.GetAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel), cancel);
 
     [JsonRpcMethod("textDocument/prepareRename", UseSingleObjectParameterDeserialization = true)]
     public Task<PrepareRename?> PrepareRename(PositionParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument,

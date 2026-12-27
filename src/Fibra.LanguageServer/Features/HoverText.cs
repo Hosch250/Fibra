@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using Fibra.Compiler;
 using Fibra.LanguageServer.Protocol;
 using Fibra.LanguageServer.Workspaces;
@@ -35,7 +34,7 @@ internal static class HoverText
     {
         if (element.IsIntrinsic) return Markdown.Code($"<{element.Name}>") + $"\n\nHTML element. Its attributes are in `{method.Parameters[0].Type.ToDisplayString(TypeFormat)}`.";
         var props = method.Parameters.Where(p => p.Name != "key" && p.Name != "__component").Select(p => $"{TypeOf(p)} {p.Name}");
-        return WithSummary(Markdown.Code($"Node {element.Name}({string.Join(", ", props)})"), DocumentedType(method.ContainingType));
+        return WithText(Markdown.Code($"Node {element.Name}({string.Join(", ", props)})"), Documentation.SummaryOf(DocumentedType(method.ContainingType)));
     }
 
     /// <summary>A generic component's Create is on a class of its own, and the comment is on the other.</summary>
@@ -43,18 +42,9 @@ internal static class HoverText
         ? type.ContainingNamespace.GetTypeMembers(type.Name).FirstOrDefault(t => t.IsGenericType) ?? type : type;
 
     private static string ForProp(IParameterSymbol prop) =>
-        Markdown.Code($"(prop) {TypeOf(prop)} {prop.Name}") + (DocumentationOf(DocumentedType(prop.ContainingType))?.Elements("param")
-            .FirstOrDefault(p => p.Attribute("name")?.Value == prop.Name) is { } text ? $"\n\n{Markdown.Escape(text.Value.Trim())}" : "");
+        WithText(Markdown.Code($"(prop) {TypeOf(prop)} {prop.Name}"), Documentation.ParameterOf(DocumentedType(prop.ContainingType), prop.Name));
 
-    private static string WithSummary(string code, ISymbol symbol) =>
-        DocumentationOf(symbol)?.Element("summary") is { } summary ? $"{code}\n\n{Markdown.Escape(string.Join(" ", summary.Value.Split('\n').Select(l => l.Trim())).Trim())}" : code;
-
-    private static XElement? DocumentationOf(ISymbol symbol)
-    {
-        if (symbol.GetDocumentationCommentXml() is not { Length: > 0 } xml) return null;
-        try { return XElement.Parse(xml); }
-        catch (System.Xml.XmlException) { return null; }
-    }
+    private static string WithText(string code, string? text) => text is null ? code : $"{code}\n\n{text}";
 
     private static string TypeOf(IParameterSymbol prop) => prop.Type.WithoutOptional().ToDisplayString(TypeFormat);
 }

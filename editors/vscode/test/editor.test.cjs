@@ -123,6 +123,22 @@ const tests = {
     assert.ok((await labels("todos.|Count - active")).includes("FindAll"));
   },
 
+  async "outline, search for symbols and folding"() {
+    const { document } = await open("TodoApp.csxm");
+    const outline = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", document.uri);
+    assert.ok(outline.some(s => s.name === "TodoApp" && s.kind === vscode.SymbolKind.Function));
+    const found = await vscode.commands.executeCommand("vscode.executeWorkspaceSymbolProvider", "TodoIt");
+    assert.ok(found.some(s => s.name === "TodoItem" && nameOf(s.location.uri) === "TodoItem.csxm"));
+    const folds = await vscode.commands.executeCommand("vscode.executeFoldingRangeProvider", document.uri);
+    assert.ok(folds.some(f => /<\w+.*>$/.test(document.lineAt(f.start).text) && /^\s*<\//.test(document.lineAt(f.end + 1).text)));
+  },
+
+  async "signature help shows the parameters of a call"() {
+    const { document } = await open("TodoApp.csxm");
+    const help = await ask("vscode.executeSignatureHelpProvider", document, "todos.FindAll(|t => !t", "(");
+    assert.match(help.signatures[help.activeSignature].label, /FindAll\(Predicate<Todo> match\)/);
+  },
+
   async "names in C# have semantic colors"() {
     const { document } = await open("TodoApp.csxm");
     const tokens = await vscode.commands.executeCommand("vscode.provideDocumentSemanticTokens", document.uri);

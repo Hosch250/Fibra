@@ -2,7 +2,7 @@
 
 Support for `.csxm` files: [Fibra](https://github.com/Hosch250/Fibra), React-style components in C#.
 
-It has the features of [the extension for VS Code](../vscode/README.md), from the same language server: completion with Emmet abbreviations, errors in the Error List as you type, quick fixes, hover, go to definition, find references, rename, formatting, and tags that are closed and edited together.
+It has the features of [the extension for VS Code](../vscode/README.md), from the same language server: completion with Emmet abbreviations, errors in the Error List as you type, quick fixes, hover, go to definition, find references, rename, the parameters of a call, an outline, folding, a search for symbols, formatting, and tags that are closed and edited together.
 
 It needs Visual Studio 2026 (18.11 or newer) and the .NET 11 SDK. Build the solution once, so that its packages are there.
 

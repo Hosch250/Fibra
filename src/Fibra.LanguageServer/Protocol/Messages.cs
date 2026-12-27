@@ -58,6 +58,30 @@ public sealed record CodeAction(string Title, string Kind, List<JsonElement> Dia
     public bool IsPreferred { get; init; }
 }
 
+/// <param name="Detail">Shown next to the name.</param>
+public sealed record DocumentSymbol(string Name, SymbolKind Kind, Range Range, Range SelectionRange, string? Detail, List<DocumentSymbol> Children);
+public sealed record WorkspaceSymbolParams(string Query);
+public sealed record SymbolInformation(string Name, SymbolKind Kind, Location Location, string? ContainerName);
+public enum SymbolKind
+{
+    Namespace = 3, Class = 5, Method = 6, Property = 7, Field = 8, Constructor = 9, Enum = 10, Interface = 11, Function = 12,
+    Constant = 14, EnumMember = 22, Struct = 23, Event = 24,
+}
+
+/// <summary>The first line stays visible, and the last doesn't.</summary>
+public sealed record FoldingRange(int StartLine, int EndLine, string? Kind)
+{
+    public const string Comment = "comment";
+    public const string Imports = "imports";
+    public const string Region = "region";
+}
+
+/// <param name="ActiveParameter">That of the active signature, for editors that don't look for one in each.</param>
+public sealed record SignatureHelp(List<SignatureInformation> Signatures, int ActiveSignature, int ActiveParameter);
+public sealed record SignatureInformation(string Label, MarkupContent? Documentation, List<ParameterInformation> Parameters, int ActiveParameter);
+/// <param name="Label">A part of the signature's label, which the editor highlights.</param>
+public sealed record ParameterInformation(string Label, MarkupContent? Documentation);
+
 public sealed record CompletionList(bool IsIncomplete, List<CompletionItem> Items);
 public sealed record CompletionItem(string Label, CompletionItemKind Kind)
 {

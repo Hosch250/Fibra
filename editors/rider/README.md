@@ -5,6 +5,7 @@ Support for `.csxm` files: [Fibra](https://github.com/Hosch250/Fibra), React-sty
 - Completion of tags, props, HTML attributes and C#, with the using directives they need, and Emmet abbreviations
 - The errors and warnings of a build, as you type, with quick fixes
 - Hover, go to definition, find usages and rename, across `.csxm` files and projects
+- The parameters of a call as you type it, the file's structure, folding, and a search for symbols
 - Formatting of the file or the selection. A file keeps the indentation it has, or gets the one from a section for `.csxm` files in `.editorconfig`
 - Close tags added as you type, and both tags of an element edited together
 
