@@ -18,6 +18,8 @@ dotnet test tests/Fibra.Router.Tests
 
 `./gradlew testInRider` in `editors/rider` does the same in Rider. [Its readme](editors/rider/README.md) has the details.
 
+`.github/workflows/ci.yml` runs all of this on GitHub, except for the Rider tests, which need a license. It also runs each week, because a new .NET SDK can break Fibra by itself: the SDK package and the logger use parts of it that aren't public.
+
 The parser is tested against the cases in `tests/Fibra.Compiler.Tests/Corpus`. After a deliberate change, run the tests with `FIBRA_UPDATE_CORPUS=1` and review the diff.
 
 To see the C# that a `.csxm` file lowers to, build with `-p:EmitCompilerGeneratedFiles=true` and look in `obj/Debug/net11.0/generated`.
