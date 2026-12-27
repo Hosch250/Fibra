@@ -13,7 +13,7 @@ public class Event : IEvent<Event>
     /// <summary>An event without a browser, for tests.</summary>
     public Event() { }
 
-    private protected Event(IJsObject native) => _native = native;
+    internal Event(IJsObject native) => _native = native;
 
     static Event IEvent<Event>.Read(IJsObject native) => new(native);
 
@@ -70,14 +70,17 @@ internal sealed record EventBinding(Type EventType, Func<IJsObject, Event> Read,
     /// <summary>Null when there's no handler.</summary>
     public static EventBinding? Create<E>(Handler<E>? handler) where E : Event, IEvent<E>
     {
-        Func<Event, Task?>? invoke = handler?.Value switch
+        return handler?.Value switch
         {
-            Action run => _ => { run(); return null; },
-            Action<E> run => e => { run((E)e); return null; },
-            Func<Task> run => _ => run(),
-            Func<E, Task> run => e => run((E)e),
+            Action run => WithoutEvent(_ => { run(); return null; }),
+            Func<Task> run => WithoutEvent(_ => run()),
+            Action<E> run => WithEvent(e => { run((E)e); return null; }),
+            Func<E, Task> run => WithEvent(e => run((E)e)),
             _ => null,
         };
-        return invoke is null ? null : new(typeof(E), native => E.Read(native), invoke);
+
+        static EventBinding WithEvent(Func<Event, Task?> invoke) => new(typeof(E), native => E.Read(native), invoke);
+        // Each value that's read is a call to JavaScript. A plain event reads nothing until it's asked.
+        static EventBinding WithoutEvent(Func<Event, Task?> invoke) => new(typeof(Event), native => new Event(native), invoke);
     }
 }

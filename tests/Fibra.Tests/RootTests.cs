@@ -27,6 +27,18 @@ public class RootTests
     }
 
     [Fact]
+    public void An_event_is_only_read_for_handlers_that_take_it()
+    {
+        List<double> seen = [];
+        _host.Render(Html.button(new() { onClick = Html.onClick.Of(() => { }), onClickCapture = Html.onClickCapture.Of(() => Task.CompletedTask) }));
+        Assert.Empty(_host.Dispatch(_host.Find("button"), "click").Reads);
+
+        _host.Render(Html.div(new() { onClick = Html.onClick.Of(e => seen.Add(e.ClientX)) }, Html.button(new() { onClick = Html.onClick.Of(() => { }) })));
+        Click();
+        Assert.Equal([9.0], seen);
+    }
+
+    [Fact]
     public void Updates_outside_an_event_are_scheduled_once()
     {
         _host.Render(Counter());

@@ -3,13 +3,20 @@ using System.Text;
 
 namespace Fibra.Tests;
 
-/// <summary>A JavaScript object with only the properties a test gives it. Records the calls made on it.</summary>
+/// <summary>A JavaScript object with only the properties a test gives it. Records what is read from it and called on it.</summary>
 internal class FakeObject : IJsObject
 {
     public Dictionary<string, object?> Properties { get; init; } = [];
     public List<string> Calls { get; } = [];
 
-    public virtual object? Get(string property) => Properties.GetValueOrDefault(property);
+    public List<string> Reads { get; } = [];
+
+    public virtual object? Get(string property)
+    {
+        Reads.Add(property);
+        return Properties.GetValueOrDefault(property);
+    }
+
     public virtual void Set(string property, object? value) => Properties[property] = value;
 
     public Task<object?> GetAsync(string property) => Task.FromResult(Get(property));
