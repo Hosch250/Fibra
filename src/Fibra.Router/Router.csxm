@@ -9,7 +9,7 @@ public Node Router(Children children) {
 
   UseLayoutEffect(() => history.Listen(visit => setVisit(visit)), [history]);
   // After the new page is in place, and before the browser paints it.
-  UseLayoutEffect(() => history.ApplyScroll(visit), [history, visit]);
+  UseLayoutEffect(() => history.Arrive(visit), [history, visit]);
 
   return (
     <NavigationContext value={navigation}>

@@ -4,7 +4,7 @@
 /// </summary>
 /// <param name="to">"/orders" from the app's root, or relative to the current address, such as "?page=2".</param>
 /// <param name="replace">Takes the place of the current address, so that the back button skips it.</param>
-/// <param name="keepScroll">Stays where the user has scrolled to.</param>
+/// <param name="keepScroll">Stays where the user has scrolled to, and leaves the focus on the link.</param>
 /// <param name="onClick">Runs first. Preventing the default stops the link.</param>
 public Node Link(string to, Children children, bool replace = false, bool keepScroll = false, Action<MouseEvent>? onClick = null, [Rest] Html.AnchorProps? rest) {
   var address = Routing.UseAddress();

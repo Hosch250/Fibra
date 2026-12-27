@@ -707,8 +707,21 @@ Node CurrentPage() => Routing.UseAddress().Segments switch {
 - **Addresses** start at the app's root with `/`, or are relative to the current address, such as `?page=2`. `replace` adds no entry to the browser's history.
 - **The app's root** comes from `<base href="/shop/">` in `index.html`, and is `/` without one. The element is needed in either case: without it, `main.js` isn't found when `/orders/5` is opened directly. The server has to answer such addresses with `index.html`. The dev server of `dotnet run` does.
 - **Scrolling.** A new page starts at the top, or at the element that the hash names. Back, forward and reload return to the old position. `keepScroll` leaves it alone. The router does this itself, because the browser would scroll before the page has rendered. It scrolls once, so on a page that loads its data later, the old position may not exist yet.
+- **Focus.** A new page gets the focus, as when the browser loads one, so that a screen reader says where the user is and Tab goes on from there. It goes to the element that the hash names, or else to the first of `main h1`, `main` and `h1` that is there and visible. It stays where it is if only the query changes, with `keepScroll`, and if the page has focused something itself in a layout effect. A heading that shows once its data has loaded comes too late, so the focus is then on `main`. The router adds `tabindex="-1"` for this, and removes it when the focus moves on.
+- **Asking before leaving.** `Routing.UseBlocker(when)` holds the page while `when` is true, for example while it has unsaved changes. It returns `null`, or, after the user tried to leave, a `BlockedNavigation` with the address (`To`), `Proceed()` and `Stay()`:
+
+  ```csharp
+  var blocked = Routing.UseBlocker(text != saved);
+  …
+  {blocked is null ? null : <LeaveDialog onLeave={blocked.Proceed} onStay={blocked.Stay}/>}
+  ```
+
+  - A change of only the query or the hash doesn't count as leaving. A second argument decides otherwise: `leaves: to => to.Segments is not ["orders", ..]`.
+  - `navigation.To(address, force: true)` goes without asking. It's for after saving, when `when` is still true until the next render.
+  - Back and forward have already changed the address when the app hears of them. The router goes back to the page's entry, and only then asks. It can't for entries that another script has added.
+  - For closing the tab, reloading and links to other sites, the browser shows its own question.
 - **State.** The address lives in a context, not in static fields. Then a test can start at any address, by setting `Window.Location.Href` before it renders. The history entry's state holds its position in the app, and a key for the scroll position.
-- **Possible later:** asking before leaving a page with unsaved changes, moving the focus or announcing the new page to screen readers, and restoring the position once data has loaded.
+- **Possible later:** restoring the position once data has loaded.
 
 ## 6. Compilation
 

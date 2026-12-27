@@ -154,6 +154,8 @@ What the compiler does catch, but needs a different idea:
 | `useSearchParams()` | `address.Query["q"]`, and `navigation.To(address.WithQuery("q", text))` |
 | `useNavigate()` | `Routing.UseNavigation().To(…)` |
 | `<NavLink>` | `<Link>` with CSS for `[aria-current]`. It's only set on exactly that address. If it should stay on for the pages below, compare `address.Segments` yourself |
+| `useBlocker(hasChanges)`, `usePrompt` | `Routing.UseBlocker(hasChanges)`: `null` while nothing is blocked, then `Proceed()` and `Stay()` (React's `reset`) |
+| code that focuses the heading of a new page | nothing: the router does it |
 | `loader`, `action` | an async effect, and a form action |
 | guard, such as `<RequireAuth>` | a component that returns its children or the login page |
 

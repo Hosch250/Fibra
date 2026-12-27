@@ -1,0 +1,78 @@
+namespace RouterTests;
+
+public class FocusTests {
+  private readonly TestScreen _screen = new();
+
+  private void Open(Node page) => _screen.Render((
+    <Router>
+      <h1>Shop</h1>
+      <Link to="/a">A</Link><Link to="/b">B</Link><Link to="?x">Query</Link><Link to="#part">Hash</Link>
+      <Link to="/c" keepScroll>Quiet</Link>
+      {page}
+    </Router>));
+
+  private string? FocusAfter(string link) {
+    _screen.GetByRole("link", link).Click();
+    return _screen.Focused?.Text;
+  }
+
+  [Fact]
+  public void GoesToTheHeadingOfANewPage() {
+    Open(<main><PathTitle/></main>);
+    Assert.Null(_screen.Focused);
+    Assert.Equal("Page /a", FocusAfter("A"));
+    Assert.Equal("-1", _screen.Focused!.Attribute("tabindex"));
+    Assert.Equal("Page /b", FocusAfter("B"));
+    _screen.Act(() => Window.History.Back());
+    Assert.Equal("Page /a", _screen.Focused.Text);
+  }
+
+  [Fact]
+  public void LeavesNoTraceOnceItMovesOn() {
+    Open(<main><PathTitle/></main>);
+    FocusAfter("A");
+    _screen.GetByRole("link", "B").Focus();
+    Assert.Null(_screen.GetByRole("heading", "Page /a").Attribute("tabindex"));
+  }
+
+  [Fact]
+  public void GoesToTheContentWhileThereIsNoHeading() {
+    Open(<main>Loading…</main>);
+    Assert.Equal("Loading…", FocusAfter("A"));
+  }
+
+  [Fact]
+  public void DoesNotNeedAMainElement() {
+    Open(default);
+    Assert.Equal("Shop", FocusAfter("A"));
+  }
+
+  [Fact]
+  public void GoesToTheElementOfTheHash() {
+    Open(<main><PathTitle/><section id="part">Part</section></main>);
+    Assert.Equal("Part", FocusAfter("Hash"));
+  }
+
+  [Fact]
+  public void StaysWithinAPage() {
+    Open(<main><PathTitle/></main>);
+    Assert.Equal("Query", FocusAfter("Query"));
+    Assert.Equal("Quiet", FocusAfter("Quiet"));
+  }
+
+  [Fact]
+  public void LeavesAFieldThatThePageHasFocused() {
+    Open(<main><PathTitle/><FocusedField/></main>);
+    FocusAfter("A");
+    Assert.Equal("textbox", _screen.Focused?.Role);
+  }
+}
+
+Node PathTitle() => <h1>Page {Routing.UseAddress().Path}</h1>;
+
+Node FocusedField() {
+  var path = Routing.UseAddress().Path;
+  var input = UseRef<HtmlInputElement>();
+  UseLayoutEffect(() => { if (path != "/") input.Current?.Focus(); }, [path]);
+  return <input ref={input}/>;
+}

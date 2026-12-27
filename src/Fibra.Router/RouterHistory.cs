@@ -11,6 +11,8 @@ internal sealed class RouterHistory
 {
     private readonly AppUrls _urls = new();
     private readonly ScrollMemory _scroll = new();
+    private readonly Blockers _blockers = new();
+    private readonly PageFocus _focus = new();
     private Action<Visit>? _changed;
 
     public RouterHistory()
@@ -46,10 +48,15 @@ internal sealed class RouterHistory
         };
     }
 
-    public void Go(string link, bool replace, bool keepScroll)
+    /// <summary>Asks before the page is left, until the returned action is called.</summary>
+    public Action Block(Blocker blocker) => _blockers.Add(blocker);
+
+    /// <param name="force">Leaves even if a component wants to ask first.</param>
+    public void Go(string link, bool replace, bool keepScroll, bool force)
     {
         if (Resolve(link) is not { } target)
             throw new ArgumentException($"'{link}' is outside of the app. To leave the app, set Window.Location.Href.", nameof(link));
+        if (!force && _blockers.Hold(target.Address, () => Go(target.Url.AbsoluteUri, replace, keepScroll, force: true))) return;
         var scroll = keepScroll ? ScrollTo.Nothing : ScrollTo.Start;
         // Like the browser, which adds no entry for a link to the same address.
         if (replace || target.Url.AbsoluteUri == Current.Url.AbsoluteUri)
@@ -65,8 +72,15 @@ internal sealed class RouterHistory
         Show(new(target.Url, target.Address, entry, scroll));
     }
 
+    /// <summary>Once the page is in place: scrolls, and moves the focus.</summary>
+    public void Arrive(Visit visit)
+    {
+        ApplyScroll(visit);
+        _focus.MoveTo(visit);
+    }
+
     /// <summary>Scrolls to where the page was, to the element that the hash names, or to the top.</summary>
-    public void ApplyScroll(Visit visit)
+    private void ApplyScroll(Visit visit)
     {
         if (visit.Scroll == ScrollTo.Nothing || (visit.Scroll == ScrollTo.OldPosition && _scroll.Restore(visit.Entry.Key))) return;
         if (visit.Address.Hash != "" && Document.GetElementById(visit.Address.Hash) is { } element) element.ScrollIntoView();
@@ -76,8 +90,10 @@ internal sealed class RouterHistory
     /// <summary>After the back and forward buttons, and after an ordinary link to a hash.</summary>
     private void Follow()
     {
+        var visit = ReadVisit(HistoryEntry.FromState(Window.History.State) ?? NewEntry(), ScrollTo.OldPosition);
+        if (_blockers.HoldMove(Current, visit)) return;
         _scroll.Remember(Current.Entry.Key);
-        Show(ReadVisit(HistoryEntry.FromState(Window.History.State) ?? NewEntry(), ScrollTo.OldPosition));
+        Show(visit);
         StoreEntry();
     }
 
@@ -86,6 +102,7 @@ internal sealed class RouterHistory
 
     private void Show(Visit visit)
     {
+        _focus.Remember();
         Current = visit;
         _changed?.Invoke(visit);
     }

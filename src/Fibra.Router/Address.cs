@@ -53,7 +53,10 @@ public sealed class Address : IEquatable<Address>
     /// does: "/orders" is current on "/orders?page=2".
     /// </summary>
     internal bool IsShownBy(Address link) =>
-        Segments.SequenceEqual(link.Segments) && Query.Contains(link.Query) && (link.Hash == "" || link.Hash == Hash);
+        IsSamePage(link) && Query.Contains(link.Query) && (link.Hash == "" || link.Hash == Hash);
+
+    /// <summary>Whether only the query or the hash differ, if anything.</summary>
+    internal bool IsSamePage(Address other) => Segments.SequenceEqual(other.Segments);
 
     private static (string Before, string After) Split(string text, char separator) =>
         text.IndexOf(separator) is >= 0 and var at ? (text[..at], text[(at + 1)..]) : (text, "");

@@ -29,3 +29,63 @@ test("An address in the app can be opened directly", async ({ page, open }) => {
   await open("routes", "planets/saturn");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Saturn");
 });
+
+test("A page with unsaved changes asks before it's left", async ({ page, open }) => {
+  await open("routes");
+  await page.getByRole("link", { name: "Planets" }).click();
+  await page.getByLabel("Your notes").fill("Rings");
+  const dialog = page.getByRole("dialog");
+
+  await page.getByRole("link", { name: "Saturn" }).click();
+  await expect(page).toHaveTitle("Saturn");
+  await page.goBack();
+  await expect(page).toHaveTitle("Planets");
+  await expect(dialog).toBeHidden();
+
+  await page.getByLabel("Your notes").focus();
+  await page.goBack();
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/planets$/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByLabel("Your notes")).toBeFocused();
+
+  await page.getByRole("link", { name: "Home" }).click();
+  await dialog.getByRole("button", { name: "Leave" }).click();
+  await expect(page).toHaveTitle("Home");
+});
+
+test("The browser asks before a page with unsaved changes is closed", async ({ page, open }) => {
+  await open("routes", "planets");
+  const questions = [];
+  page.on("dialog", dialog => {
+    questions.push(dialog.type());
+    return dialog.accept();
+  });
+  await page.getByLabel("Your notes").fill("Rings");
+  await page.reload();
+  await expect(page.getByLabel("Your notes")).toHaveValue("");
+  await page.reload();
+  expect(questions).toEqual(["beforeunload"]);
+});
+
+test("The focus goes to the heading of a new page", async ({ page, open }) => {
+  await open("routes");
+  await expect(page.locator("body")).toBeFocused();
+  await page.getByRole("link", { name: "Planets" }).press("Enter");
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Planets");
+  await expect(heading).toBeFocused();
+  // The next Tab goes on from there.
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Search")).toBeFocused();
+  await expect(heading).not.toHaveAttribute("tabindex");
+
+  // Changes the address with every letter, but not the page.
+  await page.keyboard.type("sat");
+  await expect(page).toHaveURL(/\?q=sat$/);
+  await expect(page.getByLabel("Search")).toBeFocused();
+  await page.getByRole("link", { name: "Saturn" }).click();
+  await expect(heading).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});

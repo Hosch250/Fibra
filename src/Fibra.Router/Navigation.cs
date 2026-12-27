@@ -13,8 +13,9 @@ public sealed class Navigation
     /// of the app, so an address from a user can't lead to another site.
     /// </param>
     /// <param name="replace">Takes the place of the current address, so that the back button skips it.</param>
-    /// <param name="keepScroll">Stays where the user has scrolled to, for example when only a filter changes.</param>
-    public void To(string address, bool replace = false, bool keepScroll = false) => _history.Go(address, replace, keepScroll);
+    /// <param name="keepScroll">Stays where the user has scrolled to, for example when only a filter changes. The focus stays too.</param>
+    /// <param name="force">Goes even if UseBlocker holds the page, for example right after saving it.</param>
+    public void To(string address, bool replace = false, bool keepScroll = false, bool force = false) => _history.Go(address, replace, keepScroll, force);
 
     /// <summary>
     /// Whether Back stays in the app. It's false on the first page, and after coming from another site. Read it when it's
@@ -25,6 +26,8 @@ public sealed class Navigation
     /// <summary>Like the browser's button, so it can also leave the app. CanGoBack says whether it would.</summary>
     public void Back() => Window.History.Back();
     public void Forward() => Window.History.Forward();
+
+    internal Action Block(Blocker blocker) => _history.Block(blocker);
 
     internal (Uri Url, Address Address)? Resolve(string link) => _history.Resolve(link);
 }

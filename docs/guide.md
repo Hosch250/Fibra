@@ -20,7 +20,7 @@ Each sample teaches one thing. This is a good order to read them in:
 | `samples/Hooks` | each hook, in a small demo |
 | `samples/Browser` | listeners, elements, measuring and animation, and functions as a ref |
 | `samples/Todo/App` | an app of several components, with a reducer, styles and [tests](../samples/Todo/Tests) |
-| `samples/Routes` | pages, links, a shared layout, and state in the address |
+| `samples/Routes` | pages, links, a shared layout, state in the address, and asking before leaving a page |
 | `samples/Lazy/App` | code that is downloaded when it's needed, and what to show until then |
 | `samples/Notes/Server` | shared state in a context, and an ASP.NET Core server, with [tests](../samples/Notes/Tests) that stand in for it |
 | `samples/Packages/Shop` | a component library, `Acme.Ui`, that an app gets from a NuGet package |
@@ -69,6 +69,8 @@ Node CurrentPage() => Routing.UseAddress().Segments switch {
 - **There's no `Outlet`.** The page appears where `<CurrentPage/>` is. For a layout that several pages share, write a component with `children`, such as `["orders"] => <OrdersLayout><OrdersPage/></OrdersLayout>`. It keeps its state while its pages change.
 - `address.Query["page"]` reads `?page=2`, and `<Link to={address.WithQuery("page", "3")}>` changes it.
 - `Routing.UseNavigation().To("/orders")` goes somewhere from code. For a page's own back button, `CanGoBack` says whether `Back()` stays in the app.
+- **Unsaved changes:** `var blocked = Routing.UseBlocker(hasChanges);` holds the page. When the user wants to leave, `blocked` isn't `null` anymore: ask them, and call `blocked.Proceed()` or `blocked.Stay()`. After saving, go on with `navigation.To("/orders", force: true)`. `samples/Routes` does this with a dialog.
+- **Screen readers:** a new page's `<h1>` gets the focus, so that they read it. Put the page into `<main>`, and give each one an `<h1>`.
 - `index.html` needs `<base href="/">`, or the app's folder, such as `<base href="/shop/">`. On your server, answer unknown addresses with `index.html`; in ASP.NET Core that's `app.MapFallbackToFile("index.html")`.
 
 See [the spec](../SPEC.md#513-routing-fibrarouter) for the details.
@@ -239,7 +241,6 @@ dotnet build editors/visualstudio -c Release
 - **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Testing:** a template for a test project, elements inside `dangerouslySetInnerHTML`, and dragging.
-- **Routing:** asking before leaving a page with unsaved changes, and moving the focus for screen readers.
 - **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations, renaming a CSS class, and showing the errors in `.module.css` files. In a `.cs` file, Visual Studio and C# Dev Kit see the components, but they don't find or rename their uses in `.csxm` files.
 
 ## Known build problem

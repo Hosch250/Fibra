@@ -1,12 +1,28 @@
-/// <summary>What the pages about planets share. The notes stay while going from one to another.</summary>
+/// <summary>What the pages about planets share. The notes stay while going from one to another, and are lost anywhere else.</summary>
 Node PlanetsLayout(Children children) {
   var (notes, setNotes) = UseState("");
+  var blocked = Routing.UseBlocker(notes != "", leaves: to => to.Segments is not ["planets", ..]);
   return (
     <>
       {children}
       <hr/>
       <label>Your notes: <input name="notes" value={notes} onChange={e => setNotes(e.Target.Value)}/></label>
+      {blocked is null ? null : <LeaveDialog blocked={blocked}/>}
     </>
+  );
+}
+
+/// <summary>Closing the dialog, with Escape too, gives the focus back to where it was.</summary>
+Node LeaveDialog(BlockedNavigation blocked) {
+  var dialog = UseRef<HtmlDialogElement>();
+  UseEffect(() => dialog.Current?.ShowModal(), Deps.Once);
+
+  return (
+    <dialog ref={dialog} aria-label="Unsaved notes" onClose={blocked.Stay}>
+      <p>Your notes will be lost.</p>
+      <button onClick={() => dialog.Current?.Close()}>Keep writing</button>
+      <button onClick={blocked.Proceed}>Leave</button>
+    </dialog>
   );
 }
 

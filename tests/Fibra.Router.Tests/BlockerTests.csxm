@@ -1,0 +1,149 @@
+namespace RouterTests;
+
+public class BlockerTests {
+  private readonly TestScreen _screen = new();
+  private Navigation? _navigation;
+
+  private static string Url => Window.Location.Pathname + Window.Location.Search;
+
+  private BlockerTests Open(Func<Address, bool>? leaves = null) {
+    _screen.Render(<Router><Navigator found={n => _navigation = n}/><Editor leaves={leaves}/></Router>);
+    Go("/orders");
+    Go("/edit");
+    return this;
+  }
+
+  private void Go(string address) => _screen.Act(() => _navigation!.To(address));
+  private void Change() => _screen.GetByRole("textbox").Type("a");
+  private void Answer(string button) => _screen.GetByRole("button", button).Click();
+  private bool IsAsking => _screen.QueryByRole("alertdialog") is not null;
+
+  [Fact]
+  public void AsksOnlyWhileThereAreChanges() {
+    Open().Change();
+    Go("/orders");
+    Assert.Equal(("/edit", "Leave for /orders?"), (Url, _screen.GetByRole("alertdialog").QueryByText("Leave for /orders?")?.Text));
+    Answer("Stay");
+    Assert.False(IsAsking);
+    Assert.Equal("a", _screen.GetByRole("textbox").Value);
+    _screen.GetByRole("textbox").Clear();
+    Go("/orders");
+    Assert.Equal((false, "/orders"), (IsAsking, Url));
+    Assert.Empty(_screen.Warnings);
+  }
+
+  [Fact]
+  public void LeavesAfterAll() {
+    Open().Change();
+    _screen.GetByRole("link", "Home").Click();
+    Assert.Equal("/edit", Url);
+    Answer("Leave");
+    Assert.Equal((false, "/"), (IsAsking, Url));
+    _screen.Act(() => _navigation!.Back());
+    Assert.Equal("/edit", Url);
+  }
+
+  [Fact]
+  public void HoldsTheBackButton() {
+    Open().Change();
+    _screen.Act(() => _navigation!.Back());
+    Assert.Equal((true, "/edit"), (IsAsking, Url));
+    Answer("Stay");
+    _screen.Act(() => _navigation!.Back());
+    Assert.Equal((true, "/edit"), (IsAsking, Url));
+    Answer("Leave");
+    Assert.Equal((false, "/orders"), (IsAsking, Url));
+    _screen.Act(() => _navigation!.Back());
+    Assert.Equal("/", Url);
+    _screen.Act(() => _navigation!.Forward());
+    _screen.Act(() => _navigation!.Forward());
+    Assert.Equal("/edit", Url);
+  }
+
+  [Fact]
+  public void HoldsTheForwardButtonAndLongerMoves() {
+    Open();
+    Go("/orders");
+    _screen.Act(() => _navigation!.Back());
+    Change();
+    _screen.Act(() => _navigation!.Forward());
+    Assert.Equal((true, "/edit"), (IsAsking, Url));
+    Answer("Stay");
+    _screen.Act(() => Window.History.Go(-2));
+    Assert.Equal((true, "/edit"), (IsAsking, Url));
+    Answer("Leave");
+    Assert.Equal("/", Url);
+  }
+
+  [Fact]
+  public void DoesNotAskWithinThePage() {
+    Open().Change();
+    Go("?tab=2");
+    Assert.Equal((false, "/edit?tab=2"), (IsAsking, Url));
+    _screen.Act(() => _navigation!.Back());
+    Assert.Equal((false, "/edit"), (IsAsking, Url));
+  }
+
+  [Fact]
+  public void CanSayWhichAddressesLeave() {
+    Open(leaves: to => to.Segments is not ["edit", ..]).Change();
+    Go("/edit/details");
+    Assert.False(IsAsking);
+    Go("/orders");
+    Assert.Equal((true, "/edit/details"), (IsAsking, Url));
+  }
+
+  [Fact]
+  public void CanBeForced() {
+    Open().Change();
+    _screen.Act(() => _navigation!.To("/orders", force: true));
+    Assert.Equal((false, "/orders"), (IsAsking, Url));
+  }
+
+  [Fact]
+  public void LetsGoOnceSaved() {
+    Open().Change();
+    Go("/orders");
+    Answer("Save");
+    Assert.Equal((false, "/orders"), (IsAsking, Url));
+  }
+
+  [Fact]
+  public void LeavesEntriesOfOtherScriptsToThem() {
+    Open();
+    _screen.Act(() => {
+      Window.History.PushState("theirs", "/a");
+      Window.History.PushState(null, "/edit");
+    });
+    Change();
+    _screen.Act(() => Window.History.Back());
+    Assert.Equal("/a", Url);
+  }
+}
+
+Node Editor(Func<Address, bool>? leaves) => Routing.UseAddress().Segments is ["edit", ..] ? <Form leaves={leaves}/> : <Link to="/edit">Edit</Link>;
+
+Node Form(Func<Address, bool>? leaves) {
+  var (text, setText) = UseState("");
+  var blocked = Routing.UseBlocker(text != "", leaves);
+
+  void Save() {
+    setText("");
+    blocked?.Proceed();
+  }
+
+  return (
+    <>
+      <Link to="/">Home</Link>
+      <input value={text} onChange={e => setText(e.Target.Value)}/>
+      {blocked is null ? null : (
+        <div role="alertdialog">
+          <p>Leave for {blocked.To.ToString()}?</p>
+          <button onClick={blocked.Proceed}>Leave</button>
+          <button onClick={blocked.Stay}>Stay</button>
+          <button onClick={Save}>Save</button>
+        </div>
+      )}
+    </>
+  );
+}
