@@ -149,7 +149,15 @@ public class CounterTests {
 - **Find elements** by role, label, text, placeholder, value, alt text, title or test id. `GetBy…` throws when there isn't exactly one, `QueryBy…` returns null when there's none, and `await screen.FindBy…` waits for it.
 - **Use them** with `Click`, `Type`, `Clear`, `Press`, `Select`, `Upload`, `Hover` and more.
 - **Prepare the page** by creating it first: `var screen = new TestScreen();`, then for example `Window.LocalStorage.SetItem(…)`, then `screen.Render(<App/>)`.
-- **To use a test project with an app,** reference the app's project, and add `<InternalsVisibleTo Include="MyApp.Tests" />` to that one, because components are internal unless they say `public`.
+- **To make a test project,** go to the folder that has your app's folder in it. The template uses xUnit:
+
+  ```
+  dotnet new fibra-test -n MyApp.Tests
+  dotnet add MyApp.Tests reference MyApp
+  dotnet test MyApp.Tests
+  ```
+
+  Components are internal unless they say `public`. Apps and libraries from the templates let the project with their name and `.Tests` use them anyway. For other names, and in older projects, add `<InternalsVisibleTo Include="…" />` to the app's project file.
 
 Tests that render something are `.csxm` files because they contain markup, which only the CSX compiler understands. Use `.cs` for the rest, such as [a stand-in for a server](../samples/Notes/Tests/FakeServer.cs). A `.cs` file can render too, by calling the method that a tag compiles to, but that gets clumsy once there are children:
 
@@ -193,13 +201,13 @@ dotnet nuget add source <full path of the repo>/artifacts/packages -n fibra-loca
 dotnet new install artifacts/packages/Fibra.Templates.0.1.0.nupkg
 ```
 
-`dotnet new fibra -n MyShop` then creates an app, and `dotnet new fibra-lib -n Acme.Ui` a component library. Their `Directory.Build.rsp` makes `dotnet build` describe errors in terms of the markup. To get that in another project, copy it and the `.fibra` folder from a new one. [The notes](../src/Fibra.Templates/NOTES.md) say how the templates work and what's left to do.
+`dotnet new fibra -n MyShop` then creates an app, and `dotnet new fibra-lib -n Acme.Ui` a component library. `dotnet new fibra-test -n MyShop.Tests` creates [a test project](#test-your-components). The `Directory.Build.rsp` in each makes `dotnet build` describe errors in terms of the markup. To get that in another project, copy it and the `.fibra` folder from a new one. [The notes](../src/Fibra.Templates/NOTES.md) say how the templates work and what's left to do.
 
 Without the templates:
 
 - An app is `<Project Sdk="Fibra.Sdk/0.1.0">`, like [Shop](../samples/Packages/Shop/Shop.csproj).
 - A library uses `Microsoft.NET.Sdk` with a `PackageReference` to `Fibra.Sdk`, like [Acme.Ui](../samples/Packages/Acme.Ui/Acme.Ui.csproj). `dotnet pack` makes a package that apps can add with `dotnet add package`.
-- A test project uses `Microsoft.NET.Sdk` with a `PackageReference` to `Fibra.Sdk`, `Fibra.Testing` and your test framework.
+- A test project uses `Microsoft.NET.Sdk` with a `PackageReference` to `Fibra.Sdk`, `Fibra.Testing` and your test framework. If the path of your app has a space in it, set `StaticWebAssetsEnabled` to `false` there: the .NET SDK has a bug with that.
 
 ## Move a React app
 
@@ -240,7 +248,7 @@ dotnet build editors/visualstudio -c Release
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
 - **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
-- **Testing:** a template for a test project, elements inside `dangerouslySetInnerHTML`, and dragging.
+- **Testing:** elements inside `dangerouslySetInnerHTML`, and dragging.
 - **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations, renaming a CSS class, and showing the errors in `.module.css` files. In a `.cs` file, Visual Studio and C# Dev Kit see the components, but they don't find or rename their uses in `.csxm` files.
 
 ## Known build problem

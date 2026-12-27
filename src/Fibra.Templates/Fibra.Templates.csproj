@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Templates for "dotnet new": an app and a component library in Fibra, React-style components in C#.</Description>
+    <Description>Templates for "dotnet new": an app, a component library and a test project in Fibra, React-style components in C#.</Description>
     <PackageType>Template</PackageType>
     <PackageTags>dotnet-new;templates;fibra</PackageTags>
     <EnableDefaultItems>false</EnableDefaultItems>
@@ -13,7 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../Fibra.Logger/Fibra.Logger.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
     <!-- In each new project, not in a package: MSBuild loads loggers before it restores packages. -->
-    <None Include="../Fibra.Logger/bin/$(Configuration)/netstandard2.0/Fibra.Logger.dll" Pack="true" PackagePath="content/app/.fibra/;content/lib/.fibra/" Visible="false" />
+    <None Include="../Fibra.Logger/bin/$(Configuration)/netstandard2.0/Fibra.Logger.dll" Pack="true" PackagePath="content/app/.fibra/;content/lib/.fibra/;content/test/.fibra/" Visible="false" />
     <None Include="content/**/*" Exclude="content/**/*.in" Pack="true" PackagePath="content/%(RecursiveDir)%(Filename)%(Extension)" />
     <ProjectFile Include="content/**/*.csproj.in" />
   </ItemGroup>

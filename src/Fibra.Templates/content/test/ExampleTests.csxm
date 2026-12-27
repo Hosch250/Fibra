@@ -1,0 +1,17 @@
+/// <summary>Shows how a test looks. Replace it with tests of your own components.</summary>
+public class ExampleTests {
+  [Fact]
+  public void CountsClicks() {
+    var screen = Render(<Example label="Clicks"/>);
+    var button = screen.GetByRole("button", "Clicks: 0");
+    button.Click();
+    Assert.Equal("Clicks: 1", button.Text);
+    // The renderer warns about missing keys and other mistakes.
+    Assert.Empty(screen.Warnings);
+  }
+}
+
+Node Example(string label) {
+  var (count, setCount) = UseState(0);
+  return <button type="button" onClick={() => setCount(count + 1)}>{label}: {count}</button>;
+}

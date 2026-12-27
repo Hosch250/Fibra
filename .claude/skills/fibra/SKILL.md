@@ -46,7 +46,7 @@ Node CounterPage() => <Counter title="Clicks" start={2}>Up to <b>10</b></Counter
 
 ## A new project
 
-`dotnet new fibra -n Shop` makes an app, and `dotnet new fibra-lib` a library. Fibra isn't on nuget.org yet, so its packages need a folder as their NuGet source: see "Projects and packages" in the [guide](https://github.com/Hosch250/Fibra/blob/main/docs/guide.md).
+`dotnet new fibra -n Shop` makes an app, and `dotnet new fibra-lib` a library. For tests, next to the app's folder: `dotnet new fibra-test -n Shop.Tests`, then `dotnet add Shop.Tests reference Shop`. `Shop.Tests` can use the app's internal components; another name needs an `InternalsVisibleTo` in `Shop.csproj`. Fibra isn't on nuget.org yet, so its packages need a folder as their NuGet source: see "Projects and packages" in the [guide](https://github.com/Hosch250/Fibra/blob/main/docs/guide.md).
 
 To serve the app from an ASP.NET Core server, as `samples/Notes` does:
 
@@ -286,7 +286,7 @@ Other `.css` files are bundled too, unchanged, in the order of their paths. If o
 ## Check your work
 
 1. `dotnet build` reports errors at their place in the `.csxm` file. Fix warnings too: they're mostly real bugs, such as missing deps.
-2. Write tests with `Fibra.Testing`, in a `.csxm` file of an xUnit project. They run the real renderer without a browser:
+2. Write tests with `Fibra.Testing`, in a `.csxm` file of an xUnit project (`dotnet new fibra-test`). They run the real renderer without a browser:
 
 ```csharp
 // CounterTests.csxm

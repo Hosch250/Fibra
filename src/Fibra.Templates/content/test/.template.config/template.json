@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Fibra contributors",
+  "classifications": ["Web", "Test", "xUnit", "Fibra"],
+  "identity": "Fibra.Templates.Test",
+  "groupIdentity": "Fibra.Templates.Test",
+  "name": "Fibra Test Project",
+  "shortName": "fibra-test",
+  "description": "Tests of Fibra components with xUnit, which run without a browser.",
+  "tags": { "language": "C#", "type": "project" },
+  "sourceName": "FibraTests-1",
+  "defaultName": "FibraTests",
+  "preferNameDirectory": true,
+  "sources": [{ "copyOnly": ["**/*.dll"] }],
+  "symbols": {
+    "namespace": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "safe_namespace",
+      "replaces": "FIBRA_NAMESPACE"
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Skip restore",
+      "description": "Don't restore the project's packages after creating it."
+    }
+  },
+  "primaryOutputs": [{ "path": "FibraTests-1.csproj" }],
+  "postActions": [
+    {
+      "id": "restore",
+      "condition": "(!skipRestore)",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [{ "text": "Run 'dotnet restore'" }],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    }
+  ]
+}

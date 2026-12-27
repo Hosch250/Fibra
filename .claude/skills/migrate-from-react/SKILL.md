@@ -30,7 +30,7 @@ Then tell the user, in a few lines:
 Leave the React app as it is, and put the new one in a folder next to it. You'll compare them until the end.
 
 - `dotnet new fibra -n Shop` makes the app. Fibra isn't on nuget.org yet: "Projects and packages" in the [guide](https://github.com/Hosch250/Fibra/blob/main/docs/guide.md) says how to build the packages and the template.
-- Add a test project that references the app, `Fibra.Sdk`, `Fibra.Testing`, xUnit and `Microsoft.NET.Test.Sdk`. Add `<Using Include="Xunit" />` to it, and `<InternalsVisibleTo Include="Shop.Tests" />` to the app.
+- `dotnet new fibra-test -n Shop.Tests`, next to the app's folder, makes the test project, and `dotnet add Shop.Tests reference Shop` connects it. With another name than the app's and `.Tests`, add an `InternalsVisibleTo` for it to the app.
 - Keep the folders and names, so that people find their way. The namespace follows the folder, and there are no `index.ts` files.
 - For a path alias or a barrel file, write a `using`.
 

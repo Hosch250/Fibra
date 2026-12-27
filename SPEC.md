@@ -996,7 +996,7 @@ screen.GetByRole("button", name: "Click me").Click();
 Assert.Equal("Current count: 1", screen.GetByText(t => t.StartsWith("Current")).Text);
 ```
 
-Tests are `.csxm` files in any xUnit, NUnit or MSTest project that uses `Fibra.Sdk` and `Fibra.Testing`.
+Tests are `.csxm` files in any xUnit, NUnit or MSTest project that uses `Fibra.Sdk` and `Fibra.Testing`. `dotnet new fibra-test` makes one with xUnit.
 
 - **The renderer is the real one.** `Fibra.Dom` commits to a page in memory instead of a browser's, and gets its events from there. `Fibra.Browser` works on the same page: storage, location, history, timers, refs.
 - **Actions do what the browser does.** `Click()` also moves the focus, checks a checkbox, follows a `#` link, or validates and submits a form. `Type()` sends each key. A handler can prevent it, as on a real page.

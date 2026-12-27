@@ -25,12 +25,33 @@ public sealed class TemplateTests : IDisposable
         await RunAsync("build", "My App");
         await NewAsync("fibra-lib", "-n", "acme-ui");
         await RunAsync("pack", "acme-ui");
+        await NewAsync("fibra-test", "-n", "My App.Tests");
+        await TestAsync();
 
         // The logger that comes with the project finds its wording in the package.
         File.WriteAllText(PathOf("My App/Page.csxm"), "Node Title(string text) => <h1>{text}</h1>;\nNode Page() => <Title/>;");
         var (succeeded, output) = await Dotnet.RunAsync(_folder.FullName, "build", "My App");
         Assert.False(succeeded);
         Assert.Contains("<Title> is missing the required prop 'text'.", output);
+    }
+
+    /// <summary>The project's own example, and a test of a component in the app, which isn't public.</summary>
+    private async Task TestAsync()
+    {
+        await RunAsync("add", "My App.Tests", "reference", "My App");
+        File.WriteAllText(PathOf("My App.Tests/AppTests.csxm"), """
+            public class AppTests {
+              [Fact]
+              public void Shows_the_counter() {
+                var screen = Render(<App/>);
+                screen.GetByRole("link", "Counter").Click();
+                Assert.Equal("Clicks: 0", screen.GetByRole("button").Text);
+              }
+            }
+            """);
+        var (succeeded, output) = await Dotnet.RunAsync(_folder.FullName, "test", "My App.Tests");
+        Assert.True(succeeded, output);
+        Assert.Contains("Passed:     2", output);
     }
 
     private string PathOf(string name) => Path.Combine(_folder.FullName, name);

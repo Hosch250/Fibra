@@ -1,15 +1,16 @@
 # Fibra.Templates: notes and next steps
 
-The package has two templates. It exists only locally: nothing has been published to nuget.org.
+The package has three templates. It exists only locally: nothing has been published to nuget.org.
 
 | Command | Creates |
 |---|---|
 | `dotnet new fibra -n MyShop` | a browser app with two pages, and a component with its styles |
 | `dotnet new fibra-lib -n Acme.Ui` | a component library, ready for `dotnet pack` |
+| `dotnet new fibra-test -n MyShop.Tests` | an xUnit project for components |
 
 ## Try them
 
-`TemplateTests` in `tests/Fibra.Tests` packs them, creates projects and builds those. It doesn't run them in a browser. To do that, from the root of the repo:
+`TemplateTests` in `tests/Fibra.Tests` packs them, creates projects and builds those. It runs the new test project, but no app in a browser. To do that, from the root of the repo:
 
 ```
 dotnet build samples/Packages/pack.proj
@@ -26,6 +27,10 @@ NuGet keeps the first copy of a version that it unpacks. After changing Fibra wi
 - **Project files are named `.csproj.in`.** Packing writes the `.csproj` files, with `FIBRA_VERSION` replaced by the version in `Fibra.Version.props`. So install the package, not this folder.
 - **The dash in `FibraApp-1` and `FibraLibrary-1` matters.** `dotnet new` replaces that name in several forms, such as the name itself and the name as an identifier. Without the dash the forms look the same, and an app called `My App` linked to `My_App.styles.css`, which doesn't exist.
 - **`FIBRA_NAMESPACE`** becomes the project's name as a namespace: `my-app` gives `my_app`.
+- **An app and a library let `<name>.Tests` see their internals,** because components are internal unless they say otherwise. A test project with another name needs its own `InternalsVisibleTo` there.
+- **The test project doesn't refer to an app.** `dotnet add reference` does that, and knows the right path. Its example test has a component of its own, so that it runs right away.
+- **`StaticWebAssetsEnabled` is off in the test project,** because the .NET SDK (11.0.101) fails with "An item with the same key has already been added" if it refers to an app with a space in its path. It lists the app's files twice. That happens without Fibra too.
+- **The versions of xUnit** are in `FibraTests-1.csproj.in` too. Keep them the same as in `samples/Todo/Tests`.
 - **`Program.cs` uses the full name, `MyShop.App`,** so that a project called `App` compiles too.
 
 ## The logger

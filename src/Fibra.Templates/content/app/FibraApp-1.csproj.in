@@ -6,4 +6,8 @@
   <ItemGroup>
     <PackageReference Include="Fibra.Router" Version="FIBRA_VERSION" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Lets "dotnet new fibra-test -n FibraApp-1.Tests" use components that aren't public. -->
+    <InternalsVisibleTo Include="FibraApp-1.Tests" />
+  </ItemGroup>
 </Project>

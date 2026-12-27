@@ -15,5 +15,8 @@ dotnet run
 |---|---|
 | `dotnet new fibra -n MyApp` | a browser app with two pages, and a component with its styles |
 | `dotnet new fibra-lib -n Acme.Ui` | a component library, ready for `dotnet pack` |
+| `dotnet new fibra-test -n MyApp.Tests` | a test project with xUnit |
+
+Make the test project next to the app, not in its folder, and then run `dotnet add MyApp.Tests reference MyApp`.
 
 [The guide](https://github.com/Hosch250/Fibra/blob/main/docs/guide.md) has the details.
