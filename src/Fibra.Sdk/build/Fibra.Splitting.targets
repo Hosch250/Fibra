@@ -3,16 +3,18 @@
        assembly (spec 5.11). Builds don't, so that they stay fast and can be debugged. -->
   <UsingTask TaskName="Fibra.Build.SplitApp" AssemblyFile="$(FibraBuildTasks)" TaskFactory="TaskHostFactory" />
 
-  <!-- After trimming, because what trimming removes would otherwise connect the parts. -->
+  <!-- After trimming, because what trimming removes would otherwise connect the parts. With the wasm-tools workload, the
+       .NET SDK publishes a second time inside of this, and takes the assemblies from there. So both have to split. -->
   <Target Name="SplitLazyCode" AfterTargets="ILLink" BeforeTargets="ProcessPublishFilesForWasm" DependsOnTargets="MarkLazyAssemblies;LoadStaticWebAssetsBuildManifest"
-          Condition="'$(PublishTrimmed)' == 'true' and '$(RunAOTCompilation)' != 'true' and '$(WasmBuildingForNestedPublish)' != 'true'">
+          Condition="'$(PublishTrimmed)' == 'true' and '$(RunAOTCompilation)' != 'true'">
     <PropertyGroup>
       <_FibraSplitFolder>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'split'))</_FibraSplitFolder>
     </PropertyGroup>
     <ItemGroup>
       <_FibraTrimmedApp Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == '$(TargetFileName)'" />
     </ItemGroup>
-    <SplitApp App="@(_FibraTrimmedApp->'%(FullPath)')" OutputFolder="$(_FibraSplitFolder)">
+    <!-- With the workload, the SDK can list the same file twice. -->
+    <SplitApp App="@(_FibraTrimmedApp->'%(FullPath)'->Distinct())" OutputFolder="$(_FibraSplitFolder)">
       <Output TaskParameter="Startup" ItemName="_FibraStartupPart" />
       <Output TaskParameter="Parts" ItemName="_FibraLazyPart" />
     </SplitApp>
