@@ -12,6 +12,8 @@
     <Authors>Fibra contributors</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/Hosch250/Fibra</PackageProjectUrl>
+    <!-- release.yml makes this page. -->
+    <PackageReleaseNotes>$(PackageProjectUrl)/releases/tag/v$(FibraVersion)</PackageReleaseNotes>
     <PackageTags>fibra;csx;components;hooks;ui;webassembly;react</PackageTags>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
