@@ -939,7 +939,7 @@ Editor ──LSP──► Fibra.LanguageServer
 
 ### 9.3 Editors
 
-- **VS Code**: the extension `fibra.vscode`, with a TextMate grammar for coloring before the server starts. It runs alongside C# Dev Kit, which keeps handling `.cs` files.
+- **VS Code**: the extension `fibra-vscode`, with a TextMate grammar for coloring before the server starts. It runs alongside C# Dev Kit, which keeps handling `.cs` files.
 - **Visual Studio**: an LSP client extension (`ILanguageClient`) with the same server and the same grammar. Visual Studio does a few things in its own way:
   - The server recognizes it by `_vs_supportsVisualStudioExtensions`. It then offers close tags through `_vs_onAutoInsert`, and indents snippets itself.
   - Visual Studio finds an included grammar only in the same folder, so the extension brings a copy of the C# one.

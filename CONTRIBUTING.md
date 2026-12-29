@@ -50,11 +50,13 @@ Each store needs some setup first. Make an environment called `release` in the s
 | Store | In `PUBLISH_TO` | Name there | Setup |
 |---|---|---|---|
 | nuget.org | `nuget` | `Fibra.*` | a trusted publishing policy, and the variable `NUGET_USER` with your user name there |
-| Visual Studio Marketplace | `vscode`, `visualstudio` | `fibra.vscode`, `fibra.visualstudio` | the publisher `fibra`, with a trusted publishing policy |
-| Open VSX | `openvsx` | `fibra.vscode` | own the namespace `fibra`, publish the first version by hand, then add a trusted publisher |
+| Visual Studio Marketplace | `vscode`, `visualstudio` | `fibra.fibra-vscode`, `fibra.visualstudio` | the publisher `fibra`, with a trusted publishing policy |
+| Open VSX | `openvsx` | `fibra.fibra-vscode` | own the namespace `fibra`, publish the first version by hand, then add a trusted publisher |
 | JetBrains Marketplace | `rider` | `fibra` | upload the first version by hand, then add the secrets `JETBRAINS_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD` |
 
 To sign the first version of the Rider plugin, set the last three of those as environment variables and run `./gradlew signPlugin` in `editors/rider`. [JetBrains says](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html) how to make the key. Never commit it.
+
+The name of a VS Code extension has to be unique in the whole Marketplace, not only for its publisher.
 
 The page of the Visual Studio extension in the store is `editors/visualstudio/overview.md`. The one for VS Code is its readme.
 
