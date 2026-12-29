@@ -48,4 +48,10 @@
       <VSIXSourceItem Include="@(ServerFile)" VSIXSubPath="server/%(RecursiveDir)" />
     </ItemGroup>
   </Target>
+
+  <ItemGroup>
+    <!-- Only for VsixPublisher.exe, which release.yml publishes with. The one that the build brings along (18.11) asks the
+         Marketplace for a token in a way that it refuses (VsixPub0047). -->
+    <PackageDownload Include="Microsoft.VSSDK.BuildTools" Version="[18.13.1091]" />
+  </ItemGroup>
 </Project>

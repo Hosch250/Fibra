@@ -226,12 +226,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: visualstudio
-      # The tool for publishing comes in a package that the extension is built with.
+      # The tool for publishing comes in a package that the project downloads.
       - run: dotnet restore editors/visualstudio
       - name: Publish
         shell: pwsh
         run: |
-          $tool = Get-Item "$HOME/.nuget/packages/microsoft.vssdk.buildtools/*/tools/VSSDK/bin/VsixPublisher.exe" | Select-Object -Last 1
+          $tool = Get-Item "$HOME/.nuget/packages/microsoft.vssdk.buildtools/18.13.1091/tools/VSSDK/bin/VsixPublisher.exe"
           & $tool publish -payload Fibra.VisualStudio.vsix -publishManifest editors/visualstudio/publishManifest.json -oidc
           exit $LASTEXITCODE
 
