@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 namespace Fibra.Compiler.Tests;
@@ -41,7 +40,10 @@ public class CorpusTests
             }
     }
 
-    /// <summary>This never finished when each of them made the parser read the rest of the file twice.</summary>
+    /// <summary>
+    /// The work doubled with each of them when it made the parser read the rest of the file twice. This compares memory,
+    /// because time depends on how busy the computer is.
+    /// </summary>
     [Theory]
     [InlineData("text")]
     [InlineData("text</b>")]
@@ -49,11 +51,19 @@ public class CorpusTests
     [InlineData("<b>{x}</p>")]
     public void Many_unclosed_elements_are_read_quickly(string content)
     {
-        var source = string.Concat(Enumerable.Range(0, 60).Select(i => $"Node C{i}() {{\n  return (\n    <t{i}>{content}\n  );\n}}\n"));
-        var watch = Stopwatch.StartNew();
+        ParseUnclosed(content, 1); // What is only created once doesn't count.
+        var (few, many) = (ParseUnclosed(content, 5), ParseUnclosed(content, 10));
+        Assert.True(many < few * 10, $"5 elements took {few:N0} bytes, and 10 took {many:N0}.");
+    }
+
+    private static long ParseUnclosed(string content, int count)
+    {
+        var source = string.Concat(Enumerable.Range(0, count).Select(i => $"Node C{i}() {{\n  return (\n    <t{i}>{content}\n  );\n}}\n"));
+        var before = GC.GetAllocatedBytesForCurrentThread();
         var (_, diagnostics) = Parser.Parse(source);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"It took {watch.Elapsed}.");
-        Assert.True(diagnostics.Count >= 60);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(diagnostics.Count >= count);
+        return allocated;
     }
 
     private static IEnumerable<(string Name, string Source)> Cases(string text) =>
