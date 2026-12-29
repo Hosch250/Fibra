@@ -1,7 +1,7 @@
 namespace Fibra;
 
 /// <summary>
-/// Renders what transitions changed, all of them together, in slices between which the browser can do other things.
+/// Renders what transitions changed, one lane after another, in slices between which the browser can do other things.
 /// When something urgent changes, the render so far is thrown away and starts over after it.
 /// </summary>
 internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
@@ -11,16 +11,11 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
     /// <summary>After this, it renders without pauses, or a page that always changes would never show it.</summary>
     private static readonly TimeSpan MaxDelay = TimeSpan.FromSeconds(5);
 
-    /// <summary>The components to render in the next transition.</summary>
-    private readonly HashSet<Fiber> _waiting = [];
-    /// <summary>Those that the current one renders.</summary>
-    private readonly HashSet<Fiber> _rendering = [];
-    private readonly HashSet<Action> _finish = [];
-    private readonly Dictionary<LazyAssembly, Task> _loads = [];
-
+    /// <summary>Those that aren't on the page yet, in their order.</summary>
+    private readonly List<TransitionLane> _lanes = [];
+    /// <summary>The components that the current lane renders.</summary>
+    private readonly HashSet<IComponentInstance> _rendering = [];
     private Journal? _journal;
-    private TimeSpan? _start;
-    private bool _waitsForCode;
 
     /// <summary>What to do once the current render is on the page.</summary>
     public List<Action> AfterCommit { get; } = [];
@@ -28,26 +23,34 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
     public bool IsScheduled { get; set; }
     /// <summary>Whether there's an unfinished render. Then nothing urgent is waiting, because that would have discarded it.</summary>
     public bool HasStarted => _journal is not null;
+    public bool CanRender => HasStarted || Next is not null;
     private bool IsRenderingNow => _journal is not null && Journal.Current == _journal;
+    private TransitionLane? Next => _lanes.Find(lane => !lane.IsBlocked);
 
-    public void Add(Fiber fiber, Action? finish)
+    /// <summary>The lane for what a source changes: the one that it still has here, or a new one.</summary>
+    public TransitionLane LaneOf(object source) => _lanes.Find(lane => lane.IsFrom(source)) ?? new(source);
+
+    public void Add(TransitionLane lane, Fiber fiber, Action? finish)
     {
-        Discard();
-        _waiting.Add(fiber);
-        if (finish is not null) _finish.Add(finish);
-        _waitsForCode = false;
+        _lanes.RemoveAll(other => other.Actual != other);
+        if (!_lanes.Contains(lane)) _lanes.Add(lane);
+        // Other lanes don't see the change, so their render can go on.
+        if (_journal?.Lane == lane) Discard();
+        lane.Components.Add(fiber);
+        if (finish is not null) lane.Finish.Add(finish);
+        lane.IsBlocked = false;
     }
 
     /// <summary>Tries again after code has loaded, or after the page has changed.</summary>
     public void Retry()
     {
-        _waitsForCode = false;
+        foreach (var lane in _lanes) lane.IsBlocked = false;
         Schedule();
     }
 
     public void Schedule()
     {
-        if (IsScheduled || _waitsForCode || _waiting.Count + _rendering.Count + _finish.Count == 0) return;
+        if (IsScheduled || !CanRender) return;
         IsScheduled = true;
         host.ScheduleTransition();
     }
@@ -62,10 +65,10 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
     public void Discard()
     {
         if (_journal is null || IsRenderingNow) return;
+        _journal.Lane.Components.UnionWith(_rendering);
         _journal.Discard();
         _journal = null;
         AfterCommit.Clear();
-        _waiting.UnionWith(_rendering);
         _rendering.Clear();
     }
 
@@ -73,48 +76,58 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
     public bool Render()
     {
         var isNew = _journal is null;
-        _journal ??= new();
+        _journal ??= new(Next!);
         _journal.Resume();
         Journal.Current = _journal;
+        var lane = _journal.Lane;
+        bool isDone;
         try
         {
-            if (isNew) Start();
+            if (isNew) Start(lane);
             var now = host.Now;
-            _start ??= now;
-            var isLate = now - _start > MaxDelay;
-            if (!renderer.Run(isLate ? null : () => host.Now - now >= Slice)) return false;
+            lane.Start ??= now;
+            var isLate = now - lane.Start > MaxDelay;
+            isDone = renderer.Run(isLate ? null : () => host.Now - now >= Slice);
         }
         finally { Journal.Current = null; }
-        return true;
+        if (!_journal.Lane.HasGrown) return isDone;
+        // A component set state that another transition has set too. What it rendered before didn't know about that one.
+        Discard();
+        return false;
     }
 
-    private void Start()
+    private void Start(TransitionLane lane)
     {
-        _rendering.UnionWith(_waiting);
-        _waiting.Clear();
-        _rendering.RemoveWhere(fiber => fiber.IsRemoved);
-        foreach (var fiber in _rendering) fiber.MarkDirty();
+        lane.HasGrown = false;
+        _rendering.UnionWith(lane.Components);
+        lane.Components.Clear();
+        _rendering.RemoveWhere(component => ((Fiber)component).IsRemoved);
+        foreach (var component in _rendering) ((Fiber)component).MarkDirty();
         renderer.Start(all: false);
     }
 
-    /// <summary>Drops the finished render. The page stays as it is until the missing code has loaded.</summary>
-    public void WaitForCode()
+    /// <summary>Drops the finished render. The page stays as it is until the missing code has loaded, and other lanes go on.</summary>
+    public void Block()
     {
+        var lane = _journal!.Lane;
         Discard();
-        _waitsForCode = true;
-        _start = null;
+        lane.IsBlocked = true;
+        lane.Start = null;
     }
 
     /// <summary>Makes the finished render the current state.</summary>
     public void Finish()
     {
-        _journal?.Forget();
+        var lane = _journal!.Lane;
+        _journal.Forget();
         _journal = null;
-        _start = null;
         _rendering.Clear();
-        _loads.Clear();
-        foreach (var finish in _finish) finish();
-        _finish.Clear();
+        lane.Start = null;
+        lane.Loads.Clear();
+        // Components can have asked for another render during this one.
+        if (lane.Components.Count == 0) _lanes.Remove(lane);
+        foreach (var finish in lane.Finish) finish();
+        lane.Finish.Clear();
     }
 
     /// <summary>
@@ -124,7 +137,8 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
     public Task Load(LazyAssembly assembly)
     {
         if (!IsRenderingNow) return assembly.LoadAsync();
-        if (!_loads.TryGetValue(assembly, out var load)) _loads[assembly] = load = assembly.LoadAsync();
+        var loads = _journal!.Lane.Loads;
+        if (!loads.TryGetValue(assembly, out var load)) loads[assembly] = load = assembly.LoadAsync();
         return load;
     }
 }

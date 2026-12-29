@@ -4,7 +4,7 @@ namespace Fibra;
 /// What a transition has changed so far. It renders in pieces, and the page must look finished to the app's code in
 /// between, so each object saves its old state here before its first change. The two can then be exchanged.
 /// </summary>
-internal sealed class Journal
+internal sealed class Journal(TransitionLane lane)
 {
     [ThreadStatic] private static Journal? _current;
     /// <summary>How many threads render a transition. Reading a thread's own field is slow, and urgent rendering asks all the time.</summary>
@@ -25,6 +25,9 @@ internal sealed class Journal
             _current = value;
         }
     }
+
+    /// <summary>The transitions that the render is for.</summary>
+    public TransitionLane Lane => lane.Actual;
 
     public void Save(ISavedState state) => _saved.Add(state);
     public void AddCreated(IDiscardable created) => _created.Add(created);

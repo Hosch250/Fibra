@@ -406,8 +406,8 @@ var shown = UseDeferredValue(text);
 - **`isPending`** turns true at once, and false together with the transition's result.
 - **`StartTransition(() => …)`**, without the hook, is for code outside of components.
 - **Urgent updates come first.** Everything outside a transition is urgent. It interrupts a transition that is rendering, which then starts over. After 5 seconds of that, the transition renders without pauses, so it always ends.
-- **State has two values** while a transition is pending: one with only the urgent updates, and one with all of them in their order. So with updaters no update is lost, whichever renders first. An updater can run once for each, one more reason why it must be pure (4.1).
-- **All transitions render together.** React can finish independent ones separately. Here, one that waits for code also holds up the others.
+- **State has two values** while a transition that sets it is pending: one with only the urgent updates, and one with all of them in their order. So with updaters no update is lost, whichever renders first. An updater can run once for each, one more reason why it must be pure (4.1).
+- **Transitions finish separately,** in the order in which they started. One that waits for code doesn't hold up the others. They finish together when they need each other: when they set the same state, or come from the same `UseTransition`, which has only one `isPending`.
 - **Lazy code (5.11).** A transition doesn't replace content on the page with the fallback of its `<Suspense>`. The old content stays, with `isPending`, until the code is there. A `<Suspense>` that is new shows its fallback as usual.
 - **Async transitions:** `startTransition.Async(async () => { … })`. `isPending` stays true until the task is done, and exceptions go to the nearest `ErrorBoundary`. State set after an `await` still belongs to the transition; React needs another `startTransition` there. Each update shows when it's rendered, not all of them at the end, which also differs from React.
   - It's a method of its own because a delegate has no overloads. `startTransition(async () => …)` would compile to `async void`, so it's error **CSX1304**, with a fix.
@@ -1116,7 +1116,7 @@ samples/  tests/  docs/
 | Children | `Node` is a C# 15 union; a child lowers to `Html.Child(expr)`, so lists convert and ternaries can mix kinds | 3.4, 5.1 |
 | Event handlers | a union, `Handler<E>`, filled through overloads: `onClick={x}` lowers to `Html.onClick.Of(x)` | 5.3 |
 | `bool` children | compile error; no conversion to `Node` | 3.4 |
-| Concurrent rendering | one tree and a journal to undo changes, not React's two trees; all transitions render together | 4.6, 7 |
+| Concurrent rendering | one tree and a journal to undo changes, not React's two trees; transitions render one after another, and those that set the same state together | 4.6, 7 |
 | Async transitions | a method, `startTransition.Async(…)`, because a delegate has no overloads | 4.6 |
 | Async data and Suspense for data | later; a `UseTask` hook preferred over async components | 5.9 |
 | Components as values | `X.Component`, a `Component<TProps>`; uppercase tags lower to `X.Create(…)` for both types and values; not `typeof` | 2.4 |

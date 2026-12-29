@@ -51,11 +51,11 @@ public sealed partial class Root
     internal MissingKeyWarnings MissingKeys { get; }
 
     /// <inheritdoc cref="IComponentInstance.BeginUpdate"/>
-    internal bool BeginUpdate()
+    internal TransitionLane? BeginUpdate()
     {
-        if (Journal.Current is not null) return true;
+        if (Journal.Current is { } journal) return journal.Lane;
         _transition.Park();
-        return TransitionScope.IsCurrent;
+        return TransitionScope.Current is { } action ? _transition.LaneOf(action.Source) : null;
     }
 
     internal void RequestUpdate(Fiber fiber)
@@ -73,11 +73,11 @@ public sealed partial class Root
         RequestFlush();
     }
 
-    internal void RequestTransition(Fiber fiber, Action? finish)
+    internal void RequestTransition(Fiber fiber, TransitionLane lane, Action? finish)
     {
         _transition.Park();
         if (fiber.IsRemoved) return;
-        _transition.Add(fiber, finish);
+        _transition.Add(lane, fiber, finish);
         // A component that sets its own state while it renders in a transition renders again at once.
         if (finish is not null && Journal.Current is not null && _renderer.IsRendering(fiber)) fiber.IsDirty = true;
         if (!_isFlushing) _transition.Schedule();
@@ -104,7 +104,7 @@ public sealed partial class Root
         ResetForms();
     });
 
-    /// <summary>Renders a part of what transitions changed, and commits once all of it is there.</summary>
+    /// <summary>Renders a part of what a transition changed, and commits once all of it is there.</summary>
     internal void ContinueTransition() => Work(() =>
     {
         _transition.IsScheduled = false;
@@ -117,13 +117,15 @@ public sealed partial class Root
             if (!_effects.IsEmpty) return;
         }
 
+        if (!_transition.CanRender) return;
+
         var isDone = false;
         try { isDone = _transition.Render(); }
         catch (Exception error) { _failure = error; }
         if (!isDone && _failure is null) return;
         if (_failure is null && (_renderer.WouldHideContent || Suspense.IsWaiting))
         {
-            _transition.WaitForCode();
+            _transition.Block();
             return;
         }
 
@@ -166,12 +168,11 @@ public sealed partial class Root
     }
 
     /// <summary>Resets a form once the state that its action set is on the page, because that can change the defaults.</summary>
-    /// <param name="afterTransition">Whether the action was a transition, which has yet to reach the page.</param>
-    internal void ResetForm(Fiber form, bool afterTransition)
+    internal void ResetForm(Fiber form)
     {
-        if (afterTransition)
+        if (BeginUpdate() is { } lane)
         {
-            RequestTransition(form, () => _formsToReset.Add(form));
+            RequestTransition(form, lane, () => _formsToReset.Add(form));
             return;
         }
         _formsToReset.Add(form);

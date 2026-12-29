@@ -3,10 +3,12 @@ namespace Fibra.Tests;
 /// <summary>Random trees and updates. However often a transition is interrupted, the page must end up like one that was never.</summary>
 public class TransitionFuzzTests
 {
+    public TransitionFuzzTests() => OneThread.Use();
+
     private sealed record Setters(Setter<int[]> Order, Setter<int> Shared, Dictionary<int, Setter<int>> Own);
 
     /// <summary>Keyed rows that move, come and go, with state of their own, a context, a memo and effects.</summary>
-    private static Element Tree(Setters?[] setters, List<string> log) => Probe.Create(() =>
+    private static Element Tree(Setters?[] setters, List<string> log, Func<Element, Element>? wrap = null) => Probe.Create(() =>
     {
         var (order, setOrder) = UseState<int[]>(() => [1, 2, 3]);
         var (shared, setShared) = UseState(0);
@@ -14,7 +16,7 @@ public class TransitionFuzzTests
         setters[0] = new(setOrder, setShared, own);
         return Html.div(null,
             new ContextElement<int>(typeof(TransitionFuzzTests), shared,
-                [Html.ul(null, Html.Child(order.Select(id => Row(id, own, log))))], null),
+                [Html.ul(null, Html.Child(order.Select(id => id == 6 && wrap is not null ? wrap(Row(id, own, log)) : Row(id, own, log))))], null),
             shared % 3 == 0 ? Html.b(null, "third") : shared % 3 == 1 ? "text" : null);
     });
 
@@ -34,14 +36,25 @@ public class TransitionFuzzTests
         for (var seed = 0; seed < 400; seed++) Run(seed);
     }
 
-    private static void Run(int seed)
+    /// <summary>Row 6 waits for code, which holds up the transitions that show it until the code is there.</summary>
+    [Fact]
+    public void So_do_transitions_that_wait_for_code()
+    {
+        for (var seed = 0; seed < 200; seed++)
+        {
+            var code = new LazyCode();
+            Run(seed, row => Fragment.Create([code.Create(() => row)], key: 6), () => code.Loading.TrySetResult());
+        }
+    }
+
+    private static void Run(int seed, Func<Element, Element>? wrap = null, Action? load = null)
     {
         var random = new Random(seed);
         List<string> log = [], plainLog = [];
         Setters?[] setters = [null], plain = [null];
         var host = new FakeHost { Tick = TimeSpan.FromMilliseconds(5) };
         var expected = new FakeHost();
-        host.Render(Tree(setters, log));
+        host.Render(Tree(setters, log, wrap));
         expected.Render(Tree(plain, plainLog));
 
         for (var step = 0; step < 25; step++)
@@ -54,7 +67,8 @@ public class TransitionFuzzTests
 
             if (random.Next(3) == 0) host.Root.Flush();
             for (var i = random.Next(25); i > 0; i--) host.ContinueTransition();
-            if (random.Next(5) == 0) Check(step);
+            if (step == 15) load?.Invoke();
+            if ((load is null || step > 15) && random.Next(5) == 0) Check(step);
         }
         Check(25);
         host.Root.Unmount();

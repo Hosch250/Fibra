@@ -42,18 +42,21 @@ internal sealed class ActionStateCell<TState, TInput>
     private async Task RunAfter(Task previous, Func<TState, TInput, Task<TState>> action, TInput input)
     {
         await previous;
-        try
+        await TransitionScope.RunAsync(async () =>
         {
-            // The error has replaced the component, so what waited for the failed action isn't wanted anymore.
-            if (!_hasFailed) await TransitionScope.RunAsync(async () => _state.Set(_last = await action(_last, input)));
-        }
-        catch (Exception error)
-        {
-            _hasFailed = true;
-            _component.ReportError(error);
-        }
-        // As a part of the transition, so it reaches the page together with the state.
-        if (--_waiting == 0) TransitionScope.Run(true, () => _isPending.Set(false));
+            try
+            {
+                // The error has replaced the component, so what waited for the failed action isn't wanted anymore.
+                if (!_hasFailed) _state.Set(_last = await action(_last, input));
+            }
+            catch (Exception error)
+            {
+                _hasFailed = true;
+                _component.ReportError(error);
+            }
+            // Inside the transition, so it reaches the page together with the state.
+            if (--_waiting == 0) _isPending.Set(false);
+        }, source: this);
     }
 }
 

@@ -17,16 +17,16 @@ public interface IDispatcher
 public interface IComponentInstance
 {
     /// <summary>
-    /// Must come before each change of state. Returns whether the change belongs to a transition, which can be because of
-    /// the code that makes it, or because a transition renders right now.
+    /// Must come before each change of state. Returns the transition that the change belongs to, which can be because of the
+    /// code that makes it, or because that transition renders right now. Null when the change is urgent.
     /// </summary>
-    bool BeginUpdate();
+    TransitionLane? BeginUpdate();
 
     void RequestUpdate();
 
-    /// <summary>Asks for a render in the next transition.</summary>
+    /// <summary>Asks for a render in a transition.</summary>
     /// <param name="finish">Called when that transition is on the page.</param>
-    void RequestTransition(Action? finish);
+    void RequestTransition(TransitionLane lane, Action? finish);
 
     /// <summary>Sends an exception to the nearest ErrorBoundary.</summary>
     void ReportError(Exception error);

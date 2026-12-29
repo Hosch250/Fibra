@@ -23,27 +23,33 @@ internal sealed class TransitionCell
     private void Start(Action action)
     {
         Show();
-        try { TransitionScope.Run(true, action); }
-        finally { HideWithTransition(); }
+        TransitionScope.Run(true, () =>
+        {
+            try { action(); }
+            finally { Hide(); }
+        }, source: this);
     }
 
     public async void StartAsync(Func<Task> action)
     {
         _running++;
         Show();
-        try { await TransitionScope.RunAsync(action); }
-        catch (Exception error) { _component.ReportError(error); }
-        _running--;
-        HideWithTransition();
+        await TransitionScope.RunAsync(async () =>
+        {
+            try { await action(); }
+            catch (Exception error) { _component.ReportError(error); }
+            _running--;
+            Hide();
+        }, source: this);
     }
 
     // At once, also inside another transition.
     private void Show() => TransitionScope.Run(false, () => _isPending.Set(true));
 
-    /// <summary>As a part of the transition, so it reaches the page together with the rest.</summary>
-    private void HideWithTransition()
+    /// <summary>Inside the transition, so it reaches the page together with the rest.</summary>
+    private void Hide()
     {
-        if (_running == 0) TransitionScope.Run(true, () => _isPending.Set(false));
+        if (_running == 0) _isPending.Set(false);
     }
 }
 
@@ -59,7 +65,7 @@ internal sealed class DeferredCell<T>(T initial, IComponentInstance component)
         if (EqualityComparer<T>.Default.Equals(last, value)) return last;
         // On the first render, the value to start with also counts in a transition.
         if (Journal.Current is not null && hasRendered) return _state.Edit().Value = value;
-        component.RequestTransition(null);
+        TransitionScope.Run(true, () => component.RequestTransition(component.BeginUpdate()!, null), source: this);
         return last;
     }
 }

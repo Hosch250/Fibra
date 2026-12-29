@@ -6,8 +6,9 @@ namespace Fibra;
 public delegate void Setter<T>(T value);
 
 /// <summary>
-/// One piece of hook state. Setters are delegates bound to their cell, which is how Update finds it. While transitions
-/// are pending there are two values: one without what they set, for urgent renders, and one with all updates in order.
+/// One piece of hook state. Setters are delegates bound to their cell, which is how Update finds it. While a transition
+/// that sets it is pending there are two values: one without what it set, for all other renders, and one with all updates
+/// in order.
 /// </summary>
 public sealed class StateCell<T>
 {
@@ -17,7 +18,8 @@ public sealed class StateCell<T>
     private Setter<T>? _setter;
     private T _urgent;
     private T _latest;
-    private bool _hasPending;
+    /// <summary>The transitions that set the state and aren't on the page yet.</summary>
+    private TransitionLane? _lane;
 
     public StateCell(T initial, IComponentInstance component)
     {
@@ -27,7 +29,7 @@ public sealed class StateCell<T>
     }
 
     /// <summary>What the current render has to show.</summary>
-    public T Value => Journal.Current is null ? _urgent : _latest;
+    public T Value => _lane is not null && Journal.Current is { } journal && journal.Lane == _lane.Actual ? _latest : _urgent;
     public Setter<T> Setter => _setter ??= Set;
     /// <summary>The one from the latest render. Null for C# equality.</summary>
     internal IEqualityComparer<T>? Comparer
@@ -40,7 +42,7 @@ public sealed class StateCell<T>
 
     internal void Update(Func<T, T> updater)
     {
-        if (_component.BeginUpdate()) UpdateInTransition(updater);
+        if (_component.BeginUpdate() is { } lane) UpdateInTransition(updater, lane);
         else UpdateNow(updater);
     }
 
@@ -48,29 +50,32 @@ public sealed class StateCell<T>
     {
         var next = updater(_urgent);
         // One object with changes in it must not get them twice.
-        var latest = !_hasPending || IsSameObject(_urgent, _latest) ? next : updater(_latest);
-        var (isChanged, isLatestChanged) = (IsChange(_urgent, next), _hasPending && IsChange(_latest, latest));
+        var latest = _lane is null || IsSameObject(_urgent, _latest) ? next : updater(_latest);
+        var (isChanged, isLatestChanged) = (IsChange(_urgent, next), _lane is not null && IsChange(_latest, latest));
         if (isChanged) _urgent = next;
-        if (isLatestChanged || (isChanged && !_hasPending)) _latest = latest;
+        if (isLatestChanged || (isChanged && _lane is null)) _latest = latest;
 
-        if (isLatestChanged) _component.RequestTransition(_finish);
+        if (isLatestChanged) _component.RequestTransition(_lane!.Actual, _finish);
         if (isChanged) _component.RequestUpdate();
     }
 
-    private void UpdateInTransition(Func<T, T> updater)
+    private void UpdateInTransition(Func<T, T> updater, TransitionLane lane)
     {
         var next = updater(_latest);
-        if (!IsChange(_latest, next)) return;
-        _latest = next;
-        _hasPending = true;
-        _component.RequestTransition(_finish);
+        var isChanged = IsChange(_latest, next);
+        // Also without a change, because this transition counts on what the other one set.
+        var joinsAnother = _lane is not null && _lane.Actual != lane;
+        if (!isChanged && !joinsAnother) return;
+        if (isChanged) _latest = next;
+        _lane = _lane?.Join(lane) ?? lane;
+        _component.RequestTransition(_lane, _finish);
     }
 
-    /// <summary>The transitions are on the page, so there's one value again.</summary>
+    /// <summary>The transition is on the page, so there's one value again.</summary>
     private void Finish()
     {
         _urgent = _latest;
-        _hasPending = false;
+        _lane = null;
     }
 
     private bool IsChange(T old, T next) => !(Comparer ?? EqualityComparer<T>.Default).Equals(old, next);

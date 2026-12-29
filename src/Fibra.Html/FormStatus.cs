@@ -26,12 +26,12 @@ internal sealed class FormState
         TransitionScope.Run(false, Notify);
     }
 
-    /// <summary>As a part of the action's transition, so it reaches the page together with the result.</summary>
+    /// <summary>Must be called inside the action's transition, so that it reaches the page together with the result.</summary>
     public void End()
     {
         if (--_running > 0) return;
         Status = FormStatus.Idle;
-        TransitionScope.Run(true, Notify);
+        Notify();
     }
 
     public Action Listen(Setter<FormStatus> listener)

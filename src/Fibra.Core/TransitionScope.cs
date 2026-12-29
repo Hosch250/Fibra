@@ -10,10 +10,11 @@ internal static class TransitionScope
     public static bool IsCurrent => Current is not null;
 
     /// <summary>Inside another transition, the action becomes a part of that one.</summary>
-    public static void Run(bool isTransition, Action action)
+    /// <param name="source">Actions with the same source reach the page together. By default, each is on its own.</param>
+    public static void Run(bool isTransition, Action action, object? source = null)
     {
         var outer = Scope.Value;
-        var own = isTransition && outer is null ? new TransitionAction() : null;
+        var own = isTransition && outer is null ? new TransitionAction(source) : null;
         Scope.Value = isTransition ? outer ?? own : null;
         try { action(); }
         finally
@@ -24,9 +25,10 @@ internal static class TransitionScope
     }
 
     // .NET undoes the change of the scope for the caller, because this method is async.
-    public static async Task RunAsync(Func<Task> action)
+    /// <inheritdoc cref="Run"/>
+    public static async Task RunAsync(Func<Task> action, object? source = null)
     {
-        var own = new TransitionAction();
+        var own = new TransitionAction(source);
         Scope.Value = own;
         try { await action(); }
         finally { own.End(); }
@@ -34,9 +36,11 @@ internal static class TransitionScope
 }
 
 /// <summary>One function that runs as a transition.</summary>
-internal sealed class TransitionAction
+internal sealed class TransitionAction(object? source)
 {
     private List<Action>? _atEnd = [];
+
+    public object Source => source ?? this;
 
     /// <summary>Has the callback run when the action is done, also when it failed. What it sets belongs to the transition.</summary>
     /// <returns>False when the action is done already.</returns>

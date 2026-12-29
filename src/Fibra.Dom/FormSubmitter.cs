@@ -26,28 +26,34 @@ internal sealed class FormSubmitter(Root root)
     {
         try
         {
-            if (action.IsAsync) await RunAsync(form.Form ??= new(), action, data);
-            else _ = action.Invoke(data);
+            if (action.IsAsync)
+            {
+                await RunAsync(form, action, data);
+                return;
+            }
+            _ = action.Invoke(data);
+            root.ResetForm(form);
         }
-        catch (Exception error)
-        {
-            root.CaptureError(form, error);
-            return;
-        }
-        root.ResetForm(form, afterTransition: action.IsAsync);
+        catch (Exception error) { root.CaptureError(form, error); }
     }
 
     /// <summary>As a transition, so that UseOptimistic works in it, and so that its state arrives together with the reset.</summary>
-    private static async Task RunAsync(FormState state, SubmitAction action, FormData data)
+    private Task RunAsync(Fiber form, SubmitAction action, FormData data)
     {
-        var task = TransitionScope.RunAsync(() => action.Invoke(data)!);
-        if (task.IsCompleted)
+        var state = form.Form ??= new();
+        var hasBegun = false;
+        var task = TransitionScope.RunAsync(async () =>
         {
-            await task;
-            return;
-        }
+            try
+            {
+                await action.Invoke(data)!;
+                root.ResetForm(form);
+            }
+            finally { if (hasBegun) state.End(); }
+        }, source: form);
+        if (task.IsCompleted) return task;
+        hasBegun = true;
         state.Begin(data);
-        try { await task; }
-        finally { state.End(); }
+        return task;
     }
 }
