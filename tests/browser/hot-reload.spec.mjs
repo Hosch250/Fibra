@@ -97,6 +97,15 @@ watched("dotnet watch shows edits, and keeps the state", async ({ page, app, err
   await has(label, "margin-top", "12px");
   app.edit("red", "rgb(3, 0, 0)", "wwwroot/site.css");
   await has(count, "color", "rgb(3, 0, 0)");
+  // Rider's script loads all style sheets again after an edit, in this way. They are still those of the last build.
+  await page.evaluate(() => Promise.all([...document.querySelectorAll("link[rel=stylesheet]")].map(link => new Promise(loaded => {
+    const again = link.cloneNode();
+    again.href = `${link.href.split("?")[0]}?nonce=${Date.now()}`;
+    again.addEventListener("load", () => { link.remove(); loaded(); });
+    link.after(again);
+  }))));
+  await has(label, "color", "rgb(2, 0, 0)");
+  await has(label, "margin-top", "12px");
   await shows(label, "label 21!");
 
   expect(await page.evaluate(() => window.isSamePage)).toBe(true);

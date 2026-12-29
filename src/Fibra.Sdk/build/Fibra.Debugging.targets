@@ -8,4 +8,11 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" Version="$(BundledNETCoreAppPackageVersion)"
                       ExcludeAssets="all" PrivateAssets="all" IsImplicitlyDefined="true" />
   </ItemGroup>
+
+  <!-- .NET reads these when it starts, and then lets a tool change the code of the running app. "dotnet watch" and Visual Studio
+       have them set. Rider doesn't (hot-reload.js in Fibra.Dom). -->
+  <ItemGroup Condition="'$(EnableHotReloadInRuntimeConfigDevFile)' == 'true'">
+    <WasmEnvironmentVariable Include="DOTNET_MODIFIABLE_ASSEMBLIES" Value="debug" />
+    <WasmEnvironmentVariable Include="__DOTNET_WATCH_BROWSER_TOOLS" Value="true" />
+  </ItemGroup>
 </Project>

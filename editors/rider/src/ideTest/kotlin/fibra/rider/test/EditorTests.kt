@@ -5,6 +5,8 @@ import com.intellij.openapi.actionSystem.IdeActions
 import com.intellij.openapi.command.undo.UndoManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.psi.PsiDocumentManager
+import com.intellij.xdebugger.XDebuggerManager
+import com.intellij.xdebugger.XDebuggerUtil
 import kotlinx.coroutines.delay
 import org.eclipse.lsp4j.RenameParams
 
@@ -14,6 +16,18 @@ internal val editorTests = mapOf<String, suspend TestEditor.() -> Unit>(
         open("TodoApp.csxm")
         delay(2000)
         expect(problems().map { it.description }, emptyList())
+    },
+    "a breakpoint can be set" to {
+        open("Counter.csxm")
+        val file = editor.virtualFile!!
+        val line = document.getLineNumber(at("<|p>Current"))
+        val all = XDebuggerManager.getInstance(project).breakpointManager
+        fun isSet() = all.allBreakpoints.any { it.sourcePosition?.file == file && it.sourcePosition?.line == line }
+        val toggle = { XDebuggerUtil.getInstance().toggleLineBreakpoint(project, file, line) }
+        toggle()
+        until("the breakpoint") { isSet() }
+        toggle()
+        until("the breakpoint to go") { !isSet() }
     },
     "hover shows a component's props" to {
         open("TodoApp.csxm")
@@ -73,6 +87,15 @@ internal val editorTests = mapOf<String, suspend TestEditor.() -> Unit>(
         until("the close tag") { "<div></div><p>" in text }
         expect(caret, at("<div>|</div>"))
         until("no errors") { problems().isEmpty() }
+    },
+    // Rider compiles the components too, for hot reload.
+    "an error in C# shows once" to {
+        open("Counter.csxm")
+        moveTo("{count|}</p>")
+        type(" + missing")
+        until("the error") { problems().isNotEmpty() }
+        delay(3000)
+        expect(problems().size, 1)
     },
     "both tags change together, also when undoing" to {
         open("Counter.csxm")

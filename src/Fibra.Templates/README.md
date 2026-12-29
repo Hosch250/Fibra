@@ -11,7 +11,7 @@ cd MyApp
 dotnet watch
 ```
 
-It shows each change that you save in the running app. `dotnet run` runs it without that. In Visual Studio, or in VS Code with the Fibra extension, press F5.
+It shows each change that you save in the running app. `dotnet run` runs it without that. In Visual Studio, or in VS Code with the Fibra extension, press F5. In Rider with the Fibra plugin, choose Debug.
 
 | Command | Creates |
 |---|---|

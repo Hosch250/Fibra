@@ -8,6 +8,7 @@ Support for `.csxm` files: [Fibra](https://github.com/Hosch250/Fibra), React-sty
 - The parameters of a call as you type it, the file's structure, folding, and a search for symbols
 - Formatting of the file or the selection. A file keeps the indentation it has, or gets the one from a section for `.csxm` files in `.editorconfig`
 - Close tags added as you type, and both tags of an element edited together
+- Breakpoints, and hot reload of `.csxm` and `.css` files while debugging. The run configuration needs a Chromium-based browser, such as Edge or Chrome
 
 Rider itself keeps handling `.cs` files. Find usages and rename that start there don't reach the `.csxm` files.
 

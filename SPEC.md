@@ -856,7 +856,7 @@ Each markup construct lowers to the C# construct whose Roslyn behavior is the on
 
 ### 6.5 Hot reload
 
-**Built**, for `dotnet watch`, and for apps started from Visual Studio or VS Code (6.6). It shows a saved change in the running app without loading the page again, with the rules of React's Fast Refresh.
+**Built**, for `dotnet watch`, and for apps started from Visual Studio, VS Code or Rider (6.6). It shows a saved change in the running app without loading the page again, with the rules of React's Fast Refresh.
 
 - **How the code gets there.** `dotnet watch` compiles the change and has .NET replace the methods in the running app. .NET then calls `HotReload` in `Fibra.Dom`, and every root renders everything once.
 - **State stays while the hooks stay the same.** The generator describes each component's hooks in `HookSignature`: their names, the variables they go to, and the first value of `UseState`, `UseReducer` and `UseActionState`. A component whose signature changed starts over, and what's below it too. A custom hook that changes inside isn't in the signature, but the renderer notices when it calls other hooks than before, and starts those components over as well.
@@ -869,11 +869,11 @@ Each markup construct lowers to the C# construct whose Roslyn behavior is the on
 - **`Render` isn't hidden code,** as other generated code is (`#line hidden`). .NET 11.0.1 crashes in the browser when an exception's stack trace has a hidden method that was added since the start. Attributes keep `Render` out of the debugger and of stack traces instead.
 - Publishing leaves all of it out: it turns off .NET's own switch `MetadataUpdater.IsSupported`, and Release builds have no `[Uses]` and no text of CSS files.
 
-**Known limitations.** Changes to `Program.cs` need a restart, because it has already run. In an app that was started with the debugger of Rider it doesn't work: Rider compiles the project without component bodies (9.3). `dotnet watch` in a terminal works whatever the editor.
+**Known limitations.** Changes to `Program.cs` need a restart, because it has already run. In Rider it needs the debugger: after Run, Rider only offers it for Blazor. `dotnet watch` in a terminal works whatever the editor.
 
 ### 6.6 Debugging
 
-**Built** for Visual Studio and VS Code: F5 starts the app in Edge or Chrome, and breakpoints and hot reload work in `.csxm` and `.cs` files.
+**Built** for Visual Studio, VS Code and Rider: debugging starts the app in Edge or Chrome, and breakpoints and hot reload work in `.csxm` and `.cs` files.
 
 **Visual Studio** has this for Blazor, and decides by what a project declares. So `Fibra.Debugging.targets` declares two things for apps:
 
@@ -891,6 +891,16 @@ Visual Studio can't debug WebAssembly in Firefox. With F5 the app starts there, 
 - Without a `launchSettings.json`, the app gets a port made from its path, so that it's always the same.
 - It runs without MSBuild's build server. The .NET SDK compares paths with their case, VS Code says `c:` where others say `C:`, and a build server remembers what it saw first. Builds then failed with "does not exist for framework asset materialization".
 - An app that already runs at its address isn't started again. One that F5 started ends with the debugging session.
+
+**Rider** debugs any app whose `launchSettings.json` has an `inspectUri`. The rest comes from our plugin and from Fibra itself:
+
+- **Breakpoints in `.csxm` files** are a type of their own. Rider asks its C# side where a breakpoint can go, which doesn't know these files. The plugin takes every line, and the debugger moves the breakpoint to the next code.
+- **Edits in `.csxm` and `.css` files** count for hot reload because the plugin registers them. As for C#, Rider asks to apply them.
+- **.NET's hot reload agent.** .NET 11 starts it when the tool answers a new request, which Rider 2026.3 doesn't know. So its script on the page would drop the changes and load the page again. `host.js` recognizes that script, and `hot-reload.js` then starts the agent and offers it where the script looks for Blazor's. The agent only works with two variables that .NET reads when it starts. Debug builds always set them.
+- **Styles.** The script also loads all style sheets again, as the last build left them. `hot-styles.js` then puts the edits back.
+- The project is compiled with component bodies (9.3). Rider sets `JetBrainsDesignTimeBuild`.
+
+Rider refuses to start an app when the browser of its run configuration isn't Chromium-based, and the default one of the system counts too.
 
 ## 7. The renderer (`Fibra.Dom`)
 
@@ -986,11 +996,11 @@ Editor ──LSP──► Fibra.LanguageServer
 
 The server asks the editor to watch the files it reads from disk (`client/registerCapability`), so the extensions don't each have a list of them.
 
-**Duplicate diagnostics.** C# Dev Kit and Visual Studio also run the source generator, so `.cs` files can see the components. If the generator emitted full component bodies there, Roslyn would report each error in them through the `#line` maps, a second time next to our server's copy. So:
+**Duplicate diagnostics.** C# Dev Kit, Visual Studio and Rider also run the source generator, so `.cs` files can see the components. If the generator emitted full component bodies there, Roslyn would report each error in them through the `#line` maps, a second time next to our server's copy. So:
 
-- in design-time builds (the IDE's builds, recognized by the `DesignTimeBuild` property, but not those of `dotnet watch`, 6.5, or Visual Studio), the generator emits **signatures only**: component types, `Props` records, and `Render` methods whose bodies just throw. `.cs` files can still use every component, and no user code is compiled twice;
+- in design-time builds (the IDE's builds, recognized by the `DesignTimeBuild` property, but not those of `dotnet watch`, 6.5, Visual Studio or Rider), the generator emits **signatures only**: component types, `Props` records, and `Render` methods whose bodies just throw. `.cs` files can still use every component, and no user code is compiled twice;
 - our language server is the only source of diagnostics for `.csxm` files in the editor;
-- Visual Studio gets full bodies, because hot reload while debugging needs them (6.6). By default it only shows the errors in open files, and generated code isn't open, so each error still appears once. With errors for the entire solution turned on in its options, they appear twice;
+- Visual Studio and Rider get full bodies, because hot reload while debugging needs them (6.6). By default, Visual Studio only shows the errors in open files, and generated code isn't open, so each error still appears once. With errors for the entire solution turned on in its options, they appear twice. Rider doesn't show errors from generated code;
 - real builds (`dotnet build`, the build in the IDE) emit full bodies, as before;
 - the settings for the generator are in an `.editorconfig` that MSBuild writes. Each of these tools gets a file of its own, because Visual Studio restarts the app when another one, such as our language server, writes other settings into its file.
 

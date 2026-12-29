@@ -21,6 +21,12 @@ dependencies {
         val installed = providers.environmentVariable("RIDER_PATH")
         if (installed.isPresent) local(installed) else rider("2026.3.2") { useInstaller = false }
         bundledPlugin("org.jetbrains.plugins.textmate")
+        bundledModules(
+            "intellij.platform.debugger",
+            "intellij.platform.debugger.impl",
+            "intellij.rd.client.debugger",
+            "intellij.rider.rdclient.dotnet",
+        )
     }
 }
 

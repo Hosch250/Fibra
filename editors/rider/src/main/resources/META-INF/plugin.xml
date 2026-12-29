@@ -19,6 +19,12 @@
     <!-- Rider only asks the first one that has something to say, and its own for .editorconfig always does. -->
     <codeStyleSettingsModifier implementation="fibra.rider.FormattingIndentation" order="first, before org.editorconfig.EditorConfigCodeStyleSettingsModifier"/>
     <editorFactoryListener implementation="fibra.rider.TagNameSyncInstaller"/>
+    <!-- Breakpoints, and hot reload while debugging. -->
+    <xdebugger.breakpointType implementation="fibra.rider.CsxmBreakpointType"/>
+    <rider.debug.breakpoint.handler.factory implementation="fibra.rider.CsxmBreakpointHandlerFactory"/>
+    <dotNetHotReloadFileTypeProvider implementation="fibra.rider.CsxmHotReloadType"/>
+    <dotNetHotReloadFileTypeProvider implementation="fibra.rider.CssHotReloadType"/>
+    <rider.writingAccessProvider implementation="fibra.rider.CsxmHotReloadFiles"/>
     <applicationConfigurable parentId="language" instance="fibra.rider.FibraConfigurable" id="fibra.rider" displayName="Fibra"/>
   </extensions>
 </idea-plugin>
