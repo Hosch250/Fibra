@@ -984,9 +984,10 @@ Editor ──LSP──► Fibra.LanguageServer
 ```
 
 - On each edit, the server parses and lowers the `.csxm` file and swaps the document text in the workspace. It doesn't wait for the source generator, so typing stays fast.
-- The server reads `.cs` files from disk, so it sees changes in them once they're saved.
+- The server reads `.cs` files from disk, so it sees changes in them once they're saved. In VS Code it has the text of open ones too.
+- It loads the projects with `.csxm` files, those that they refer to, and those that refer to any of these. An example of the last is a server that shares types with the app, which a rename has to reach.
 - Requests at a `.csxm` position are mapped to the generated position, answered with Roslyn's feature APIs (`CompletionService`, `QuickInfoService`, `SymbolFinder`, `Renamer`, `Classifier`, code fixes), and the results are mapped back. Generated locations that come from another `.csxm` file map back to that file.
-- The editor only asks about `.csxm` files by itself. The server registers for `.module.css` files too (`OtherFiles.cs`), if the editor can do that, which VS Code can. The editor's own CSS support stays: the server only answers for class names, and leaves the rest, such as renaming an id, to it.
+- The editor only asks about `.csxm` files by itself. The server registers for `.module.css` and `.cs` files too (`OtherFiles.cs`), if the editor can do that, which VS Code can. The editor's own CSS support stays: the server only answers for class names, and leaves the rest, such as renaming an id, to it. For `.cs` files, see 9.3.
 - Questions only about markup, which Roslyn can't answer, are handled by the server itself:
   - tag-name completion after `<`: intrinsic elements plus the `IComponent` types in scope, found through Roslyn's `LookupSymbols`;
   - auto-closing tags, matching-tag highlighting, Emmet expansion (9.2.1), and folding (9.2).
@@ -1041,7 +1042,12 @@ The server asks the editor to watch the files it reads from disk (`client/regist
 - real builds (`dotnet build`, the build in the IDE) emit full bodies, as before;
 - the settings for the generator are in an `.editorconfig` that MSBuild writes. Each of these tools gets a file of its own, because Visual Studio restarts the app when another one, such as our language server, writes other settings into its file.
 
-**Known limitation: refactoring from `.cs` files.** A rename or find references started in a `.cs` file runs in C# Dev Kit or Visual Studio, which see only the generated signatures. They won't update or list usages in `.csxm` files. Started in a `.csxm` file, both work across all files. A full fix needs CSX built into Roslyn itself, as Razor did ("cohosting"). That's later work.
+**Refactoring from `.cs` files.** A rename or find references started in a `.cs` file runs in the editor's C# support, which doesn't know the `.csxm` files. In VS Code, our server answers too:
+
+- find references: the server only gives the uses in `.csxm` files, and VS Code adds them to those of the C# extension;
+- rename: the server is asked first. If a `.csxm` or CSS file has the name, it renames in all files, `.cs` files too. Otherwise it says no, and the C# extension does it. VS Code asks the extension that registered last, so ours registers again once the C# extension has started, and for each `.cs` file that the user goes to. If a name can't be used, the server shows why and changes nothing. After an error, VS Code would let the C# extension rename in the `.cs` files only.
+
+**Known limitation: Visual Studio and Rider.** There, both only cover `.cs` files, because an extension can't add to the C# support in this way. Started in a `.csxm` file, both work across all files. A full fix needs CSX built into Roslyn itself, as Razor did ("cohosting"). That's later work.
 
 ### 9.4 Diagnostic quality
 
@@ -1176,7 +1182,7 @@ samples/  tests/  docs/
 | Browser APIs | `Fibra.Browser`, generated from `lib.dom.d.ts` | 5.7 |
 | Culture | from `navigator.language` | 5.8 |
 | Duplicate diagnostics in the IDE | signatures only in design-time builds | 9.3 |
-| Refactoring started in `.cs` files | known limitation | 9.3 |
+| Refactoring started in `.cs` files | works in VS Code, known limitation in Visual Studio and Rider | 9.3 |
 | MSBuild logger | turned on by a `Directory.Build.rsp` from the templates | 9.4 |
 | Refs into components | a `Ref<T>? @ref` parameter, as in React 19 | 2.3 |
 | Rendering with React, or compiling to JavaScript | no; it would be a worse TSX | 1 |

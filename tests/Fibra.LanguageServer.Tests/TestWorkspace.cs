@@ -31,8 +31,10 @@ internal sealed class TestWorkspace
     private readonly Dictionary<string, List<TextSpan>> _marks = [];
     private readonly CSharpCompletion _csharp = new();
     public Snapshot Snapshot { get; private set; }
+    /// <summary>The one with the caret, or the first when that's in a .cs file.</summary>
     public CsxFile File { get; private set; }
     public int Caret { get; private set; }
+    private string _caretPath = "";
 
     private TestWorkspace(Snapshot snapshot, CsxFile file) => (Snapshot, File) = (snapshot, file);
 
@@ -63,12 +65,20 @@ internal sealed class TestWorkspace
             solution = name == ".editorconfig" ? solution.AddAnalyzerConfigDocument(id, name, SourceText.From(text), filePath: path) : Snapshot.IsCsxm(name) || name.EndsWith(".css")
                 ? solution.AddAdditionalDocument(id, Path.GetFileName(name), SourceText.From(text), filePath: path)
                 : solution.AddDocument(id, Path.GetFileName(name), SourceText.From(text), filePath: path);
+            if (CSharpFiles.IsCSharp(name)) EnsureExists(path);
         }
 
         var snapshot = await Snapshot.CreateAsync(solution, default);
-        var workspace = new TestWorkspace(snapshot, snapshot.Files[caret.Path]) { Caret = caret.Position };
+        var workspace = new TestWorkspace(snapshot, snapshot.Files.GetValueOrDefault(caret.Path) ?? snapshot.Files.Values.First()) { Caret = caret.Position, _caretPath = caret.Path };
         foreach (var (path, spans) in marks) workspace._marks[path] = spans;
         return workspace;
+    }
+
+    /// <summary>The server leaves out .cs files that aren't on the disk. What's in it doesn't matter, and other tests can use the same name.</summary>
+    private static void EnsureExists(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var _ = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
     }
 
     private static Solution AddProject(Solution solution, ProjectId id, string name)
@@ -106,7 +116,7 @@ internal sealed class TestWorkspace
     public async Task LinkAsync(string name)
     {
         var path = FullPath(name);
-        var text = await Snapshot.Solution.GetAdditionalDocument(Snapshot.Solution.GetDocumentIdsWithFilePath(path)[0])!.GetTextAsync();
+        var text = await TextOfAsync(path);
         var library = Snapshot.Solution.Projects.Single(project => project.Name == "Lib");
         Snapshot = Snapshot with { Solution = Snapshot.Solution.AddAdditionalDocument(RoslynId.CreateNewId(library.Id), name, text, filePath: path) };
     }
@@ -172,11 +182,18 @@ internal sealed class TestWorkspace
         {
             var path = Conversions.ToPath(uri);
             var text = Snapshot.Files.TryGetValue(path, out var file) ? file.Text
-                : await Snapshot.Solution.GetAdditionalDocument(Snapshot.Solution.GetDocumentIdsWithFilePath(path)[0])!.GetTextAsync();
+                : await TextOfAsync(path);
             changed[Path.GetFileName(path)] = text.WithChanges(edits.Select(e => new TextChange(text.ToSpan(e.Range), e.NewText)).OrderBy(c => c.Span.Start)).ToString();
         }
         return changed;
     }
+
+    private Task<SourceText> TextOfAsync(string path) => Snapshot.Solution.GetDocumentIdsWithFilePath(path)[0] is var id && Snapshot.Solution.GetDocument(id) is { } document
+        ? document.GetTextAsync() : Snapshot.Solution.GetAdditionalDocument(id)!.GetTextAsync();
+
+    /// <summary>Asks at the caret, in a file of another language.</summary>
+    public async Task<T> AtCaretAsync<T>(Func<Snapshot, string, Position, CancellationToken, Task<T>> ask) =>
+        await ask(Snapshot, _caretPath, (await TextOfAsync(_caretPath)).ToRange(new(Caret, 0)).Start, default);
 
     private sealed class NoLoading : IAnalyzerAssemblyLoader
     {

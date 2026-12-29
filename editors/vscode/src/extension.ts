@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { LanguageClient, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
+import { registerCSharpRename } from "./csharpRename";
 import { registerDebugging } from "./debugging";
 import { registerTagClosing } from "./tagClosing";
 
@@ -9,7 +10,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   context.subscriptions.push(vscode.commands.registerCommand("fibra.restartServer", () => client?.restart()), registerDebugging());
 
   client = new LanguageClient("fibra", "Fibra", serverOptions(context), clientOptions);
-  context.subscriptions.push(registerTagClosing(client));
+  context.subscriptions.push(registerTagClosing(client), registerCSharpRename(client));
   await client.start();
 }
 

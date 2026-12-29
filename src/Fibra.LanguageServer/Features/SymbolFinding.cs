@@ -29,11 +29,12 @@ internal static class SymbolFinding
         }
         if (file.ToCode(position) is not { } inCode) return null;
         var document = snapshot.DocumentOf(file);
-        var symbol = await SymbolFinder.FindSymbolAtPositionAsync(document, inCode, cancel);
         // The end of "x" in "{x}" is where the ")" of the generated call is.
-        if (symbol is null && file.ToCode(position - 1) is { } before) symbol = await SymbolFinder.FindSymbolAtPositionAsync(document, before, cancel);
-        return symbol is IAliasSymbol alias ? alias.Target : symbol;
+        return await FindAsync(document, inCode, cancel) ?? (file.ToCode(position - 1) is { } before ? await FindAsync(document, before, cancel) : null);
     }
+
+    public static async Task<ISymbol?> FindAsync(Document document, int position, CancellationToken cancel) =>
+        await SymbolFinder.FindSymbolAtPositionAsync(document, position, cancel) is var symbol && symbol is IAliasSymbol alias ? alias.Target : symbol;
 
     /// <summary>Where the symbol is declared in files that the user can edit or read.</summary>
     public static async Task<List<SourceSpan>> DeclarationsAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel)
@@ -51,14 +52,20 @@ internal static class SymbolFinding
         return await PackageNavigation.FindAsync(snapshot, symbol, cancel) is { } inPackage ? [inPackage] : [];
     }
 
-    public static async Task<List<SourceSpan>> ReferencesAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel)
+    public static async Task<List<SourceSpan>> ReferencesAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel) =>
+        [.. (await ReferencedAsync(snapshot, symbol, cancel)).SelectMany(referenced => UsesOf(snapshot, referenced)).Distinct()];
+
+    /// <summary>With what must have the same name, such as the constructors of a class, and the overrides of a method.</summary>
+    public static async Task<List<ReferencedSymbol>> ReferencedAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel)
     {
-        var found = new List<SourceSpan>();
+        var found = new List<ReferencedSymbol>();
         foreach (var related in await RelatedSymbols.ExpandAsync(snapshot, symbol, cancel))
-            foreach (var referenced in await SymbolFinder.FindReferencesAsync(related, snapshot.Solution, cancel))
-                found.AddRange(referenced.Locations.Where(l => !l.IsImplicit).Select(l => ToSource(snapshot, l.Location)).OfType<SourceSpan>());
-        return [.. found.Distinct()];
+            found.AddRange(await SymbolFinder.FindReferencesAsync(related, snapshot.Solution, cancel));
+        return found;
     }
+
+    public static IEnumerable<SourceSpan> UsesOf(Snapshot snapshot, ReferencedSymbol referenced) =>
+        referenced.Locations.Where(l => !l.IsImplicit).Select(l => ToSource(snapshot, l.Location)).OfType<SourceSpan>();
 
     public static async Task<List<SourceSpan>> ReferencesAsync(Snapshot snapshot, IEnumerable<ISymbol> symbols, CancellationToken cancel)
     {
@@ -68,7 +75,7 @@ internal static class SymbolFinding
     }
 
     /// <summary>Null for a location in generated code that no source text corresponds to.</summary>
-    private static SourceSpan? ToSource(Snapshot snapshot, Location location)
+    public static SourceSpan? ToSource(Snapshot snapshot, Location location)
     {
         if (location.SourceTree is not { } tree || snapshot.Solution.GetDocument(tree) is not { } document) return null;
         if (snapshot.FileOf(document.Id) is { } file)

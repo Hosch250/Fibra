@@ -148,6 +148,45 @@ const tests = {
     assert.ok(changes["TodoItem.csxm"] > 5);
   },
 
+  async "references and rename from a .cs file reach .csxm files"() {
+    // In place of the C# extension, which isn't here. Registered later, so VS Code would ask it first.
+    const standIn = vscode.languages.registerRenameProvider({ language: "csharp" }, {
+      prepareRename: (document, position) => document.getWordRangeAtPosition(position),
+      provideRenameEdits(document, position) {
+        const edit = new vscode.WorkspaceEdit();
+        edit.replace(document.uri, document.getWordRangeAtPosition(position), "standIn");
+        return edit;
+      },
+    });
+    try {
+      const editor = await open("Note.cs");
+      const { document } = editor;
+      // Not saved, so positions are only right if the server has the editor's text.
+      await editor.edit(edit => {
+        edit.insert(new vscode.Position(0, 0), "// new\n\n");
+        edit.insert(document.positionAt(document.getText().length), "class Added;\n");
+      });
+      const references = await ask("vscode.executeReferenceProvider", document, "string Te|xt");
+      assert.deepEqual([...new Set(references.map(r => nameOf(r.uri)))].sort(), ["NotesApp.csxm", "NotesAppTests.csxm"]);
+
+      const texts = async (marked, newName) => {
+        const edit = await ask("vscode.executeDocumentRenameProvider", document, marked, newName);
+        const changes = {};
+        for (const [uri, edits] of edit.entries()) {
+          const changed = await vscode.workspace.openTextDocument(uri);
+          changes[nameOf(uri)] = [...new Set(edits.map(e => `${changed.getText(e.range)} -> ${e.newText}`))];
+        }
+        return changes;
+      };
+      const all = Object.fromEntries(["Note.cs", "NotesApp.csxm", "NotesAppTests.csxm", "Program.cs"].map(file => [file, ["Text -> Body"]]));
+      assert.deepEqual(await until("Fibra's rename", async () => { const changes = await texts("string Te|xt", "Body"); return changes["NotesApp.csxm"] && changes; }, 10), all);
+      // No .csxm file has it, so it's left to the C# extension.
+      assert.deepEqual(await texts("class Ad|ded", "other"), { "Note.cs": ["Added -> standIn"] });
+      // A name that can't be used changes nothing, rather than only the .cs files.
+      assert.deepEqual(await texts("string Te|xt", "a b"), {});
+    } finally { standIn.dispose(); }
+  },
+
   async "completion offers props, tags and C#"() {
     const { document } = await open("TodoApp.csxm");
     const labels = async (marked, trigger) => (await ask("vscode.executeCompletionItemProvider", document, marked, trigger)).items.map(i => i.label.label ?? i.label);

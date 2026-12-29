@@ -36,6 +36,15 @@ public sealed class ProjectLoaderTests : IDisposable
         Assert.Empty(solution.Projects);
     }
 
+    [Theory]
+    [InlineData("<ProjectReference Include=\"..\\Shared\\Shared.csproj\"/>", true)]
+    [InlineData("<ProjectReference Include=\"../shared/shared.csproj\"/>", true)]
+    [InlineData("<ProjectReference Include=\"Shared.csproj\"/>", true)]
+    [InlineData("<ProjectReference Include=\"../Shared/Not.Shared.csproj\"/>", false)]
+    [InlineData("<PackageReference Include=\"Shared\"/>", false)]
+    public void Finds_projects_that_refer_to_another(string text, bool expected) =>
+        Assert.Equal(expected, ProjectLoader.RefersToAny(text, [Path.Combine(_root, "Other.csproj"), Path.Combine(_root, "Shared.csproj")]));
+
     [Fact]
     public async Task Loading_that_failed_is_tried_again()
     {

@@ -385,7 +385,7 @@ The plugin has the same features, for Rider 2026.2 or newer. JetBrains hasn't li
 - **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Testing:** elements inside `dangerouslySetInnerHTML`, and dragging.
-- **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations. In Visual Studio and Rider, errors in `.module.css` files, and renaming a class from there. Its constant can be renamed. In a `.cs` file, Visual Studio and C# Dev Kit see the components, but they don't find or rename their uses in `.csxm` files.
+- **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations. In Visual Studio and Rider, errors in `.module.css` files, and renaming a class from there. Its constant can be renamed. Find references and rename that start in a `.cs` file only reach `.csxm` files in VS Code. Start in the `.csxm` file elsewhere.
 
 ## Known build problem
 

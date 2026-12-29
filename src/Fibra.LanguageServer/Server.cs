@@ -1,4 +1,3 @@
-using Fibra.Compiler.Css;
 using Fibra.LanguageServer.Features;
 using Fibra.LanguageServer.Features.Emmet;
 using Fibra.LanguageServer.Features.Usings;
@@ -104,8 +103,8 @@ internal sealed class Server
     {
         var path = Conversions.ToPath(parameters.TextDocument.Uri);
         _workspace.Close(path);
-        if (!CssFiles.IsModule(path)) return PublishAsync(parameters.TextDocument.Uri, []);
-        // What's on disk can have other errors than what the editor had.
+        if (!OtherFiles.Has(path)) return PublishAsync(parameters.TextDocument.Uri, []);
+        // What's on disk can have, or cause, other errors than what the editor had.
         PublishDiagnostics();
         return Task.CompletedTask;
     }
@@ -166,14 +165,12 @@ internal sealed class Server
         return snapshot.Files.TryGetValue(Conversions.ToPath(document.Uri), out var file) ? await feature(snapshot, file) : default;
     }
 
-    /// <summary>Runs a request on a CSS file.</summary>
-    private async Task<T?> OnStyles<T>(DocumentId document, Func<Snapshot, StylesFile, Task<T?>> feature, CancellationToken cancel)
+    /// <summary>Runs a request that can also come from a file of another language.</summary>
+    private async Task<T?> OnFile<T>(DocumentId document, Func<Snapshot, CsxFile, Task<T?>> feature, Func<Snapshot, string, Task<T?>> elsewhere, CancellationToken cancel)
     {
-        var snapshot = await _workspace.GetSnapshotAsync(cancel);
-        return await StylesFile.FindAsync(snapshot, Conversions.ToPath(document.Uri), cancel) is { } file ? await feature(snapshot, file) : default;
+        var path = Conversions.ToPath(document.Uri);
+        return OtherFiles.Has(path) ? await elsewhere(await _workspace.GetSnapshotAsync(cancel), path) : await OnFile(document, feature, cancel);
     }
-
-    private static bool IsStyles(DocumentId document) => CssFiles.IsModule(Conversions.ToPath(document.Uri));
 
     [JsonRpcMethod("textDocument/completion", UseSingleObjectParameterDeserialization = true)]
     public Task<CompletionList?> Completion(CompletionParams parameters, CancellationToken cancel) => OnFile<CompletionList>(parameters.TextDocument, async (snapshot, file) =>
@@ -198,15 +195,14 @@ internal sealed class Server
     }, cancel);
 
     [JsonRpcMethod("textDocument/references", UseSingleObjectParameterDeserialization = true)]
-    public Task<List<Location>?> References(ReferenceParams parameters, CancellationToken cancel) => IsStyles(parameters.TextDocument) ? OnStyles<List<Location>>(parameters.TextDocument, async (snapshot, file) =>
-        [.. (await StylesFeatures.UsesInCodeAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel)).Select(f => f.ToLocation())], cancel) : OnFile<List<Location>>(parameters.TextDocument, async (snapshot, file) =>
+    public Task<List<Location>?> References(ReferenceParams parameters, CancellationToken cancel) => OnFile<List<Location>>(parameters.TextDocument, async (snapshot, file) =>
     {
         var symbol = await SymbolFinding.FindAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel);
         if (symbol is null) return null;
         var found = await SymbolFinding.ReferencesAsync(snapshot, symbol, cancel);
         if (parameters.Context.IncludeDeclaration) found.InsertRange(0, [.. await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel), .. await StylesFeatures.UsesInCssAsync(snapshot, symbol, cancel)]);
         return [.. found.Distinct().Select(f => f.ToLocation())];
-    }, cancel);
+    }, async (snapshot, path) => [.. (await OtherFiles.ReferencesAsync(snapshot, path, parameters.Position, parameters.Context.IncludeDeclaration, cancel)).Select(f => f.ToLocation())], cancel);
 
     [JsonRpcMethod("textDocument/documentHighlight", UseSingleObjectParameterDeserialization = true)]
     public Task<List<DocumentHighlight>?> Highlight(PositionParams parameters, CancellationToken cancel) => OnFile<List<DocumentHighlight>>(parameters.TextDocument, async (snapshot, file) =>
@@ -230,21 +226,20 @@ internal sealed class Server
 
     [JsonRpcMethod("textDocument/prepareRename", UseSingleObjectParameterDeserialization = true)]
     public Task<PrepareRename?> PrepareRename(PositionParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument,
-        (snapshot, file) => Features.Rename.PrepareAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel), cancel);
+        (snapshot, file) => Features.Rename.PrepareAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel),
+        (snapshot, path) => CSharpFiles.PrepareRenameAsync(snapshot, path, parameters.Position, cancel), cancel);
 
     [JsonRpcMethod("textDocument/rename", UseSingleObjectParameterDeserialization = true)]
-    public Task<WorkspaceEdit?> Rename(RenameParams parameters, CancellationToken cancel) => IsStyles(parameters.TextDocument) ? RenameInStyles(parameters, cancel) : OnFile(parameters.TextDocument, async (snapshot, file) =>
+    public Task<WorkspaceEdit?> Rename(RenameParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument, async (snapshot, file) =>
     {
         try { return await Features.Rename.GetEditAsync(snapshot, file, file.Text.ToOffset(parameters.Position), parameters.NewName, cancel); }
         catch (ArgumentException error) { throw new LocalRpcException(error.Message) { ErrorCode = -32803 /* RequestFailed */ }; }
-    }, cancel);
-
-    private Task<WorkspaceEdit?> RenameInStyles(RenameParams parameters, CancellationToken cancel) => OnStyles(parameters.TextDocument, async (snapshot, file) =>
+    }, async (snapshot, path) =>
     {
-        try { return await StylesRename.FromCssAsync(snapshot, file, file.Text.ToOffset(parameters.Position), parameters.NewName, cancel); }
+        try { return await OtherFiles.RenameAsync(snapshot, path, parameters.Position, parameters.NewName, cancel); }
         catch (ArgumentException error)
         {
-            // After an error, VS Code would ask its own CSS support, which renames the class but not the code.
+            // After an error, VS Code would ask the file's own language support, which can't rename in .csxm files.
             _ = _rpc.NotifyWithParameterObjectAsync("window/showMessage", new { type = 1, message = error.Message });
             return new([]);
         }

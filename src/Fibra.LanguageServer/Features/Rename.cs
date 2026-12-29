@@ -3,6 +3,7 @@ using Fibra.LanguageServer.Protocol;
 using Fibra.LanguageServer.Workspaces;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.FindSymbols;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Fibra.LanguageServer.Features;
@@ -18,7 +19,7 @@ internal static class Rename
         if (IntrinsicAt(file, position) is null)
         {
             var symbol = await SymbolFinding.FindAsync(snapshot, file, position, cancel);
-            if (symbol is null) return null;
+            if (symbol is null || Target(symbol, file.Text.ToString(name)) is null) return null;
             var declarations = await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel);
             if (declarations.Count == 0 && (await StylesFeatures.UsesInCssAsync(snapshot, symbol, cancel)).Count == 0) return null;
         }
@@ -30,7 +31,27 @@ internal static class Rename
     {
         if (IntrinsicAt(file, position) is { } element) return ToEdit(TagNames(element).Select(span => (new SourceSpan(file.Path, file.Text, span), newName)));
 
-        if (await SymbolFinding.FindAsync(snapshot, file, position, cancel) is not { } symbol) return null;
+        return await SymbolFinding.FindAsync(snapshot, file, position, cancel) is { } symbol
+            ? await GetEditAsync(snapshot, symbol, file.Text.ToString(NameAt(file.Text, position)), newName, cancel) : null;
+    }
+
+    /// <summary>What a rename changes, or null for a word such as "var", which stands for a type but isn't its name.</summary>
+    public static ISymbol? Target(ISymbol symbol, string written)
+    {
+        if (symbol is IMethodSymbol { MethodKind: MethodKind.Constructor }) symbol = symbol.ContainingType;
+        return written == symbol.Name || IsShortFor(symbol, written) ? symbol : null;
+    }
+
+    /// <summary>"Memo" for "MemoAttribute".</summary>
+    private static bool IsShortFor(ISymbol symbol, string written) => written + AttributeEnding == symbol.Name;
+    private const string AttributeEnding = "Attribute";
+
+    /// <param name="written">The name as it's written where the rename starts.</param>
+    /// <exception cref="ArgumentException">The new name can't be used. The message is for the user.</exception>
+    public static async Task<WorkspaceEdit?> GetEditAsync(Snapshot snapshot, ISymbol found, string written, string newName, CancellationToken cancel)
+    {
+        if (Target(found, written) is not { } symbol) return null;
+        if (IsShortFor(symbol, written)) newName += AttributeEnding;
         if (symbol is IFieldSymbol && await StylesFile.OfAsync(snapshot, symbol, cancel) is { } styles)
             return await StylesRename.FromConstantAsync(snapshot, styles, symbol.Name, newName, cancel);
         if (!SyntaxFacts.IsValidIdentifier(newName)) throw new ArgumentException($"'{newName}' isn't a valid name.");
@@ -39,10 +60,26 @@ internal static class Rename
 
         var declarations = await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel);
         if (declarations.Count == 0) throw new ArgumentException($"'{symbol.Name}' is declared outside this workspace.");
-        var spans = declarations.Concat(await SymbolFinding.ReferencesAsync(snapshot, symbol, cancel)).ToList();
+        var referenced = await SymbolFinding.ReferencedAsync(snapshot, symbol, cancel);
+        Check(snapshot, symbol, referenced);
+        var definitions = referenced.SelectMany(r => r.Definition.Locations).Select(l => SymbolFinding.ToSource(snapshot, l)).OfType<SourceSpan>();
+        var uses = referenced.SelectMany(r => SymbolFinding.UsesOf(snapshot, r));
+        List<SourceSpan> spans = [.. declarations, .. definitions, .. uses];
         spans.AddRange([.. spans.SelectMany(span => CloseTagOf(snapshot, span))]);
-        // The name may be written in another way, such as "Memo" for "MemoAttribute".
-        return ToEdit(spans.Where(span => span.Name == symbol.Name).Distinct().Select(span => (span, IsAttributeName(snapshot, span) ? newName : Escape(newName))));
+        var shortName = newName.EndsWith(AttributeEnding, StringComparison.Ordinal) ? newName[..^AttributeEnding.Length] : newName;
+        // Names that are written in another way, such as "this" for a constructor, stay.
+        return ToEdit(spans.Distinct().Where(span => span.Name == symbol.Name || IsShortFor(symbol, span.Name))
+            .Select(span => (span, IsAttributeName(snapshot, span) ? newName : Escape(span.Name == symbol.Name ? newName : shortName))));
+    }
+
+    /// <summary>Whether everything that has the name can change.</summary>
+    private static void Check(Snapshot snapshot, ISymbol symbol, IEnumerable<ReferencedSymbol> referenced)
+    {
+        if (referenced.FirstOrDefault(r => r.Definition.Name == symbol.Name && r.Definition.Locations.All(l => l.IsInMetadata)) is { } outside)
+            throw new ArgumentException($"'{symbol.Name}' belongs to '{outside.Definition.ContainingSymbol.Name}', which is declared outside this workspace.");
+        if (symbol is INamespaceSymbol && symbol.Locations.Any(l => l.SourceTree is { } tree
+            && snapshot.Solution.GetDocument(tree) is { } document && snapshot.FileOf(document.Id) is not null && SymbolFinding.ToSource(snapshot, l) is null))
+            throw new ArgumentException($"Some .csxm files are in '{symbol.ToDisplayString()}' because of their folder or project.");
     }
 
     /// <summary>The spans of an element's name in its tags.</summary>

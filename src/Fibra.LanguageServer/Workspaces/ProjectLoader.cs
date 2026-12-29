@@ -1,9 +1,13 @@
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.MSBuild;
 
 namespace Fibra.LanguageServer.Workspaces;
 
-/// <summary>Opens the Fibra projects below the editor's folders, along with the projects they refer to.</summary>
+/// <summary>
+/// Opens the Fibra projects below the editor's folders, along with the projects they refer to. And those that refer to any of
+/// these, such as a server that shares types with the app: a rename has to reach them.
+/// </summary>
 internal sealed class ProjectLoader(Action<string> log)
 {
     // Fibra.Sdk.targets then keeps what this writes apart from what the editor's own build writes.
@@ -15,22 +19,43 @@ internal sealed class ProjectLoader(Action<string> log)
     {
         var workspace = MSBuildWorkspace.Create(Properties);
         using var _ = workspace.RegisterWorkspaceFailedHandler(failure => log($"{failure.Diagnostic.Kind}: {failure.Diagnostic.Message}"));
-        foreach (var path in folders.Select(Path.GetFullPath).SelectMany(FindProjects).Distinct(Snapshot.PathComparer))
+        var files = folders.Select(Path.GetFullPath).SelectMany(Files).Distinct(Snapshot.PathComparer).ToList();
+        foreach (var path in ProjectsWithCsxm(files)) await OpenAsync(path);
+
+        var others = files.Where(IsProject).Except(Opened(), Snapshot.PathComparer).Select(path => (path, text: TextOf(path))).ToList();
+        while (others.FirstOrDefault(other => RefersToAny(other.text, Opened())) is { path: not null } next)
         {
-            if (workspace.CurrentSolution.Projects.Any(p => Snapshot.PathComparer.Equals(p.FilePath, path))) continue;
+            others.Remove(next);
+            await OpenAsync(next.path);
+        }
+        return workspace.CurrentSolution;
+
+        IEnumerable<string> Opened() => workspace.CurrentSolution.Projects.Select(project => project.FilePath).OfType<string>();
+
+        async Task OpenAsync(string path)
+        {
+            if (Opened().Contains(path, Snapshot.PathComparer)) return;
             try { await workspace.OpenProjectAsync(path, cancellationToken: cancel); }
             catch (Exception error) when (error is not OperationCanceledException) { log($"Can't open {path}. {error}"); }
         }
-        return workspace.CurrentSolution;
     }
 
-    /// <summary>The projects that have .csxm files.</summary>
-    private static IEnumerable<string> FindProjects(string folder)
+    private static bool IsProject(string file) => file.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase);
+
+    private static IEnumerable<string> ProjectsWithCsxm(List<string> files)
     {
-        var files = Files(folder).ToList();
         var csxFolders = files.Where(Snapshot.IsCsxm).Select(Path.GetDirectoryName).ToHashSet(Snapshot.PathComparer);
-        return files.Where(file => file.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
-            .Where(project => csxFolders.Any(csx => IsBelow(csx!, Path.GetDirectoryName(project)!)));
+        return files.Where(IsProject).Where(project => csxFolders.Any(csx => IsBelow(csx!, Path.GetDirectoryName(project)!)));
+    }
+
+    /// <summary>Only looks for the names in the text, because evaluating every project of a large folder would take too long.</summary>
+    public static bool RefersToAny(string projectText, IEnumerable<string> projects) =>
+        projects.Any(project => Regex.IsMatch(projectText, $@"[\\/""]{Regex.Escape(Path.GetFileName(project))}""", RegexOptions.IgnoreCase));
+
+    private static string TextOf(string path)
+    {
+        try { return File.ReadAllText(path); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return ""; }
     }
 
     public static IEnumerable<string> Files(string folder) => ReadOrNone(() => Directory.GetFiles(folder)).Concat(

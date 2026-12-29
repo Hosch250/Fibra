@@ -59,7 +59,11 @@ internal sealed record Snapshot(
     {
         if (!Files.TryGetValue(path, out var file))
         {
-            var solution = Solution.GetDocumentIdsWithFilePath(path).Aggregate(Solution, (s, id) =>
+            var ids = Solution.GetDocumentIdsWithFilePath(path);
+            if (ids.IsEmpty) return this;
+            // Opening a file changes nothing, and the projects shouldn't be compiled again for it.
+            if ((Solution.GetDocument(ids[0]) ?? Solution.GetAdditionalDocument(ids[0])) is { } current && (await current.GetTextAsync(cancel)).ContentEquals(text)) return this;
+            var solution = ids.Aggregate(Solution, (s, id) =>
                 s.ContainsAdditionalDocument(id) ? s.WithAdditionalDocumentText(id, text) : s.WithDocumentText(id, text));
             return this with { Solution = solution };
         }
