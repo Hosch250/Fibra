@@ -9,5 +9,6 @@ Node TestPage() => (
     <Controls/>
     <Attributes/>
     <Events/>
+    <Clipboards/>
   </main>
 );

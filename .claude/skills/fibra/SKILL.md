@@ -150,6 +150,7 @@ Node OrderList(HttpClient http, int customerId) {
 - Elements have `ScrollIntoView(block: "nearest")`, `ScrollTo(x, y)` and `Dataset["zoom"]`, for `data-zoom`.
 - For a value outside of the components: `UseSyncExternalStore(onChange => Window.Listen("resize", _ => onChange()), () => Window.InnerWidth)`. The first function subscribes and returns the action that unsubscribes. The second must return an equal value as long as nothing changed.
 - For browser APIs without a binding: `Js.New("Intl.NumberFormat", "de", Js.Object(("style", "percent"))).Call("format", 0.5)`, or `Handle.Call(…)` on any browser object.
+- JavaScript's `Range` is `DomRange`. Copy several formats with `Window.Navigator.Clipboard.Write(ClipboardItem.Create(Blob.Create(html, "text/html"), Blob.Create(text)))`. Tests have a working clipboard.
 - List every captured prop and local in the deps (CSX1003). Setters and refs can be left out.
 - If an effect must read the latest value of something without starting again when it changes, put that part in an effect event and leave it out of the deps: `var onTick = UseEffectEvent(() => setTotal(t => t + step));`, then `UseEffect(() => Window.SetInterval(onTick, 1000), []);`. Lambdas with parameters need their types, and there can be two at most: `UseEffectEvent((string text) => …)`.
 - Hooks go at the top level of a component or another hook, before any early `return` (CSX1001, CSX1002).

@@ -224,6 +224,7 @@ public class FormTests
     {
         public IJsObject CreateFormData(IJsObject form, IJsObject? submitter) => new FakeForm(form, submitter);
         public Task<byte[]> ReadBytesAsync(IJsObject blob) => throw new NotSupportedException();
+        public IJsObject CreateBlob(byte[] content, string type) => throw new NotSupportedException();
         public IJsObject Global(string name) => throw new NotSupportedException();
         public Action Listen(IJsObject target, string eventType, Action<IJsObject> listener, ListenOptions options) => throw new NotSupportedException();
         public Action RequestFrame(Action<double> callback) => throw new NotSupportedException();

@@ -34,6 +34,7 @@ public partial class DomElement(IJsObject handle) : JsObject(handle), IJsWrapper
     public string? GetAttributeNS(string? @namespace, string localName) => Js.NullableString(Handle.Call("getAttributeNS", @namespace, localName));
     public IReadOnlyList<string> GetAttributeNames() => Js.Strings(Handle.Call("getAttributeNames"));
     public DomRect GetBoundingClientRect() => Js.Wrap<DomRect>(Handle.Call("getBoundingClientRect"));
+    public IReadOnlyList<DomRect> GetClientRects() => Js.List<DomRect>(Handle.Call("getClientRects"));
     public IReadOnlyList<DomElement> GetElementsByClassName(string classNames) => Js.List<DomElement>(Handle.Call("getElementsByClassName", classNames));
     public IReadOnlyList<DomElement> GetElementsByTagNameNS(string? @namespace, string localName) => Js.List<DomElement>(Handle.Call("getElementsByTagNameNS", @namespace, localName));
     public string GetHTML() => Js.String(Handle.Call("getHTML"));

@@ -1,0 +1,41 @@
+public class ClipboardTests {
+  [Fact]
+  public async Task CopiesInSeveralFormats() {
+    var screen = Render(<button onClick={() => Window.Navigator.Clipboard.Write(
+      ClipboardItem.Create(Blob.Create("<b>Hi</b>", "text/html"), Blob.Create("Hi")))}>Copy</button>);
+    screen.GetByRole("button").Click();
+    var item = Assert.Single(await Window.Navigator.Clipboard.Read());
+    Assert.Equal(["text/html", "text/plain"], item.Types);
+    Assert.Equal("<b>Hi</b>", await (await item.GetBlob("text/html")).Text());
+    Assert.Equal("Hi", await Window.Navigator.Clipboard.ReadText());
+  }
+
+  [Fact]
+  public async Task CopiesText() {
+    Render(<p/>);
+    Assert.Equal("", await Window.Navigator.Clipboard.ReadText());
+    await Window.Navigator.Clipboard.WriteText("a");
+    await Window.Navigator.Clipboard.WriteText("b");
+    Assert.Equal("b", await Window.Navigator.Clipboard.ReadText());
+    Render(<p/>);
+    Assert.Equal("", await Window.Navigator.Clipboard.ReadText());
+  }
+
+  [Fact]
+  public async Task AStubReplacesTheClipboard() {
+    string? copied = null;
+    var screen = new TestScreen();
+    screen.Stub("navigator.clipboard.writeText", arguments => copied = arguments[0] as string);
+    screen.Render(<p/>);
+    await Window.Navigator.Clipboard.WriteText("a");
+    Assert.Equal("a", copied);
+  }
+
+  [Fact]
+  public async Task BlobsKeepTheirBytes() {
+    Render(<p/>);
+    var blob = Blob.Create([1, 2, 255], "image/png");
+    Assert.Equal((3, "image/png"), (blob.Size, blob.Type));
+    Assert.Equal([1, 2, 255], await blob.Bytes());
+  }
+}

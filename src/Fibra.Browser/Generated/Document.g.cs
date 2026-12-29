@@ -34,6 +34,7 @@ public static partial class Document
     public static string VisibilityState => Js.String(Handle.Get("visibilityState"));
     public static DomElement AdoptNode(DomElement node) => Js.Wrap<DomElement>(Handle.Call("adoptNode", node));
     public static void Close() => Handle.Call("close");
+    public static DomRange CreateRange() => Js.Wrap<DomRange>(Handle.Call("createRange"));
     public static Task ExitFullscreen() => Handle.CallAsync("exitFullscreen");
     public static Task ExitPictureInPicture() => Handle.CallAsync("exitPictureInPicture");
     public static void ExitPointerLock() => Handle.Call("exitPointerLock");

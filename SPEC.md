@@ -549,8 +549,10 @@ React only offers error boundaries as class components, and Fibra has no classes
 - **Listeners:** `Window.Listen`, `Document.Listen` and `Listen` on an element or another object return the action that removes the listener. A lambda with a typed parameter gets a typed event: `Window.Listen("keydown", (KeyboardEvent e) => …)`. `new() { Capture = true, Once = true, Passive = false }` as the last argument sets the browser's options.
 - `Window.RequestAnimationFrame(time => …)` gets the time of the frame.
 - `element.Dataset["userId"]` is the attribute `data-user-id`.
+- The clipboard takes several formats of one thing: `Window.Navigator.Clipboard.Write(ClipboardItem.Create(Blob.Create("<b>Hi</b>", "text/html"), Blob.Create("Hi")))`. `Read()` gives the items, with `Types` and `GetBlob("text/html")`. Browsers decide which formats a page may use, only allow writing right after a click or a key, and can ask the user before reading.
+- `DomRange` is the browser's `Range`, because C# has a `Range` of its own: `Window.GetSelection()?.GetRangeAt(0).GetClientRects()`. `Text` is what JavaScript gets from `toString()`.
 - SVG elements are `SvgElement`. For measuring text, use `text.Current?.As<SvgTextContentElement>().GetComputedTextLength()`.
-- For what the bindings don't cover, `Handle` on every object has `Get`, `Set` and `Call`. `Js.New("Intl.NumberFormat", "de", Js.Object(("style", "percent")))` is JavaScript's `new` with an options object. `null` is JavaScript's `null`; `Js.Undefined` is `undefined`, such as for an argument that is left out before another one: `Call("toLocaleString", Js.Undefined, options)`. An app can also write its own `[JSImport]`.
+- For what the bindings don't cover, `Handle` on every object has `Get`, `Set` and `Call`. `Js.New("Intl.NumberFormat", "de", Js.Object(("style", "percent")))` is JavaScript's `new` with an options object. `Js.Array(…)` makes an array. `null` is JavaScript's `null`; `Js.Undefined` is `undefined`, such as for an argument that is left out before another one: `Call("toLocaleString", Js.Undefined, options)`. An app can also write its own `[JSImport]`.
 
 ### 5.8 Culture
 

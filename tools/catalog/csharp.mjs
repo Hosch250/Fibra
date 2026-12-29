@@ -10,8 +10,8 @@ const keywords = new Set(("abstract as base bool break byte case catch char chec
 
 export const escape = name => (keywords.has(name) ? "@" + name : name);
 export const pascal = name => name[0].toUpperCase() + name.slice(1);
-/** "HTMLInputElement" becomes "HtmlInputElement". */
-export const className = name => name.replace(/^(HTML|SVG|CSS|DOM)(?=[A-Z])/, m => pascal(m.toLowerCase()));
+/** "HTMLInputElement" becomes "HtmlInputElement". C# has a Range of its own. */
+export const className = name => name === "Range" ? "DomRange" : name.replace(/^(HTML|SVG|CSS|DOM)(?=[A-Z])/, m => pascal(m.toLowerCase()));
 
 /** Writes one folder of generated files, replacing what was there. */
 export class Output {

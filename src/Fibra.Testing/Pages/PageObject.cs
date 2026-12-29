@@ -10,6 +10,7 @@ internal class PageObject(string name) : IJsObject
     /// <summary>For error messages, such as "window.navigator".</summary>
     public string Name { get; } = name;
 
+    public IReadOnlyDictionary<string, object?> Properties => _properties;
     public object? this[string property] { init => _properties[property] = FromCSharp(value); }
 
     /// <summary>Null, like JavaScript's undefined, when there's no such property.</summary>
@@ -42,7 +43,7 @@ internal class PageObject(string name) : IJsObject
     }
 
     /// <summary>JavaScript only has one type of number, and doesn't know the C# wrappers. Here, null is "undefined" too.</summary>
-    private static object? FromCSharp(object? value) => value switch
+    public static object? FromCSharp(object? value) => value switch
     {
         JsObject wrapper => wrapper.Handle,
         _ when value == Js.Undefined => null,
@@ -55,11 +56,16 @@ internal class PageObject(string name) : IJsObject
 /// <summary>An array or a live collection.</summary>
 internal sealed class PageList(IEnumerable<object?> items) : IJsObject
 {
-    private readonly object?[] _items = [.. items];
+    private readonly List<object?> _items = [.. items];
 
-    public object? Get(string property) => property == "length" ? (double)_items.Length : int.TryParse(property, out var index) ? _items.ElementAtOrDefault(index) : null;
+    public object? Get(string property) => property == "length" ? (double)_items.Count : int.TryParse(property, out var index) ? _items.ElementAtOrDefault(index) : null;
     public void Set(string property, object? value) => throw new NotSupportedException("Lists of a page are read-only.");
-    public object? Call(string method, params object?[] arguments) => throw new NotSupportedException($"The page of a test has no {method}() on lists.");
+    public object? Call(string method, params object?[] arguments)
+    {
+        if (method != "push") throw new NotSupportedException($"The page of a test has no {method}() on lists.");
+        _items.AddRange(arguments.Select(PageObject.FromCSharp));
+        return (double)_items.Count;
+    }
     public Task<object?> GetAsync(string property) => Task.FromResult(Get(property));
     public Task<object?> CallAsync(string method, params object?[] arguments) => Task.FromResult(Call(method, arguments));
 }

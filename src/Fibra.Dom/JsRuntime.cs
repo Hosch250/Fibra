@@ -31,7 +31,12 @@ internal sealed partial class JsHandle : IJsObject
     public static JSObject ToNative(IJsObject value) => ((JsHandle)value).Native;
 
     private static object? FromNative(object? value) => value is JSObject native ? new JsHandle(native) : value;
-    private static object? ToNativeValue(object? value) => value is JsHandle handle ? handle.Native : value == Js.Undefined ? UndefinedMarker.Value : value;
+    private static object? ToNativeValue(object? value) => value switch
+    {
+        JsObject wrapper => ToNativeValue(wrapper.Handle),
+        JsHandle handle => handle.Native,
+        _ => value == Js.Undefined ? UndefinedMarker.Value : value,
+    };
     internal static object?[] ToNative(object?[] arguments) => [.. Js.TrimArguments(arguments).Select(ToNativeValue)];
 
     // .NET has one proxy per JavaScript object.
@@ -100,6 +105,8 @@ internal sealed partial class JsRuntime : IJsRuntime
         return result.GetPropertyAsByteArray("bytes")!;
     }
 
+    public IJsObject CreateBlob(byte[] content, string type) => new JsHandle(JsCreateBlob(content, type));
+
     [JSImport("global", "fibra-browser")]
     private static partial JSObject JsGlobal(string name);
 
@@ -130,4 +137,7 @@ internal sealed partial class JsRuntime : IJsRuntime
 
     [JSImport("readBytes", "fibra-browser")]
     private static partial Task<JSObject> JsReadBytes(JSObject blob);
+
+    [JSImport("createBlob", "fibra-browser")]
+    private static partial JSObject JsCreateBlob(byte[] content, string type);
 }

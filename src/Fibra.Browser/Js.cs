@@ -23,6 +23,14 @@ public static class Js
         return result;
     }
 
+    /// <summary>An array, such as for an argument that is a list.</summary>
+    public static IJsObject Array(params IEnumerable<object?> items)
+    {
+        var result = Runtime.New("Array");
+        foreach (var item in items) result.Call("push", item);
+        return result;
+    }
+
     /// <summary>
     /// JavaScript's "undefined", such as for an argument that is left out before another one. JavaScript often treats that
     /// differently from null.

@@ -8,7 +8,15 @@ const wrap = value => (Array.isArray(value) ? Object.assign({ length: value.leng
 
 // .NET can't pass undefined, so it passes this object instead.
 const undefinedMarker = {};
-const unmark = value => (value === undefinedMarker ? undefined : value);
+const unmark = value => (value === undefinedMarker ? undefined : created.has(value) ? hideSymbols(value) : value);
+
+// .NET marks each object that it holds with a symbol. The browser fails on it where every key has to be a text, as in
+// the formats of a ClipboardItem, but skips what isn't enumerable.
+const created = new WeakSet();
+function hideSymbols(object) {
+  for (const symbol of Object.getOwnPropertySymbols(object)) Object.defineProperty(object, symbol, { enumerable: false });
+  return object;
+}
 
 export const browserImports = {
   getUndefinedMarker: () => undefinedMarker,
@@ -19,7 +27,11 @@ export const browserImports = {
   call: (object, method, args) => wrap(object[method](...args.map(unmark))),
   callAsync: async (object, method, args) => wrap(await object[method](...args.map(unmark))),
 
-  create: (type, args) => new (type.split(".").reduce((parent, name) => parent[name], globalThis))(...args.map(unmark)),
+  create(type, args) {
+    const result = new (type.split(".").reduce((parent, name) => parent[name], globalThis))(...args.map(unmark));
+    if (type === "Object") created.add(result);
+    return result;
+  },
 
   listen(target, type, listener, capture, once, passive) {
     const id = ++lastListener;
@@ -44,5 +56,6 @@ export const browserImports = {
 
   createObserver: (type, callback, threshold) => new globalThis[type](entries => callback(wrap(entries)), { threshold }),
   readBytes: async blob => ({ bytes: new Uint8Array(await blob.arrayBuffer()) }),
+  createBlob: (bytes, type) => new Blob([bytes], { type }),
   createFormData: (form, submitter) => new FormData(form, submitter),
 };

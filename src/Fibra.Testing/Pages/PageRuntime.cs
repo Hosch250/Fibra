@@ -37,7 +37,13 @@ internal sealed class PageRuntime : IJsRuntime
 
     /// <summary>A plain object, or what a stub for the type returns.</summary>
     public IJsObject New(string type, params object?[] arguments) =>
-        type == "Object" ? new PageObject("object") : Page.Current.Window.Create(type, arguments);
+        type switch
+        {
+            "Object" => new PageObject("object"),
+            "Array" => new PageList([]),
+            "ClipboardItem" => new PageClipboardItem((PageObject)arguments[0]!),
+            _ => Page.Current.Window.Create(type, arguments),
+        };
 
     /// <summary>One that never reports anything, because a page without a layout has no sizes.</summary>
     public IJsObject CreateObserver(string type, Action<IJsObject> callback, double threshold)
@@ -48,4 +54,5 @@ internal sealed class PageRuntime : IJsRuntime
 
     public IJsObject CreateFormData(IJsObject form, IJsObject? submitter) => PageFormData.Of((PageNode)form, submitter as PageNode);
     public Task<byte[]> ReadBytesAsync(IJsObject blob) => Task.FromResult(((PageBlob)blob).Content.ToArray());
+    public IJsObject CreateBlob(byte[] content, string type) => new PageBlob([.. content], type);
 }

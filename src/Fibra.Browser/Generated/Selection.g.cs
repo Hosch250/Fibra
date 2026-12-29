@@ -15,6 +15,7 @@ public sealed partial class Selection(IJsObject handle) : JsObject(handle), IJsW
     public bool IsCollapsed => Js.Bool(Handle.Get("isCollapsed"));
     public double RangeCount => Js.Number(Handle.Get("rangeCount"));
     public string Type => Js.String(Handle.Get("type"));
+    public void AddRange(DomRange range) => Handle.Call("addRange", range);
     public void Collapse(DomElement? node, double? offset = null) => Handle.Call("collapse", node, Js.Optional(offset));
     public void CollapseToEnd() => Handle.Call("collapseToEnd");
     public void CollapseToStart() => Handle.Call("collapseToStart");
@@ -22,8 +23,10 @@ public sealed partial class Selection(IJsObject handle) : JsObject(handle), IJsW
     public void DeleteFromDocument() => Handle.Call("deleteFromDocument");
     public void Empty() => Handle.Call("empty");
     public void Extend(DomElement node, double? offset = null) => Handle.Call("extend", node, Js.Optional(offset));
+    public DomRange GetRangeAt(double index) => Js.Wrap<DomRange>(Handle.Call("getRangeAt", index));
     public void Modify(string? alter = null, string? direction = null, string? granularity = null) => Handle.Call("modify", Js.Optional(alter), Js.Optional(direction), Js.Optional(granularity));
     public void RemoveAllRanges() => Handle.Call("removeAllRanges");
+    public void RemoveRange(DomRange range) => Handle.Call("removeRange", range);
     public void SelectAllChildren(DomElement node) => Handle.Call("selectAllChildren", node);
     public void SetBaseAndExtent(DomElement anchorNode, double anchorOffset, DomElement focusNode, double focusOffset) => Handle.Call("setBaseAndExtent", anchorNode, anchorOffset, focusNode, focusOffset);
     public void SetPosition(DomElement? node, double? offset = null) => Handle.Call("setPosition", node, Js.Optional(offset));

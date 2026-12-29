@@ -12,7 +12,7 @@ internal sealed class PageWindow : PageObject
         Set("history", Address.History);
         Set("localStorage", new PageStorage("localStorage"));
         Set("sessionStorage", new PageStorage("sessionStorage"));
-        Set("navigator", new PageObject("navigator") { ["language"] = "en-US", ["languages"] = new PageList(["en-US"]), ["onLine"] = true, ["cookieEnabled"] = true, ["userAgent"] = "Fibra.Testing" });
+        Set("navigator", new PageObject("navigator") { ["language"] = "en-US", ["languages"] = new PageList(["en-US"]), ["onLine"] = true, ["cookieEnabled"] = true, ["userAgent"] = "Fibra.Testing", ["clipboard"] = new PageClipboard() });
         Set("performance", new PageObject("performance") { ["now"] = new Func<object?[], object?>(_ => page.Now) });
         Set("innerWidth", 1024);
         Set("innerHeight", 768);

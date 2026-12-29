@@ -7,6 +7,7 @@ public sealed partial class Clipboard(IJsObject handle) : JsObject(handle), IJsW
 {
     public static Clipboard Wrap(IJsObject handle) => new(handle);
 
+    public Task<IReadOnlyList<ClipboardItem>> Read() => Js.Then(Handle.CallAsync("read"), result => Js.List<ClipboardItem>(result));
     public Task<string> ReadText() => Js.Then(Handle.CallAsync("readText"), result => Js.String(result));
     public Task WriteText(string data) => Handle.CallAsync("writeText", data);
 }

@@ -40,6 +40,9 @@ public interface IJsRuntime
 
     /// <summary>Copies the content of a Blob or File.</summary>
     Task<byte[]> ReadBytesAsync(IJsObject blob);
+
+    /// <summary>Creates a Blob with a copy of the content.</summary>
+    IJsObject CreateBlob(byte[] content, string type);
 }
 
 /// <summary>Lets generic code create a wrapper without reflection.</summary>

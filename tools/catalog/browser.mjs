@@ -5,15 +5,16 @@ import { className, escape, pascal } from "./csharp.mjs";
 const singletons = { Window: "window", Document: "document" }; // static classes, as in Document.Title
 const others = ["Location", "History", "Navigator", "Storage", "Clipboard", "Screen", "MediaQueryList", "DOMTokenList", "DOMRect", "Blob",
   "File", "ShadowRoot", "ValidityState", "ResizeObserverEntry", "IntersectionObserverEntry", "MutationRecord", "DataTransfer",
-  "Selection", "CSSStyleDeclaration", "Performance", "FontFaceSet", "FontFace"];
+  "Selection", "CSSStyleDeclaration", "Performance", "FontFaceSet", "FontFace", "ClipboardItem", "Range"];
 const elementBases = { Element: "JsObject", HTMLElement: "DomElement", SVGElement: "DomElement", SVGTextContentElement: "SvgElement" };
 // Handled by hand (Window.cs, JsObject.cs), clashing with object's members, or covered by React-style props.
 const skipped = new Set(["addEventListener", "removeEventListener", "dispatchEvent", "toString", "setTimeout", "setInterval",
   "clearTimeout", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame", "queueMicrotask", "window", "self", "frames", "parent",
-  "document", "event", "external", "captureEvents", "releaseEvents", "createElement", "createElementNS", "write", "writeln", "alert", "dataset"]);
+  "document", "event", "external", "captureEvents", "releaseEvents", "createElement", "createElementNS", "write", "writeln", "alert", "dataset", "getType"]);
 const skippedOnWindow = new Set(["name", "top"]);
 const obsoleteElements = /^HTML(Directory|Font|Frame|FrameSet|Marquee|OrSVG|TableDataCell|TableHeaderCell|Unknown)Element$/;
 const listTypes = /^(NodeListOf|HTMLCollectionOf|ReadonlyArray|Array)$/;
+const listsOf = { FileList: "File", DOMRectList: "DOMRect" };
 
 export function generateBrowser(typings, output) {
   const { find, symbols } = typings;
@@ -152,14 +153,14 @@ class Generator {
     }
     const name = type.symbol?.name;
     if (name === "Promise") return this.mapPromise(this.checker.getTypeArguments(type)[0]);
-    if (listTypes.test(name) || name === "FileList") return this.mapList(name, type);
+    if (listTypes.test(name) || listsOf[name]) return this.mapList(name, type);
     if (!this.wrapped.has(name) && name !== "Node") return null;
     const wrapper = this.nameOf(name);
     return { type: wrapper, read: v => `Js.Wrap<${wrapper}>(${v})`, readNullable: v => `Js.NullableWrap<${wrapper}>(${v})` };
   }
 
   mapList(name, type) {
-    const item = name === "FileList" ? { type: "File" } : this.mapOne(this.checker.getTypeArguments(type)[0]);
+    const item = listsOf[name] ? { type: className(listsOf[name]) } : this.mapOne(this.checker.getTypeArguments(type)[0]);
     if (item?.type === "string") return { type: "IReadOnlyList<string>", isList: true, read: v => `Js.Strings(${v})` };
     if (!item || item.isScalar || item.isList) return null;
     return { type: `IReadOnlyList<${item.type}>`, isList: true, read: v => `Js.List<${item.type}>(${v})` };

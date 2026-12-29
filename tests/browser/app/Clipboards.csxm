@@ -1,0 +1,29 @@
+/// <summary>Copies and pastes with several formats, and reads what is selected.</summary>
+Node Clipboards() {
+  var (result, setResult) = UseState("");
+  var text = UseRef<HtmlElement>();
+  async Task Copy() {
+    var clipboard = Window.Navigator.Clipboard;
+    await clipboard.Write(ClipboardItem.Create(Blob.Create("<b>é</b>", "text/html"), Blob.Create("é")));
+    var item = (await clipboard.Read())[0];
+    var (html, bytes) = (await item.GetBlob("text/html"), await (await item.GetBlob("text/plain")).Bytes());
+    setResult($"{string.Join(" ", item.Types)}, {(await html.Text()).Contains("<b>é</b>")}, {string.Join(" ", bytes)}");
+  }
+  void Select() {
+    var range = Document.CreateRange();
+    range.SelectNodeContents(text.Current!);
+    var selection = Window.GetSelection()!;
+    selection.RemoveAllRanges();
+    selection.AddRange(range);
+    var selected = selection.GetRangeAt(0);
+    setResult($"{selection.Text}, {selected.Text}, {selected.GetClientRects().Count}, {selected.GetClientRects()[0].Width > 0}");
+  }
+  return (
+    <section>
+      <p><span id="to-select" ref={text}>Some <b>text</b></span></p>
+      <button id="copy" onClick={Copy}>Copy</button>
+      <button id="select" onClick={Select}>Select</button>
+      <output id="clipboard">{result}</output>
+    </section>
+  );
+}
