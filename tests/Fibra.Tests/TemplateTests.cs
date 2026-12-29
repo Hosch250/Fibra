@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using File = System.IO.File;
 
 namespace Fibra.Tests;
@@ -23,6 +24,7 @@ public sealed class TemplateTests : IDisposable
         // Neither name can be a namespace.
         await NewAsync("fibra", "-n", "My App");
         await RunAsync("build", "My App");
+        AssertHasLaunchProfile();
         await NewAsync("fibra-lib", "-n", "acme-ui");
         await RunAsync("pack", "acme-ui");
         await NewAsync("fibra-test", "-n", "My App.Tests");
@@ -33,6 +35,15 @@ public sealed class TemplateTests : IDisposable
         var (succeeded, output) = await Dotnet.RunAsync(_folder.FullName, "build", "My App");
         Assert.False(succeeded);
         Assert.Contains("<Title> is missing the required prop 'text'.", output);
+    }
+
+    /// <summary>For F5 in an editor. Each app gets a port of its own, and only with an inspectUri does the debugger attach.</summary>
+    private void AssertHasLaunchProfile()
+    {
+        var settings = JsonNode.Parse(File.ReadAllText(PathOf("My App/Properties/launchSettings.json")))!;
+        var profile = settings["profiles"]!["My App"]!;
+        Assert.InRange(new Uri((string)profile["applicationUrl"]!).Port, 5100, 5300);
+        Assert.NotNull(profile["inspectUri"]);
     }
 
     /// <summary>The project's own example, and a test of a component in the app, which isn't public.</summary>

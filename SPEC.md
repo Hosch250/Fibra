@@ -856,7 +856,7 @@ Each markup construct lowers to the C# construct whose Roslyn behavior is the on
 
 ### 6.5 Hot reload
 
-**Built**, for `dotnet watch`. It shows a saved change in the running app without loading the page again, with the rules of React's Fast Refresh.
+**Built**, for `dotnet watch`, and for apps started from Visual Studio (6.6). It shows a saved change in the running app without loading the page again, with the rules of React's Fast Refresh.
 
 - **How the code gets there.** `dotnet watch` compiles the change and has .NET replace the methods in the running app. .NET then calls `HotReload` in `Fibra.Dom`, and every root renders everything once.
 - **State stays while the hooks stay the same.** The generator describes each component's hooks in `HookSignature`: their names, the variables they go to, and the first value of `UseState`, `UseReducer` and `UseActionState`. A component whose signature changed starts over, and what's below it too. A custom hook that changes inside isn't in the signature, but the renderer notices when it calls other hooks than before, and starts those components over as well.
@@ -868,7 +868,18 @@ Each markup construct lowers to the C# construct whose Roslyn behavior is the on
 - The .NET SDK's script loads the page again after each change unless there's a `Blazor` object, so `host.js` makes an empty one while `dotnet watch` runs.
 - Publishing leaves all of it out: it turns off .NET's own switch `MetadataUpdater.IsSupported`, and Release builds have no `[Uses]` and no text of CSS files.
 
-**Known limitations.** Changes to `Program.cs` need a restart, because it has already run. In .NET 11.0.1, an exception from a component that was itself added since the start crashes .NET in the browser. Correct it, and load the page again. It works in any editor with `dotnet watch` in a terminal, but not in an app that was started with the debugger of Visual Studio, VS Code or Rider: they compile the project without component bodies (9.3).
+**Known limitations.** Changes to `Program.cs` need a restart, because it has already run. In .NET 11.0.1, an exception from a component that was itself added since the start crashes .NET in the browser. Correct it, and load the page again. In an app that was started with the debugger of VS Code or Rider it doesn't work: they compile the project without component bodies (9.3). `dotnet watch` in a terminal works whatever the editor.
+
+### 6.6 Debugging
+
+**Built** for Visual Studio: F5 starts the app in Edge or Chrome, and breakpoints and hot reload work in `.csxm` and `.cs` files. Visual Studio has this for Blazor, and decides by what a project declares. So `Fibra.Debugging.targets` declares two things for apps:
+
+- **The capability `DotNetCoreWeb`.** Visual Studio takes an app without it for a console program, and opens no browser.
+- **A reference to `Microsoft.AspNetCore.Components.Gateway`,** Blazor's development server. Only with it does Visual Studio attach the debugger that can change running code. Nothing of the package is used (`ExcludeAssets="all"`), and `WasmAppHost` still serves the app. Its version is that of the .NET SDK.
+
+The app's `Properties/launchSettings.json` needs `launchBrowser` and an `inspectUri`, which connects the debugger to the browser. An SDK can't bring that file, so the template has it.
+
+Visual Studio can't debug WebAssembly in Firefox. With F5 the app starts there, but breakpoints and hot reload don't work. Hot reload does work after starting without the debugger (Ctrl+F5). Then a change to a `.css` file next to a component, made after other changes, sometimes makes Visual Studio restart the server. The page loads again with the change, but without its state. Why isn't known yet.
 
 ## 7. The renderer (`Fibra.Dom`)
 
@@ -966,8 +977,9 @@ The server asks the editor to watch the files it reads from disk (`client/regist
 
 **Duplicate diagnostics.** C# Dev Kit and Visual Studio also run the source generator, so `.cs` files can see the components. If the generator emitted full component bodies there, Roslyn would report each error in them through the `#line` maps, a second time next to our server's copy. So:
 
-- in design-time builds (the IDE's builds, recognized by the `DesignTimeBuild` property, but not those of `dotnet watch`, 6.5), the generator emits **signatures only**: component types, `Props` records, and `Render` methods whose bodies just throw. `.cs` files can still use every component, and no user code is compiled twice;
+- in design-time builds (the IDE's builds, recognized by the `DesignTimeBuild` property, but not those of `dotnet watch`, 6.5, or Visual Studio), the generator emits **signatures only**: component types, `Props` records, and `Render` methods whose bodies just throw. `.cs` files can still use every component, and no user code is compiled twice;
 - our language server is the only source of diagnostics for `.csxm` files in the editor;
+- Visual Studio gets full bodies, because hot reload while debugging needs them (6.6). By default it only shows the errors in open files, and generated code isn't open, so each error still appears once. With errors for the entire solution turned on in its options, they appear twice;
 - real builds (`dotnet build`, the build in the IDE) emit full bodies, as before.
 
 **Known limitation: refactoring from `.cs` files.** A rename or find references started in a `.cs` file runs in C# Dev Kit or Visual Studio, which see only the generated signatures. They won't update or list usages in `.csxm` files. Started in a `.csxm` file, both work across all files. A full fix needs CSX built into Roslyn itself, as Razor did ("cohosting"). That's later work.

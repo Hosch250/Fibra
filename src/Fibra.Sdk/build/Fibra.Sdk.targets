@@ -13,7 +13,9 @@
          MSBuild along in its own process. -->
     <_FibraIsWatchBuild Condition="'$(DesignTimeBuild)' == 'true' and $([System.String]::Copy('$(MSBUILD_EXE_PATH)').Contains('dotnet-watch'))">true</_FibraIsWatchBuild>
     <FibraSignaturesOnly>false</FibraSignaturesOnly>
-    <FibraSignaturesOnly Condition="'$(DesignTimeBuild)' == 'true' and '$(_FibraIsWatchBuild)' != 'true'">true</FibraSignaturesOnly>
+    <!-- Visual Studio needs the bodies for hot reload while debugging, and only shows the errors in open files, which a
+         component's C# never is. It sets DevEnvDir. Elsewhere, MSBuild makes that "*Undefined*". -->
+    <FibraSignaturesOnly Condition="'$(DesignTimeBuild)' == 'true' and '$(_FibraIsWatchBuild)' != 'true' and ('$(DevEnvDir)' == '' or '$(DevEnvDir)' == '*Undefined*')">true</FibraSignaturesOnly>
     <!-- "dotnet watch" then builds again without asking first after a change that .NET can't apply to a running app. -->
     <HotReloadAutoRestart Condition="'$(HotReloadAutoRestart)' == '' and '$(RuntimeIdentifier)' == 'browser-wasm'">true</HotReloadAutoRestart>
     <FibraBuildTasks Condition="'$(FibraBuildTasks)' == ''">$(MSBuildThisFileDirectory)../tasks/Fibra.Build.dll</FibraBuildTasks>
@@ -70,6 +72,7 @@
 
   <Import Project="Fibra.Css.targets" />
   <Import Project="Fibra.Lazy.targets" Condition="'$(RuntimeIdentifier)' == 'browser-wasm'" />
+  <Import Project="Fibra.Debugging.targets" Condition="'$(RuntimeIdentifier)' == 'browser-wasm'" />
 
   <Import Project="Fibra.Splitting.targets" Condition="'$(FibraSplitsLazyCode)' == 'true'" />
 

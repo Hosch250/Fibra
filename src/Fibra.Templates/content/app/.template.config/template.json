@@ -19,6 +19,12 @@
       "valueTransform": "safe_namespace",
       "replaces": "FIBRA_NAMESPACE"
     },
+    "port": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "low": 5100, "high": 5300 },
+      "replaces": "5117"
+    },
     "skipRestore": {
       "type": "parameter",
       "datatype": "bool",

@@ -1,0 +1,11 @@
+<Project>
+  <!-- For apps started with F5 in an editor (spec 6.6). -->
+  <ItemGroup>
+    <!-- Visual Studio takes an app without this for a console program, and opens no browser. -->
+    <ProjectCapability Include="DotNetCoreWeb" />
+    <!-- Visual Studio only attaches the debugger that can change running code when the project refers to this package, which is
+         Blazor's development server. Nothing of it is used: WasmAppHost still serves the app. -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" Version="$(BundledNETCoreAppPackageVersion)"
+                      ExcludeAssets="all" PrivateAssets="all" IsImplicitlyDefined="true" />
+  </ItemGroup>
+</Project>

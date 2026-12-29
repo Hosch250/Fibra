@@ -47,6 +47,22 @@ dotnet watch --project samples/Counter
 - After an exception, correct the code and save. The page comes back with the state it had. An `<ErrorBoundary>` keeps the rest of the page in place until then.
 - Some changes make `dotnet watch` build again and load the page again, such as renaming a component, or other props for a component in a library project. Press Ctrl+R in the terminal to do that yourself, for example after a change to `Program.cs`.
 
+In **Visual Studio**, F5 does the same, and breakpoints work too. That needs Edge or Chrome, which you can choose next to the start button. In Firefox, start with Ctrl+F5 instead: hot reload works, but breakpoints don't. A new app from the template is ready for it. In an older app, add `Properties/launchSettings.json`, with a port of your own:
+
+```json
+{
+  "profiles": {
+    "MyShop": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5117",
+      "inspectUri": "{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    }
+  }
+}
+```
+
 An exception from a component that you added since the start stops the whole app, because of a bug in .NET 11.0.1. Correct the code, and load the page again.
 
 ## Styles
@@ -258,7 +274,7 @@ dotnet build editors/visualstudio -c Release
 ## What's missing
 
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
-- **Hot reload** in an app that you started with an editor's debugger. With `dotnet watch` in a terminal, it works whatever editor you use.
+- **Hot reload** in an app that you started with the debugger of VS Code or Rider. With `dotnet watch` in a terminal, it works whatever editor you use.
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
 - **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).

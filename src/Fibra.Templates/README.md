@@ -11,7 +11,7 @@ cd MyApp
 dotnet watch
 ```
 
-It shows each change that you save in the running app. `dotnet run` runs it without that.
+It shows each change that you save in the running app. `dotnet run` runs it without that. In Visual Studio, press F5.
 
 | Command | Creates |
 |---|---|

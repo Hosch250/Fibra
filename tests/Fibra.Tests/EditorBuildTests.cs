@@ -1,0 +1,32 @@
+namespace Fibra.Tests;
+
+/// <summary>What the SDK tells editors about a project. They read it without building.</summary>
+public sealed class EditorBuildTests
+{
+    private static readonly string App = Path.GetFullPath(Path.Combine(TestProject.Source, "../samples/Counter"));
+
+    [Theory]
+    [InlineData("false")]
+    [InlineData("true", "-p:DesignTimeBuild=true")]
+    // Visual Studio, where hot reload while debugging needs the bodies.
+    [InlineData("false", "-p:DesignTimeBuild=true", "-p:DevEnvDir=C:/VisualStudio/")]
+    public async Task Only_some_editors_get_components_without_bodies(string expected, params string[] properties) =>
+        Assert.Equal(expected, await ReadAsync(["-getProperty:FibraSignaturesOnly", .. properties]));
+
+    /// <summary>Without these, Visual Studio opens no browser, or attaches no debugger that can change running code.</summary>
+    [Fact]
+    public async Task Visual_Studio_can_debug_an_app()
+    {
+        Assert.Contains("\"DotNetCoreWeb\"", await ReadAsync("-getItem:ProjectCapability"));
+        var packages = await ReadAsync("-getItem:PackageReference");
+        Assert.Contains("\"Microsoft.AspNetCore.Components.Gateway\"", packages);
+        Assert.Contains("\"ExcludeAssets\": \"all\"", packages);
+    }
+
+    private static async Task<string> ReadAsync(params string[] arguments)
+    {
+        var (succeeded, output) = await Dotnet.RunAsync(App, ["msbuild", .. arguments]);
+        Assert.True(succeeded, output);
+        return output.Trim();
+    }
+}
