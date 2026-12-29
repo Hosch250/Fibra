@@ -19,6 +19,9 @@ internal sealed record Snapshot(
     public FibraProject ProjectOf(CsxFile file) => Projects[file.Id.ProjectId];
     public Document DocumentOf(CsxFile file) => Solution.GetDocument(file.Id)!;
 
+    /// <summary>A .cs file. In several projects, it has the same text in all.</summary>
+    public Document? DocumentAt(string path) => Solution.GetDocumentIdsWithFilePath(path).Select(Solution.GetDocument).FirstOrDefault(document => document is not null);
+
     /// <summary>The document as it would be with another version of the file.</summary>
     public Document DocumentWith(CsxFile file) => Solution.WithDocumentText(file.Id, SourceText.From(file.Code.Text)).GetDocument(file.Id)!;
 

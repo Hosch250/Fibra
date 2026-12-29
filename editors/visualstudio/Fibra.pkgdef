@@ -6,3 +6,22 @@
 
 [$RootKey$\TextMate\LanguageConfiguration\ContentTypeMapping]
 "csxm"="$PackageFolder$\language-configuration.json"
+
+// CSharpRenames, which the project system calls for each C# project (the GUID) with a renamed name in a .cs file.
+[$RootKey$\Packages\{5C0B7A0E-3C53-4B7F-9B1C-2C0E6C6E9C11}]
+@="Fibra"
+"InprocServer32"="$WinDir$\SYSTEM32\MSCOREE.DLL"
+"Class"="Fibra.VisualStudio.FibraPackage"
+"CodeBase"="$PackageFolder$\Fibra.VisualStudio.dll"
+"AllowsBackgroundLoad"=dword:00000001
+
+[$RootKey$\Services\{0E2F9D55-6D0B-4C0B-8C39-6F2E3B1A7D42}]
+@="{5C0B7A0E-3C53-4B7F-9B1C-2C0E6C6E9C11}"
+"Name"="Fibra renames"
+"IsAsyncQueryable"=dword:00000001
+
+[$RootKey$\Projects\{9A19103F-16F7-4668-BE54-9A1E7A4F7556}\FileExtensions\.cs\RefactorNotify\{0E2F9D55-6D0B-4C0B-8C39-6F2E3B1A7D42}]
+"NotificationType"=dword:00000000
+
+[$RootKey$\Projects\{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\FileExtensions\.cs\RefactorNotify\{0E2F9D55-6D0B-4C0B-8C39-6F2E3B1A7D42}]
+"NotificationType"=dword:00000000

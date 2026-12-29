@@ -1047,7 +1047,14 @@ The server asks the editor to watch the files it reads from disk (`client/regist
 - find references: the server only gives the uses in `.csxm` files, and VS Code adds them to those of the C# extension;
 - rename: the server is asked first. If a `.csxm` or CSS file has the name, it renames in all files, `.cs` files too. Otherwise it says no, and the C# extension does it. VS Code asks the extension that registered last, so ours registers again once the C# extension has started, and for each `.cs` file that the user goes to. If a name can't be used, the server shows why and changes nothing. After an error, VS Code would let the C# extension rename in the `.cs` files only.
 
-**Known limitation: Visual Studio and Rider.** There, both only cover `.cs` files, because an extension can't add to the C# support in this way. Started in a `.csxm` file, both work across all files. A full fix needs CSX built into Roslyn itself, as Razor did ("cohosting"). That's later work.
+Visual Studio always renames in the `.cs` files itself, so there the server only does the others:
+
+- Visual Studio tells the projects before and after a rename, and the extension listens to that. Before, the server looks for uses in `.csxm` and CSS files. If the name can't be used there, Visual Studio shows why, and asks whether to go on.
+- It names the symbol in a format of its own, which `RqName` writes for the server's symbols too. Parameters have no such name, not even those of records, which are properties too. For these, the extension notes where the rename starts, and waits until it ends.
+- The server gets the `.cs` files from the disk. So after a rename, it makes the same changes in its own copy of them, or there would be errors until they are saved.
+- Undo is separate for the `.cs` files and each `.csxm` file.
+
+**Known limitation: find references in Visual Studio and Rider.** Started in a `.cs` file, it only covers `.cs` files, because an extension can't add to the C# support in this way. Started in a `.csxm` file, it works across all files. A full fix needs CSX built into Roslyn itself, as Razor did ("cohosting"). That's later work.
 
 ### 9.4 Diagnostic quality
 
@@ -1182,7 +1189,7 @@ samples/  tests/  docs/
 | Browser APIs | `Fibra.Browser`, generated from `lib.dom.d.ts` | 5.7 |
 | Culture | from `navigator.language` | 5.8 |
 | Duplicate diagnostics in the IDE | signatures only in design-time builds | 9.3 |
-| Refactoring started in `.cs` files | works in VS Code, known limitation in Visual Studio and Rider | 9.3 |
+| Refactoring started in `.cs` files | rename works in all three editors, find references only in VS Code | 9.3 |
 | MSBuild logger | turned on by a `Directory.Build.rsp` from the templates | 9.4 |
 | Refs into components | a `Ref<T>? @ref` parameter, as in React 19 | 2.3 |
 | Rendering with React, or compiling to JavaScript | no; it would be a worse TSX | 1 |

@@ -23,6 +23,7 @@ internal sealed class Server
     /// <summary>The CSS files that the editor shows errors in.</summary>
     private List<string> _stylesWithErrors = [];
     private CancellationTokenSource _diagnosing = new();
+    private RenameElsewhere? _renaming;
 
     public Server(JsonRpc rpc)
     {
@@ -31,6 +32,8 @@ internal sealed class Server
     }
 
     private void Log(string message) => _ = _rpc.NotifyWithParameterObjectAsync("window/logMessage", new { type = 3, message });
+
+    private void ShowError(string message) => _ = _rpc.NotifyWithParameterObjectAsync("window/showMessage", new { type = 1, message });
 
     [JsonRpcMethod("initialize", UseSingleObjectParameterDeserialization = true)]
     public object Initialize(InitializeParams parameters)
@@ -116,7 +119,8 @@ internal sealed class Server
         {
             var path = Conversions.ToPath(change.Uri);
             if (!FileChanges.Matters(path, _folders, _workspace.HasFilesIn)) continue;
-            if (FileChanges.IsCode(path) && change.Type == FileChangeType.Changed) _workspace.ReadFromDisk(path);
+            // Visual Studio saves by replacing the file, which looks like a new one.
+            if (FileChanges.IsCode(path) && (change.Type == FileChangeType.Changed || _workspace.HasFile(path) && File.Exists(path))) _workspace.ReadFromDisk(path);
             else _workspace.Reload();
         }
         PublishDiagnostics();
@@ -240,10 +244,46 @@ internal sealed class Server
         catch (ArgumentException error)
         {
             // After an error, VS Code would ask the file's own language support, which can't rename in .csxm files.
-            _ = _rpc.NotifyWithParameterObjectAsync("window/showMessage", new { type = 1, message = error.Message });
+            ShowError(error.Message);
             return new([]);
         }
     }, cancel);
+
+    /// <summary>Visual Studio is going to rename something in the .cs files. Returns whether other files have to change too.</summary>
+    [JsonRpcMethod("fibra/renaming", UseSingleObjectParameterDeserialization = true)]
+    public async Task<bool> Renaming(SymbolRenameParams parameters, CancellationToken cancel)
+    {
+        if (await RenameElsewhere.FindAsync(await _workspace.GetSnapshotAsync(cancel), parameters.RqName, parameters.Project, cancel) is not { } found) return false;
+        try { await found.GetEditsAsync(parameters.NewName, cancel); }
+        catch (ArgumentException error) { throw new LocalRpcException(error.Message) { ErrorCode = -32803 /* RequestFailed */ }; }
+        _renaming = found;
+        return true;
+    }
+
+    /// <summary>The user starts to rename in a .cs file. Only returns true for what Visual Studio won't send "fibra/renaming" for.</summary>
+    [JsonRpcMethod("fibra/renamingAt", UseSingleObjectParameterDeserialization = true)]
+    public async Task<bool> RenamingAt(PositionRenameParams parameters, CancellationToken cancel)
+    {
+        var (uri, text) = parameters.TextDocument;
+        if (await RenameElsewhere.FindAsync(await _workspace.GetSnapshotAsync(cancel), Conversions.ToPath(uri), text, parameters.Position, cancel) is not { } found) return false;
+        _renaming = found;
+        return true;
+    }
+
+    /// <summary>The rename is done in the .cs files.</summary>
+    [JsonRpcMethod("fibra/renamed", UseSingleObjectParameterDeserialization = true)]
+    public async Task Renamed(RenamedParams parameters, CancellationToken cancel)
+    {
+        if (Interlocked.Exchange(ref _renaming, null) is not { } renaming) return;
+        try
+        {
+            var (others, done) = await renaming.GetEditsAsync(parameters.NewName, cancel);
+            // Otherwise there would be errors until the .cs files are saved.
+            await _workspace.ApplyAsync(renaming.Before, done, cancel);
+            await _rpc.InvokeWithParameterObjectAsync("workspace/applyEdit", new { label = "Rename", edit = others }, cancel);
+        }
+        catch (ArgumentException error) { ShowError(error.Message); }
+    }
 
     [JsonRpcMethod("textDocument/linkedEditingRange", UseSingleObjectParameterDeserialization = true)]
     public Task<LinkedEditingRanges?> LinkedEditing(PositionParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument,

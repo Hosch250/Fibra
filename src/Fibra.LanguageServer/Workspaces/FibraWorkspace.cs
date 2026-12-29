@@ -55,6 +55,25 @@ internal sealed class FibraWorkspace(Func<CancellationToken, Task<Solution>> loa
         catch (IOException) { }
     }
 
+    /// <summary>
+    /// For changes that an editor makes in files that it doesn't tell the server about. Doesn't wait for the projects to
+    /// load: when a class is renamed, its file often is too, which loads them again.
+    /// </summary>
+    /// <param name="before">What the changes are for.</param>
+    public async Task ApplyAsync(Snapshot before, WorkspaceEdit edit, CancellationToken cancel)
+    {
+        foreach (var (uri, edits) in edit.Changes)
+        {
+            var path = Conversions.ToPath(uri);
+            if (before.DocumentAt(path) is not { } then) continue;
+            var text = await then.GetTextAsync(cancel);
+            // A file that already is different was read from disk since then.
+            if (_current?.DocumentAt(path) is { } now && !text.ContentEquals(await now.GetTextAsync(cancel))) continue;
+            var changed = text.WithChanges(edits.Select(e => new TextChange(text.ToSpan(e.Range), e.NewText)).OrderBy(change => change.Span.Start));
+            lock (_lock) if (!_open.ContainsKey(path)) _pending.TryAdd(path, changed);
+        }
+    }
+
     /// <summary>For changes to projects, and to which files they have.</summary>
     public void Reload()
     {
@@ -65,6 +84,8 @@ internal sealed class FibraWorkspace(Func<CancellationToken, Task<Solution>> loa
     public bool HasFilesIn(string folder) => _current?.Solution.Projects
         .SelectMany(project => project.Documents.Concat<TextDocument>(project.AdditionalDocuments))
         .Any(document => document.FilePath is { } path && ProjectLoader.IsBelow(path, folder)) is true;
+
+    public bool HasFile(string path) => _current?.Solution.GetDocumentIdsWithFilePath(path).IsEmpty is false;
 
     public async Task<Snapshot> GetSnapshotAsync(CancellationToken cancel)
     {

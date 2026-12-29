@@ -121,6 +121,9 @@ internal sealed class TestWorkspace
         Snapshot = Snapshot with { Solution = Snapshot.Solution.AddAdditionalDocument(RoslynId.CreateNewId(library.Id), name, text, filePath: path) };
     }
 
+    public void SetProjectPath(string name, string path) =>
+        Snapshot = Snapshot with { Solution = Snapshot.Solution.WithProjectFilePath(Snapshot.Solution.Projects.Single(project => project.Name == name).Id, path) };
+
     /// <summary>Types over the file: replaces its whole text, with a new caret.</summary>
     public async Task ChangeAsync(string name, string marked)
     {

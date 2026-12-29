@@ -15,7 +15,12 @@ internal static class CSharpFiles
     /// <summary>Only those outside of .cs files. The editor adds them to what its C# support finds.</summary>
     public static async Task<List<SourceSpan>> ReferencesAsync(Snapshot snapshot, string path, Position position, bool withDeclaration, CancellationToken cancel)
     {
-        if (await FindAsync(snapshot, path, position, cancel) is not var (symbol, _)) return [];
+        return await FindAsync(snapshot, path, position, cancel) is var (symbol, _) ? await ElsewhereAsync(snapshot, symbol, withDeclaration, cancel) : [];
+    }
+
+    /// <summary>Where files other than .cs files have the symbol.</summary>
+    public static async Task<List<SourceSpan>> ElsewhereAsync(Snapshot snapshot, ISymbol symbol, bool withDeclaration, CancellationToken cancel)
+    {
         var found = await SymbolFinding.ReferencesAsync(snapshot, symbol, cancel);
         if (withDeclaration) found.InsertRange(0, [.. await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel), .. await StylesFeatures.UsesInCssAsync(snapshot, symbol, cancel)]);
         return [.. found.Where(span => !IsCSharp(span.Path)).Distinct()];
@@ -37,10 +42,14 @@ internal static class CSharpFiles
         return await FindAsync(snapshot, path, position, cancel) is var (symbol, name) ? await Rename.GetEditAsync(snapshot, symbol, name.Name, newName, cancel) : null;
     }
 
+    /// <summary>What a rename at the position changes.</summary>
+    public static async Task<ISymbol?> TargetAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel) =>
+        await FindAsync(snapshot, path, position, cancel) is var (symbol, name) ? Rename.Target(symbol, name.Name) : null;
+
     /// <summary>Roslyn also finds the same symbol in other projects that have the file.</summary>
     private static async Task<(ISymbol Symbol, SourceSpan Name)?> FindAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel)
     {
-        if (snapshot.Solution.GetDocumentIdsWithFilePath(path).Select(snapshot.Solution.GetDocument).FirstOrDefault(d => d is not null) is not { } document) return null;
+        if (snapshot.DocumentAt(path) is not { } document) return null;
         var text = await document.GetTextAsync(cancel);
         var name = Rename.NameAt(text, text.ToOffset(position));
         if (name.IsEmpty || await SymbolFinding.FindAsync(document, name.Start, cancel) is not { } symbol) return null;
