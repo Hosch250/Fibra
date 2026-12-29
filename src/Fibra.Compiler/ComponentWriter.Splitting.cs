@@ -6,7 +6,7 @@ namespace Fibra.Compiler;
 /// </summary>
 internal sealed partial class ComponentWriter
 {
-    private bool IsSplit => splitsLazy && component.IsLazy;
+    private bool IsSplit => options.SplitsLazy && component.IsLazy;
 
     /// <summary>The body's class.</summary>
     private string CodeClass => $"__{component.Name}Code{TypeArguments}";

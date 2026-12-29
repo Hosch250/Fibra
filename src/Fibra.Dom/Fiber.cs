@@ -88,7 +88,7 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
         }
     }
 
-    /// <summary>Whether a commit has put it on the page.</summary>
+    /// <summary>Whether it's on the page.</summary>
     public bool IsMounted { get; set; }
     /// <summary>Whether it's gone from the tree for good. Its state setters then do nothing.</summary>
     public bool IsRemoved { get => State.IsRemoved; private set => Edit().IsRemoved = value; }
@@ -96,6 +96,11 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     // Components.
     public List<object>? Cells { get => State.Cells; set => Edit().Cells = value; }
     public HashSet<Type>? ContextsRead { get => State.ContextsRead; set { if (!ReferenceEquals(State.ContextsRead, value)) Edit().ContextsRead = value; } }
+
+    /// <summary>The one that its hooks had on the first render. Only known where hot reload is possible.</summary>
+    public string? HookSignature { get; set; }
+    /// <summary>Whether hot reload changed its hooks, so that a new fiber must take its place.</summary>
+    public bool IsOutdated { get; set; }
 
     // Elements, text and portals.
     /// <summary>The DOM node, or a portal's target. 0 until mounted.</summary>
@@ -154,14 +159,31 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
         for (var child = Child; child is not null; child = child.Sibling) child.MarkRemoved();
     }
 
+    /// <summary>
+    /// Makes a removed subtree fit to be rendered again, with the state it had. To the commit it's new, because its DOM nodes
+    /// are gone and its effects are cleaned up. Only for what a commit has unmounted.
+    /// </summary>
+    public void Revive()
+    {
+        (IsRemoved, NodeId, CommittedProps, NeedsPlacement) = (false, 0, null, true);
+        ClearDeletions();
+        // One that failed on its first render has only some of its hooks.
+        IsOutdated = Kind == FiberKind.Component && Rendered is null;
+        foreach (IHasDeps effect in Effects) effect.ForgetDeps();
+        if (Suspense is { } suspense) suspense.IsHidden = false;
+        for (var child = Child; child is not null; child = child.Sibling) child.Revive();
+    }
+
     void IDiscardable.Discard() => IsRemoved = true;
 }
 
 /// <summary>An ErrorBoundary's state.</summary>
-internal sealed class BoundaryState() : Journaled<(Exception? Error, bool ShowsFallback)>(default)
+internal sealed class BoundaryState() : Journaled<(Exception? Error, bool ShowsFallback, Fiber? Failed)>(default)
 {
     public Exception? Error { get => State.Error; set => Edit().Error = value; }
     public bool ShowsFallback { get => State.ShowsFallback; set => Edit().ShowsFallback = value; }
+    /// <summary>The first child of the content that failed. Only kept where hot reload can correct the error.</summary>
+    public Fiber? Failed { get => State.Failed; set => Edit().Failed = value; }
 }
 
 /// <summary>The state of a Suspense or, for lazy components outside any, of the root.</summary>

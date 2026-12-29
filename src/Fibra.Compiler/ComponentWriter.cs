@@ -6,10 +6,9 @@ namespace Fibra.Compiler;
 
 /// <summary>Writes the class a component lowers to (spec 6.3).</summary>
 /// <param name="space">The namespace, or "".</param>
-/// <param name="splitsLazy">Whether publishing moves the code of [Lazy] components out of this project.</param>
 /// <param name="code">The file after the markup was lowered. The declaration's spans refer to it.</param>
 internal sealed partial class ComponentWriter(
-    MappedText code, ComponentDeclaration component, string space, bool splitsLazy, MappedText.Builder output)
+    MappedText code, ComponentDeclaration component, string space, LoweringOptions options, MappedText.Builder output)
 {
     private const string PropsBase = "global::Fibra.PropsBase", Element = "global::Fibra.Element", Node = "global::Fibra.Node?";
     private const string HiddenInEditors = "[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n";
@@ -45,6 +44,7 @@ internal sealed partial class ComponentWriter(
         // non-generic class of the same name.
         if (component.TypeParameters is null) WriteCreateMethods();
         if (!IsSplit) WriteRender(withBody);
+        if (options.IsDebugLibrary) WriteParameters();
         output.Add("}\n");
 
         if (component.TypeParameters is not null)
@@ -158,12 +158,13 @@ internal sealed partial class ComponentWriter(
     private void WriteRender(bool withBody)
     {
         output.Add($"public static {Node} Render({(IsSplit ? Self + "." : "")}Props props) => Body({string.Join(", ", component.Props.Select(p => "props." + p.Name))});\n");
+        SyntaxNode? body = withBody ? (SyntaxNode?)component.Body ?? component.ExpressionBody : null;
+        if (body is not null) WriteUses(body);
         output.Add($"private static {Node} Body(");
         for (var i = 0; i < component.Props.Count; i++)
             CopyName(Copy(component.Props[i].Type, i == 0 ? "" : ", "), component.Props[i]);
         output.Add(")\n");
 
-        SyntaxNode? body = withBody ? (SyntaxNode?)component.Body ?? component.ExpressionBody : null;
         if (body is null)
         {
             output.Add("=> throw new global::System.NotImplementedException();\n");
@@ -171,7 +172,28 @@ internal sealed partial class ComponentWriter(
         }
         Copy(body).Add(MissingClosers(body));
         output.Add(body is BlockSyntax ? "\n" : ";\n");
+        output.Add($"static string global::Fibra.IComponent<{Self}.Props>.HookSignature => {Literal(HookSignature.Of(body))};\n");
     }
+
+    /// <summary>
+    /// For hot reload (spec 6.5), which only compiles code again that was edited. When a component gets another prop, the code that
+    /// uses it has to call another Create method, and this makes it count as edited too.
+    /// </summary>
+    private void WriteUses(SyntaxNode body)
+    {
+        var used = body.DescendantNodes().OfType<InvocationExpressionSyntax>().Select(call => call.Expression)
+            .OfType<MemberAccessExpressionSyntax>().Where(member => member.Name.Identifier.Text == "Create")
+            .Select(member => member.Expression.ToString());
+        if (options.Components.DescribeAll(used) is { Length: > 0 } uses) output.Add($"[global::Fibra.Uses({Literal(uses)})]\n");
+    }
+
+    /// <summary>
+    /// For hot reload (spec 6.5). In the browser, .NET crashes when an app calls a method that was added to a library since the
+    /// start, such as a new Create method. "dotnet watch" restarts the app when a constant changes, which avoids that.
+    /// </summary>
+    private void WriteParameters() => output.Add($"private const string __Parameters = {Literal(component.Parameters)};\n");
+
+    private static string Literal(string text) => SymbolDisplay.FormatLiteral(text, quote: true);
 
     /// <summary>The brackets a half-typed body lacks. Without them it would swallow the code after it.</summary>
     private static string MissingClosers(SyntaxNode body) => string.Concat(body.DescendantTokens()

@@ -23,7 +23,7 @@ public sealed class CsxGenerator : IIncrementalGenerator
         var declarations = files.Combine(settings).Combine(parseOptions).Select((input, cancel) =>
         {
             var ((file, project), options) = input;
-            return FileDeclarations.Find(Text(file, cancel), file.Path, project.DefaultNamespace(file.Path), options);
+            return FileDeclarations.Find(Text(file, cancel), file.Path, project.DefaultNamespace(file.Path), options, withParameters: !project.HasSignaturesOnly);
         });
         var ownComponents = declarations.SelectMany((found, _) => found.Components).Collect();
         context.RegisterSourceOutput(ownComponents.Combine(settings).Select((both, _) => !both.Right.SplitsLazy && both.Left.Any(c => c.IsLazy)), (output, loadsOnDemand) =>
@@ -36,13 +36,15 @@ public sealed class CsxGenerator : IIncrementalGenerator
             .Select((both, _) => new ComponentIndex(both.Left).Concat(both.Right));
 
         var clashes = FindClashes(context, declarations);
-        var inputs = files.Combine(components).Combine(clashes).Combine(settings).Combine(parseOptions);
+        var isDebugLibrary = context.CompilationProvider.Select((compilation, _) =>
+            compilation.Options is { OptimizationLevel: OptimizationLevel.Debug, OutputKind: OutputKind.DynamicallyLinkedLibrary });
+        var inputs = files.Combine(components).Combine(clashes).Combine(settings).Combine(parseOptions).Combine(isDebugLibrary);
         context.RegisterSourceOutput(inputs, (output, input) =>
         {
-            var ((((file, index), clashed), project), options) = input;
+            var (((((file, index), clashed), project), options), isDebugLibrary) = input;
             Generate(output, file, new(
                 file.Path, project.DefaultNamespace(file.Path), index,
-                project.IsDesignTime ? Bodies.None : Bodies.Valid, options) { Clashes = clashed, SplitsLazy = project.SplitsLazy }, project);
+                project.HasSignaturesOnly ? Bodies.None : Bodies.Valid, options) { Clashes = clashed, SplitsLazy = project.SplitsLazy, IsDebugLibrary = isDebugLibrary }, project);
         });
     }
 

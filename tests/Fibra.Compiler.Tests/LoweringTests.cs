@@ -126,9 +126,9 @@ public class LoweringTests
         Assert.NotEmpty((await Harness.Compile(new() { ["A.csxm"] = source })).Diagnostics);
 
     [Fact]
-    public async Task Design_time_builds_get_signatures_only()
+    public async Task Editors_get_signatures_only()
     {
-        var result = await Harness.Compile(new() { ["A.csxm"] = "Node A(string name) => <p>{missing}</p>;" }, designTime: true);
+        var result = await Harness.Compile(new() { ["A.csxm"] = "Node A(string name) => <p>{missing}</p>;" }, signaturesOnly: true);
         Assert.Empty(result.Diagnostics);
         Assert.NotNull(result.Compilation.GetTypeByMetadataName("App.A"));
     }

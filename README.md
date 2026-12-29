@@ -106,8 +106,10 @@ Then, in a folder outside the repo:
 ```
 dotnet new fibra -n MyApp
 cd MyApp
-dotnet run
+dotnet watch
 ```
+
+[Hot reload](docs/guide.md#hot-reload) shows each change that you save, and keeps the state of your components.
 
 The extensions for [VS Code](docs/guide.md#edit-in-vs-code), [Visual Studio](docs/guide.md#edit-in-visual-studio) and [Rider](docs/guide.md#edit-in-rider) are built from the repo too.
 
@@ -116,7 +118,7 @@ The extensions for [VS Code](docs/guide.md#edit-in-vs-code), [Visual Studio](doc
 Fibra is version 0.1. It's ready to try and to build side projects with, but expect changes.
 
 - **The first visit downloads .NET.** The app from the template is about 1.8 MB, compressed. That suits internal tools and apps that people keep open better than landing pages.
-- **It only runs in the browser.** There's no server-side rendering, and no hot reload yet.
+- **It only runs in the browser.** There's no server-side rendering.
 - **Compared to Blazor,** which also runs C# in the browser: Fibra has functions and hooks instead of component classes, lifecycle methods and Razor syntax. Blazor is mature and supported by Microsoft.
 - **Compared to React with TypeScript:** you get C# and .NET, and give up the npm ecosystem and the smaller download. [A report](docs/guide.md#move-a-react-app) says what it would take to move an app.
 

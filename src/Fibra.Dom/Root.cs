@@ -190,11 +190,12 @@ public sealed partial class Root
         _transition.Discard();
         var all = _renderAll;
         _renderAll = false;
+        var isReload = HotReload.IsSupported && ApplyEdits();
         try
         {
             if (_failure is null)
             {
-                _renderer.Start(all);
+                _renderer.Start(all, isReload);
                 _renderer.Run();
             }
         }
@@ -229,6 +230,7 @@ public sealed partial class Root
     private void Clear()
     {
         _failure = null;
+        if (HotReload.IsSupported && _tree.Child is { } failed) _failed = (_tree.Pending!, failed);
         ChildReconciler.RemoveAll(_tree);
         _tree.Pending = _tree.Rendered = Array.Empty<Node?>();
         _tree.IsDirty = _tree.HasDirtyDescendant = false;

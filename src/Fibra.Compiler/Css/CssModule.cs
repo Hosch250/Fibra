@@ -41,6 +41,11 @@ public sealed class CssModule
         }
     }
 
+    /// <summary>The text of a CSS file as the bundle has it. Files other than .module.css stay as they are.</summary>
+    /// <param name="relativePath">In the project.</param>
+    public static string ForBundle(string css, string assemblyName, string relativePath) =>
+        CssFiles.IsModule(relativePath) ? new CssModule(css).AddSuffix(CssFiles.Suffix(assemblyName, relativePath)) : css;
+
     /// <summary>The CSS with the suffix after each class name, except in ":global(…)".</summary>
     public string AddSuffix(string suffix)
     {

@@ -9,7 +9,7 @@ namespace Fibra;
 internal sealed class TreeRenderer(Root root, Fiber tree)
 {
     private readonly HookDispatcher _hooks = new();
-    private bool _renderAll;
+    private bool _renderAll, _isReload;
     /// <summary>The fiber to visit next. Null when everything is rendered.</summary>
     private Fiber? _next;
 
@@ -17,9 +17,10 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
     public bool WouldHideContent { get; private set; }
 
     /// <param name="all">Renders every fiber, even unchanged ones.</param>
-    public void Start(bool all)
+    /// <param name="isReload">Whether hot reload has just changed the code. Then all must be true too.</param>
+    public void Start(bool all, bool isReload = false)
     {
-        (_renderAll, _next, WouldHideContent) = (all, tree, false);
+        (_renderAll, _isReload, _next, WouldHideContent) = (all, isReload, tree, false);
     }
 
     /// <summary>Renders until it's done or has to stop, and then returns whether it's done.</summary>
@@ -36,6 +37,13 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
                     _next = Render(fiber);
                     if (mustStop is not null && _next is not null && mustStop()) return false;
                 }
+            }
+            // A custom hook has changed inside, which the component's signature doesn't tell. A new component takes the place of
+            // the mounted one, so this happens only once for each.
+            catch (ChangedHooksException changed) when (HotReload.IsSupported && _isReload && changed.Component.Rendered is not null)
+            {
+                changed.Component.IsOutdated = true;
+                _next = tree;
             }
             catch (Exception error) { _next = ShowFallback(_next!, error); }
         }
@@ -186,7 +194,11 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
     private static void RenderBoundaryContent(Fiber fiber, BoundaryState state, IReadOnlyList<Node?> content, bool isFallback)
     {
         // Also after a failed render, which can leave the children half updated.
-        if (state.ShowsFallback != isFallback) ChildReconciler.RemoveAll(fiber);
+        if (state.ShowsFallback != isFallback)
+        {
+            if (HotReload.IsSupported) state.Failed = isFallback ? fiber.Child : null;
+            ChildReconciler.RemoveAll(fiber);
+        }
         state.ShowsFallback = isFallback;
         ChildReconciler.Reconcile(fiber, content);
     }

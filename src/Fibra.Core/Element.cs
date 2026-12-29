@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Diagnostics;
+
 namespace Fibra;
 
 /// <summary>An immutable description of what to render. Creating one doesn't run any component.</summary>
@@ -21,6 +24,8 @@ public abstract class ComponentElement(object? key) : Element(key)
     public abstract bool IsMemo { get; }
     /// <summary>By the props record's equality.</summary>
     public abstract bool HasSameProps(ComponentElement other);
+    /// <inheritdoc cref="IComponent{TProps}.HookSignature"/>
+    public abstract string HookSignature { get; }
     public abstract Node? Render();
 }
 
@@ -36,15 +41,37 @@ public sealed class ComponentElement<TComponent, TProps>(TProps props, object? k
     public override bool IsMemo => HasMemoAttribute;
     public override bool HasSameProps(ComponentElement other) =>
         other is ComponentElement<TComponent, TProps> same && EqualityComparer<TProps>.Default.Equals(_props, same._props);
+    public override string HookSignature => TComponent.HookSignature;
     public override Node? Render() => TComponent.Render(_props);
 }
 
 public interface IComponent<TProps>
 {
     static abstract Node? Render(TProps props);
+
+    /// <summary>Describes the component's hooks. When hot reload changes it, the component starts over with new state (spec 6.5).</summary>
+    static virtual string HookSignature => "";
 }
 
 public abstract record PropsBase;
 
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class ComponentAttribute : Attribute;
+
+/// <summary>Generated on a class with the text of a CSS file, for hot reload (spec 6.5).</summary>
+[AttributeUsage(AttributeTargets.Class), EditorBrowsable(EditorBrowsableState.Never)]
+public sealed class StylesheetAttribute(string path) : Attribute
+{
+    /// <summary>In the project, with forward slashes.</summary>
+    public string Path { get; } = path;
+}
+
+/// <summary>
+/// Generated on the code of a component, with the components that it uses, for hot reload (spec 6.5). Nothing reads it: what counts
+/// is that it changes when they do. Release builds leave it out.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method), Conditional("DEBUG"), EditorBrowsable(EditorBrowsableState.Never)]
+public sealed class UsesAttribute : Attribute
+{
+    public UsesAttribute(string components) => _ = components;
+}

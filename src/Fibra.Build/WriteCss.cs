@@ -24,10 +24,6 @@ public sealed class WriteCss : Microsoft.Build.Utilities.Task
         return !Log.HasLoggedErrors;
     }
 
-    private string Read(string path)
-    {
-        var css = File.ReadAllText(path);
-        if (!CssFiles.IsModule(path)) return css;
-        return new CssModule(css).AddSuffix(CssFiles.Suffix(AssemblyName, CssFiles.RelativePath(ProjectDirectory, path)));
-    }
+    private string Read(string path) =>
+        CssModule.ForBundle(File.ReadAllText(path), AssemblyName, CssFiles.RelativePath(ProjectDirectory, path));
 }

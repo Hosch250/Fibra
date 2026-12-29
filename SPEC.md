@@ -854,6 +854,22 @@ Each markup construct lowers to the C# construct whose Roslyn behavior is the on
 | `<button` close tag | a synthesized span that maps to the open tag | rename updates both tags |
 | `setX(c => …)` on a tracked `UseState` setter (4.1) | `setX.Update(c => …)`, with `.Update` synthesized and the lambda an exact span | the lambda's parameter is typed as the state, with completion; go to definition on `setX` still lands on the deconstruction |
 
+### 6.5 Hot reload
+
+**Built**, for `dotnet watch`. It shows a saved change in the running app without loading the page again, with the rules of React's Fast Refresh.
+
+- **How the code gets there.** `dotnet watch` compiles the change and has .NET replace the methods in the running app. .NET then calls `HotReload` in `Fibra.Dom`, and every root renders everything once.
+- **State stays while the hooks stay the same.** The generator describes each component's hooks in `HookSignature`: their names, the variables they go to, and the first value of `UseState`, `UseReducer` and `UseActionState`. A component whose signature changed starts over, and what's below it too. A custom hook that changes inside isn't in the signature, but the renderer notices when it calls other hooks than before, and starts those components over as well.
+- **Edited components run their effects again and compute their memoized values again,** whatever the deps say. A change outside of components counts as a change of all of them, because any could use that code.
+- **After an error,** the nearest `ErrorBoundary` shows its fallback and keeps the state of its content. The next edit brings the content back with that state. Without a boundary the page is empty until then. The boundary's own reset starts from nothing, as in a published app.
+- **Props.** .NET only replaces methods whose own code changed, and a component with another prop has another `Create` method. So the generator writes the parameters of the components that a component uses into an attribute on its body, `[Uses]`, and it counts as changed too. Between projects that isn't enough: in the browser, .NET crashes when an app calls a method that was added to a library. So in libraries, a constant with the parameters makes `dotnet watch` restart the app instead.
+- **CSS files next to components** (5.12). `dotnet watch` only builds the bundle again for Blazor's file names. So Debug builds have the text of each file in a class, which arrives like other code, and `hot-styles.js` replaces the file's rules in the loaded bundle. The .NET SDK itself updates files in `wwwroot`.
+- **What .NET can't replace,** such as a component with a new name, makes `dotnet watch` build again and load the page again. The SDK sets `HotReloadAutoRestart`, so it doesn't ask first.
+- The .NET SDK's script loads the page again after each change unless there's a `Blazor` object, so `host.js` makes an empty one while `dotnet watch` runs.
+- Publishing leaves all of it out: it turns off .NET's own switch `MetadataUpdater.IsSupported`, and Release builds have no `[Uses]` and no text of CSS files.
+
+**Known limitations.** Changes to `Program.cs` need a restart, because it has already run. In .NET 11.0.1, an exception from a component that was itself added since the start crashes .NET in the browser. Correct it, and load the page again. It works in any editor with `dotnet watch` in a terminal, but not in an app that was started with the debugger of Visual Studio, VS Code or Rider: they compile the project without component bodies (9.3).
+
 ## 7. The renderer (`Fibra.Dom`)
 
 - A C# reconciler on the React design: a fiber tree, keyed diffing of children, hooks stored on each fiber, and render and commit phases. Updates are batched.
@@ -950,7 +966,7 @@ The server asks the editor to watch the files it reads from disk (`client/regist
 
 **Duplicate diagnostics.** C# Dev Kit and Visual Studio also run the source generator, so `.cs` files can see the components. If the generator emitted full component bodies there, Roslyn would report each error in them through the `#line` maps, a second time next to our server's copy. So:
 
-- in design-time builds (the IDE's builds, recognized by the `DesignTimeBuild` property), the generator emits **signatures only**: component types, `Props` records, and `Render` methods whose bodies just throw. `.cs` files can still use every component, and no user code is compiled twice;
+- in design-time builds (the IDE's builds, recognized by the `DesignTimeBuild` property, but not those of `dotnet watch`, 6.5), the generator emits **signatures only**: component types, `Props` records, and `Render` methods whose bodies just throw. `.cs` files can still use every component, and no user code is compiled twice;
 - our language server is the only source of diagnostics for `.csxm` files in the editor;
 - real builds (`dotnet build`, the build in the IDE) emit full bodies, as before.
 
@@ -1048,7 +1064,8 @@ samples/  tests/  docs/
 | Lazy loading (built) | `[Lazy]` components with generated proxies, `<Suspense>` for code, `Preload()` (5.11) | a lazy component in `samples/Lazy` loads its assembly on first render |
 | Visual Studio (built) | the language server in Visual Studio (9.3) | what works in VS Code works there |
 | Rider (built) | the language server in Rider (9.3) | what works in VS Code works there |
-| 5. Later | Suspense for data (5.9), hot reload with Fast Refresh semantics (hook state kept while the hook signature is unchanged), server-side rendering, DevTools | |
+| Hot reload (built) | changes to components and styles in the running app, with Fast Refresh semantics (6.5) | an edit under `dotnet watch` shows without a new page, and the state is still there |
+| 5. Later | Suspense for data (5.9), server-side rendering, DevTools | |
 
 ## 13. Decisions
 

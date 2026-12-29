@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 namespace Fibra;
 
 /// <summary>The temporary updates behind UseOptimistic. Each stays until the action that made it is done.</summary>
-internal sealed class OptimisticCell<T, TUpdate>
+internal sealed class OptimisticCell<T, TUpdate> : IHasDeps
 {
     private sealed record Entry(TUpdate Update);
 
@@ -25,6 +25,8 @@ internal sealed class OptimisticCell<T, TUpdate>
         var entries = _entries.Value;
         return _shown.Update(() => entries.Aggregate(value, (shown, entry) => apply(shown, entry.Update)), [value, entries]);
     }
+
+    public void ForgetDeps() => _shown.ForgetDeps();
 
     private void AddEntry(TUpdate update)
     {

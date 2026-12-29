@@ -23,7 +23,7 @@ public sealed class Ref<T>(T? initial = default) : IRefTarget<T>
     }
 }
 
-internal sealed class MemoCell<T>(T value, Deps deps)
+internal sealed class MemoCell<T>(T value, Deps deps) : IHasDeps
 {
     private readonly Journaled<(T Value, Deps Deps)> _state = new((value, deps));
 
@@ -35,6 +35,8 @@ internal sealed class MemoCell<T>(T value, Deps deps)
         _state.Edit() = (compute(), next);
         return Value;
     }
+
+    public void ForgetDeps() => _state.Edit().Deps = Deps.None;
 }
 
 public static partial class State

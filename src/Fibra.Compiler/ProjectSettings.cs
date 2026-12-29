@@ -5,13 +5,13 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Fibra.Compiler;
 
 /// <summary>The MSBuild properties that the lowering depends on. Fibra.Sdk.targets makes them visible to the compiler.</summary>
-/// <param name="IsDesignTime">True for the builds that editors run in the background.</param>
+/// <param name="HasSignaturesOnly">True for the builds that editors run in the background (spec 9.3).</param>
 /// <param name="SplitsLazy">Whether publishing splits [Lazy] components off this project (spec 5.11).</param>
-public sealed record ProjectSettings(string RootNamespace, string AssemblyName, string Directory, bool IsDesignTime, bool SplitsLazy)
+public sealed record ProjectSettings(string RootNamespace, string AssemblyName, string Directory, bool HasSignaturesOnly, bool SplitsLazy)
 {
     public static ProjectSettings Read(AnalyzerConfigOptions options) => new(
         Read(options, "RootNamespace"), Read(options, "AssemblyName"), Read(options, "ProjectDir"),
-        IsTrue(options, "DesignTimeBuild"), IsTrue(options, "FibraSplitsLazyCode"));
+        IsTrue(options, "FibraSignaturesOnly"), IsTrue(options, "FibraSplitsLazyCode"));
 
     private static bool IsTrue(AnalyzerConfigOptions options, string property) =>
         string.Equals(Read(options, property), "true", StringComparison.OrdinalIgnoreCase);

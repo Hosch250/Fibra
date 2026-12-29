@@ -38,9 +38,19 @@ export async function connect(runtime) {
     getNode: (root, id) => roots[root]?.nodes.get(id),
     getId: (root, element) => roots[root]?.ids.get(element) ?? 0,
     loadAssembly: createLazyLoader(runtime),
+    updateStyles: async (...file) => (await import("./hot-styles.js")).updateStyles(...file),
   });
   dotnetDom = (await runtime.getAssemblyExports("Fibra.Dom")).Fibra.Dom;
   dotnetDom.Start(navigator.language, runtime.getConfig().applicationEnvironment);
+  keepPageOnHotReload();
+}
+
+/**
+ * After "dotnet watch" has changed the code of the running app, its script reloads the page, except when it sees Blazor.
+ * That would lose the state, and HotReload.cs has shown the changes by then.
+ */
+function keepPageOnHotReload() {
+  if (globalThis.__DOTNET_WATCH_HOT_RELOAD_AGENT?.applyHotReloadDeltas) globalThis.Blazor ??= {};
 }
 
 class Root {

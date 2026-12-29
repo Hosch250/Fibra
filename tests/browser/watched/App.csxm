@@ -1,0 +1,17 @@
+Node App() {
+  var (count, setCount) = UseState(0);
+  return (
+    <main>
+      <button id="count" onClick={() => setCount(count + 1)}>Count: {count}</button>
+      <ErrorBoundary fallback={(error, _) => <p id="error">{error.Message}</p>}>
+        <Label text="label" />
+      </ErrorBoundary>
+    </main>
+  );
+}
+
+[Memo]
+Node Label(string text) {
+  var (n, setN) = UseState(10);
+  return <p id="label" className={AppStyles.Label} onClick={() => setN(n + 1)}>{text} {n}</p>;
+}

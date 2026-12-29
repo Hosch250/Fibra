@@ -12,7 +12,7 @@ public enum Bodies
     All,
     /// <summary>Those without C# syntax errors, which the lowering has already reported. For builds.</summary>
     Valid,
-    /// <summary>None. For design-time builds (spec 9.3).</summary>
+    /// <summary>None. For the builds that editors run in the background (spec 9.3).</summary>
     None,
 }
 
@@ -25,6 +25,9 @@ public sealed record LoweringOptions(
 
     /// <summary>Whether publishing moves the code of [Lazy] components out of this project (spec 5.11).</summary>
     public bool SplitsLazy { get; init; }
+
+    /// <summary>Whether it's a Debug build of a library, whose components other projects use.</summary>
+    public bool IsDebugLibrary { get; init; }
 }
 
 /// <param name="Code">With #line directives, for the C# compiler.</param>
@@ -97,7 +100,7 @@ public sealed class Lowering
         {
             var withBody = _options.Bodies == Bodies.All || (_options.Bodies == Bodies.Valid && isValid);
             if (DeclarationChecks.Check(component, _options.SplitsLazy, Report) && CheckName(component))
-                new ComponentWriter(_code, component, NamespaceName, _options.SplitsLazy, output).Write(withBody);
+                new ComponentWriter(_code, component, NamespaceName, _options, output).Write(withBody);
         }
         else if (member is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax)
         {

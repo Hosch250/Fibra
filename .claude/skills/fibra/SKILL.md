@@ -307,4 +307,4 @@ public class CounterTests {
 - Actions: `Click`, `Type("Milk\n")`, `Clear`, `Press("Escape")`, `Select`, `Upload`.
 - `screen.Warnings` has the renderer's warnings, such as missing or duplicate keys. Printing `screen` shows the HTML.
 - Replace a server with an `HttpMessageHandler`, as `samples/Notes/Tests/FakeServer.cs` does.
-- Layout and CSS files aren't simulated. For those, `dotnet run` the app and look at it in a browser. Tests that run in a browser should use a Release build (`-c Release`), because a Debug build is much slower.
+- Layout and CSS files aren't simulated. For those, run the app with `dotnet watch` and look at it in a browser: it shows saved changes without a restart, and components keep their state unless their hooks change. Tests that run in a browser should use a Release build (`-c Release`), because a Debug build is much slower.

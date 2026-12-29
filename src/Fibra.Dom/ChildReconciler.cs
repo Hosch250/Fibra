@@ -147,7 +147,7 @@ internal static class ChildReconciler
         private readonly Fiber Match(Fiber? old, object value)
         {
             var (kind, type) = Identify(value);
-            var fiber = old is not null && old.Kind == kind && Equals(old.Type, type)
+            var fiber = old is { IsOutdated: false } && old.Kind == kind && Equals(old.Type, type)
                 ? old : new Fiber(parent.Root, kind, type, KeyOf(value), parent);
             fiber.Pending = value;
             return fiber;

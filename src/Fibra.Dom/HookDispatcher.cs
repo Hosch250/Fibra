@@ -30,9 +30,10 @@ internal sealed class HookDispatcher : IDispatcher
         fiber.IsDirty = false;
         fiber.ContextsRead = null;
         _index = 0;
+        if (HotReload.IsSupported) fiber.HookSignature ??= element.HookSignature;
         var result = element.Render();
         fiber.Cells ??= [];
-        if (_index != fiber.Cells.Count) throw ChangedHooks(element.ComponentType);
+        if (_index != fiber.Cells.Count) throw new ChangedHooksException(fiber);
         return result;
     }
 
@@ -44,12 +45,9 @@ internal sealed class HookDispatcher : IDispatcher
         var cells = component.Cells ??= [];
         // Before its first render ends, a component has nothing in Rendered.
         if (_index == cells.Count && component.Rendered is null) cells.Add(create(component));
-        if (_index >= cells.Count || cells[_index++] is not T cell) throw ChangedHooks((Type)component.Type!);
+        if (_index >= cells.Count || cells[_index++] is not T cell) throw new ChangedHooksException(component);
         return cell;
     }
-
-    private static InvalidOperationException ChangedHooks(Type component) =>
-        new($"{component.Name} called other hooks than on its previous render. Hooks must be called in the same order on every render.");
 
     T IDispatcher.ReadContext<T>(Type context, Func<T> defaultValue)
     {
@@ -64,4 +62,10 @@ internal sealed class HookDispatcher : IDispatcher
     }
 
     string IDispatcher.NewId() => Root.NewId();
+}
+
+internal sealed class ChangedHooksException(Fiber component) : InvalidOperationException(
+    $"{((Type)component.Type!).Name} called other hooks than on its previous render. Hooks must be called in the same order on every render.")
+{
+    public Fiber Component => component;
 }

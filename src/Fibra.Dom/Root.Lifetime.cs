@@ -10,6 +10,7 @@ public sealed partial class Root
     {
         if (_isUnmounted) throw new InvalidOperationException("This root was unmounted. Create a new one to render again.");
         _transition.Discard();
+        _failed = null;
         _tree.Pending = new[] { tree };
         _tree.IsDirty = true;
         Flush();

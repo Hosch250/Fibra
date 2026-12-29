@@ -4,8 +4,8 @@
   <ItemGroup>
     <!-- The excludes aren't in a property of their own, because the SDK hasn't set all of them yet when it would be read. -->
     <ScopedCssInput Include="**/*.css" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);wwwroot/**;**/node_modules/**;**/*.razor.css;**/*.cshtml.css" />
-    <!-- For the generator, which writes a class with the names in each. -->
-    <AdditionalFiles Include="**/*.module.css" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);wwwroot/**;**/node_modules/**" />
+    <!-- For the generator. It writes a class with the names in each .module.css file, and hot reload needs all of them. -->
+    <AdditionalFiles Include="**/*.css" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);wwwroot/**;**/node_modules/**;**/*.razor.css;**/*.cshtml.css" />
   </ItemGroup>
 
   <!-- Apps get this from the WebAssembly SDK. Libraries are plain Microsoft.NET.Sdk projects. -->

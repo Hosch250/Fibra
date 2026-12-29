@@ -5,6 +5,7 @@ public static class CssFiles
 {
     public const string ModuleExtension = ".module.css";
 
+    public static bool IsCss(string path) => path.EndsWith(".css", StringComparison.OrdinalIgnoreCase);
     public static bool IsModule(string path) => path.EndsWith(ModuleExtension, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>With forward slashes. A file from outside the project, such as a linked one, counts as at its root.</summary>

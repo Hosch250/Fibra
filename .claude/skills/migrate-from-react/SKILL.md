@@ -20,7 +20,7 @@ It lists the packages, features, hooks, styles and tests, with advice for each. 
 Then tell the user, in a few lines:
 
 - what has no counterpart, and what you suggest for each
-- what gets worse: the first visit downloads .NET (about 1.8 MB), there's no server rendering, and no hot reload
+- what gets worse: the first visit downloads .NET (about 1.8 MB). If the app renders on a server, as with Next.js, Fibra has nothing for that
 - how you'd split up the work
 
 **Ask before you go on if something under "Decide first" is central to the app**, such as a component library on every page. Not migrating can be the right answer. If the user only asked whether it's possible, stop here.

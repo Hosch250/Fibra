@@ -8,6 +8,14 @@
     <!-- Experimental (spec 5.11). Only an app can be split, so it isn't on for a library that has the property too. -->
     <FibraSplitsLazyCode>false</FibraSplitsLazyCode>
     <FibraSplitsLazyCode Condition="'$(FibraExperimentalSplitting)' == 'true' and '$(RuntimeIdentifier)' == 'browser-wasm'">true</FibraSplitsLazyCode>
+    <!-- Editors get components without their bodies (spec 9.3). "dotnet watch" loads the project in a design-time build too, but
+         has to see the changes in the bodies (spec 6.5). It has no property of its own. What tells it apart is that it brings
+         MSBuild along in its own process. -->
+    <_FibraIsWatchBuild Condition="'$(DesignTimeBuild)' == 'true' and $([System.String]::Copy('$(MSBUILD_EXE_PATH)').Contains('dotnet-watch'))">true</_FibraIsWatchBuild>
+    <FibraSignaturesOnly>false</FibraSignaturesOnly>
+    <FibraSignaturesOnly Condition="'$(DesignTimeBuild)' == 'true' and '$(_FibraIsWatchBuild)' != 'true'">true</FibraSignaturesOnly>
+    <!-- "dotnet watch" then builds again without asking first after a change that .NET can't apply to a running app. -->
+    <HotReloadAutoRestart Condition="'$(HotReloadAutoRestart)' == '' and '$(RuntimeIdentifier)' == 'browser-wasm'">true</HotReloadAutoRestart>
     <FibraBuildTasks Condition="'$(FibraBuildTasks)' == ''">$(MSBuildThisFileDirectory)../tasks/Fibra.Build.dll</FibraBuildTasks>
     <FibraCompiler Condition="'$(FibraCompiler)' == ''">$(MSBuildThisFileDirectory)../analyzers/dotnet/cs/Fibra.Compiler.dll</FibraCompiler>
     <!-- Next to the DLL in the package, where an editor finds the PDB without a symbol server. -->
@@ -25,15 +33,16 @@
     <CompilerVisibleProperty Include="RootNamespace" />
     <CompilerVisibleProperty Include="AssemblyName" />
     <CompilerVisibleProperty Include="ProjectDir" />
-    <CompilerVisibleProperty Include="DesignTimeBuild" />
+    <CompilerVisibleProperty Include="FibraSignaturesOnly" />
     <CompilerVisibleProperty Include="FibraSplitsLazyCode" />
   </ItemGroup>
 
-  <!-- The generator leaves out component bodies when the editor evaluates the project (DesignTimeBuild). That goes into a
-       file of its own: with the usual one, a build at the same moment could read it and compile empty components. -->
+  <!-- FibraSignaturesOnly goes into a file, and it differs between builds, editors and "dotnet watch". So each has a file of
+       its own: with one for all, a build at the same moment as an editor's could compile empty components. -->
   <Target Name="SeparateDesignTimeEditorConfig" BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun" Condition="'$(DesignTimeBuild)' == 'true'">
     <PropertyGroup>
       <GeneratedMSBuildEditorConfigFile>$(IntermediateOutputPath)$(MSBuildProjectName).DesignTime.editorconfig</GeneratedMSBuildEditorConfigFile>
+      <GeneratedMSBuildEditorConfigFile Condition="'$(_FibraIsWatchBuild)' == 'true'">$(IntermediateOutputPath)$(MSBuildProjectName).Watch.editorconfig</GeneratedMSBuildEditorConfigFile>
     </PropertyGroup>
   </Target>
 

@@ -25,8 +25,15 @@ public readonly struct Deps : IEnumerable<object?>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
+/// <summary>What a hook keeps for as long as its deps stay the same.</summary>
+internal interface IHasDeps
+{
+    /// <summary>Makes the next render count as one with new deps, because hot reload has changed the code.</summary>
+    void ForgetDeps();
+}
+
 /// <summary>An effect of one component. The hooks schedule it during rendering, and the renderer runs it after the commit.</summary>
-public sealed class EffectCell(IComponentInstance component)
+public sealed class EffectCell(IComponentInstance component) : IHasDeps
 {
     private readonly Journaled<(Deps Deps, bool IsScheduledOnce, Func<Action?>? Next)> _state = new(default);
     private Action? _cleanup;
@@ -42,6 +49,8 @@ public sealed class EffectCell(IComponentInstance component)
         if (state.IsScheduledOnce && deps.IsSameAs(state.Deps)) return;
         _state.Edit() = (deps, true, effect);
     }
+
+    void IHasDeps.ForgetDeps() => _state.Edit().Deps = Deps.None;
 
     public void Run()
     {

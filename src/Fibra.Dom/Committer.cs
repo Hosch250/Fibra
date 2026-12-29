@@ -267,6 +267,7 @@ internal sealed class Committer
         for (var child = fiber.Child; child is not null; child = child.Sibling) Unmount(child, removeNodes);
         // Removed earlier, in content that Suspense held back.
         foreach (var deleted in fiber.Deletions) Unmount(deleted, removeNodes);
+        fiber.IsMounted = false;
     }
 
     private void DetachRef(Fiber fiber)

@@ -69,6 +69,10 @@ public static partial class Dom
     [JSImport("getId", "fibra-dom")]
     private static partial int JsGetId(int root, JSObject element);
 
+    /// <summary>For hot reload.</summary>
+    [JSImport("updateStyles", "fibra-dom")]
+    internal static partial void UpdateStyles(string assembly, string path, string css);
+
     [JSImport("loadAssembly", "fibra-dom")]
     private static partial Task JsLoadAssembly(string name);
 
@@ -81,6 +85,12 @@ public static partial class Dom
         LazyAssembly.Loader = JsLoadAssembly;
         try { Culture.Set(language); }
         catch (CultureNotFoundException) { /* The app has no data for it, so .NET's own choice stays. */ }
+    }
+
+    /// <summary>After hot reload has changed the app's code.</summary>
+    internal static void Reload(Type[]? types)
+    {
+        foreach (var root in Roots.Values) root.Reload(types);
     }
 
     // The browser can still have calls for a root that was unmounted.

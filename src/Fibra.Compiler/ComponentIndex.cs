@@ -13,8 +13,11 @@ public sealed record ComponentSignature(
 {
     public IReadOnlyList<string> Callbacks { get; } = Callbacks ?? [];
 
+    /// <summary>All parameters as text, for <see cref="ComponentIndex.DescribeAll"/>. Only for those of the same project, and empty in editors.</summary>
+    public string Parameters { get; init; } = "";
+
     public bool Equals(ComponentSignature? other) =>
-        other is not null && (Name, RestName, Rest, RestType, IsLazy, ChildrenFunction) == (other.Name, other.RestName, other.Rest, other.RestType, other.IsLazy, other.ChildrenFunction)
+        other is not null && (Name, RestName, Rest, RestType, IsLazy, ChildrenFunction, Parameters) == (other.Name, other.RestName, other.Rest, other.RestType, other.IsLazy, other.ChildrenFunction, other.Parameters)
         && Props.SequenceEqual(other.Props) && Callbacks.SequenceEqual(other.Callbacks);
 
     public override int GetHashCode() => Name.GetHashCode();
@@ -36,7 +39,7 @@ public sealed class ComponentIndex : IEquatable<ComponentIndex>
     {
         _all = [.. signatures];
         Html = html;
-        var names = new HashSet<string>(_all.Where(s => s.Rest != RestKind.None || s.ChildrenFunction is not null || s.Callbacks.Count > 0).Select(s => s.Name));
+        var names = new HashSet<string>(_all.Where(s => s.Rest != RestKind.None || s.ChildrenFunction is not null || s.Callbacks.Count > 0 || s.Parameters != "").Select(s => s.Name));
         _special = [.. _all.Where(s => names.Contains(s.Name))];
     }
 
@@ -57,6 +60,9 @@ public sealed class ComponentIndex : IEquatable<ComponentIndex>
 
     /// <summary>Whether the prop is an Action&lt;T&gt;, in every component with the name.</summary>
     public bool IsCallback(string tagName, string prop) => Named(tagName).ToList() is { Count: > 0 } named && named.All(s => s.Callbacks.Contains(prop));
+
+    /// <summary>The components with one of the names, with their parameters. Without those whose parameters aren't known.</summary>
+    public string DescribeAll(IEnumerable<string> names) => string.Join("; ", names.Distinct().SelectMany(Named).Where(s => s.Parameters != "").Select(s => s.Name + s.Parameters));
 
     private IEnumerable<ComponentSignature> Named(string tagName)
     {

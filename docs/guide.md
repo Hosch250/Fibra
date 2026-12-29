@@ -34,7 +34,20 @@ dotnet build samples/Packages/pack.proj
 dotnet run --project samples/Packages/Shop
 ```
 
-Changes to a `.csxm` or `.css` file are picked up by the next build.
+## Hot reload
+
+Run an app with `dotnet watch` instead of `dotnet run`, and each change that you save to a `.csxm`, `.cs` or `.css` file shows on the page at once:
+
+```
+dotnet watch --project samples/Counter
+```
+
+- Components keep their state. One whose hooks you change starts over, and so does one where you change the first value of a `UseState`.
+- Edited components run their effects again, also those with `Deps.Once`.
+- After an exception, correct the code and save. The page comes back with the state it had. An `<ErrorBoundary>` keeps the rest of the page in place until then.
+- Some changes make `dotnet watch` build again and load the page again, such as renaming a component, or other props for a component in a library project. Press Ctrl+R in the terminal to do that yourself, for example after a change to `Program.cs`.
+
+An exception from a component that you added since the start stops the whole app, because of a bug in .NET 11.0.1. Correct the code, and load the page again.
 
 ## Styles
 
@@ -245,6 +258,7 @@ dotnet build editors/visualstudio -c Release
 ## What's missing
 
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
+- **Hot reload** in an app that you started with an editor's debugger. With `dotnet watch` in a terminal, it works whatever editor you use.
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
 - **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).

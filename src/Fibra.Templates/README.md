@@ -8,8 +8,10 @@ These are the templates for new projects. You need the .NET 11 SDK:
 dotnet new install Fibra.Templates
 dotnet new fibra -n MyApp
 cd MyApp
-dotnet run
+dotnet watch
 ```
+
+It shows each change that you save in the running app. `dotnet run` runs it without that.
 
 | Command | Creates |
 |---|---|

@@ -20,10 +20,10 @@ public class ToolingTests
     public void The_server_has_every_code_fix() =>
         AssertSame(TypesIn<TextFixProvider>(typeof(TextFixProvider).Assembly), CSharpFixes.Providers.Select(p => p.GetType()));
 
-    /// <summary>The server lowers .csxm files itself, instead of with <see cref="CsxGenerator"/>.</summary>
+    /// <summary>The server lowers .csxm files itself, instead of with <see cref="CsxGenerator"/>. <see cref="StylesheetGenerator"/> is only for running apps.</summary>
     [Fact]
     public void The_server_runs_every_other_generator() =>
-        AssertSame(TypesIn<IIncrementalGenerator>(typeof(CsxGenerator).Assembly).Where(type => type != typeof(CsxGenerator)),
+        AssertSame(TypesIn<IIncrementalGenerator>(typeof(CsxGenerator).Assembly).Where(type => type != typeof(CsxGenerator) && type != typeof(StylesheetGenerator)),
             TypesIn<IIncrementalGenerator>(typeof(OwnGenerators).Assembly).Where(type => type.GetCustomAttribute<GeneratorAttribute>() is not null)
                 .Select(type => type.BaseType!.GenericTypeArguments.Single()));
 

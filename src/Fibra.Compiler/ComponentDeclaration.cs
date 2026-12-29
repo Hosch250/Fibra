@@ -40,6 +40,9 @@ internal sealed record ComponentDeclaration(
         }
     }
 
+    /// <summary>What the parameters of the generated Create method depend on.</summary>
+    public string Parameters => $"{TypeParameters}({string.Join(", ", Props.Select(p => $"{p.Type} {p.Name}{(p.IsRequired ? "" : "?")}{(p.Default is null ? "" : "=")}"))})";
+
     /// <summary>By its written name, because the lowering runs before C# binds names.</summary>
     internal static bool HasAttribute(SyntaxList<AttributeListSyntax> lists, string name) => lists.SelectMany(list => list.Attributes)
         .Any(a => (a.Name is QualifiedNameSyntax q ? q.Right : a.Name).ToString() is var text && (text == name || text == name + "Attribute"));
