@@ -45,6 +45,14 @@ public class HotReloadTests
         Assert.NotEqual(before, await Use("string text, int size = 3"));
     }
 
+    /// <summary>.NET crashes when a stack trace has a hidden method that was added since the start.</summary>
+    [Fact]
+    public async Task Render_is_not_hidden()
+    {
+        var code = await Generate("A.csxm", new() { ["A.csxm"] = "Node A() => <p/>;" });
+        Assert.Matches(@"#line default\npublic static [^\n]+ Render\([^\n]+\n#line hidden\n", code.Replace("\r", ""));
+    }
+
     [Fact]
     public async Task The_props_of_library_components_are_in_a_constant() => Assert.Contains(
         "private const string __Parameters = \"(string text, int size?=)\";",

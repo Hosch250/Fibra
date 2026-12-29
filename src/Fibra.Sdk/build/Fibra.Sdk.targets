@@ -39,12 +39,16 @@
     <CompilerVisibleProperty Include="FibraSplitsLazyCode" />
   </ItemGroup>
 
-  <!-- FibraSignaturesOnly goes into a file, and it differs between builds, editors and "dotnet watch". So each has a file of
-       its own: with one for all, a build at the same moment as an editor's could compile empty components. -->
+  <!-- FibraSignaturesOnly goes into a file, and it differs between tools. So each has a file of its own. With one for all, a
+       build at the same moment as an editor's could compile empty components, and our language server would take the bodies
+       from Visual Studio, which then restarts a running app. -->
   <Target Name="SeparateDesignTimeEditorConfig" BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun" Condition="'$(DesignTimeBuild)' == 'true'">
     <PropertyGroup>
-      <GeneratedMSBuildEditorConfigFile>$(IntermediateOutputPath)$(MSBuildProjectName).DesignTime.editorconfig</GeneratedMSBuildEditorConfigFile>
-      <GeneratedMSBuildEditorConfigFile Condition="'$(_FibraIsWatchBuild)' == 'true'">$(IntermediateOutputPath)$(MSBuildProjectName).Watch.editorconfig</GeneratedMSBuildEditorConfigFile>
+      <_FibraTool>DesignTime</_FibraTool>
+      <_FibraTool Condition="'$(FibraSignaturesOnly)' != 'true'">VisualStudio</_FibraTool>
+      <_FibraTool Condition="'$(_FibraIsWatchBuild)' == 'true'">Watch</_FibraTool>
+      <_FibraTool Condition="'$(FibraLanguageServer)' == 'true'">LanguageServer</_FibraTool>
+      <GeneratedMSBuildEditorConfigFile>$(IntermediateOutputPath)$(MSBuildProjectName).$(_FibraTool).editorconfig</GeneratedMSBuildEditorConfigFile>
     </PropertyGroup>
   </Target>
 

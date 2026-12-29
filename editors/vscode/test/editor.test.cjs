@@ -225,6 +225,33 @@ const tests = {
     await vscode.workspace.applyEdit(fix.edit);
     await until("no errors", () => vscode.languages.getDiagnostics(document.uri).length === 0);
   },
+
+  async "F5 runs the app, and stops at a breakpoint"() {
+    const { document } = await open("Counter.csxm");
+    let top;
+    const createDebugAdapterTracker = session => ({
+      async onDidSendMessage({ event, body }) {
+        if (event !== "stopped") return;
+        const { stackFrames } = await session.customRequest("stackTrace", { threadId: body.threadId, levels: 1 });
+        top = stackFrames[0];
+      },
+    });
+    const tracker = vscode.debug.registerDebugAdapterTrackerFactory("*", { createDebugAdapterTracker });
+    const line = at(document, "|UseState(").line;
+    vscode.window.activeTextEditor.selection = new vscode.Selection(line, 0, line, 0);
+    await vscode.commands.executeCommand("editor.debug.action.toggleBreakpoint");
+    try {
+      await vscode.commands.executeCommand("workbench.action.debug.start");
+      await until("the breakpoint", () => top);
+      assert.equal(top.line, line + 1);
+      assert.match(top.source.path, /Counter\.csxm$/);
+    } finally {
+      vscode.debug.removeBreakpoints(vscode.debug.breakpoints);
+      await vscode.debug.stopDebugging();
+      tracker.dispose();
+    }
+    await until("the app's terminal to close", () => vscode.window.terminals.length === 0, 10);
+  },
 };
 
 exports.run = async () => {

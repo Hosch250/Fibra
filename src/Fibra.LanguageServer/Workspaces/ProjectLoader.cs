@@ -6,11 +6,14 @@ namespace Fibra.LanguageServer.Workspaces;
 /// <summary>Opens the Fibra projects below the editor's folders, along with the projects they refer to.</summary>
 internal sealed class ProjectLoader(Action<string> log)
 {
+    // Fibra.Sdk.targets then keeps what this writes apart from what the editor's own build writes.
+    private static readonly Dictionary<string, string> Properties = new() { ["FibraLanguageServer"] = "true" };
+
     private static readonly string[] SkippedFolders = ["bin", "obj", "node_modules"];
 
     public async Task<Solution> LoadAsync(IEnumerable<string> folders, CancellationToken cancel)
     {
-        var workspace = MSBuildWorkspace.Create();
+        var workspace = MSBuildWorkspace.Create(Properties);
         using var _ = workspace.RegisterWorkspaceFailedHandler(failure => log($"{failure.Diagnostic.Kind}: {failure.Diagnostic.Message}"));
         foreach (var path in folders.Select(Path.GetFullPath).SelectMany(FindProjects).Distinct(Snapshot.PathComparer))
         {

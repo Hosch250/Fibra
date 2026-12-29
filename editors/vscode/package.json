@@ -11,9 +11,9 @@
   "bugs": "https://github.com/Hosch250/Fibra/issues",
   "repository": { "type": "git", "url": "https://github.com/Hosch250/Fibra.git" },
   "engines": { "vscode": "^1.110.0" },
-  "categories": ["Programming Languages"],
+  "categories": ["Programming Languages", "Debuggers"],
   "main": "./dist/extension.js",
-  "activationEvents": ["workspaceContains:**/*.csxm"],
+  "activationEvents": ["workspaceContains:**/*.csxm", "onDebugResolve:fibra"],
   "contributes": {
     "languages": [
       { "id": "csxm", "aliases": ["CSX"], "extensions": [".csxm"], "configuration": "./language-configuration.json" }
@@ -24,6 +24,30 @@
         "scopeName": "source.csxm",
         "path": "./syntaxes/csxm.tmLanguage.json",
         "embeddedLanguages": { "meta.embedded.csharp": "csharp" }
+      }
+    ],
+    "breakpoints": [{ "language": "csxm" }],
+    "debuggers": [
+      {
+        "type": "fibra",
+        "label": "Fibra app",
+        "languages": ["csxm"],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "project": {
+                "type": "string",
+                "description": "The app's .csproj file. Without it, the app of the open file runs, or the only one in the folder."
+              },
+              "browser": {
+                "type": "string",
+                "enum": ["edge", "chrome"],
+                "description": "The browser to use. The default is Edge on Windows, and Chrome elsewhere."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [{ "type": "fibra", "request": "launch", "name": "Fibra app" }]
       }
     ],
     "configurationDefaults": {

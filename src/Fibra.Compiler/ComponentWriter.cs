@@ -157,7 +157,10 @@ internal sealed partial class ComponentWriter(
 
     private void WriteRender(bool withBody)
     {
-        output.Add($"public static {Node} Render({(IsSplit ? Self + "." : "")}Props props) => Body({string.Join(", ", component.Props.Select(p => "props." + p.Name))});\n");
+        // Not hidden like other generated code: .NET 11.0.1 crashes in the browser when an exception's stack trace has a hidden
+        // method that hot reload added. So the attributes keep it out of the debugger and of stack traces instead.
+        output.Add("[global::System.Diagnostics.DebuggerStepThrough, global::System.Diagnostics.StackTraceHidden]\n#line default\n");
+        output.Add($"public static {Node} Render({(IsSplit ? Self + "." : "")}Props props) => Body({string.Join(", ", component.Props.Select(p => "props." + p.Name))});\n#line hidden\n");
         SyntaxNode? body = withBody ? (SyntaxNode?)component.Body ?? component.ExpressionBody : null;
         if (body is not null) WriteUses(body);
         output.Add($"private static {Node} Body(");

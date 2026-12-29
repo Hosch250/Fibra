@@ -44,6 +44,7 @@ public sealed class TemplateTests : IDisposable
         var profile = settings["profiles"]!["My App"]!;
         Assert.InRange(new Uri((string)profile["applicationUrl"]!).Port, 5100, 5300);
         Assert.NotNull(profile["inspectUri"]);
+        Assert.True(File.Exists(PathOf("My App/.vscode/launch.json")));
     }
 
     /// <summary>The project's own example, and a test of a component in the app, which isn't public.</summary>
