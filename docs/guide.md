@@ -49,9 +49,9 @@ dotnet watch --project samples/Counter
 
 In **VS Code** with [the extension](#edit-in-vs-code), F5 does the same, and breakpoints work too. That needs Edge or Chrome. While a `.cs` file is open, F5 needs a `.vscode/launch.json`, which a new app has. In an older app, open a `.csxm` file first.
 
-In **Visual Studio**, F5 does the same, and breakpoints work too. That needs Edge or Chrome, which you can choose next to the start button. In Firefox, start with Ctrl+F5 instead: hot reload works, but breakpoints don't.
+In **Visual Studio**, F5 does the same, and breakpoints work too. That needs Edge or Chrome, which you can choose next to the start button. In Firefox, start with Ctrl+F5 instead: hot reload works, but breakpoints don't. After an edit, choose Hot Reload (Alt+F10). The menu next to that button can turn it on for each save.
 
-In **Rider** with [the plugin](#edit-in-rider), Debug does the same, and breakpoints work too. After an edit, choose "Apply changes" at the top of the editor. If Rider opens the run configuration instead of starting the app, choose Edge or Chrome there. Run, without debugging, has no hot reload in Rider: use `dotnet watch` in a terminal.
+In **Rider** with [the plugin](#edit-in-rider), Debug does the same, and breakpoints work too. After an edit, choose "Apply changes" at the top of the editor. If Rider opens the run configuration instead of starting the app, choose Edge or Chrome there. To run without debugging, add a configuration of the type `dotnet-watch` under Run > Edit Configurations, and choose the project there. Then each save shows. The usual configuration has no hot reload after Run, although Rider offers "Apply changes".
 
 For Visual Studio and Rider, a new app from the template is ready. In an older app, add `Properties/launchSettings.json`, with a port of your own:
 
@@ -238,7 +238,7 @@ dotnet new install Fibra.Templates
 
 Without the templates:
 
-- An app is `<Project Sdk="Fibra.Sdk/0.1.0">`, like [Shop](../samples/Packages/Shop/Shop.csproj).
+- An app is `<Project Sdk="Fibra.Sdk/0.2.0">`, like [Shop](../samples/Packages/Shop/Shop.csproj).
 - A library uses `Microsoft.NET.Sdk` with a `PackageReference` to `Fibra.Sdk`, like [Acme.Ui](../samples/Packages/Acme.Ui/Acme.Ui.csproj). `dotnet pack` makes a package that apps can add with `dotnet add package`.
 - A test project uses `Microsoft.NET.Sdk` with a `PackageReference` to `Fibra.Sdk`, `Fibra.Testing` and your test framework. If the path of your app has a space in it, set `StaticWebAssetsEnabled` to `false` there: the .NET SDK has a bug with that.
 
@@ -271,7 +271,7 @@ The plugin has the same features, for Rider 2026.2 or newer. JetBrains hasn't li
 ## What's missing
 
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
-- **Hot reload** in Rider after **Run**. It works after **Debug**, and with `dotnet watch` in a terminal.
+- **Hot reload** in Rider after **Run** of the usual configuration. It works after **Debug**, and with [a `dotnet-watch` configuration](#hot-reload).
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
 - **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).

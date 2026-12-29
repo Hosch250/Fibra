@@ -39,6 +39,9 @@ jobs:
           dotnet-version: 11.0.x
       - run: dotnet build Fibra.slnx -p:UseSharedCompilation=false
       - run: dotnet test Fibra.slnx --no-build
+        env:
+          # All test projects start at once, and some build apps. On a busy machine, one didn't start within the usual 90 seconds.
+          VSTEST_CONNECTION_TIMEOUT: 300
       - name: Check the style
         if: runner.os == 'Linux'
         run: dotnet format style Fibra.slnx --severity info --verify-no-changes --no-restore

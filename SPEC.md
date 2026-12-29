@@ -869,7 +869,7 @@ Each markup construct lowers to the C# construct whose Roslyn behavior is the on
 - **`Render` isn't hidden code,** as other generated code is (`#line hidden`). .NET 11.0.1 crashes in the browser when an exception's stack trace has a hidden method that was added since the start. Attributes keep `Render` out of the debugger and of stack traces instead.
 - Publishing leaves all of it out: it turns off .NET's own switch `MetadataUpdater.IsSupported`, and Release builds have no `[Uses]` and no text of CSS files.
 
-**Known limitations.** Changes to `Program.cs` need a restart, because it has already run. In Rider it needs the debugger: after Run, Rider only offers it for Blazor. `dotnet watch` in a terminal works whatever the editor.
+**Known limitations.** Changes to `Program.cs` need a restart, because it has already run. In Rider it needs the debugger or `dotnet watch`, for which Rider has a run configuration. After Run of a launch profile, Rider offers "Apply changes", but only Blazor apps get them: it looks for the package of Blazor's server.
 
 ### 6.6 Debugging
 

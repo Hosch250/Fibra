@@ -2,6 +2,6 @@
   <!-- The one place for the version: the repo builds every package and editor extension with it, and the SDK references the
        packages by it. Visual Studio and VS Code only take numbers, so it has no "-preview". -->
   <PropertyGroup>
-    <FibraVersion>0.1.0</FibraVersion>
+    <FibraVersion>0.2.0</FibraVersion>
   </PropertyGroup>
 </Project>

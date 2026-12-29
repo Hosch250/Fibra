@@ -48,7 +48,7 @@ The readmes of [the Visual Studio extension](editors/visualstudio/README.md) and
 
 ## Change the version
 
-`src/Fibra.Sdk/Sdk/Fibra.Version.props` has the version of all packages and editor extensions. `samples/Packages` and `docs/guide.md` name it too; a test compares them. A version that was published can't be replaced, so change it before each release: small changes go from 0.1.0 to 0.1.1.
+`src/Fibra.Sdk/Sdk/Fibra.Version.props` has the version of all packages and editor extensions. `samples/Packages` and `docs/guide.md` name it too; a test compares them. `README.md` only says "version 0.2". A version that was published can't be replaced, so change it before each release: small changes go from 0.1.0 to 0.1.1.
 
 ## Release a version
 
