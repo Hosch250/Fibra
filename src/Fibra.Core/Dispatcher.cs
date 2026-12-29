@@ -33,6 +33,18 @@ public interface IComponentInstance
 
     /// <summary>Reports an exception without changing the page.</summary>
     void ReportUnhandled(Exception error);
+
+    /// <summary>Runs an action once the current render is on the page. Never, when the render is thrown away.</summary>
+    void AfterCommit(Action action);
+
+    /// <summary>
+    /// For a hook that creates its object: returns the one that it created when a transition tried to render the same new
+    /// component before, and had to wait.
+    /// </summary>
+    internal T Keep<T>(Func<T> create) where T : LoadingCell;
+
+    /// <summary>Renders again what waited for the component's data.</summary>
+    void ContinueAfterLoading();
 }
 
 public static class Dispatcher

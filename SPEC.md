@@ -228,7 +228,7 @@ Style uses target-typed `new` instead of a JavaScript object literal:
 - Because the child is an argument of type `Node?`, a ternary can mix kinds: `{isLoading ? "Loading…" : <Table rows={rows}/>}`. C# gives the conditional the target type `Node?`.
 - Conditionals use the ternary: `{isOpen ? <Panel/> : null}`. C# has no truthy `&&`, so `{isOpen && <Panel/>}` doesn't compile, and CSX doesn't add one.
 - Lists: `{orders.Select(o => <Row key={o.Id} order={o}/>)}`. Analyzer **CSX1201** warns when an element in a list has no `key`: in a lambda such as this one, a query expression, a collection expression, a list that a loop fills with `Add`, `Insert` or `rows[i] = …`, or a `yield return`. It doesn't look into a method that only returns the element, as in `orders.Select(ToRow)`, so the renderer also warns, in the browser's console, once for each kind of element in each component. Neither warns about the content of a tag, whose order is fixed. The code fix of CSX1201 adds a key if the item has an `Id` or `Key`, or is a string, number or enum itself.
-- The renderer's warnings about mistakes in the code are for development: elements without a key, two children with the same key, an effect that has set state 50 times in a row, and a `[Lazy]` component without a `Suspense` (5.11). They only appear when .NET's application environment is `Development`: the default for builds, but not for `dotnet publish`. `<WasmApplicationEnvironmentName>` in the project sets the environment, and so does `withApplicationEnvironment` in main.js. Release builds for other environments leave the code out, unless the project sets `<FibraDevelopmentWarnings>true</FibraDevelopmentWarnings>`. Component tests always get them.
+- The renderer's warnings about mistakes in the code are for development: elements without a key, two children with the same key, an effect that has set state 50 times in a row, and a component that waits for code or data without a `Suspense` (5.9, 5.11). They only appear when .NET's application environment is `Development`: the default for builds, but not for `dotnet publish`. `<WasmApplicationEnvironmentName>` in the project sets the environment, and so does `withApplicationEnvironment` in main.js. Release builds for other environments leave the code out, unless the project sets `<FibraDevelopmentWarnings>true</FibraDevelopmentWarnings>`. Component tests always get them.
 
 ## 4. Hooks
 
@@ -244,6 +244,7 @@ Style uses target-typed `new` instead of a JavaScript object literal:
 | `UseEffect` (async, no token) | `UseEffect(Func<Task> effect, Deps deps)` | so that `async () => …` doesn't bind to the `Action` overload as `async void`; C# prefers the overload that returns `Task`. Exceptions are reported, not lost. Analyzer **CSX1004** (info) suggests the token overload |
 | `UseLayoutEffect` | the same overloads as `UseEffect` | runs before paint |
 | `UseMemo` | `T UseMemo<T>(Func<T>, Deps)` | |
+| `UseTask` | `T UseTask<T>(Func<CancellationToken, Task<T>>, Deps)`, or a function without the token | loads data, 5.9 |
 | `UseCallback` | `TDelegate UseCallback<TDelegate>(TDelegate, Deps)` | |
 | `UseRef` | `Ref<T> UseRef<T>(T initial = default)` | `.Current` |
 | `XContext.Use()` | `T Use()`, on each context class | reads the nearest provided value (4.5) |
@@ -407,8 +408,8 @@ var shown = UseDeferredValue(text);
 - **`StartTransition(() => …)`**, without the hook, is for code outside of components.
 - **Urgent updates come first.** Everything outside a transition is urgent. It interrupts a transition that is rendering, which then starts over. After 5 seconds of that, the transition renders without pauses, so it always ends.
 - **State has two values** while a transition that sets it is pending: one with only the urgent updates, and one with all of them in their order. So with updaters no update is lost, whichever renders first. An updater can run once for each, one more reason why it must be pure (4.1).
-- **Transitions finish separately,** in the order in which they started. One that waits for code doesn't hold up the others. They finish together when they need each other: when they set the same state, or come from the same `UseTransition`, which has only one `isPending`.
-- **Lazy code (5.11).** A transition doesn't replace content on the page with the fallback of its `<Suspense>`. The old content stays, with `isPending`, until the code is there. A `<Suspense>` that is new shows its fallback as usual.
+- **Transitions finish separately,** in the order in which they started. One that waits for code or data doesn't hold up the others. They finish together when they need each other: when they set the same state, or come from the same `UseTransition`, which has only one `isPending`.
+- **Lazy code (5.11) and data (5.9).** A transition doesn't replace content on the page with the fallback of its `<Suspense>`. The old content stays, with `isPending`, until everything is there. A `<Suspense>` that is new shows its fallback as usual.
 - **Async transitions:** `startTransition.Async(async () => { … })`. `isPending` stays true until the task is done, and exceptions go to the nearest `ErrorBoundary`. State set after an `await` still belongs to the transition; React needs another `startTransition` there. Each update shows when it's rendered, not all of them at the end, which also differs from React.
   - It's a method of its own because a delegate has no overloads. `startTransition(async () => …)` would compile to `async void`, so it's error **CSX1304**, with a fix.
 - **`UseSyncExternalStore`** is always urgent, also in a transition, so that components never show different values of one store.
@@ -561,28 +562,31 @@ React only offers error boundaries as class components, and Fibra has no classes
 - .NET downloads one file of ICU data at startup, chosen by the browser's language. `Set` with a culture outside that file succeeds, but formats like another culture. Apps that switch cultures set `BlazorWebAssemblyLoadAllGlobalizationData`, which downloads all of the data, for about 50 languages.
 - **Possible later: download a culture's data when switching to it.** A prototype worked for numbers, currencies and dates. Loading .NET's other ICU files after startup doesn't work, because each has its own `pool.res`, and ICU uses only the first. So a build step has to split the complete `icudt.dat` into a base file (`BlazorIcuDataFileName`) and one file per language, 16 KB for Polish. The host then passes a file to the runtime's `wasm_load_icu_data`, which isn't a documented API, before .NET first uses the culture.
 
-### 5.9 Async data and Suspense for data (later, not v1)
+### 5.9 Loading data: `UseTask`
 
-In v1, components load data in an async effect (4.1) and keep it in state. Suspending while data loads (the nearest `<Suspense>` shows its fallback) comes later (section 12). Transitions (4.6) are ready for it: they already keep the old content while code loads.
+**Built.**
 
-**The constraint.** A component renders many times. Without caching, every render would start the request again, so the running task must be cached in the component's fiber and keyed by its inputs. React has the same problem: its `use(promise)` also needs the promise cached.
+```csharp
+Node Orders(int customerId) {
+  var orders = UseTask(cancel => Api.GetOrdersAsync(customerId, cancel), [customerId]);
+  return <ul>{orders.Select(order => <li key={order.Id}>{order.Name}</li>)}</ul>;
+}
 
-**`Create` stays synchronous.** It only builds the element; the renderer runs the component later (6.3). Async belongs to rendering, not to `Create`.
+<Suspense fallback={<Spinner/>}><Orders customerId={id}/></Suspense>
+```
 
-Two options, to choose between when this work starts:
+- **It suspends.** Until the task is done, the nearest `<Suspense>` shows its fallback, as for lazy code (5.11). The component's code after the hook only runs once the data is there, so it needs no check for `null`. A task that is done at once doesn't suspend. Without a `<Suspense>` above, the page stays as it was, with a warning during development.
+- **It loads when the component first renders, and when the deps change.** That cancels the token of the last load, and so does unmounting. Exceptions go to the nearest `ErrorBoundary`. After its `reset`, the data loads again.
+- **In a transition (4.6),** the old content stays until the new data is there. New deps outside a transition show the fallback, as in React.
+- **To load again on purpose,** put a counter in the deps, and change it in a transition: `startTransition(() => setVersion(v => v + 1))`.
+- **Each call has a task of its own.** Two components that need the same data get it from a common parent, or the service that loads it caches it. A cache shared by all components would need keys and rules for when data is out of date, which is a library of its own.
+- **Two calls in one component load one after the other,** because the first ends the render. To load both at once, use `Task.WhenAll` in one call, or two components: those next to each other load at the same time.
+- **The deps are required.** `Deps.None` is an error, and so are deps that are different on every render, such as a new list, once that has loaded ten times for nothing.
+- **Hot reload** loads again in an edited component, as it runs effects again.
 
-1. **A hook (preferred):**
-   ```csharp
-   var orders = UseTask(ct => Api.GetOrdersAsync(customerId, ct), [customerId]);
-   ```
-   - It suspends until the task finishes, starts again when the deps change, and cancels the old task.
-   - Caching is explicit through deps, which C# developers already know from `UseEffect`, and it fits the other hooks.
-2. **Async components:**
-   ```csharp
-   async Task<Node> Orders(int customerId) { var orders = await …; return <ul>…</ul>; }
-   ```
-   - This reads naturally, but the renderer has to cache the task per fiber, keyed by props, and that caching can't be seen in the code.
-   - React itself has no async components on the client.
+**How it works.** The hook ends the render with an exception, which the renderer catches. The task is kept in the component. Unlike in React, a component that suspends on its first render keeps its state, so nothing has to be cached outside of it. A transition that has to wait does throw its new components away. So it keeps their tasks, by the place in the tree, until it's done.
+
+**Async components** (`async Task<Node> Orders(…)`) were the other option. They read naturally, but the renderer would have to cache the task for each set of props, which can't be seen in the code. `Create` stays synchronous either way: it only builds the element, and the renderer runs the component later (6.3).
 
 ### 5.10 Portals
 
@@ -625,7 +629,7 @@ Code splitting matters even more than in React: a .NET WebAssembly app downloads
 - **`<Suspense fallback={…}>`** is a built-in component. While any lazy component below it is loading, the nearest `Suspense` shows its fallback instead of its children. Without a `Suspense` above, the page stays as it was until the code arrives (empty, on the first render). The runtime logs a warning about that during development (3.4), even if the code is there already.
 - **Failures.** If the code fails to load, the error goes to the nearest `ErrorBoundary` (5.6). Its `reset` tries the load again.
 - **Preloading.** Each lazy component gets a generated `ReportsPage.Preload()`, which starts the download early, for example when the pointer moves over a link.
-- **Data.** Suspense for data is separate and comes later (5.9). This section is only about loading code.
+- **Data** works the same way, with `UseTask` (5.9).
 
 #### Experimental: `[Lazy]` in the app's own project
 
@@ -1101,7 +1105,8 @@ samples/  tests/  docs/
 | Visual Studio (built) | the language server in Visual Studio (9.3) | what works in VS Code works there |
 | Rider (built) | the language server in Rider (9.3) | what works in VS Code works there |
 | Hot reload (built) | changes to components and styles in the running app, with Fast Refresh semantics (6.5) | an edit under `dotnet watch` shows without a new page, and the state is still there |
-| 5. Later | Suspense for data (5.9), server-side rendering, DevTools | |
+| Loading data (built) | `UseTask` with `<Suspense>` (5.9), transitions that finish separately (4.6) | random updates, answers and interruptions end with the right data, and leave no load behind |
+| 5. Later | server-side rendering, DevTools | |
 
 ## 13. Decisions
 
@@ -1118,7 +1123,7 @@ samples/  tests/  docs/
 | `bool` children | compile error; no conversion to `Node` | 3.4 |
 | Concurrent rendering | one tree and a journal to undo changes, not React's two trees; transitions render one after another, and those that set the same state together | 4.6, 7 |
 | Async transitions | a method, `startTransition.Async(…)`, because a delegate has no overloads | 4.6 |
-| Async data and Suspense for data | later; a `UseTask` hook preferred over async components | 5.9 |
+| Async data and Suspense for data | a hook, `UseTask`, with its data kept in the component; no async components, and no shared cache | 5.9 |
 | Components as values | `X.Component`, a `Component<TProps>`; uppercase tags lower to `X.Create(…)` for both types and values; not `typeof` | 2.4 |
 | Portals | built-in `<Portal target={…}>`, like React's `createPortal` | 5.10 |
 | `[Lazy]` and `<Suspense>` for code | built | 5.11 |

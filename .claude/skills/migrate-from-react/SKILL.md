@@ -79,7 +79,9 @@ public static class ButtonVariants {
 
 A `switch` over an enum needs the `_`, even when it names every member. Ids, codes and keys into data stay strings.
 
-**Unions work for loading states too**, and make the page a `switch`:
+**`use(promise)`, `useQuery` and `useSWR`** become `UseTask` inside a `<Suspense>` and an `<ErrorBoundary>` (since 0.3, in the `fibra` skill). It has no cache: components that share data get it from a parent or a context.
+
+**If the old page has its own loading states, unions work for them**, and make the page a `switch`:
 
 ```csharp
 // Loadable.cs
@@ -156,7 +158,7 @@ What the compiler does catch, but needs a different idea:
 | `<NavLink>` | `<Link>` with CSS for `[aria-current]`. It's only set on exactly that address. If it should stay on for the pages below, compare `address.Segments` yourself |
 | `useBlocker(hasChanges)`, `usePrompt` | `Routing.UseBlocker(hasChanges)`: `null` while nothing is blocked, then `Proceed()` and `Stay()` (React's `reset`) |
 | code that focuses the heading of a new page | nothing: the router does it |
-| `loader`, `action` | an async effect, and a form action |
+| `loader`, `action` | `UseTask` in the page, and a form action |
 | guard, such as `<RequireAuth>` | a component that returns its children or the login page |
 
 In the old app, changing `:id` kept the page's state, and here too. Add `key={id}` only if the old app did.

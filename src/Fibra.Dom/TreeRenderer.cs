@@ -40,7 +40,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
             }
             // A custom hook has changed inside, which the component's signature doesn't tell. A new component takes the place of
             // the mounted one, so this happens only once for each.
-            catch (ChangedHooksException changed) when (HotReload.IsSupported && _isReload && changed.Component.Rendered is not null)
+            catch (ChangedHooksException changed) when (HotReload.IsSupported && _isReload && changed.Component.HasAllHooks)
             {
                 changed.Component.IsOutdated = true;
                 _next = tree;
@@ -158,8 +158,19 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
     private void RenderComponent(Fiber fiber, ComponentElement element, bool mustRender)
     {
         if (!mustRender && element.IsMemo && fiber.Rendered is ComponentElement last && element.HasSameProps(last)) return;
-        ChildReconciler.Reconcile(fiber, [_hooks.Render(fiber, element)]);
+        var content = _hooks.Render(fiber, element, out var isSuspended);
         fiber.NeedsUpdate |= fiber.HasPendingEffects;
+        if (isSuspended)
+        {
+            var suspense = SuspenseOf(fiber);
+            if (suspense == root.Suspense) root.WarnAboutMissingSuspense("UseTask", "data");
+            fiber.IsSuspended = true;
+            suspense.Wait(fiber);
+            return;
+        }
+        if (fiber.IsSuspended) SuspenseOf(fiber).Continue(fiber);
+        fiber.IsSuspended = false;
+        ChildReconciler.Reconcile(fiber, [content]);
     }
 
     private static void RenderContext(Fiber fiber, ContextElement element)
@@ -214,7 +225,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
     {
         fiber.Suspense ??= new();
         var content = fiber.Child ??= new(root, FiberKind.SuspenseContent, null, null, fiber) { NeedsPlacement = true };
-        // While waiting, the content still renders in full, so that all of its lazy components start to load.
+        // While waiting, the content still renders in full, so that all of its components start to load.
         if (!ReferenceEquals(element, fiber.Rendered)) content.Pending = element.Children.ToArray();
     }
 
@@ -240,7 +251,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
     private void RenderLazy(Fiber fiber, LazyElement element)
     {
         var suspense = SuspenseOf(fiber);
-        if (suspense == root.Suspense) root.WarnAboutMissingSuspense();
+        if (suspense == root.Suspense) root.WarnAboutMissingSuspense("[Lazy]", "code");
         var isFirst = fiber.Loading is null;
         var loading = fiber.Loading ??= root.Load(element.Assembly);
         if (loading.IsCompleted)

@@ -10,6 +10,8 @@ Node HooksPage() => (
     <AsyncEffectDemo/>
     <LayoutEffectDemo/>
     <EffectEventDemo/>
+    <h2>Data</h2>
+    <TaskDemo/>
     <h2>Refs and ids</h2>
     <RefDemo/>
     <IdDemo/>

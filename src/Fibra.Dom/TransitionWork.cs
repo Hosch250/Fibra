@@ -41,7 +41,7 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
         lane.IsBlocked = false;
     }
 
-    /// <summary>Tries again after code has loaded, or after the page has changed.</summary>
+    /// <summary>Tries again after code or data has loaded, or after the page has changed.</summary>
     public void Retry()
     {
         foreach (var lane in _lanes) lane.IsBlocked = false;
@@ -106,7 +106,7 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
         renderer.Start(all: false);
     }
 
-    /// <summary>Drops the finished render. The page stays as it is until the missing code has loaded, and other lanes go on.</summary>
+    /// <summary>Drops the finished render. The page stays as it is until what's missing has loaded, and other lanes go on.</summary>
     public void Block()
     {
         var lane = _journal!.Lane;
@@ -126,6 +126,9 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
         lane.Loads.Clear();
         // Components can have asked for another render during this one.
         if (lane.Components.Count == 0) _lanes.Remove(lane);
+        // The other cells belong to components that are on the page now.
+        foreach (var cell in lane.Kept.Values.Where(cell => ((Fiber)cell.Component).IsRemoved)) cell.Stop();
+        lane.Kept.Clear();
         foreach (var finish in lane.Finish) finish();
         lane.Finish.Clear();
     }

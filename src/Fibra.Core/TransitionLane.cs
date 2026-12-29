@@ -25,7 +25,9 @@ public sealed class TransitionLane
     internal HashSet<Action> Finish { get; } = [];
     /// <summary>The code that the lane waits for.</summary>
     internal Dictionary<LazyAssembly, Task> Loads { get; } = [];
-    /// <summary>Whether it can't go on before some code has loaded, or something else has changed.</summary>
+    /// <summary>What its new components load, by their place in the tree and the position of the hook.</summary>
+    internal Dictionary<(object Place, int Hook), LoadingCell> Kept { get; } = [];
+    /// <summary>Whether it can't go on before some code or data has loaded, or something else has changed.</summary>
     internal bool IsBlocked { get; set; }
     /// <summary>When it began to render.</summary>
     internal TimeSpan? Start { get; set; }
@@ -45,6 +47,7 @@ public sealed class TransitionLane
         first.Components.UnionWith(second.Components);
         first.Finish.UnionWith(second.Finish);
         foreach (var (assembly, load) in second.Loads) first.Loads.TryAdd(assembly, load);
+        foreach (var (place, cell) in second.Kept) first.Kept.TryAdd(place, cell);
         first.Start ??= second.Start;
         first.IsBlocked = false;
         first.HasGrown = true;

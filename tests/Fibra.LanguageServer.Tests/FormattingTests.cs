@@ -132,7 +132,7 @@ public class FormattingTests
         {
             var source = await File.ReadAllTextAsync(path);
             Assert.Equal(source, await Format(source));
-            Assert.Equal(source, await Format(string.Join('\n', source.Split('\n').Select(line => line.TrimStart()))));
+            Assert.Equal(source, await Format(string.Join('\n', source.Split('\n').Select(line => line.TrimStart(' ', '\t')))));
         }
     }
 }

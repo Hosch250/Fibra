@@ -18,6 +18,7 @@ public readonly struct Deps : IEnumerable<object?>
 
     public static Deps Create(ReadOnlySpan<object?> values) => new(values.ToArray());
 
+    internal bool IsNone => _values is null;
     internal bool IsSameAs(Deps other) =>
         _values is not null && other._values is not null && _values.SequenceEqual(other._values);
 

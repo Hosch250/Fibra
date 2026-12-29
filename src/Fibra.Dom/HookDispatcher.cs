@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Fibra;
 
 /// <summary>Runs components, and gives their hooks the cells of the component that is rendering.</summary>
@@ -8,7 +10,8 @@ internal sealed class HookDispatcher : IDispatcher
     private Fiber? _component;
     private int _index;
 
-    public Node? Render(Fiber fiber, ComponentElement element)
+    /// <param name="isSuspended">Whether the component waits for its data, and returned nothing.</param>
+    public Node? Render(Fiber fiber, ComponentElement element, out bool isSuspended)
     {
         var (outer, outerIndex, previous) = (_component, _index, Dispatcher.Current);
         (_component, Dispatcher.Current) = (fiber, this);
@@ -17,7 +20,7 @@ internal sealed class HookDispatcher : IDispatcher
             // A component may set its own state while it renders. It then renders again at once.
             for (var i = 0; i < MaxRepeats; i++)
             {
-                var result = RenderOnce(fiber, element);
+                var result = RenderOnce(fiber, element, out isSuspended);
                 if (!fiber.IsDirty) return result;
             }
             throw new InvalidOperationException($"{element.ComponentType.Name} sets its state on every render, which never ends.");
@@ -25,16 +28,28 @@ internal sealed class HookDispatcher : IDispatcher
         finally { (_component, _index, Dispatcher.Current) = (outer, outerIndex, previous); }
     }
 
-    private Node? RenderOnce(Fiber fiber, ComponentElement element)
+    // Debuggers would stop at every UseTask, because the exception goes from the app's code to this one.
+    [DebuggerDisableUserUnhandledExceptions]
+    private Node? RenderOnce(Fiber fiber, ComponentElement element, out bool isSuspended)
     {
         fiber.IsDirty = false;
         fiber.ContextsRead = null;
         _index = 0;
         if (HotReload.IsSupported) fiber.HookSignature ??= element.HookSignature;
-        var result = element.Render();
-        fiber.Cells ??= [];
-        if (_index != fiber.Cells.Count) throw new ChangedHooksException(fiber);
-        return result;
+        try
+        {
+            var result = element.Render();
+            fiber.Cells ??= [];
+            if (_index != fiber.Cells.Count) throw new ChangedHooksException(fiber);
+            isSuspended = false;
+            fiber.HasAllHooks = true;
+            return result;
+        }
+        catch (SuspendedException)
+        {
+            isSuspended = true;
+            return null;
+        }
     }
 
     public bool IsRendering(Fiber fiber) => _component == fiber;
@@ -43,8 +58,7 @@ internal sealed class HookDispatcher : IDispatcher
     {
         var component = _component!;
         var cells = component.Cells ??= [];
-        // Before its first render ends, a component has nothing in Rendered.
-        if (_index == cells.Count && component.Rendered is null) cells.Add(create(component));
+        if (_index == cells.Count && !component.HasAllHooks) cells.Add(create(component));
         if (_index >= cells.Count || cells[_index++] is not T cell) throw new ChangedHooksException(component);
         return cell;
     }

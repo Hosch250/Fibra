@@ -1,0 +1,29 @@
+public class LoadingTests {
+  [Fact]
+  public async Task WaitsForData() {
+    var answer = new TaskCompletionSource<string>();
+    var screen = Render(<Suspense fallback={<p>Loading</p>}><Greeting load={_ => answer.Task}/></Suspense>);
+    Assert.Equal("<p>Loading</p>", screen.Html);
+    answer.SetResult("Hello");
+    Assert.Equal("<h1>Hello</h1>", screen.Html);
+    await screen.FindByRole("heading");
+    Assert.Empty(screen.Warnings);
+  }
+
+  [Fact]
+  public async Task FindsDataThatTakesTime() {
+    var screen = Render(<Suspense><Greeting load={async cancel => { await Task.Delay(20, cancel); return "Late"; }}/></Suspense>);
+    Assert.Equal("Late", (await screen.FindByRole("heading")).Text);
+  }
+
+  [Fact]
+  public void UnmountingCancels() {
+    CancellationToken token = default;
+    var screen = Render(<Suspense><Greeting load={cancel => { token = cancel; return Task.Delay(Timeout.Infinite, cancel).ContinueWith(_ => ""); }}/></Suspense>);
+    Assert.False(token.IsCancellationRequested);
+    screen.Unmount();
+    Assert.True(token.IsCancellationRequested);
+  }
+}
+
+Node Greeting(Func<CancellationToken, Task<string>> load) => <h1>{UseTask(load, [load])}</h1>;

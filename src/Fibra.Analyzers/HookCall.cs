@@ -8,7 +8,7 @@ namespace Fibra.Analyzers;
 /// <summary>Recognizes calls of the hooks in Fibra.State.</summary>
 internal static class HookCall
 {
-    private static readonly HashSet<string> WithDeps = ["UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"];
+    private static readonly HashSet<string> WithDeps = ["UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback", "UseTask"];
 
     public static SimpleNameSyntax? NameOf(ExpressionSyntax expression) => expression switch
     {

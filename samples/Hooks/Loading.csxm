@@ -1,0 +1,33 @@
+Node TaskDemo() {
+  var (planet, setPlanet) = UseState("Mars");
+  var (version, setVersion) = UseState(0);
+  var (isPending, startTransition) = UseTransition();
+
+  return (
+    <Demo hook="UseTask" about="Loads data where it's shown. Suspense covers the first time. After that, the transition keeps the old facts until the new ones are there.">
+      {new[] { "Mars", "Saturn", "Neptune" }.Select(name =>
+        <button key={name} disabled={name == planet} onClick={() => startTransition(() => setPlanet(name))}>{name}</button>)}
+      <button onClick={() => startTransition(() => setVersion(v => v + 1))}>Load again</button>
+      <Suspense fallback={<output>Loading…</output>}>
+        <PlanetFacts planet={planet} version={version}/>
+      </Suspense>
+      {isPending ? <small>Loading…</small> : null}
+    </Demo>
+  );
+}
+
+/// <param name="version">Another one loads the same facts again.</param>
+Node PlanetFacts(string planet, int version) {
+  // Another planet cancels the request for the last one.
+  var facts = UseTask(cancel => Planets.LoadAsync(planet, cancel), [planet, version]);
+  return <output>{planet}: {facts}</output>;
+}
+
+/// <summary>Stands for a slow server.</summary>
+public static class Planets {
+  public static async Task<string> LoadAsync(string name, CancellationToken cancel) {
+    await Task.Delay(800, cancel);
+    var facts = name switch { "Mars" => "2 moons", "Saturn" => "rings of ice", _ => "the strongest winds" };
+    return $"{facts}, loaded at {DateTime.Now:T}";
+  }
+}

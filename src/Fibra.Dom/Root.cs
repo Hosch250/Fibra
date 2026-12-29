@@ -46,7 +46,7 @@ public sealed partial class Root
     /// <summary>Raised for exceptions in event handlers and cancelled effects, and for others that no ErrorBoundary caught.</summary>
     public event Action<Exception>? UnhandledError;
 
-    /// <summary>For lazy components outside every Suspense.</summary>
+    /// <summary>For components outside every Suspense.</summary>
     internal SuspenseState Suspense { get; } = new();
     internal MissingKeyWarnings MissingKeys { get; }
 
@@ -84,6 +84,16 @@ public sealed partial class Root
     }
 
     internal void RetryTransition() => _transition.Retry();
+
+    /// <summary>Renders the component again if the page waits for its data, and also the transitions that do.</summary>
+    internal void ContinueAfterLoading(Fiber fiber)
+    {
+        // An unfinished render may have been at the component already, and would wait for what is there now.
+        _transition.Discard();
+        if (fiber.IsSuspended) RequestUpdate(fiber);
+        _transition.Retry();
+    }
+
     internal Task Load(LazyAssembly assembly) => _transition.Load(assembly);
 
     private void RequestFlush()
@@ -205,9 +215,9 @@ public sealed partial class Root
     }
 
     /// <summary>Also when the code is there already: that's luck, and it always is in development when publishing splits the app.</summary>
-    internal void WarnAboutMissingSuspense()
+    internal void WarnAboutMissingSuspense(string what, string missing)
     {
-        if (DevelopmentWarnings.AreOn && !_hasWarnedAboutSuspense) Warn("A [Lazy] component rendered without a <Suspense> above it, so nothing changes on the page until its code has loaded.");
+        if (DevelopmentWarnings.AreOn && !_hasWarnedAboutSuspense) Warn($"A component with {what} rendered without a <Suspense> above it, so nothing changes on the page until its {missing} has loaded.");
         _hasWarnedAboutSuspense = true;
     }
 
@@ -215,7 +225,7 @@ public sealed partial class Root
     {
         var failure = _failure;
         if (failure is not null) Clear();
-        // Without a fallback to show, the page stays as it was until the code is there.
+        // Without a fallback to show, the page stays as it was until everything is there.
         if (Suspense.IsWaiting) return;
 
         _committer.Commit(_tree);
@@ -263,8 +273,11 @@ public sealed partial class Root
         RequestFlush();
     }
 
+    /// <inheritdoc cref="IComponentInstance.AfterCommit"/>
+    internal void AfterCommit(Action action) => (Journal.Current is null ? _afterCommit : _transition.AfterCommit).Add(action);
+
     /// <summary>Calls the boundary's onError, once the commit is done.</summary>
-    internal void NotifyBoundary(Fiber boundary, Exception error) => (Journal.Current is null ? _afterCommit : _transition.AfterCommit).Add(() =>
+    internal void NotifyBoundary(Fiber boundary, Exception error) => AfterCommit(() =>
     {
         if (((ErrorBoundary)boundary.Pending!).OnError is not { } onError)
         {

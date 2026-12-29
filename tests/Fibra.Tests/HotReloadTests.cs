@@ -55,6 +55,15 @@ public class HotReloadTests
     }
 
     [Fact]
+    public void An_edited_component_loads_its_data_again()
+    {
+        var loads = 0;
+        Func<Node?> Body(string label) => () => $"{label}{UseTask(() => Task.FromResult(++loads), Deps.Once)}";
+        Assert.Equal("a1", Start(Body("a")));
+        Assert.Equal("b2", Edit(Body("b")));
+    }
+
+    [Fact]
     public void Only_a_component_with_other_hooks_starts_over()
     {
         Start(Counter("a"), child => Html.div(null, Item.Create("item", _log), child));

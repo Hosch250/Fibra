@@ -71,6 +71,7 @@ To serve the app from an ASP.NET Core server, as `samples/Notes` does:
 | `useImperativeHandle` | doesn't exist, see Handles |
 | `style={{ "--w": "40px" }}` | `style={new() { ["--w"] = "40px" }}`. Numbers get no `px` there |
 | `dangerouslySetInnerHTML={{ __html: x }}` | `dangerouslySetInnerHTML={new() { __html = x }}`. It gives warning CSX0202 each time. Only turn that off if no user wrote the HTML |
+| `use(promise)`, `useQuery`, `useSWR` | `UseTask(cancel => …, [id])` inside `<Suspense>`. It has no shared cache |
 | `React.memo(X)` | `[Memo]` on the component |
 | `React.lazy` | `[Lazy] public Node X()` in a separate project, inside `<Suspense>`. What only that project needs, packages and CSS included, loads with it. A layout goes around the `<Suspense>`, so that it stays while a page loads. Shared code goes in a third project, as `public` components. The setting `FibraExperimentalSplitting` does it without separate projects, but it's experimental: only use it if the user asks (guide, "Load pages on demand") |
 | `createContext`, `useContext` | a class, see below |
@@ -95,7 +96,7 @@ Attributes have React's names (`className`, `htmlFor`, `onClick`), and wrong one
 
 ## Slow updates
 
-- `var (isPending, startTransition) = UseTransition();` and `startTransition(() => setFilter(x))`: the old page stays usable while the new one renders. A transition to `[Lazy]` content keeps the old content instead of the `<Suspense>` fallback.
+- `var (isPending, startTransition) = UseTransition();` and `startTransition(() => setFilter(x))`: the old page stays usable while the new one renders. Transitions finish separately, unless they set the same state or come from the same `UseTransition`. A transition to `[Lazy]` content or new `UseTask` data keeps the old content instead of the `<Suspense>` fallback.
 - An async one is `startTransition.Async(async () => { … })`. Passing an `async` function to `startTransition` itself is error CSX1304. State set after an `await` still belongs to the transition.
 - `var shown = UseDeferredValue(text);` lags behind `text`. Pass it to the slow part, and mark that component `[Memo]`, or it renders with every key anyway.
 - Never put the text of an `<input>` in a transition: the box would lag.
@@ -121,27 +122,22 @@ internal sealed partial class OrderJson : JsonSerializerContext;
 using System.Collections.Immutable;
 using System.Net.Http.Json;
 
+Node OrderPage(HttpClient http, int customerId) => (
+  <ErrorBoundary fallback={(_, reset) => <p role="alert">The orders couldn't be loaded. <button onClick={reset}>Try again</button></p>}>
+    <Suspense fallback={<p>Loading…</p>}><OrderList http={http} customerId={customerId}/></Suspense>
+  </ErrorBoundary>
+);
+
 Node OrderList(HttpClient http, int customerId) {
-  var (orders, setOrders) = UseState<ImmutableList<Order>?>(null);
-  var (error, setError) = UseState<string?>(null);
-
-  UseEffect(async cancel => {
-    setOrders(null);
-    setError(null);
-    try {
-      setOrders(await http.GetFromJsonAsync($"api/orders/{customerId}", OrderJson.Default.ImmutableListOrder, cancel) ?? []);
-    } catch (HttpRequestException) {
-      setError("The orders couldn't be loaded.");
-    }
-  }, [http, customerId]);
-
-  if (error is not null) return <p role="alert">{error}</p>;
-  if (orders is null) return <p>Loading…</p>;
+  var orders = UseTask(cancel => http.GetFromJsonAsync($"api/orders/{customerId}", OrderJson.Default.ImmutableListOrder, cancel), [http, customerId]) ?? [];
   return <ul>{orders.Select(order => <li key={order.Id}>{order.Name}</li>)}</ul>;
 }
 ```
 
-- **Load data in an async effect** and pass its token on: it's cancelled when the deps change or the component goes away. There's no Suspense for data; `<Suspense>` is only for `[Lazy]` code.
+- **Load data with `UseTask`** (since 0.3) and pass its token on: it's cancelled when the deps change or the component goes away. The code after it runs once the data is there. Until then the nearest `<Suspense>` above the component shows its fallback, and exceptions go to the `<ErrorBoundary>`. Neither can be in the component that calls it.
+- To keep the old data while new data loads, change the state in the deps with `startTransition(() => setId(x))`. To load again, add a counter to the deps and count it up in a transition.
+- Two `UseTask` calls in one component load one after the other. For both at once, use one call with `Task.WhenAll`. Never put an object that is new on each render in the deps, such as a list: it's an error after ten loads.
+- If the component must change the data afterwards, keep it in state: an async effect, `UseEffect(async cancel => { … setOrders(await …); }, [customerId])`, or an action.
 - For JSON, use a source-generated `JsonSerializerContext` as above, because publishing trims away what reflection needs. It must be in a `.cs` file.
 - An effect with a cleanup returns an `Action`, or `null` for none. `Window.SetInterval`, `Window.SetTimeout` and `Window.Listen` return the action that stops them: `UseEffect(() => Window.SetInterval(Tick, 1000), Deps.Once)`. Type the parameter to get a typed event: `Window.Listen("keydown", (KeyboardEvent e) => …)`. Options go last: `new() { Capture = true }`.
 - `Window.Listen` and `element.Listen` need `new() { Passive = false }` if the handler calls `PreventDefault` on a touch or wheel event. Browsers ignore the call otherwise.

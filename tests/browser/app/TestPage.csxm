@@ -10,5 +10,6 @@ Node TestPage() => (
     <Attributes/>
     <Events/>
     <Clipboards/>
+    <Loading/>
   </main>
 );

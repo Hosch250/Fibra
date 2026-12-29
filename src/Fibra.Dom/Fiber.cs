@@ -8,7 +8,7 @@ internal struct FiberState
     public Fiber? Child, Sibling;
     public int Index;
     public object? Pending, Rendered;
-    public bool IsDirty, HasDirtyDescendant, NeedsPlacement, NeedsUpdate, HasWorkBelow, IsRemoved;
+    public bool IsDirty, HasDirtyDescendant, NeedsPlacement, NeedsUpdate, HasWorkBelow, IsRemoved, IsSuspended;
     public Deletion? Deletions;
     public List<object>? Cells;
     public HashSet<Type>? ContextsRead;
@@ -27,8 +27,12 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     public Fiber(Root root, FiberKind kind, object? type, object? key, Fiber? parent) : base(default)
     {
         (Root, Kind, Type, Key, Parent) = (root, kind, type, key, parent);
-        Journal.Current?.AddCreated(this);
+        _createdIn = Journal.Current;
+        _createdIn?.AddCreated(this);
     }
+
+    /// <summary>The render of a transition that made it, if any.</summary>
+    private readonly Journal? _createdIn;
 
     public Root Root { get; }
     public FiberKind Kind { get; }
@@ -97,6 +101,10 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     public List<object>? Cells { get => State.Cells; set => Edit().Cells = value; }
     public HashSet<Type>? ContextsRead { get => State.ContextsRead; set { if (!ReferenceEquals(State.ContextsRead, value)) Edit().ContextsRead = value; } }
 
+    /// <summary>Whether it has rendered to its end, and so has all of its hooks.</summary>
+    public bool HasAllHooks { get; set; }
+    /// <summary>Whether it waits for its data. What it rendered last is still below it.</summary>
+    public bool IsSuspended { get => State.IsSuspended; set { if (State.IsSuspended != value) Edit().IsSuspended = value; } }
     /// <summary>The one that its hooks had on the first render. Only known where hot reload is possible.</summary>
     public string? HookSignature { get; set; }
     /// <summary>Whether hot reload changed its hooks, so that a new fiber must take its place.</summary>
@@ -139,6 +147,25 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     public void RequestTransition(TransitionLane lane, Action? finish) => Root.RequestTransition(this, lane, finish);
     public void ReportError(Exception error) => Root.CaptureError(this, error);
     public void ReportUnhandled(Exception error) => Root.ReportUnhandled(error);
+    public void AfterCommit(Action action) => Root.AfterCommit(action);
+    public void ContinueAfterLoading() => Root.ContinueAfterLoading(this);
+
+    T IComponentInstance.Keep<T>(Func<T> create)
+    {
+        if (_createdIn is null || _createdIn != Journal.Current) return create();
+        var kept = _createdIn.Lane.Kept;
+        var place = (PlaceIn(_createdIn), Cells!.Count);
+        if (kept.GetValueOrDefault(place) is T cell) return cell;
+        cell = create();
+        kept[place] = cell;
+        return cell;
+    }
+
+    private sealed record Place(object Parent, FiberKind Kind, object? Type, object? Key, int Index);
+
+    /// <summary>Equal for the fibers that two renders of a transition make in the same place.</summary>
+    private object PlaceIn(Journal journal) =>
+        _createdIn == journal ? new Place(Parent!.PlaceIn(journal), Kind, Type, Key, Key is null ? Index : 0) : this;
 
     /// <summary>Flags the ancestors, so that rendering finds this fiber.</summary>
     public void MarkDirty()
@@ -156,6 +183,8 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     public void MarkRemoved()
     {
         IsRemoved = true;
+        foreach (var cell in Cells ?? [])
+            if (cell is LoadingCell loading) AfterCommit(loading.Stop);
         for (var child = Child; child is not null; child = child.Sibling) child.MarkRemoved();
     }
 
@@ -168,7 +197,7 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
         (IsRemoved, NodeId, CommittedProps, NeedsPlacement) = (false, 0, null, true);
         ClearDeletions();
         // One that failed on its first render has only some of its hooks.
-        IsOutdated = Kind == FiberKind.Component && Rendered is null;
+        IsOutdated = Kind == FiberKind.Component && !HasAllHooks;
         foreach (IHasDeps effect in Effects) effect.ForgetDeps();
         if (Suspense is { } suspense) suspense.IsHidden = false;
         for (var child = Child; child is not null; child = child.Sibling) child.Revive();
@@ -186,24 +215,24 @@ internal sealed class BoundaryState() : Journaled<(Exception? Error, bool ShowsF
     public Fiber? Failed { get => State.Failed; set => Edit().Failed = value; }
 }
 
-/// <summary>The state of a Suspense or, for lazy components outside any, of the root.</summary>
+/// <summary>The state of a Suspense or, for components outside any, of the root.</summary>
 internal sealed class SuspenseState() : Journaled<(Fiber[]? Waiting, bool _)>(default)
 {
     private Fiber[] Waiting => State.Waiting ?? [];
 
-    /// <summary>Whether a lazy component below still loads. The content is then rendered but not committed.</summary>
+    /// <summary>Whether a component below still waits for its code or data. The content is then rendered but not committed.</summary>
     public bool IsWaiting => Waiting.Any(fiber => !fiber.IsRemoved);
 
     /// <summary>Whether content that was already on the page is hidden behind the fallback.</summary>
     public bool IsHidden { get; set; }
 
-    public void Wait(Fiber lazy)
+    public void Wait(Fiber component)
     {
-        if (!Waiting.Contains(lazy)) Edit().Waiting = [.. Waiting.Where(fiber => !fiber.IsRemoved), lazy];
+        if (!Waiting.Contains(component)) Edit().Waiting = [.. Waiting.Where(fiber => !fiber.IsRemoved), component];
     }
 
-    public void Continue(Fiber lazy)
+    public void Continue(Fiber component)
     {
-        if (Waiting.Contains(lazy)) Edit().Waiting = [.. Waiting.Where(fiber => fiber != lazy)];
+        if (Waiting.Contains(component)) Edit().Waiting = [.. Waiting.Where(fiber => fiber != component)];
     }
 }

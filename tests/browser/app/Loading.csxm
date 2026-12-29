@@ -1,0 +1,46 @@
+/// <summary>Data that arrives when the test clicks "Answer".</summary>
+Node Loading() {
+  var (page, setPage) = UseState(0);
+  var (count, setCount) = UseState(0);
+  var (isPending, startTransition) = UseTransition();
+  return (
+    <section>
+      <button id="data-next" onClick={() => startTransition(() => setPage(p => p + 1))}>Next</button>
+      <button id="data-answer" onClick={() => Answers.Send()}>Answer</button>
+      <button id="data-count" onClick={() => setCount(c => c + 1)}>{count}</button>
+      <output id="data-state">{isPending ? "pending" : "ready"}</output>
+      <ErrorBoundary fallback={(error, reset) => <button id="data-error" onClick={reset}>{error.Message}</button>} onError={_ => { }}>
+        <Suspense fallback={<p id="data-fallback">Loading…</p>}>
+          <p id="data"><Answer page={page}/></p>
+        </Suspense>
+      </ErrorBoundary>
+    </section>
+  );
+}
+
+Node Answer(int page) {
+  var text = UseTask(cancel => Answers.WaitAsync(page, cancel), [page]);
+  return <b>{text}</b>;
+}
+
+public static class Answers {
+  private static readonly List<(int Page, TaskCompletionSource<string> Answer)> Waiting = [];
+
+  public static async Task<string> WaitAsync(int page, CancellationToken cancel) {
+    var answer = new TaskCompletionSource<string>();
+    Waiting.Add((page, answer));
+    return await answer.Task.WaitAsync(cancel);
+  }
+
+  /// <summary>Page 2 fails the first time.</summary>
+  public static void Send() {
+    foreach (var (page, answer) in Waiting.ToList()) {
+      if (page == 2 && !_hasFailed) answer.SetException(new IOException("offline"));
+      else answer.SetResult($"Page {page}");
+      _hasFailed |= page == 2;
+    }
+    Waiting.Clear();
+  }
+
+  private static bool _hasFailed;
+}

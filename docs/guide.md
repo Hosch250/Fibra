@@ -109,6 +109,35 @@ Node CurrentPage() => Routing.UseAddress().Segments switch {
 
 See [the spec](../SPEC.md#513-routing-fibrarouter) for the details.
 
+## Load data
+
+`UseTask` loads data in the component that shows it. The code after it runs once the data is there:
+
+```csharp
+Node Orders(int customerId) {
+  var orders = UseTask(cancel => Api.GetOrdersAsync(customerId, cancel), [customerId]);
+  return <ul>{orders.Select(order => <li key={order.Id}>{order.Name}</li>)}</ul>;
+}
+
+// around it
+<ErrorBoundary fallback={(error, reset) => <button onClick={reset}>Try again</button>}>
+  <Suspense fallback={<p>Loading…</p>}><Orders customerId={id}/></Suspense>
+</ErrorBoundary>
+```
+
+- **Keep the old data while new data loads:** change the state in a transition. Otherwise the fallback shows again each time.
+
+  ```csharp
+  var (isPending, startTransition) = UseTransition();
+  <button onClick={() => startTransition(() => setId(next))}>Next customer</button>
+  ```
+
+- **Load again,** such as after a change: add a counter to the deps, and count it up in a transition.
+- **Load two things at once** with `Task.WhenAll` in one `UseTask`. Two calls in one component load one after the other.
+- **Each component loads for itself.** If several need the same data, load it in a parent and pass it down.
+
+To load after something the user does, such as saving, use a form action or `startTransition.Async` instead. [The Hooks sample](../samples/Hooks/Loading.csxm) has a small example, with a slow server.
+
 ## Load pages on demand
 
 An app downloads all its code before it shows anything. To load part of it later, put that part in a library project, and mark the components that the app uses from it with `[Lazy]` and `public`:
