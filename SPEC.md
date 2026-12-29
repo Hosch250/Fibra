@@ -783,7 +783,7 @@ Lowers to (simplified; the `#line` directives are shown for one span only):
 using static Fibra.State;
 namespace MyApp;
 
-[global::Fibra.Component("Counter.csxm")]
+[global::Fibra.Component]
 public sealed partial class Counter : global::Fibra.IComponent<Counter.Props>
 {
     public sealed record Props() : global::Fibra.PropsBase;

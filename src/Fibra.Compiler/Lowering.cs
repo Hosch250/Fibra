@@ -97,7 +97,7 @@ public sealed class Lowering
         {
             var withBody = _options.Bodies == Bodies.All || (_options.Bodies == Bodies.Valid && isValid);
             if (DeclarationChecks.Check(component, _options.SplitsLazy, Report) && CheckName(component))
-                new ComponentWriter(_code, component, Path.GetFileName(_options.Path), NamespaceName, _options.SplitsLazy, output).Write(withBody);
+                new ComponentWriter(_code, component, NamespaceName, _options.SplitsLazy, output).Write(withBody);
         }
         else if (member is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax)
         {

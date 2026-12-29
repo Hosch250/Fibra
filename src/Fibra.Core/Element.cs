@@ -47,7 +47,4 @@ public interface IComponent<TProps>
 public abstract record PropsBase;
 
 [AttributeUsage(AttributeTargets.Class)]
-public sealed class ComponentAttribute(string sourceFile) : Attribute
-{
-    public string SourceFile { get; } = sourceFile;
-}
+public sealed class ComponentAttribute : Attribute;

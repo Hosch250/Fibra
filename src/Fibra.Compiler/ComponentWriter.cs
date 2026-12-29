@@ -9,7 +9,7 @@ namespace Fibra.Compiler;
 /// <param name="splitsLazy">Whether publishing moves the code of [Lazy] components out of this project.</param>
 /// <param name="code">The file after the markup was lowered. The declaration's spans refer to it.</param>
 internal sealed partial class ComponentWriter(
-    MappedText code, ComponentDeclaration component, string fileName, string space, bool splitsLazy, MappedText.Builder output)
+    MappedText code, ComponentDeclaration component, string space, bool splitsLazy, MappedText.Builder output)
 {
     private const string PropsBase = "global::Fibra.PropsBase", Element = "global::Fibra.Element", Node = "global::Fibra.Node?";
     private const string HiddenInEditors = "[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n";
@@ -62,7 +62,7 @@ internal sealed partial class ComponentWriter(
 
     private MappedText.Builder WriteClassStart(string kind)
     {
-        output.Add($"[global::Fibra.Component({SymbolDisplay.FormatLiteral(fileName, quote: true)})]\n");
+        output.Add("[global::Fibra.Component]\n");
         WriteAccessibility();
         output.Add($" {kind}partial class ");
         return Copy(component.Identifier);
