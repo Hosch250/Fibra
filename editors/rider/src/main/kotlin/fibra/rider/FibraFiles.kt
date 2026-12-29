@@ -15,4 +15,6 @@ internal object FibraFiles {
     val textMateBundle: Path get() = folder.resolve("textmate")
 
     fun isCsxm(file: VirtualFile?) = file?.extension.equals("csxm", ignoreCase = true)
+
+    fun isCSharp(file: VirtualFile?) = file?.extension.equals("cs", ignoreCase = true)
 }

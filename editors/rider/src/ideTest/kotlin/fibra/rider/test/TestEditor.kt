@@ -38,12 +38,16 @@ internal class TestEditor(val project: Project) {
 
     /** Opens one of the samples. The language server has to load all projects first. */
     suspend fun open(name: String) {
+        show(name)
+        until("the language server to know the projects", 120) { hoversComponent() }
+    }
+
+    fun show(name: String) {
         val samples = Path.of(project.guessProjectDir()!!.path, "samples")
         val path = Files.walk(samples).use { files -> files.filter { it.fileName.toString() == name }.findFirst().get() }
         val file = checkNotNull(LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path))
         editor = checkNotNull(FileEditorManager.getInstance(project).openTextEditor(OpenFileDescriptor(project, file), true))
         editor.contentComponent.requestFocusInWindow()
-        until("the language server to know the projects", 120) { hoversComponent() }
     }
 
     /** On the first component's name, which needs the compiled project. */

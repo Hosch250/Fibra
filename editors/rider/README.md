@@ -10,7 +10,7 @@ Support for `.csxm` files: [Fibra](https://github.com/Hosch250/Fibra), React-sty
 - Close tags added as you type, and both tags of an element edited together
 - Breakpoints, and hot reload of `.csxm` and `.css` files while debugging. The run configuration needs a Chromium-based browser, such as Edge or Chrome
 
-Rider itself keeps handling `.cs` files. Find usages and rename that start there don't reach the `.csxm` files.
+Rider itself keeps handling `.cs` files. A rename that starts there changes the `.csxm` files too. It then asks for the new name in a dialog, and doesn't rename the file of a class. Find usages from there doesn't reach the `.csxm` files.
 
 It needs Rider 2026.2 or later and the .NET 11 SDK. Build the project once, so that its packages are there.
 

@@ -1047,6 +1047,8 @@ The server asks the editor to watch the files it reads from disk (`client/regist
 - find references: the server only gives the uses in `.csxm` files, and VS Code adds them to those of the C# extension;
 - rename: the server is asked first. If a `.csxm` or CSS file has the name, it renames in all files, `.cs` files too. Otherwise it says no, and the C# extension does it. VS Code asks the extension that registered last, so ours registers again once the C# extension has started, and for each `.cs` file that the user goes to. If a name can't be used, the server shows why and changes nothing. After an error, VS Code would let the C# extension rename in the `.cs` files only.
 
+In Rider, the plugin does the same for renames. Rider sends them straight to its C# support, so the plugin puts its own action around Rider's. It asks the server, and then the user for the new name. If no `.csxm` or CSS file has the name, Rider renames as always. One undo brings back all files.
+
 Visual Studio always renames in the `.cs` files itself, so there the server only does the others:
 
 - Visual Studio tells the projects before and after a rename, and the extension listens to that. Before, the server looks for uses in `.csxm` and CSS files. If the name can't be used there, Visual Studio shows why, and asks whether to go on.
