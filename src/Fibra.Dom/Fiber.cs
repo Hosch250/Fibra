@@ -142,7 +142,7 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
         }
     }
 
-    public TransitionLane? BeginUpdate() => Root.BeginUpdate();
+    public TransitionLane? BeginUpdate() => Root.BeginUpdate(this);
     public void RequestUpdate() => Root.RequestUpdate(this);
     public void RequestTransition(TransitionLane lane, Action? finish) => Root.RequestTransition(this, lane, finish);
     public void ReportError(Exception error) => Root.CaptureError(this, error);

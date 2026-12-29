@@ -276,6 +276,101 @@ public class TaskTests
     }
 
     [Fact]
+    public void Quick_changes_without_a_suspense_load_nothing_twice()
+    {
+        _host.Render(Probe.Create(() => { (var key, _setKey) = UseState("a"); return Data(key); }));
+        Assert.Equal("<a>", Answer("a"));
+        foreach (var key in "bcdc")
+        {
+            _setKey(key.ToString());
+            Assert.Equal("<a>", _host.Settle());
+        }
+        Assert.Equal("<c>", Answer("c"));
+        Assert.Equal(["a", "b", "c", "d"], _server.Asked);
+        Assert.Equal(["b", "d"], _server.Cancelled);
+        _server.Close();
+    }
+
+    [Fact]
+    public void Data_that_is_there_at_once_can_lead_to_other_data()
+    {
+        RenderPage(_ => Probe.Create(() =>
+        {
+            (var key, _setKey) = UseState("a");
+            var data = UseTask(ct => key == "b" ? Task.FromResult("c") : _server.Get(key, ct), [key]);
+            if (key == "b") _setKey(data);
+            return data;
+        }));
+        Answer("a");
+        _setKey("b");
+        Assert.Equal("0 loading", _host.Settle());
+        Assert.Equal("0 <c>", Answer("c"));
+        Assert.Empty(_server.Cancelled);
+    }
+
+    [Fact]
+    public void A_new_component_in_a_transition_can_go_from_one_load_to_another()
+    {
+        RenderPage(key => key == "a" ? "home" : Probe.Create(() =>
+        {
+            var (part, setPart) = UseState(1);
+            var data = UseTask(ct => _server.Get($"{key}{part}", ct), [key, part]);
+            if (part == 1) setPart(2);
+            return data;
+        }));
+        _start(() => _setKey("b"));
+        _host.Settle();
+        Assert.Equal("pending 0 home", Answer("b1"));
+        _start(() => _setKey("c"));
+        _host.Settle();
+        Assert.Equal(["b2"], _server.Cancelled);
+        Assert.Equal("pending 0 home", Answer("c1"));
+        Assert.Equal("0 <c2>", Answer("c2"));
+        Assert.Equal(["b1", "b2", "c1", "c2"], _server.Asked);
+        _server.Close();
+    }
+
+    [Fact]
+    public void Unmounting_the_root_cancels_what_a_transition_loads()
+    {
+        RenderPage(key => key == "a" ? "home" : Data(key));
+        _start(() => _setKey("b"));
+        Assert.Equal("pending 0 home", _host.Settle());
+        _host.Root.Unmount();
+        Assert.Equal(["b"], _server.Cancelled);
+        Assert.Empty(_server.Open);
+        _server.Close();
+    }
+
+    [Fact]
+    public void A_deferred_value_that_loads_holds_up_no_other_transition()
+    {
+        Setter<string> setText = null!;
+        _host.Render(Probe.Create(() =>
+        {
+            (var text, setText) = UseState("a");
+            (var other, _setOther) = UseState(0);
+            var deferred = UseDeferredValue(text);
+            return Fragment.Create([$"{text} {other} ", Suspense.Create(fallback: "loading", children: [Data(deferred)])]);
+        }));
+        Assert.Equal("a 0 <a>", Answer("a"));
+        setText("b");
+        Assert.Equal("b 0 <a>", _host.Settle());
+        StartTransition(() => _setOther(1));
+        Assert.Equal("b 1 <a>", _host.Settle());
+        Assert.Equal("b 1 <b>", Answer("b"));
+        // What a transition sets itself, it shows at once.
+        StartTransition(() => { setText("a"); _setOther(2); });
+        Assert.Equal("b 1 <b>", _host.Settle());
+        Assert.Equal("a 2 <a>", Answer("a"));
+        // Also when it's the value that was deferred before.
+        StartTransition(() => setText("b"));
+        _host.Settle();
+        Assert.Equal("b 2 <b>", Answer("b"));
+        Assert.Equal(["a", "b", "a", "b"], _server.Asked);
+    }
+
+    [Fact]
     public void Leaving_out_the_deps_is_an_error()
     {
         RenderPage(_ => Probe.Create(() => UseTask(() => Task.FromResult("a"), Deps.None)));
@@ -283,13 +378,15 @@ public class TaskTests
     }
 
     /// <summary>However the updates, the answers and the slices mix, the page ends with the data for the last keys.</summary>
-    [Fact]
-    public void Random_updates_end_with_the_right_data_and_leave_no_load_behind()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Random_updates_end_with_the_right_data_and_leave_no_load_behind(bool hasSuspense)
     {
-        for (var seed = 0; seed < 500; seed++) Run(seed);
+        for (var seed = 0; seed < 500; seed++) Run(seed, hasSuspense);
     }
 
-    private static void Run(int seed)
+    private static void Run(int seed, bool hasSuspense)
     {
         var random = new Random(seed);
         var host = new FakeHost { Tick = TimeSpan.FromMilliseconds(5) };
@@ -297,7 +394,8 @@ public class TaskTests
         var set = new Setter<int>[2];
         int[] keys = [1, 1];
         Node? Load(string key) => Html.b(null, Probe.Create(() => UseTask(ct => server.Get(key, ct), [key])));
-        // 0 shows nothing, 3 has a Suspense of its own, and 4 loads two things, one after the other.
+        // 0 shows nothing, 3 has a Suspense of its own, 4 loads two things, one after the other,
+        // and 5 has something at once and then goes on to 1.
         Node? Content(string name, int n) => n switch
         {
             0 => null,
@@ -307,22 +405,30 @@ public class TaskTests
                 var first = UseTask(ct => server.Get(name + "4", ct), Deps.Once);
                 return UseTask(ct => server.Get(name + "5", ct), [first]) + first;
             }),
+            5 => Probe.Create(() =>
+            {
+                var (key, setKey) = UseState("");
+                var data = UseTask(ct => key == "" ? Task.FromResult(name + "1") : server.Get(key, ct), [key]);
+                if (key == "") setKey(data);
+                return data;
+            }, key: 5),
             _ => Load(name + n),
         };
         string Expected(string name, int n) => n switch
         {
-            0 => "", 3 => $"<i><b><{name}3></b></i>", 4 => $"<{name}5><{name}4>", _ => $"<b><{name}{n}></b>",
+            0 => "", 3 => $"<i><b><{name}3></b></i>", 4 => $"<{name}5><{name}4>", 5 => $"<{name}1>", _ => $"<b><{name}{n}></b>",
         };
         Element Part(string name, int i) => Probe.Create(() =>
         {
             (var n, set[i]) = UseState(1);
-            return Html.p(null, Suspense.Create(fallback: "outer", children: [Content(name, n), Html.u(null)]));
+            Node?[] content = [Content(name, n), Html.u(null)];
+            return Html.p(null, hasSuspense ? Suspense.Create(fallback: "outer", children: [.. content]) : Fragment.Create([.. content]));
         });
         host.Render(Fragment.Create([Part("a", 0), Part("b", 1)]));
 
         for (var step = 0; step < 30; step++)
         {
-            var (i, n) = (random.Next(2), random.Next(5));
+            var (i, n) = (random.Next(2), random.Next(6));
             switch (random.Next(5))
             {
                 case 0: set[i](keys[i] = n); break;

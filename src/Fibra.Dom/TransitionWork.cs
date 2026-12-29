@@ -133,6 +133,14 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
         lane.Finish.Clear();
     }
 
+    /// <summary>Drops all transitions and cancels what they load, because the root is gone.</summary>
+    public void End()
+    {
+        Discard();
+        foreach (var cell in _lanes.SelectMany(lane => lane.Kept.Values)) cell.Stop();
+        _lanes.Clear();
+    }
+
     /// <summary>
     /// Loads a lazy component's code. A transition that waited for it renders the component as a new one, which must not
     /// load failed code again and again.

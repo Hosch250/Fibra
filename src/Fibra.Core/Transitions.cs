@@ -56,18 +56,35 @@ internal sealed class TransitionCell
 /// <summary>Holds on to a value until a transition has rendered with the next one.</summary>
 internal sealed class DeferredCell<T>(T initial, IComponentInstance component)
 {
-    private readonly Journaled<(T Value, bool HasRendered)> _state = new((initial, false));
+    /// <summary>Next is the value that a transition of its own is going to show, if HasNext.</summary>
+    private readonly Journaled<(T Value, bool HasRendered, bool HasNext, T Next)> _state = new((initial, false, false, initial));
 
     public T Next(T value)
     {
-        var (last, hasRendered) = _state.State;
+        var (last, hasRendered, hasNext, next) = _state.State;
         if (!hasRendered) _state.Edit().HasRendered = true;
-        if (EqualityComparer<T>.Default.Equals(last, value)) return last;
-        // On the first render, the value to start with also counts in a transition.
-        if (Journal.Current is not null && hasRendered) return _state.Edit().Value = value;
+        if (AreEqual(last, value))
+        {
+            if (hasNext) _state.Edit().HasNext = false;
+            return last;
+        }
+        if (Journal.Current is { } journal)
+        {
+            // Another transition doesn't have to wait for the value.
+            if (hasNext && AreEqual(next, value) && !journal.Lane.IsFrom(this)) return last;
+            if (hasRendered)
+            {
+                _state.Edit() = (value, true, false, value);
+                return value;
+            }
+            // On the first render, the value to start with also counts in a transition.
+        }
+        else _state.Edit() = (last, true, true, value);
         TransitionScope.Run(true, () => component.RequestTransition(component.BeginUpdate()!, null), source: this);
         return last;
     }
+
+    private static bool AreEqual(T a, T b) => EqualityComparer<T>.Default.Equals(a, b);
 }
 
 public static partial class State

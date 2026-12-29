@@ -10,7 +10,7 @@ public class TransitionFuzzTests
     /// <summary>Keyed rows that move, come and go, with state of their own, a context, a memo and effects.</summary>
     private static Element Tree(Setters?[] setters, List<string> log, Func<Element, Element>? wrap = null) => Probe.Create(() =>
     {
-        var (order, setOrder) = UseState<int[]>(() => [1, 2, 3]);
+        var (order, setOrder) = UseState<int[]>(() => [1, 2, 3, 7]);
         var (shared, setShared) = UseState(0);
         var own = UseRef(new Dictionary<int, Setter<int>>()).Current!;
         setters[0] = new(setOrder, setShared, own);
@@ -56,10 +56,17 @@ public class TransitionFuzzTests
         var expected = new FakeHost();
         host.Render(Tree(setters, log, wrap));
         expected.Render(Tree(plain, plainLog));
+        // Row 7 leaves for good, but the app still sets its state.
+        foreach (var (page, all) in new[] { (host, setters), (expected, plain) })
+        {
+            all[0]!.Order([1, 2, 3]);
+            page.Settle();
+        }
 
         for (var step = 0; step < 25; step++)
         {
             var update = RandomUpdate(random);
+            if (random.Next(2) == 0) update += s => s.Own[7].Update(v => v + 1);
             if (random.Next(3) == 0) update(setters[0]!);
             else StartTransition(() => update(setters[0]!));
             update(plain[0]!);

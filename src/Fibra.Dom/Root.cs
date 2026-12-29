@@ -51,10 +51,12 @@ public sealed partial class Root
     internal MissingKeyWarnings MissingKeys { get; }
 
     /// <inheritdoc cref="IComponentInstance.BeginUpdate"/>
-    internal TransitionLane? BeginUpdate()
+    internal TransitionLane? BeginUpdate(Fiber fiber)
     {
         if (Journal.Current is { } journal) return journal.Lane;
         _transition.Park();
+        // It never renders again, so its state must not tie transitions together.
+        if (fiber.IsRemoved) return null;
         return TransitionScope.Current is { } action ? _transition.LaneOf(action.Source) : null;
     }
 
@@ -76,7 +78,8 @@ public sealed partial class Root
     internal void RequestTransition(Fiber fiber, TransitionLane lane, Action? finish)
     {
         _transition.Park();
-        if (fiber.IsRemoved) return;
+        // The render that removed it may still be thrown away.
+        if (fiber.IsRemoved && Journal.Current is null) return;
         _transition.Add(lane, fiber, finish);
         // A component that sets its own state while it renders in a transition renders again at once.
         if (finish is not null && Journal.Current is not null && _renderer.IsRendering(fiber)) fiber.IsDirty = true;
@@ -180,7 +183,7 @@ public sealed partial class Root
     /// <summary>Resets a form once the state that its action set is on the page, because that can change the defaults.</summary>
     internal void ResetForm(Fiber form)
     {
-        if (BeginUpdate() is { } lane)
+        if (BeginUpdate(form) is { } lane)
         {
             RequestTransition(form, lane, () => _formsToReset.Add(form));
             return;

@@ -18,7 +18,7 @@ public interface IComponentInstance
 {
     /// <summary>
     /// Must come before each change of state. Returns the transition that the change belongs to, which can be because of the
-    /// code that makes it, or because that transition renders right now. Null when the change is urgent.
+    /// code that makes it, or because that transition renders right now. Null when the change is urgent, or the component is gone.
     /// </summary>
     TransitionLane? BeginUpdate();
 

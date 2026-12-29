@@ -27,6 +27,8 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
 
     private readonly List<Load> _loads = [];
     private int _wasted;
+    /// <summary>What the last urgent render read, and the last one of a transition.</summary>
+    private Load? _readUrgently, _readInLane;
 
     /// <param name="lane">The transition that it's for. Null once it's for what the page shows.</param>
     private sealed class Load(Deps deps, TransitionLane? lane)
@@ -36,6 +38,8 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
         public required CancellationTokenSource Cancellation { get; init; }
         public required Task<T> Task { get; init; }
         public bool IsRead { get; set; }
+        /// <summary>The last render of a transition that asked for it.</summary>
+        public Journal? AskedIn { get; set; }
     }
 
     /// <summary>The result for the deps. Ends the render when it isn't there yet.</summary>
@@ -43,6 +47,9 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
     {
         var lane = Journal.Current?.Lane;
         var load = _loads.Find(load => load.Deps.IsSameAs(deps)) ?? Start(start, deps, lane);
+        load.AskedIn = Journal.Current;
+        if (lane is null) _readUrgently = load;
+        else _readInLane = load;
         if (_loads.Count > 1 || load.Lane is not null) Component.AfterCommit(() => Keep(load, lane));
         if (!load.Task.IsCompleted) throw new SuspendedException();
         load.IsRead = true;
@@ -57,7 +64,9 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
     {
         if (_loads.Exists(old => old is { IsRead: false, Task.IsCompleted: true }) && ++_wasted == MaxWasted)
             throw new InvalidOperationException("The deps of a UseTask are different on every render, so it would load forever. Does one of them create a new object each time, such as a list?");
-        if (lane is not null) Drop(old => old.Lane?.Actual == lane);
+        // What this render has asked for before stays. A new component that then set its own state asks for all of it again
+        // on the next try.
+        if (lane is not null) Drop(old => old.Lane?.Actual == lane && old.AskedIn != Journal.Current);
         var cancellation = new CancellationTokenSource();
         var load = new Load(deps, lane) { Cancellation = cancellation, Task = Run(start, cancellation.Token) };
         _loads.Add(load);
@@ -86,6 +95,8 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
     /// <summary>The page shows a render with this load, so what the same component loaded for it before isn't needed anymore.</summary>
     private void Keep(Load load, TransitionLane? lane)
     {
+        // Before the page changed, the component may have rendered several times, and only the last one counts.
+        if (load != (lane is null ? _readUrgently : _readInLane)) return;
         load.Lane = null;
         Drop(other => other != load && (other.Lane is null || other.Lane.Actual == lane));
     }

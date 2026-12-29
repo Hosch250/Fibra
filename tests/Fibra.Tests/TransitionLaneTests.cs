@@ -160,6 +160,37 @@ public class TransitionLaneTests
     }
 
     [Fact]
+    public async Task Those_that_set_a_removed_component_end_too()
+    {
+        TaskCompletionSource[] answers = [new(), new()];
+        Setter<int> setTotal = null!;
+        Setter<bool> setIsOpen = null!;
+        Func<int, Task> save = null!;
+        var dialog = Probe.Create(() =>
+        {
+            (_, save, _) = UseActionState<int, int>(async (_, i) => { await answers[i].Task; setTotal(i + 1); return i + 1; }, 0);
+            return "dialog";
+        });
+        _host.Render(Probe.Create(() =>
+        {
+            (var total, setTotal) = UseState(0);
+            (var isOpen, setIsOpen) = UseState(true);
+            return Html.p(null, total, isOpen ? dialog : null);
+        }));
+        var saves = Task.WhenAll(save(0), save(1));
+        setIsOpen(false);
+        Assert.Equal("<p>0</p>", _host.Settle());
+        foreach (var answer in answers)
+        {
+            answer.SetResult();
+            _host.Settle();
+        }
+        await saves;
+        Assert.Equal("<p>2</p>", _host.Settle());
+        Assert.False(_host.HasTransition);
+    }
+
+    [Fact]
     public void Unmounting_ends_those_that_wait()
     {
         var (a, _) = RenderParts();

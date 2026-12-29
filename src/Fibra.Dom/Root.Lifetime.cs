@@ -31,6 +31,7 @@ public sealed partial class Root
         if (_isReleased) return;
         _isReleased = true;
         _effects.Flush();
+        _transition.End();
         Culture.Changed -= OnCultureChanged;
         _host.Release();
     }
