@@ -1068,7 +1068,7 @@ src/
   Fibra.Generator/     incremental source generator (wraps Fibra.Compiler)
   Fibra.Analyzers/     CSX1xxx rules
   Fibra.CodeFixes/     fixes for them, apart because the compiler can't load Roslyn's Workspaces
-  Fibra.Dom/           reconciler and WebAssembly DOM host (+ js/host.ts)
+  Fibra.Dom/           reconciler and WebAssembly DOM host (+ wwwroot/*.js)
   Fibra.Router/        pages and links (5.13)
   Fibra.Testing/       in-memory renderer and queries
   Fibra.Sdk/           MSBuild SDK: props, targets

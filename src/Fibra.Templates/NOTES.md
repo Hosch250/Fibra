@@ -1,6 +1,6 @@
 # Fibra.Templates: notes and next steps
 
-The package has three templates. It exists only locally: nothing has been published to nuget.org.
+The package has three templates, and is on nuget.org.
 
 | Command | Creates |
 |---|---|
@@ -8,7 +8,7 @@ The package has three templates. It exists only locally: nothing has been publis
 | `dotnet new fibra-lib -n Acme.Ui` | a component library, ready for `dotnet pack` |
 | `dotnet new fibra-test -n MyShop.Tests` | an xUnit project for components |
 
-## Try them
+## Try a change
 
 `TemplateTests` in `tests/Fibra.Tests` packs them, creates projects and builds those. It runs the new test project, but no app in a browser. To do that, from the root of the repo:
 
@@ -18,7 +18,7 @@ dotnet nuget add source <full path of the repo>/artifacts/packages -n fibra-loca
 dotnet new install artifacts/packages/Fibra.Templates.0.1.0.nupkg
 ```
 
-The source is needed because the new projects get the Fibra packages from NuGet. To undo it all: `dotnet new uninstall Fibra.Templates` and `dotnet nuget remove source fibra-local`.
+The source is needed because the new projects get the Fibra packages from NuGet. nuget.org only has the published versions. To undo it all: `dotnet new uninstall Fibra.Templates` and `dotnet nuget remove source fibra-local`.
 
 NuGet keeps the first copy of a version that it unpacks. After changing Fibra without a new version, delete the `fibra.*` folders in `~/.nuget/packages`, or new projects keep using the old build. After changing a template, install it again with `--force`.
 
@@ -46,7 +46,6 @@ The DLL changes nothing but the errors in `.csxm` files. The wording is in `Erro
 - **On the command line, "A setter takes the new value" only appears for a setter that is a prop of the component.** The editor knows types, so it also recognizes other setters.
 - **Not tested:** `MSBuild.exe` and builds in Visual Studio.
 
-## Next steps
+## Maybe later
 
-1. **When publishing:** publish the other `Fibra.*` packages first, because new projects need them. `release.yml` does that: see "Release a version" in [CONTRIBUTING.md](../../CONTRIBUTING.md#release-a-version). The names were free on nuget.org in December 2026.
-2. **Maybe later:** an item template for a component with its `.module.css`, and a solution template with an app, a library and tests.
+An item template for a component with its `.module.css`, and a solution template with an app, a library and tests.

@@ -93,17 +93,10 @@ dotnet run --project samples/Counter
 
 ### Start your own app
 
-Fibra isn't on nuget.org yet, so build the packages and the templates from the repo first:
+You don't need the repo for this. Install the templates once, and create an app:
 
 ```
-dotnet build samples/Packages/pack.proj
-dotnet nuget add source <full path of the repo>/artifacts/packages -n fibra-local
-dotnet new install artifacts/packages/Fibra.Templates.0.1.0.nupkg
-```
-
-Then, in a folder outside the repo:
-
-```
+dotnet new install Fibra.Templates
 dotnet new fibra -n MyApp
 cd MyApp
 dotnet watch
@@ -111,7 +104,7 @@ dotnet watch
 
 [Hot reload](docs/guide.md#hot-reload) shows each change that you save, and keeps the state of your components.
 
-The extensions for [VS Code](docs/guide.md#edit-in-vs-code), [Visual Studio](docs/guide.md#edit-in-visual-studio) and [Rider](docs/guide.md#edit-in-rider) are built from the repo too.
+Then install the extension for your editor: [VS Code](docs/guide.md#edit-in-vs-code), [Visual Studio](docs/guide.md#edit-in-visual-studio) or [Rider](docs/guide.md#edit-in-rider).
 
 ## Is it for you?
 

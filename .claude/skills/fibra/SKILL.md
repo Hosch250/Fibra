@@ -46,7 +46,7 @@ Node CounterPage() => <Counter title="Clicks" start={2}>Up to <b>10</b></Counter
 
 ## A new project
 
-`dotnet new fibra -n Shop` makes an app, and `dotnet new fibra-lib` a library. For tests, next to the app's folder: `dotnet new fibra-test -n Shop.Tests`, then `dotnet add Shop.Tests reference Shop`. `Shop.Tests` can use the app's internal components; another name needs an `InternalsVisibleTo` in `Shop.csproj`. Fibra isn't on nuget.org yet, so its packages need a folder as their NuGet source: see "Projects and packages" in the [guide](https://github.com/Hosch250/Fibra/blob/main/docs/guide.md).
+After `dotnet new install Fibra.Templates`, `dotnet new fibra -n Shop` makes an app, and `dotnet new fibra-lib` a library. For tests, next to the app's folder: `dotnet new fibra-test -n Shop.Tests`, then `dotnet add Shop.Tests reference Shop`. `Shop.Tests` can use the app's internal components; another name needs an `InternalsVisibleTo` in `Shop.csproj`.
 
 To serve the app from an ASP.NET Core server, as `samples/Notes` does:
 

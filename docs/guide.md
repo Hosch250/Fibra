@@ -228,14 +228,13 @@ Switching to a language outside that file gives no error, but the formats stay t
 
 ## Projects and packages
 
-`dotnet build samples/Packages/pack.proj` writes the Fibra packages to `artifacts/packages`. Add that folder as a NuGet source, and install the templates from it:
+The packages are on [nuget.org](https://www.nuget.org/packages/Fibra.Sdk). Install the templates once:
 
 ```
-dotnet nuget add source <full path of the repo>/artifacts/packages -n fibra-local
-dotnet new install artifacts/packages/Fibra.Templates.0.1.0.nupkg
+dotnet new install Fibra.Templates
 ```
 
-`dotnet new fibra -n MyShop` then creates an app, and `dotnet new fibra-lib -n Acme.Ui` a component library. `dotnet new fibra-test -n MyShop.Tests` creates [a test project](#test-your-components). The `Directory.Build.rsp` in each makes `dotnet build` describe errors in terms of the markup. To get that in another project, copy it and the `.fibra` folder from a new one. [The notes](../src/Fibra.Templates/NOTES.md) say how the templates work and what's left to do.
+`dotnet new fibra -n MyShop` then creates an app, and `dotnet new fibra-lib -n Acme.Ui` a component library. `dotnet new fibra-test -n MyShop.Tests` creates [a test project](#test-your-components). The `Directory.Build.rsp` in each makes `dotnet build` describe errors in terms of the markup. To get that in another project, copy it and the `.fibra` folder from a new one. [The notes](../src/Fibra.Templates/NOTES.md) say how the templates work, and how to try a change to them.
 
 Without the templates:
 
@@ -255,26 +254,19 @@ node .claude/skills/migrate-from-react/scripts/report.mjs <folder with package.j
 
 ## Edit in VS Code
 
-[editors/vscode](../editors/vscode) is an extension for `.csxm` files, with completion, errors and quick fixes, navigation, rename, formatting and Emmet abbreviations. [Its readme](../editors/vscode/README.md) has the details. To build it and install it (needs Node):
+[The extension](https://marketplace.visualstudio.com/items?itemName=fibra.fibra-vscode) is for `.csxm` files, with completion, errors and quick fixes, navigation, rename, formatting and Emmet abbreviations. [Its readme](../editors/vscode/README.md) has the details. Search for "Fibra" in the Extensions view, or run:
 
 ```
-cd editors/vscode
-npm ci
-npm run package
-code --install-extension fibra-vscode-0.1.0.vsix
+code --install-extension fibra.fibra-vscode
 ```
 
 ## Edit in Visual Studio
 
-[editors/visualstudio](../editors/visualstudio) has the same features for Visual Studio 2026. Build it, close Visual Studio, and open `Fibra.VisualStudio.vsix` in `editors/visualstudio/bin/Release/vs18_11` to install it:
-
-```
-dotnet build editors/visualstudio -c Release
-```
+[The extension](https://marketplace.visualstudio.com/items?itemName=fibra.visualstudio) has the same features for Visual Studio 2026, 18.11 or newer. Search for "Fibra" under Extensions > Manage Extensions, and close Visual Studio to install it.
 
 ## Edit in Rider
 
-[editors/rider](../editors/rider) is a plugin with the same features. [Its readme](../editors/rider/README.md) says how to build and install it (needs a JDK).
+The plugin has the same features, for Rider 2026.2 or newer. JetBrains hasn't listed it on its Marketplace yet. Until then, download `fibra-rider-….zip` from [the latest release](https://github.com/Hosch250/Fibra/releases/latest), without unpacking it. In Rider, choose it under Settings > Plugins > ⚙ > Install Plugin from Disk. [Its readme](../editors/rider/README.md) has the details.
 
 ## What's missing
 

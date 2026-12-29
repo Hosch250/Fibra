@@ -9,7 +9,6 @@ public partial class VersionTests
     private static readonly string Repo = Path.GetFullPath(Path.Combine(TestProject.Source, ".."));
 
     [Theory]
-    [InlineData("README.md")]
     [InlineData("docs/guide.md")]
     [InlineData("samples/Packages/Shop/Shop.csproj")]
     [InlineData("samples/Packages/Acme.Ui/Acme.Ui.csproj")]
@@ -24,7 +23,7 @@ public partial class VersionTests
 
     private static string Read(string file) => File.ReadAllText(Path.Combine(Repo, file));
 
-    /// <summary>As in Fibra.Sdk/0.1.0, Fibra.Templates.0.1.0.nupkg, fibra-vscode-0.1.0.vsix and Include="Fibra.Sdk" Version="0.1.0".</summary>
+    /// <summary>As in Fibra.Sdk/0.1.0, Fibra.Templates.0.1.0.nupkg and Include="Fibra.Sdk" Version="0.1.0".</summary>
     [GeneratedRegex("""\bfibra[a-z.-]*(?:[/.-]|" Version=")(\d+\.\d+\.\d+)""", RegexOptions.IgnoreCase)]
     private static partial Regex Named();
 }

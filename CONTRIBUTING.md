@@ -34,9 +34,21 @@ npm ci
 npm run generate
 ```
 
+## Try the VS Code extension
+
+This builds it and installs it in your VS Code (needs Node), from `editors/vscode`:
+
+```
+npm ci
+npm run package
+code --install-extension fibra-vscode-<version>.vsix
+```
+
+The readmes of [the Visual Studio extension](editors/visualstudio/README.md) and [the Rider plugin](editors/rider/README.md) say it for those.
+
 ## Change the version
 
-`src/Fibra.Sdk/Sdk/Fibra.Version.props` has the version of all packages and editor extensions. `samples/Packages`, `README.md` and `docs/guide.md` name it too; a test compares them. A version that was published can't be replaced, so change it before each release: small changes go from 0.1.0 to 0.1.1.
+`src/Fibra.Sdk/Sdk/Fibra.Version.props` has the version of all packages and editor extensions. `samples/Packages` and `docs/guide.md` name it too; a test compares them. A version that was published can't be replaced, so change it before each release: small changes go from 0.1.0 to 0.1.1.
 
 ## Release a version
 
