@@ -374,7 +374,7 @@ code --install-extension fibra.fibra-vscode
 
 ## Edit in Rider
 
-The plugin has the same features, for Rider 2026.2 or newer. JetBrains hasn't listed it on its Marketplace yet. Until then, download `fibra-rider-….zip` from [the latest release](https://github.com/Hosch250/Fibra/releases/latest), without unpacking it. In Rider, choose it under Settings > Plugins > ⚙ > Install Plugin from Disk. [Its readme](../editors/rider/README.md) has the details.
+[The plugin](https://plugins.jetbrains.com/plugin/37919-fibra) has the same features, for Rider 2026.2 or newer. Search for "Fibra" under Settings > Plugins > Marketplace. [Its readme](../editors/rider/README.md) has the details.
 
 ## What's missing
 
