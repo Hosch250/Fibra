@@ -152,11 +152,25 @@ jobs:
         env:
           KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          push() { dotnet nuget push "$1" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate; }
+          # Not with --skip-duplicate: it also hides other refusals, such as a reserved name, and calls them duplicates.
+          push() {
+            if output=$(dotnet nuget push "$1" --api-key "$KEY" --source https://api.nuget.org/v3/index.json 2>&1); then
+              echo "$output"
+              return
+            fi
+            echo "$output"
+            # A real duplicate is fine, so that the job can run again when only some packages were published.
+            if grep -q "already exists and cannot be modified" <<< "$output"; then return; fi
+            echo "::error title=$1 was not published::$(grep "^error:" <<< "$output" || echo "See the log.")"
+            failed=true
+          }
+          failed=false
           for package in Fibra.*.nupkg; do
             case "$package" in Fibra.Templates.*) ;; *) push "$package" ;; esac
           done
+          if $failed; then exit 1; fi
           push Fibra.Templates.*.nupkg
+          if $failed; then exit 1; fi
 
   publish-vscode:
     if: contains(vars.PUBLISH_TO, 'vscode')
