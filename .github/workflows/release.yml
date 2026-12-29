@@ -1,0 +1,248 @@
+name: Release
+
+# "Release a version" in CONTRIBUTING.md says how to use this, and how to set up the stores.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  MSBUILDDISABLENODEREUSE: 1
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare the tag with Fibra.Version.props
+        run: |
+          version=$(sed -n 's:.*<FibraVersion>\(.*\)</FibraVersion>.*:\1:p' src/Fibra.Sdk/Sdk/Fibra.Version.props)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but Fibra.Version.props says $version."
+            exit 1
+          fi
+
+  test:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  packages:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet build samples/Packages/pack.proj
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          # Without the sample, Acme.Ui.
+          path: artifacts/packages/Fibra.*.nupkg
+          if-no-files-found: error
+
+  vscode:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vscode
+          path: editors/vscode/*.vsix
+          if-no-files-found: error
+
+  visualstudio:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet build editors/visualstudio -c Release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: visualstudio
+          path: editors/visualstudio/bin/Release/vs18_11/Fibra.VisualStudio.vsix
+          if-no-files-found: error
+
+  rider:
+    needs: version
+    runs-on: ubuntu-latest
+    # It downloads two versions of Rider.
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: editors/rider
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: ./gradlew buildPlugin verifyPlugin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rider
+          path: editors/rider/build/distributions/*.zip
+          if-no-files-found: error
+
+  github:
+    needs: [test, packages, vscode, visualstudio, rider]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: Create the release on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" ||
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          gh release upload "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --clobber
+
+  # The rest only runs for the stores named in the variable PUBLISH_TO, and after everything was built and tested.
+
+  publish-nuget:
+    if: contains(vars.PUBLISH_TO, 'nuget')
+    needs: [test, packages, vscode, visualstudio, rider]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push the packages, and then the templates, which need them
+        env:
+          KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          push() { dotnet nuget push "$1" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate; }
+          for package in Fibra.*.nupkg; do
+            case "$package" in Fibra.Templates.*) ;; *) push "$package" ;; esac
+          done
+          push Fibra.Templates.*.nupkg
+
+  publish-vscode:
+    if: contains(vars.PUBLISH_TO, 'vscode')
+    needs: [test, packages, vscode, visualstudio, rider]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode
+          path: editors/vscode
+      - run: npm ci
+        working-directory: editors/vscode
+      - run: npx vsce publish --oidc --skip-duplicate --packagePath *.vsix
+        working-directory: editors/vscode
+
+  publish-openvsx:
+    if: contains(vars.PUBLISH_TO, 'openvsx')
+    needs: [test, packages, vscode, visualstudio, rider]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode
+      - run: npx --yes ovsx@1.5.0 publish --trusted-publishing --skip-duplicate --packagePath *.vsix
+
+  publish-visualstudio:
+    if: contains(vars.PUBLISH_TO, 'visualstudio')
+    needs: [test, packages, vscode, visualstudio, rider]
+    runs-on: windows-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: visualstudio
+      # The tool for publishing comes in a package that the extension is built with.
+      - run: dotnet restore editors/visualstudio
+      - name: Publish
+        shell: pwsh
+        run: |
+          $tool = Get-Item "$HOME/.nuget/packages/microsoft.vssdk.buildtools/*/tools/VSSDK/bin/VsixPublisher.exe" | Select-Object -Last 1
+          & $tool publish -payload Fibra.VisualStudio.vsix -publishManifest editors/visualstudio/publishManifest.json -oidc
+          exit $LASTEXITCODE
+
+  publish-rider:
+    if: contains(vars.PUBLISH_TO, 'rider')
+    needs: [test, packages, vscode, visualstudio, rider]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    defaults:
+      run:
+        working-directory: editors/rider
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      # It signs the plugin first, which only Gradle can do here, so it builds it again.
+      - run: ./gradlew publishPlugin
+        env:
+          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+          PUBLISH_TOKEN: ${{ secrets.JETBRAINS_TOKEN }}

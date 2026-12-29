@@ -18,7 +18,7 @@ dotnet test tests/Fibra.Router.Tests
 
 `./gradlew testInRider` in `editors/rider` does the same in Rider. [Its readme](editors/rider/README.md) has the details.
 
-`.github/workflows/ci.yml` runs all of this on GitHub, except for the Rider tests, which need a license. It also runs each week, because a new .NET SDK can break Fibra by itself: the SDK package and the logger use parts of it that aren't public.
+`.github/workflows/ci.yml` runs all of this on GitHub, except for the Rider tests, which need a license. It also runs each week, because a new .NET SDK can break Fibra by itself: the SDK package and the logger use parts of it that aren't public. Before a release, `release.yml` also runs JetBrains' `./gradlew verifyPlugin`, which checks that the Rider plugin works with the versions it names.
 
 The parser is tested against the cases in `tests/Fibra.Compiler.Tests/Corpus`. After a deliberate change, run the tests with `FIBRA_UPDATE_CORPUS=1` and review the diff.
 
@@ -37,5 +37,27 @@ npm run generate
 ## Change the version
 
 `src/Fibra.Sdk/Sdk/Fibra.Version.props` has the version of all packages and editor extensions. `samples/Packages`, `README.md` and `docs/guide.md` name it too; a test compares them. A version that was published can't be replaced, so change it before each release: small changes go from 0.1.0 to 0.1.1.
+
+## Release a version
+
+1. Change the version (above), and push it to `main`.
+2. Tag that commit and push the tag: `git tag v0.1.1`, then `git push origin v0.1.1`.
+
+`.github/workflows/release.yml` then runs all tests, builds everything, and makes a release on GitHub with the files. It also publishes to the stores that the repository variable `PUBLISH_TO` names, such as `nuget vscode openvsx visualstudio rider`. Without the variable, it publishes nothing. If a store fails, run only that job again.
+
+Each store needs some setup first. Make an environment called `release` in the settings of the repository on GitHub. Where a store asks for a trusted publisher, enter the repository, the workflow `release.yml` and the environment `release`.
+
+| Store | In `PUBLISH_TO` | Name there | Setup |
+|---|---|---|---|
+| nuget.org | `nuget` | `Fibra.*` | a trusted publishing policy, and the variable `NUGET_USER` with your user name there |
+| Visual Studio Marketplace | `vscode`, `visualstudio` | `fibra.vscode`, `fibra.visualstudio` | the publisher `fibra`, with a trusted publishing policy |
+| Open VSX | `openvsx` | `fibra.vscode` | own the namespace `fibra`, publish the first version by hand, then add a trusted publisher |
+| JetBrains Marketplace | `rider` | `fibra` | upload the first version by hand, then add the secrets `JETBRAINS_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD` |
+
+To sign the first version of the Rider plugin, set the last three of those as environment variables and run `./gradlew signPlugin` in `editors/rider`. [JetBrains says](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html) how to make the key. Never commit it.
+
+The page of the Visual Studio extension in the store is `editors/visualstudio/overview.md`. The one for VS Code is its readme.
+
+## Add a package to the language server
 
 The extensions come with the licenses of what's in them. After adding a package to `Fibra.LanguageServer`, add it to its `THIRD-PARTY-NOTICES.txt`; a test checks that.

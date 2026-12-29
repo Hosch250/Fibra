@@ -48,5 +48,5 @@ The DLL changes nothing but the errors in `.csxm` files. The wording is in `Erro
 
 ## Next steps
 
-1. **When publishing:** publish the other `Fibra.*` packages first, or at the same time, because new projects need them. The names were free on nuget.org in December 2026.
+1. **When publishing:** publish the other `Fibra.*` packages first, because new projects need them. `release.yml` does that: see "Release a version" in [CONTRIBUTING.md](../../CONTRIBUTING.md#release-a-version). The names were free on nuget.org in December 2026.
 2. **Maybe later:** an item template for a component with its `.module.css`, and a solution template with an app, a library and tests.

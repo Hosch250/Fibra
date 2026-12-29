@@ -1,5 +1,6 @@
 <idea-plugin>
-  <id>fibra.rider</id>
+  <!-- It can never change once the plugin is in JetBrains Marketplace, which allows no product names in it. -->
+  <id>fibra</id>
   <name>Fibra</name>
   <vendor url="https://github.com/Hosch250/Fibra">Fibra</vendor>
   <description><![CDATA[

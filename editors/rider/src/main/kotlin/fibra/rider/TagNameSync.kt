@@ -67,7 +67,8 @@ internal class TagNameSync(private val project: Project, private val editor: Edi
     }
 
     private fun forget() {
-        asking?.cancel()
+        // Without the null, it calls a method that Rider 2026.2 doesn't have.
+        asking?.cancel(null)
         names.forEach(RangeMarker::dispose)
         names = emptyList()
     }

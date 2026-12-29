@@ -1,5 +1,5 @@
 {
-  "name": "fibra-vscode",
+  "name": "vscode",
   "displayName": "Fibra",
   "description": "React-style components in C#: completion, errors, navigation and rename for .csxm files.",
   "version": "0.0.0",

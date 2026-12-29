@@ -1,3 +1,4 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
 
 plugins {
@@ -46,6 +47,15 @@ intellijPlatform {
             untilBuild = provider { null }
         }
     }
+    // For verifyPlugin: the oldest Rider that sinceBuild allows, and the one that the plugin is built with.
+    pluginVerification {
+        ides {
+            create(IntelliJPlatformType.Rider, "2026.2") { useInstaller = false }
+            current()
+        }
+    }
+    // signPlugin gets its key from CERTIFICATE_CHAIN, PRIVATE_KEY and PRIVATE_KEY_PASSWORD by itself.
+    publishing { token = providers.environmentVariable("PUBLISH_TOKEN") }
 }
 
 val publishServer = tasks.register<Exec>("publishServer") {
