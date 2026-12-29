@@ -114,7 +114,7 @@ internal static class EmmetCompletion
         var document = snapshot.DocumentOf(file).Project.AdditionalDocuments.FirstOrDefault(d => Snapshot.PathComparer.Equals(d.FilePath, path));
         var type = StylesWriter.ClassName(path);
         if (document is null || model.LookupNamespacesAndTypes(position, name: type).IsEmpty) return _ => null;
-        var classes = new CssModule((await document.GetTextAsync(cancel)).ToString()).Classes.DistinctBy(c => c.Name).ToDictionary(c => c.Name, StylesWriter.ConstantName);
+        var classes = new CssModule((await document.GetTextAsync(cancel)).ToString()).Classes.DistinctBy(c => c.Name).ToDictionary(c => c.Name, c => StylesWriter.ConstantName(c.Name));
         return name => classes.TryGetValue(name, out var constant) ? $"{type}.{constant}" : null;
     }
 }

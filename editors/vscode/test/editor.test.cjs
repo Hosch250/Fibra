@@ -95,6 +95,40 @@ const tests = {
     assert.equal(opened.getText(found.range ?? found.targetSelectionRange), "is-done");
   },
 
+  async "styles: rename in the CSS file and in the code, uses, and errors"() {
+    const editor = await open("TodoItem.module.css");
+    const { document } = editor;
+    // Not saved, so positions are only right if the server has the editor's text.
+    await editor.edit(edit => edit.insert(new vscode.Position(0, 0), "/* new */\n\n"));
+    const renamed = async (from, marked, newName) => {
+      const edit = await until("the rename", async () => { try { return await ask("vscode.executeDocumentRenameProvider", from, marked, newName); } catch { return undefined; } }, 30);
+      return Object.fromEntries(edit.entries().map(([uri, edits]) => [nameOf(uri), edits]));
+    };
+    const { document: code } = await open("TodoItem.csxm");
+    for (const [from, marked, newName] of [[document, ".is-|done", "is-over"], [code, "TodoItemStyles.Is|Done", "IsOver"]]) {
+      const edits = await renamed(from, marked, newName);
+      assert.deepEqual(Object.keys(edits).sort(), ["TodoItem.csxm", "TodoItem.module.css"]);
+      for (const edit of edits["TodoItem.module.css"]) assert.deepEqual([document.getText(edit.range), edit.newText], ["is-done", "is-over"]);
+      for (const edit of edits["TodoItem.csxm"]) assert.deepEqual([code.getText(edit.range), edit.newText], ["IsDone", "IsOver"]);
+    }
+    const uses = await ask("vscode.executeReferenceProvider", document, ".is-|done");
+    assert.ok(uses.some(use => nameOf(use.uri) === "TodoItem.csxm"));
+    // What Fibra doesn't rename is still left to VS Code.
+    assert.deepEqual(Object.keys(await renamed(document, "sp|an {", "b")), ["TodoItem.module.css"]);
+    // A name that can't be used changes nothing, rather than only the CSS.
+    assert.deepEqual(await renamed(document, ".is-|done", "remove"), {});
+
+    const { document: css } = await open("TodoItem.module.css");
+    const add = new vscode.WorkspaceEdit();
+    add.insert(css.uri, new vscode.Position(0, 0), ".isDone {}\n");
+    await vscode.workspace.applyEdit(add);
+    const errors = () => vscode.languages.getDiagnostics(css.uri).filter(d => d.source === "csx");
+    const [error] = await until("an error", () => errors().length > 0 && errors());
+    assert.equal(error.code, "CSX0401");
+    await vscode.commands.executeCommand("workbench.action.files.revert");
+    await until("no errors", () => errors().length === 0);
+  },
+
   async "go to definition opens decompiled code"() {
     const { document } = await open("TodoApp.csxm");
     const [found] = await ask("vscode.executeDefinitionProvider", document, "todos.Find|All(t => !t");

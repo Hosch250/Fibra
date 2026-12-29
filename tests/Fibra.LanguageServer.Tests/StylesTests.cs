@@ -1,4 +1,7 @@
+using System.Text.Json;
 using Fibra.LanguageServer.Features;
+using Fibra.LanguageServer.Protocol;
+using Fibra.LanguageServer.Workspaces;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Fibra.LanguageServer.Tests;
@@ -44,12 +47,139 @@ public class StylesTests
         workspace.ExpectMarked(await DefinitionsAsync(workspace));
     }
 
-    /// <summary>It would only change the uses in C#, not the CSS.</summary>
-    [Fact]
-    public async Task A_constant_cannot_be_renamed()
+    private const string Card = "Node Card() => <p className={$\"{CardStyles.IsO$$pen} {CardStyles.Wide}\"}/>;\n";
+    private const string Page = "using s = App.CardStyles;\nNode Page() => <b className={s.IsOpen} title=\"IsOpen\"/>;\n";
+    private const string Css = ".Card { &.is-open {} }\n.wide.is-open, :global(.is-open), .is-opened {} /* .is-open */";
+
+    /// <summary>What the constant is renamed to, the constant after that, and the class.</summary>
+    [Theory]
+    [InlineData("IsShown", "IsShown", "is-shown")]
+    [InlineData("IsMd2Shown", "IsMd2Shown", "is-md2-shown")]
+    [InlineData("is-shown", "IsShown", "is-shown")]
+    [InlineData("isShown", "IsShown", "isShown")]
+    [InlineData("IsHTML", "IsHTML", "IsHTML")]
+    [InlineData("isOpen", "IsOpen", "isOpen")]
+    public async Task Renaming_a_constant_renames_the_class(string newName, string constant, string className)
     {
-        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p className={CardStyles.Ca$$rd}/>;"), ("Card.module.css", ".Card {}"));
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", Card), ("Page.csxm", Page), ("Card.module.css", Css));
+        Assert.Equal("IsOpen", (await Rename.PrepareAsync(workspace.Snapshot, workspace.File, workspace.Caret, default))!.Placeholder);
+        ExpectRenamed(await workspace.RenameAsync(newName), constant, className);
+    }
+
+    [Theory]
+    [InlineData("is-shown", "IsShown")]
+    [InlineData(".is-shown", "IsShown")]
+    [InlineData("IsShown", "IsShown")]
+    [InlineData("isOpen", "IsOpen")]
+    public async Task Renaming_a_class_renames_the_constant(string newName, string constant)
+    {
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", Card), ("Page.csxm", Page), ("Card.module.css", Css));
+        var (file, position) = (await CssAsync(workspace), Css.IndexOf("open"));
+        Assert.Null(await StylesRename.FromCssAsync(workspace.Snapshot, file, 8, newName, default));
+        ExpectRenamed(await workspace.ApplyAsync((await StylesRename.FromCssAsync(workspace.Snapshot, file, position, newName, default))!), constant, newName.TrimStart('.'));
+    }
+
+    /// <summary>C# isn't touched when the constant stays the same.</summary>
+    private static void ExpectRenamed(Dictionary<string, string> files, string constant, string className)
+    {
+        Assert.Equal($".Card {{ &.{className} {{}} }}\n.wide.{className}, :global(.is-open), .is-opened {{}} /* .is-open */", files["Card.module.css"]);
+        Assert.Equal(constant == "IsOpen" ? 1 : 3, files.Count);
+        if (files.Count == 1) return;
+        Assert.Equal(Card.Replace("$$", "").Replace("IsOpen", constant), files["Card.csxm"]);
+        Assert.Equal(Page.Replace("s.IsOpen", "s." + constant), files["Page.csxm"]);
+    }
+
+    [Theory]
+    [InlineData("is_open", "", "IsShown", "is_shown")]
+    [InlineData("isOpen", "", "IsShown", "isShown")]
+    [InlineData("IsOpen", "", "IsShown", "IsShown")]
+    [InlineData("open", "", "IsShown", "is-shown")]
+    [InlineData("md\\:open", "", "IsShown", "is-shown")]
+    [InlineData("open", ".Card {}", "Card", "'.Card' already has the constant 'Card'.")]
+    [InlineData("open", "", "CardStyles", "The constant of '.card-styles' would have the name of its class, 'CardStyles'.")]
+    [InlineData("open", "", "a b", "'a b' isn't a valid class name.")]
+    [InlineData("open", "", "1a", "'1a' isn't a valid class name.")]
+    [InlineData("open", "", "", "'' isn't a valid class name.")]
+    public async Task The_new_class_name_is_written_like_the_old_one(string className, string rest, string newName, string expected)
+    {
+        var constant = Fibra.Compiler.Css.StylesWriter.ConstantName(className.Replace("\\", ""));
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", $"Node Card() => <p className={{CardStyles.{constant}$$}}/>;"), ("Card.module.css", $".{className} {{}} {rest}"));
+        if (expected.Contains('\'')) Assert.Equal(expected, (await Assert.ThrowsAsync<ArgumentException>(() => workspace.RenameAsync(newName))).Message);
+        else Assert.Equal($".{expected} {{}} {rest}", (await workspace.RenameAsync(newName))["Card.module.css"]);
+    }
+
+    /// <summary>Two names for one constant are an error, and renaming one is how to correct it. The constant belongs to the first.</summary>
+    [Fact]
+    public async Task Renaming_a_class_without_a_constant_leaves_the_code_alone()
+    {
+        const string css = ".is-open {} .isOpen {}";
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p className={CardStyles.IsOpen}/>;"), ("Card.module.css", css));
+        var edit = await StylesRename.FromCssAsync(workspace.Snapshot, await CssAsync(workspace), css.IndexOf("isOpen"), "is-shown", default);
+        Assert.Equal(".is-open {} .is-shown {}", Assert.Single(await workspace.ApplyAsync(edit!)).Value);
+    }
+
+    /// <summary>Each of the projects has constants of its own for the file.</summary>
+    [Fact]
+    public async Task Renaming_covers_every_project_that_has_the_file()
+    {
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p className={CardStyles.IsO$$pen}/>;"), ("Lib/LibCard.csxm", "Node LibCard() => <p className={Lib.CardStyles.IsOpen}/>;"),
+            ("Card.module.css", ".is-open {}"));
+        await workspace.LinkAsync("Card.module.css");
+        Assert.Empty(await workspace.DiagnosticsAsync());
+        var fromCss = await StylesRename.FromCssAsync(workspace.Snapshot, await CssAsync(workspace), 3, "is-shown", default);
+        foreach (var files in new[] { await workspace.RenameAsync("IsShown"), await workspace.ApplyAsync(fromCss!) })
+            Assert.Equal(["Node Card() => <p className={CardStyles.IsShown}/>;", ".is-shown {}", "Node LibCard() => <p className={Lib.CardStyles.IsShown}/>;"],
+                files.OrderBy(file => file.Key, StringComparer.Ordinal).Select(file => file.Value));
+    }
+
+    [Theory]
+    [InlineData("{}", "")]
+    [InlineData("""{"workspace":{"didChangeWatchedFiles":{"dynamicRegistration":true}}}""", "workspace/didChangeWatchedFiles")]
+    [InlineData("""{"textDocument":{"rename":{"dynamicRegistration":true}}}""", "")]
+    [InlineData("""{"textDocument":{"synchronization":{"dynamicRegistration":true},"rename":{"dynamicRegistration":true},"references":{}}}""",
+        "textDocument/didOpen textDocument/didChange textDocument/didClose textDocument/rename")]
+    public void The_server_asks_for_css_files_only_if_the_editor_can_do_that(string capabilities, string methods)
+    {
+        var registrations = OtherFiles.Registrations(JsonSerializer.Deserialize<ClientCapabilities>(capabilities, JsonSerializerOptions.Web));
+        Assert.Equal(methods, string.Join(' ', registrations.Select(r => JsonSerializer.SerializeToElement(r).GetProperty("method").GetString())));
+    }
+
+    [Fact]
+    public async Task The_class_with_the_constants_cannot_be_renamed()
+    {
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p className={Card$$Styles.Card}/>;"), ("Card.module.css", ".Card {}"));
         Assert.Null(await Rename.PrepareAsync(workspace.Snapshot, workspace.File, workspace.Caret, default));
+    }
+
+    [Fact]
+    public async Task Uses_are_found_from_both_sides()
+    {
+        var workspace = await TestWorkspace.CreateAsync(
+            ("Card.csxm", "Node Card() => <p className={CardStyles.[|IsO$$pen|]}/>;"), ("Page.csxm", "Node Page() => <b className={CardStyles.[|IsOpen|]}/>;"),
+            ("Card.module.css", ".Card { &.is-open {} } .is-open {}"));
+        workspace.ExpectMarked((await StylesFeatures.UsesInCodeAsync(workspace.Snapshot, await CssAsync(workspace), 12, default)).Select(d => (d.Path, d.Span)));
+
+        var constant = await SymbolFinding.FindAsync(workspace.Snapshot, workspace.File, workspace.Caret, default);
+        Assert.Equal(["10-17", "24-31"], (await StylesFeatures.UsesInCssAsync(workspace.Snapshot, constant!, default)).Select(use => $"{use.Span.Start}-{use.Span.End}"));
+    }
+
+    [Fact]
+    public async Task Errors_in_a_css_file_are_found()
+    {
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p/>;"), ("Card.module.css", ".Card {}\n.is-open {}\n:global .x, .isOpen {}"));
+        Assert.Equal(["CSX0402 2:0-2:7", "CSX0401 2:13-2:19"], Diagnosed(await CssAsync(workspace)));
+        await workspace.ChangeAsync("Card.module.css", ".Card {}");
+        Assert.Empty(Diagnosed(await CssAsync(workspace)));
+    }
+
+    private static IEnumerable<string> Diagnosed(StylesFile file) => StylesFeatures.Diagnose(file)
+        .Select(d => $"{d.Code} {d.Range.Start.Line}:{d.Range.Start.Character}-{d.Range.End.Line}:{d.Range.End.Character}");
+
+    private static async Task<StylesFile> CssAsync(TestWorkspace workspace)
+    {
+        var file = await StylesFile.FindAsync(workspace.Snapshot, TestWorkspace.FullPath("Card.module.css"), default);
+        Assert.Contains((await StylesFile.AllAsync(workspace.Snapshot, default)).Select(f => f.Path), path => path == file!.Path);
+        return file!;
     }
 
     private static async Task<IEnumerable<(string, TextSpan)>> DefinitionsAsync(TestWorkspace workspace)

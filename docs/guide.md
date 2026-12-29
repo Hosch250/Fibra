@@ -75,7 +75,7 @@ For Visual Studio and Rider, a new app from the template is ready. In an older a
 
 ## Styles
 
-Put `Card.module.css` next to `Card.csxm`, and its class names become constants: `.is-open` is `CardStyles.IsOpen`. The names in the bundle are unique, so components can't clash. `index.html` loads the styles of the app and its libraries with one link, named after the app's project:
+Put `Card.module.css` next to `Card.csxm`, and its class names become constants: `.is-open` is `CardStyles.IsOpen`. Renaming the constant also renames the class. The names in the bundle are unique, so components can't clash. `index.html` loads the styles of the app and its libraries with one link, named after the app's project:
 
 ```html
 <link rel="stylesheet" href="TodoSample.styles.css">
@@ -385,7 +385,7 @@ The plugin has the same features, for Rider 2026.2 or newer. JetBrains hasn't li
 - **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Testing:** elements inside `dangerouslySetInnerHTML`, and dragging.
-- **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations, renaming a CSS class, and showing the errors in `.module.css` files. In a `.cs` file, Visual Studio and C# Dev Kit see the components, but they don't find or rename their uses in `.csxm` files.
+- **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations. In Visual Studio and Rider, errors in `.module.css` files, and renaming a class from there. Its constant can be renamed. In a `.cs` file, Visual Studio and C# Dev Kit see the components, but they don't find or rename their uses in `.csxm` files.
 
 ## Known build problem
 

@@ -13,15 +13,9 @@ internal static class FileChanges
     /// <summary>Asks the editor to report what the server reads from disk. The second pattern is for restored packages.</summary>
     public static readonly object Registration = new
     {
-        registrations = new[]
-        {
-            new
-            {
-                id = "files",
-                method = "workspace/didChangeWatchedFiles",
-                registerOptions = new { watchers = new[] { $"**/*.{{{string.Join(',', Watched)}}}", "**/obj/project.assets.json" }.Select(pattern => new { globPattern = pattern }) },
-            },
-        },
+        id = "files",
+        method = "workspace/didChangeWatchedFiles",
+        registerOptions = new { watchers = new[] { $"**/*.{{{string.Join(',', Watched)}}}", "**/obj/project.assets.json" }.Select(pattern => new { globPattern = pattern }) },
     };
 
     /// <param name="hasFilesIn">Whether the projects have files in a folder, which may be gone from the disk.</param>

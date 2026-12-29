@@ -1,3 +1,4 @@
+using Fibra.Compiler.Css;
 using Fibra.LanguageServer.Features;
 using Fibra.LanguageServer.Features.Emmet;
 using Fibra.LanguageServer.Features.Usings;
@@ -19,7 +20,9 @@ internal sealed class Server
     private readonly CSharpCompletion _csharpCompletion = new();
     private IReadOnlyList<string> _folders = [];
     private bool _isVisualStudio;
-    private bool _editorWatchesFiles;
+    private ClientCapabilities? _editor;
+    /// <summary>The CSS files that the editor shows errors in.</summary>
+    private List<string> _stylesWithErrors = [];
     private CancellationTokenSource _diagnosing = new();
 
     public Server(JsonRpc rpc)
@@ -36,8 +39,8 @@ internal sealed class Server
         var uris = parameters.WorkspaceFolders?.Select(folder => folder.Uri) ?? (parameters.RootUri is { } root ? [root] : []);
         _folders = [.. uris.Select(Conversions.ToPath).Select(FolderOf)];
         _isVisualStudio = parameters.Capabilities is { IsVisualStudio: true };
-        // Visual Studio is asked whatever it says.
-        _editorWatchesFiles = _isVisualStudio || parameters.Capabilities?.Workspace?.DidChangeWatchedFiles?.DynamicRegistration == true;
+        // Visual Studio can watch files whatever it says. It only asks about the files of its extension.
+        _editor = _isVisualStudio ? new(new(new(true))) : parameters.Capabilities;
         return new { capabilities = Capabilities(_isVisualStudio), serverInfo = new { name = "Fibra" } };
     }
 
@@ -71,7 +74,8 @@ internal sealed class Server
     [JsonRpcMethod("initialized")]
     public void Initialized()
     {
-        if (_editorWatchesFiles) _ = _rpc.InvokeWithParameterObjectAsync("client/registerCapability", FileChanges.Registration);
+        if (OtherFiles.Registrations(_editor) is { Count: > 0 } registrations)
+            _ = _rpc.InvokeWithParameterObjectAsync("client/registerCapability", new { registrations });
         PublishDiagnostics();
     }
 
@@ -98,8 +102,12 @@ internal sealed class Server
     [JsonRpcMethod("textDocument/didClose", UseSingleObjectParameterDeserialization = true)]
     public Task DidClose(DidCloseParams parameters)
     {
-        _workspace.Close(Conversions.ToPath(parameters.TextDocument.Uri));
-        return PublishAsync(parameters.TextDocument.Uri, []);
+        var path = Conversions.ToPath(parameters.TextDocument.Uri);
+        _workspace.Close(path);
+        if (!CssFiles.IsModule(path)) return PublishAsync(parameters.TextDocument.Uri, []);
+        // What's on disk can have other errors than what the editor had.
+        PublishDiagnostics();
+        return Task.CompletedTask;
     }
 
     [JsonRpcMethod("workspace/didChangeWatchedFiles", UseSingleObjectParameterDeserialization = true)]
@@ -115,7 +123,10 @@ internal sealed class Server
         PublishDiagnostics();
     }
 
-    /// <summary>For every open file, because a change in one can cause or fix errors in others. Waits for a pause in the typing.</summary>
+    /// <summary>
+    /// For every open .csxm file, because a change in one can cause or fix errors in others, and for all CSS files, whose
+    /// errors would otherwise only show as missing constants. Waits for a pause in the typing.
+    /// </summary>
     private void PublishDiagnostics()
     {
         var next = new CancellationTokenSource();
@@ -128,10 +139,21 @@ internal sealed class Server
                 var snapshot = await _workspace.GetSnapshotAsync(next.Token);
                 foreach (var path in _workspace.OpenPaths)
                     if (snapshot.Files.TryGetValue(path, out var file)) await PublishAsync(Conversions.ToUri(path), await Diagnostics.GetAsync(snapshot, file, next.Token));
+                await PublishStylesAsync(snapshot, next.Token);
             }
             catch (OperationCanceledException) { }
             catch (Exception error) { Log(error.ToString()); }
         });
+    }
+
+    private async Task PublishStylesAsync(Snapshot snapshot, CancellationToken cancel)
+    {
+        var errors = (await StylesFile.AllAsync(snapshot, cancel)).ToDictionary(file => file.Path, StylesFeatures.Diagnose, Snapshot.PathComparer);
+        var withErrors = errors.Where(file => file.Value.Count > 0).Select(file => file.Key).ToList();
+        // At once, because the next check can start before this one is done.
+        var before = Interlocked.Exchange(ref _stylesWithErrors, withErrors);
+        foreach (var path in withErrors.Union(before, Snapshot.PathComparer))
+            await PublishAsync(Conversions.ToUri(path), errors.GetValueOrDefault(path) ?? []);
     }
 
     private Task PublishAsync(string uri, List<Diagnostic> diagnostics) =>
@@ -143,6 +165,15 @@ internal sealed class Server
         var snapshot = await _workspace.GetSnapshotAsync(cancel);
         return snapshot.Files.TryGetValue(Conversions.ToPath(document.Uri), out var file) ? await feature(snapshot, file) : default;
     }
+
+    /// <summary>Runs a request on a CSS file.</summary>
+    private async Task<T?> OnStyles<T>(DocumentId document, Func<Snapshot, StylesFile, Task<T?>> feature, CancellationToken cancel)
+    {
+        var snapshot = await _workspace.GetSnapshotAsync(cancel);
+        return await StylesFile.FindAsync(snapshot, Conversions.ToPath(document.Uri), cancel) is { } file ? await feature(snapshot, file) : default;
+    }
+
+    private static bool IsStyles(DocumentId document) => CssFiles.IsModule(Conversions.ToPath(document.Uri));
 
     [JsonRpcMethod("textDocument/completion", UseSingleObjectParameterDeserialization = true)]
     public Task<CompletionList?> Completion(CompletionParams parameters, CancellationToken cancel) => OnFile<CompletionList>(parameters.TextDocument, async (snapshot, file) =>
@@ -167,12 +198,13 @@ internal sealed class Server
     }, cancel);
 
     [JsonRpcMethod("textDocument/references", UseSingleObjectParameterDeserialization = true)]
-    public Task<List<Location>?> References(ReferenceParams parameters, CancellationToken cancel) => OnFile<List<Location>>(parameters.TextDocument, async (snapshot, file) =>
+    public Task<List<Location>?> References(ReferenceParams parameters, CancellationToken cancel) => IsStyles(parameters.TextDocument) ? OnStyles<List<Location>>(parameters.TextDocument, async (snapshot, file) =>
+        [.. (await StylesFeatures.UsesInCodeAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel)).Select(f => f.ToLocation())], cancel) : OnFile<List<Location>>(parameters.TextDocument, async (snapshot, file) =>
     {
         var symbol = await SymbolFinding.FindAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel);
         if (symbol is null) return null;
         var found = await SymbolFinding.ReferencesAsync(snapshot, symbol, cancel);
-        if (parameters.Context.IncludeDeclaration) found.InsertRange(0, await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel));
+        if (parameters.Context.IncludeDeclaration) found.InsertRange(0, [.. await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel), .. await StylesFeatures.UsesInCssAsync(snapshot, symbol, cancel)]);
         return [.. found.Distinct().Select(f => f.ToLocation())];
     }, cancel);
 
@@ -201,10 +233,21 @@ internal sealed class Server
         (snapshot, file) => Features.Rename.PrepareAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel), cancel);
 
     [JsonRpcMethod("textDocument/rename", UseSingleObjectParameterDeserialization = true)]
-    public Task<WorkspaceEdit?> Rename(RenameParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument, async (snapshot, file) =>
+    public Task<WorkspaceEdit?> Rename(RenameParams parameters, CancellationToken cancel) => IsStyles(parameters.TextDocument) ? RenameInStyles(parameters, cancel) : OnFile(parameters.TextDocument, async (snapshot, file) =>
     {
         try { return await Features.Rename.GetEditAsync(snapshot, file, file.Text.ToOffset(parameters.Position), parameters.NewName, cancel); }
         catch (ArgumentException error) { throw new LocalRpcException(error.Message) { ErrorCode = -32803 /* RequestFailed */ }; }
+    }, cancel);
+
+    private Task<WorkspaceEdit?> RenameInStyles(RenameParams parameters, CancellationToken cancel) => OnStyles(parameters.TextDocument, async (snapshot, file) =>
+    {
+        try { return await StylesRename.FromCssAsync(snapshot, file, file.Text.ToOffset(parameters.Position), parameters.NewName, cancel); }
+        catch (ArgumentException error)
+        {
+            // After an error, VS Code would ask its own CSS support, which renames the class but not the code.
+            _ = _rpc.NotifyWithParameterObjectAsync("window/showMessage", new { type = 1, message = error.Message });
+            return new([]);
+        }
     }, cancel);
 
     [JsonRpcMethod("textDocument/linkedEditingRange", UseSingleObjectParameterDeserialization = true)]

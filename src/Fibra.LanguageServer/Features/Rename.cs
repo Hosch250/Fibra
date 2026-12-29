@@ -18,7 +18,9 @@ internal static class Rename
         if (IntrinsicAt(file, position) is null)
         {
             var symbol = await SymbolFinding.FindAsync(snapshot, file, position, cancel);
-            if (symbol is null || (await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel)).Count == 0) return null;
+            if (symbol is null) return null;
+            var declarations = await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel);
+            if (declarations.Count == 0 && (await StylesFeatures.UsesInCssAsync(snapshot, symbol, cancel)).Count == 0) return null;
         }
         return new(file.Text.ToRange(name), file.Text.ToString(name));
     }
@@ -26,9 +28,11 @@ internal static class Rename
     /// <exception cref="ArgumentException">The new name can't be used. The message is for the user.</exception>
     public static async Task<WorkspaceEdit?> GetEditAsync(Snapshot snapshot, CsxFile file, int position, string newName, CancellationToken cancel)
     {
-        if (IntrinsicAt(file, position) is { } element) return ToEdit(TagNames(element).Select(span => new SourceSpan(file.Path, file.Text, span)), _ => newName);
+        if (IntrinsicAt(file, position) is { } element) return ToEdit(TagNames(element).Select(span => (new SourceSpan(file.Path, file.Text, span), newName)));
 
         if (await SymbolFinding.FindAsync(snapshot, file, position, cancel) is not { } symbol) return null;
+        if (symbol is IFieldSymbol && await StylesFile.OfAsync(snapshot, symbol, cancel) is { } styles)
+            return await StylesRename.FromConstantAsync(snapshot, styles, symbol.Name, newName, cancel);
         if (!SyntaxFacts.IsValidIdentifier(newName)) throw new ArgumentException($"'{newName}' isn't a valid name.");
         var isComponent = symbol is INamedTypeSymbol type && RelatedSymbols.IsComponent(type);
         if (isComponent && char.IsLower(newName[0])) throw new ArgumentException("The name of a component must start with an uppercase letter.");
@@ -38,7 +42,7 @@ internal static class Rename
         var spans = declarations.Concat(await SymbolFinding.ReferencesAsync(snapshot, symbol, cancel)).ToList();
         spans.AddRange([.. spans.SelectMany(span => CloseTagOf(snapshot, span))]);
         // The name may be written in another way, such as "Memo" for "MemoAttribute".
-        return ToEdit(spans.Where(span => span.Name == symbol.Name).Distinct(), span => IsAttributeName(snapshot, span) ? newName : Escape(newName));
+        return ToEdit(spans.Where(span => span.Name == symbol.Name).Distinct().Select(span => (span, IsAttributeName(snapshot, span) ? newName : Escape(newName))));
     }
 
     /// <summary>The spans of an element's name in its tags.</summary>
@@ -63,9 +67,9 @@ internal static class Rename
 
     private static string Escape(string name) => SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None ? name : "@" + name;
 
-    private static WorkspaceEdit ToEdit(IEnumerable<SourceSpan> spans, Func<SourceSpan, string> newName) => new(spans
-        .GroupBy(span => Conversions.ToUri(span.Path))
-        .ToDictionary(group => group.Key, group => group.Select(span => new TextEdit(span.Text.ToRange(span.Span), newName(span))).ToList()));
+    public static WorkspaceEdit ToEdit(IEnumerable<(SourceSpan Span, string Text)> edits) => new(edits
+        .GroupBy(edit => Conversions.ToUri(edit.Span.Path))
+        .ToDictionary(group => group.Key, group => group.Select(edit => new TextEdit(edit.Span.Text.ToRange(edit.Span.Span), edit.Text)).ToList()));
 
     public static TextSpan NameAt(SourceText text, int position)
     {

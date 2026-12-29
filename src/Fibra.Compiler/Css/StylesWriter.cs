@@ -17,7 +17,7 @@ public static class StylesWriter
         var diagnostics = module.BareGlobals.Select(BareGlobal).ToList();
         foreach (var use in module.Classes)
         {
-            var name = ConstantName(use);
+            var name = ConstantName(use.Name);
             if (name == className) diagnostics.Add(NameClash(use, $"its constant would have the name of its class, '{className}'"));
             else if (!constants.TryGetValue(name, out var other)) constants.Add(name, use.Name);
             else if (other != use.Name) diagnostics.Add(NameClash(use, $"'.{other}' already has the constant '{className}.{name}'"));
@@ -33,7 +33,8 @@ public static class StylesWriter
         return ToPascalCase(fileName[..^CssFiles.ModuleExtension.Length]) + "Styles";
     }
 
-    public static string ConstantName(CssClass use) => ToPascalCase(use.Name);
+    /// <summary>"is-done" is IsDone.</summary>
+    public static string ConstantName(string className) => ToPascalCase(className);
 
     private static string WriteClass(string space, string className, string fileName, Dictionary<string, string> constants, string suffix)
     {
@@ -49,7 +50,7 @@ public static class StylesWriter
         return code.Append("}\n").ToString();
     }
 
-    /// <summary>"is-done" is IsDone. Capitals stay, so "TodoItem" does too.</summary>
+    /// <summary>Capitals stay, so "TodoItem" does too.</summary>
     private static string ToPascalCase(string name)
     {
         var result = new StringBuilder();

@@ -102,6 +102,15 @@ internal sealed class TestWorkspace
         return (text.ToString(), caret, spans);
     }
 
+    /// <summary>Adds a file of "App" to "Lib" too.</summary>
+    public async Task LinkAsync(string name)
+    {
+        var path = FullPath(name);
+        var text = await Snapshot.Solution.GetAdditionalDocument(Snapshot.Solution.GetDocumentIdsWithFilePath(path)[0])!.GetTextAsync();
+        var library = Snapshot.Solution.Projects.Single(project => project.Name == "Lib");
+        Snapshot = Snapshot with { Solution = Snapshot.Solution.AddAdditionalDocument(RoslynId.CreateNewId(library.Id), name, text, filePath: path) };
+    }
+
     /// <summary>Types over the file: replaces its whole text, with a new caret.</summary>
     public async Task ChangeAsync(string name, string marked)
     {
@@ -152,14 +161,18 @@ internal sealed class TestWorkspace
     private static string Describe(string path, TextSpan span) => $"{Path.GetFileName(path)} {span.Start}-{span.End}";
 
     /// <summary>All files after a rename, by name.</summary>
-    public async Task<Dictionary<string, string>> RenameAsync(string newName)
+    public async Task<Dictionary<string, string>> RenameAsync(string newName) =>
+        await ApplyAsync((await Rename.GetEditAsync(Snapshot, File, Caret, newName, default))!);
+
+    /// <summary>All files that an edit changes, by name.</summary>
+    public async Task<Dictionary<string, string>> ApplyAsync(WorkspaceEdit edit)
     {
-        var edit = await Rename.GetEditAsync(Snapshot, File, Caret, newName, default);
         var changed = new Dictionary<string, string>();
-        foreach (var (uri, edits) in edit!.Changes)
+        foreach (var (uri, edits) in edit.Changes)
         {
             var path = Conversions.ToPath(uri);
-            var text = Snapshot.Files[path].Text;
+            var text = Snapshot.Files.TryGetValue(path, out var file) ? file.Text
+                : await Snapshot.Solution.GetAdditionalDocument(Snapshot.Solution.GetDocumentIdsWithFilePath(path)[0])!.GetTextAsync();
             changed[Path.GetFileName(path)] = text.WithChanges(edits.Select(e => new TextChange(text.ToSpan(e.Range), e.NewText)).OrderBy(c => c.Span.Start)).ToString();
         }
         return changed;

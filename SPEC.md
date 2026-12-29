@@ -986,6 +986,7 @@ Editor ──LSP──► Fibra.LanguageServer
 - On each edit, the server parses and lowers the `.csxm` file and swaps the document text in the workspace. It doesn't wait for the source generator, so typing stays fast.
 - The server reads `.cs` files from disk, so it sees changes in them once they're saved.
 - Requests at a `.csxm` position are mapped to the generated position, answered with Roslyn's feature APIs (`CompletionService`, `QuickInfoService`, `SymbolFinder`, `Renamer`, `Classifier`, code fixes), and the results are mapped back. Generated locations that come from another `.csxm` file map back to that file.
+- The editor only asks about `.csxm` files by itself. The server registers for `.module.css` files too (`OtherFiles.cs`), if the editor can do that, which VS Code can. The editor's own CSS support stays: the server only answers for class names, and leaves the rest, such as renaming an id, to it.
 - Questions only about markup, which Roslyn can't answer, are handled by the server itself:
   - tag-name completion after `<`: intrinsic elements plus the `IComponent` types in scope, found through Roslyn's `LookupSymbols`;
   - auto-closing tags, matching-tag highlighting, Emmet expansion (9.2.1), and folding (9.2).
@@ -1001,13 +1002,13 @@ Editor ──LSP──► Fibra.LanguageServer
 | Quick fix | the server: "using X;" for a component, type, attribute or extension method that isn't found (CS0103, CS0246, CS1061), one for each namespace that has it |
 | Emmet | the server (9.2.1) |
 | Hover | Roslyn quick info. On a tag, the component signature and XML docs |
-| Go to definition and find references | Roslyn, mapped back to `.csxm`; for packages, see section 8. The definition of a style constant (5.12) is the first use of its class in the CSS file |
-| Rename | the server, from Roslyn's references. A component or prop is several C# symbols (6.3), which are renamed as one; both tags of an element are renamed |
+| Go to definition and find references | Roslyn, mapped back to `.csxm`; for packages, see section 8. The definition of a style constant (5.12) is the first use of its class in the CSS file. Its references include the CSS file, and in VS Code, those of a class there include the C# |
+| Rename | the server, from Roslyn's references. A component or prop is several C# symbols (6.3), which are renamed as one; both tags of an element are renamed. A style constant and its class are renamed together: `IsOpen` to `IsShown` makes `.is-open` `.is-shown`, and camel case or underscores stay. In VS Code, that can start in the CSS file too |
 | Outline | the server, from the C# as it's written: components with their local functions, and types with their members. Elements aren't in it |
 | Search for symbols | the server: the outlines of all `.csxm` files. Those of `.cs` files are left to the editor's C# support |
 | Folding | the server: elements, blocks, brackets, comments, `#region` and using directives. Editors then don't fold by indentation |
 | Signature help | the server, from Roslyn's symbols, because Roslyn's own isn't public. In calls and `new` within C#; for a component, completion and hover show the props |
-| Diagnostics | parser errors (CSX0xxx) + mapped Roslyn errors (CSxxxx) + analyzers (CSX1xxx and up) |
+| Diagnostics | parser errors (CSX0xxx) + mapped Roslyn errors (CSxxxx) + analyzers (CSX1xxx and up). In VS Code also the errors in `.module.css` files, open or not (5.12) |
 | Semantic coloring | the Roslyn classifier for C# spans, the server for markup |
 | Formatting | the server formats markup; C# goes through Roslyn's formatter, with a placeholder for each element (9.6) |
 | Debugging | `#line` maps (6.2) |

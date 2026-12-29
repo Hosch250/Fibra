@@ -47,7 +47,7 @@ internal static class SymbolFinding
     {
         var declarations = await DeclarationsAsync(snapshot, symbol, cancel);
         if (declarations.Count > 0) return declarations;
-        if (await StylesNavigation.FindAsync(snapshot, symbol, cancel) is { } inCss) return [inCss];
+        if (await StylesFeatures.DefinitionAsync(snapshot, symbol, cancel) is { } inCss) return [inCss];
         return await PackageNavigation.FindAsync(snapshot, symbol, cancel) is { } inPackage ? [inPackage] : [];
     }
 
@@ -57,6 +57,13 @@ internal static class SymbolFinding
         foreach (var related in await RelatedSymbols.ExpandAsync(snapshot, symbol, cancel))
             foreach (var referenced in await SymbolFinder.FindReferencesAsync(related, snapshot.Solution, cancel))
                 found.AddRange(referenced.Locations.Where(l => !l.IsImplicit).Select(l => ToSource(snapshot, l.Location)).OfType<SourceSpan>());
+        return [.. found.Distinct()];
+    }
+
+    public static async Task<List<SourceSpan>> ReferencesAsync(Snapshot snapshot, IEnumerable<ISymbol> symbols, CancellationToken cancel)
+    {
+        var found = new List<SourceSpan>();
+        foreach (var symbol in symbols) found.AddRange(await ReferencesAsync(snapshot, symbol, cancel));
         return [.. found.Distinct()];
     }
 
