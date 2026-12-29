@@ -63,8 +63,11 @@ internal sealed class CodeEdits
         for (var next = child; next is not null; next = next.Sibling) next.Revive();
     }
 
+    /// <remarks>
+    /// Not JsComponent: it has no code of the app, and running its effects again would mount its module again, without what the user has typed.
+    /// </remarks>
     private bool IsEdited(Type component) =>
-        _isEverywhere || _components.Contains(component.IsGenericType ? component.GetGenericTypeDefinition() : component);
+        (_isEverywhere && component != typeof(JsComponent)) || _components.Contains(component.IsGenericType ? component.GetGenericTypeDefinition() : component);
 
     private static void ForgetDeps(Fiber component)
     {

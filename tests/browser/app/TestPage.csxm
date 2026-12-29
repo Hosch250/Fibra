@@ -12,5 +12,6 @@ Node TestPage() => (
     <Clipboards/>
     <Loading/>
     <Widgets/>
+    <SharedWidgets/>
   </main>
 );

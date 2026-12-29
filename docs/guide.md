@@ -229,7 +229,8 @@ partial class MapJson : JsonSerializerContext;
     <Content Include="wwwroot/dist/**" />
   </ItemGroup>
 </Target>
-<Target Name="BuildScripts" Inputs="Scripts/map.js;Scripts/package.json;Scripts/package-lock.json" Outputs="wwwroot/dist/map.js">
+<!-- Not when an editor only looks at the project, which can happen during a build. -->
+<Target Name="BuildScripts" Condition="'$(DesignTimeBuild)' != 'true'" Inputs="Scripts/map.js;Scripts/package.json;Scripts/package-lock.json" Outputs="wwwroot/dist/map.js">
   <Exec Command="npm ci" WorkingDirectory="Scripts" />
   <Exec Command="npm run build" WorkingDirectory="Scripts" />
 </Target>

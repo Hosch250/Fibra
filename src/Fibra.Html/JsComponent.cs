@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 using Fibra.Browser;
 
@@ -18,6 +19,23 @@ public sealed class JsComponent : IComponent<JsComponent.Props>
         public JsonSerializerContext? json { get; init; }
         public IRefTarget<JsCommands>? @ref { get; init; }
         public Html.DivProps? rest { get; init; }
+
+        /// <summary>What an attribute before a spread lowers to (spec 3.3). The compiler generates these two for .csxm files.</summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public Props __Under(string module = default!, object? props = null, IReadOnlyList<JsEvent>? events = null, JsonSerializerContext? json = null,
+            IRefTarget<JsCommands>? @ref = null, Html.DivProps? rest = null)
+        {
+            _ = module; // The spread always has it.
+            return this with
+            {
+                props = this.props ?? props, events = this.events ?? events, json = this.json ?? json, @ref = this.@ref ?? @ref,
+                rest = rest is null ? this.rest : new() { [0] = rest, [1] = this.rest },
+            };
+        }
+
+        /// <summary>What a spread after another one lowers to.</summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public Props __Over(Props __other) => __Under(__other.module, __other.props, __other.events, __other.json, __other.@ref, __other.rest);
     }
 
     public static Component<Props> Component { get; } = new(typeof(JsComponent), ComponentFactory<JsComponent, Props>.Create);

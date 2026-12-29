@@ -20,12 +20,19 @@ internal sealed class BytesConverter : JsonConverter<byte[]>
         finally { _current = outer; }
     }
 
+    /// <summary>Whether the message that is being read has any.</summary>
+    public static bool HasBytes => _current is { Count: > 0 };
+
+    /// <summary>Null when the element doesn't stand for a byte array.</summary>
+    public static byte[]? Find(JsonElement element) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(Property, out var index) ? _current![index.GetInt32()] : null;
+
     public override void Write(Utf8JsonWriter writer, byte[] value, JsonSerializerOptions options)
     {
         writer.WriteStartObject();
         writer.WriteNumber(Property, _current!.Count);
         writer.WriteEndObject();
-        _current.Add(value);
+        _current.Add([.. value]); // The message can wait, and the caller can use its array for something else.
     }
 
     public override byte[] Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)

@@ -1,6 +1,8 @@
 namespace Fibra.Tests;
 
 /// <summary>Functions as a form's action (spec 5.3.1).</summary>
+// The runtime is for the whole process, so tests that set it take turns.
+[Collection("Js.Runtime")]
 public class FormTests
 {
     private readonly FakeHost _host = new();

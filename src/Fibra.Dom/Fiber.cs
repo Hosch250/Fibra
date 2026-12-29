@@ -145,7 +145,10 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     public TransitionLane? BeginUpdate() => Root.BeginUpdate(this);
     public void RequestUpdate() => Root.RequestUpdate(this);
     public void RequestTransition(TransitionLane lane, Action? finish) => Root.RequestTransition(this, lane, finish);
-    public void ReportError(Exception error) => Root.CaptureError(this, error);
+    public void ReportError(Exception error)
+    {
+        if (error is not ComponentGoneException) Root.CaptureError(this, error);
+    }
     public void ReportUnhandled(Exception error) => Root.ReportUnhandled(error);
     public void AfterCommit(Action action) => Root.AfterCommit(action);
     public void ContinueAfterLoading() => Root.ContinueAfterLoading(this);

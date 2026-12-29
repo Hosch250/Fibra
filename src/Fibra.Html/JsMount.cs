@@ -8,13 +8,14 @@ namespace Fibra;
 /// </summary>
 internal sealed class JsMount(IJsRuntime runtime, IComponentInstance owner, Action<string, JsMessage> receive)
 {
-    private readonly TaskCompletionSource<IJsComponent> _component = new();
+    private readonly TaskCompletionSource _ready = new();
+    private IJsComponent? _component;
     private JsMessage? _shown;
     private JsMessage? _latest;
     private bool _isUnmounted;
 
-    /// <summary>Done once the module has mounted.</summary>
-    public Task<IJsComponent> Component => _component.Task;
+    /// <summary>Done once the module has mounted and has the latest props.</summary>
+    public Task Ready => _ready.Task;
 
     public async void Start(string module, IJsObject element)
     {
@@ -29,9 +30,9 @@ internal sealed class JsMount(IJsRuntime runtime, IComponentInstance owner, Acti
                 component.Unmount();
                 return;
             }
-            _shown = props;
+            (_component, _shown) = (component, props);
             Update(component);
-            _component.SetResult(component);
+            _ready.SetResult();
         }
         catch (Exception error) { Fail(error); }
     }
@@ -40,14 +41,23 @@ internal sealed class JsMount(IJsRuntime runtime, IComponentInstance owner, Acti
     public void Show(JsMessage props)
     {
         _latest = props;
-        if (Component.IsCompletedSuccessfully) Update(Component.Result);
+        if (_component is { } component) Update(component);
+    }
+
+    /// <summary>Waits until the module has mounted.</summary>
+    public async Task<JsMessage> CallAsync(string command, JsMessage arguments)
+    {
+        await Ready;
+        // It can have gone since then, if the caller has kept its JsCommands.
+        if (_isUnmounted) throw new ComponentGoneException();
+        return await _component!.CallAsync(command, arguments);
     }
 
     public void Unmount()
     {
         _isUnmounted = true;
-        if (Component.IsCompletedSuccessfully) Component.Result.Unmount();
-        else _component.TrySetCanceled();
+        _ready.TrySetException(new ComponentGoneException());
+        _component?.Unmount();
     }
 
     private void Update(IJsComponent component)
@@ -59,7 +69,7 @@ internal sealed class JsMount(IJsRuntime runtime, IComponentInstance owner, Acti
 
     private void Fail(Exception error)
     {
-        _component.TrySetException(error);
+        _ready.TrySetException(error);
         // What's on the page now has nothing to do with it.
         if (_isUnmounted) owner.ReportUnhandled(error);
         else owner.ReportError(error);

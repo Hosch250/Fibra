@@ -293,6 +293,7 @@ public sealed partial class Root
 
     internal void ReportUnhandled(Exception error)
     {
+        if (error is ComponentGoneException) return;
         _host.ReportError(error);
         UnhandledError?.Invoke(error);
     }

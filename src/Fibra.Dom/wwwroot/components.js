@@ -30,12 +30,13 @@ export const componentImports = {
   async mount(module, element, json, bytes, onEvent) {
     if (typeof module.mount !== "function") throw new Error("A module for a JsComponent must export a function called mount.");
     const host = { send: (name, data) => onEvent(name, write(data)) };
-    return (await module.mount(element, read(json, bytes), host)) ?? {};
+    // In an object of its own, because .NET has one reference per object, and a module can return the same one twice.
+    return { component: (await module.mount(element, read(json, bytes), host)) ?? {} };
   },
-  update: (component, json, bytes) => { component.update?.(read(json, bytes)); },
-  async call(component, name, json, bytes) {
+  update: ({ component }, json, bytes) => { component.update?.(read(json, bytes)); },
+  async call({ component }, name, json, bytes) {
     if (typeof component.commands?.[name] !== "function") throw new Error(`The module of this JsComponent has no command "${name}".`);
     return write(await component.commands[name](...read(json, bytes)));
   },
-  unmount: component => { component.unmount?.(); },
+  unmount: ({ component }) => { component.unmount?.(); },
 };

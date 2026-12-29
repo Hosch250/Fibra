@@ -1,3 +1,23 @@
+/// <summary>Two components of a module that returns the same object for both.</summary>
+Node SharedWidgets() {
+  var (hasFirst, setHasFirst) = UseState(true);
+  var (result, setResult) = UseState("");
+  var second = UseRef<JsCommands>();
+  async Task Ping() {
+    var answer = await second.Current!.Call<string>("ping");
+    setResult(r => $"{r} {answer}");
+  }
+  return (
+    <section>
+      {hasFirst ? <JsComponent module="./shared.js"/> : null}
+      <JsComponent module="./shared.js" ref={second}/>
+      <button id="ping" onClick={Ping}>Ping</button>
+      <button id="remove-shared" onClick={() => setHasFirst(false)}>Remove</button>
+      <output id="shared-result">{result}</output>
+    </section>
+  );
+}
+
 /// <summary>A component whose content belongs to wwwroot/widget.js.</summary>
 Node Widgets() {
   var (name, setName) = UseState("");

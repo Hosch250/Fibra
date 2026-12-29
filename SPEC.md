@@ -747,13 +747,14 @@ export function mount(element, props, host) {
 ```
 
 - **The module** is loaded with `import()`. Its address is relative to the page's base address, so `./editor.js` is `wwwroot/editor.js`, and a library's is `./_content/Acme.Ui/editor.js`. `mount` can be async. `update`, `unmount` and `commands` are optional.
-- **Values are messages:** JSON, plus byte arrays next to it. So they're copies, and nothing depends on .NET running in the same process as the page. `byte[]` is a `Uint8Array` in JavaScript. JavaScript can pass any typed array or `ArrayBuffer` back. Functions and elements can't be passed.
+- **Values are messages:** JSON, plus byte arrays next to it. So they're copies, and nothing depends on .NET running in the same process as the page. `byte[]` is a `Uint8Array` in JavaScript. JavaScript can pass any typed array or `ArrayBuffer` back. In a `JsonElement` or an `object`, its bytes are base64 text: `GetBytesFromBase64()`. Functions and elements can't be passed.
 - **JSON is source-generated**, because trimming breaks reflection. `json` takes the app's `JsonSerializerContext`. Without a naming policy of its own, names are in camel case. Text, numbers, `bool`, `byte[]`, arrays of text or `double`, `JsonElement` and `Dictionary<string, object?>` need no context. A type that's missing is an exception when the component renders, also for an event's type.
 - **`update`** runs when `props` isn't equal to the last one and its JSON is different too. Props that change while the module loads or mounts arrive once it has mounted: only the latest ones.
 - **Events** run the handler of the latest render. An exception in one goes to `UnhandledError`, as for other event handlers. Events without a handler, and those sent after unmounting, are ignored.
-- **Commands** run through a `Ref<JsCommands>`: `editor.Current?.Call("bold")`, or `await editor.Current!.Call<string>("getHtml")` for a result. They're always async, and wait while the module is still mounting. When the component goes away before that, they're cancelled.
+- **Commands** run through a `Ref<JsCommands>`: `editor.Current?.Call("bold")`, or `await editor.Current!.Call<string>("getHtml")` for a result. They're always async, and wait while the module is still mounting. When the component has gone, or goes away before that, they're cancelled with an `OperationCanceledException`, which isn't reported as an unhandled error. Each C# argument is one JavaScript argument, also when it's an array.
 - **`unmount`** runs while the element is still on the page. A component that goes away while its module mounts is unmounted as soon as that's done. Another `module` gets a new element.
 - **Errors** while loading, mounting, updating or unmounting go to the nearest `<ErrorBoundary>`. An error in a command goes to its caller.
+- **Hot reload** (6.5) of the app's code keeps the module mounted.
 - **DOM events** inside the element bubble to the Fibra components around it, as they do in the browser.
 - **Other attributes** go to the `<div>`.
 - **Not yet:** Fibra components inside a module's content. `host` is an object so that it can get more functions.

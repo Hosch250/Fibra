@@ -7,7 +7,8 @@
       <Content Include="wwwroot/dist/**" />
     </ItemGroup>
   </Target>
-  <Target Name="BuildScripts" Inputs="Scripts/editor.js;Scripts/package.json;Scripts/package-lock.json" Outputs="wwwroot/dist/editor.js">
+  <!-- Not when an editor only looks at the project, which can happen during a build. -->
+  <Target Name="BuildScripts" Condition="'$(DesignTimeBuild)' != 'true'" Inputs="Scripts/editor.js;Scripts/package.json;Scripts/package-lock.json" Outputs="wwwroot/dist/editor.js">
     <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="Scripts" />
     <Exec Command="npm run build" WorkingDirectory="Scripts" />
   </Target>

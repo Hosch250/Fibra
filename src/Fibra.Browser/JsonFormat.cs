@@ -23,6 +23,8 @@ internal sealed class JsonFormat
         // The result is never part of a page's HTML, so only what JSON itself needs is escaped.
         _options.Encoder ??= JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
         _options.Converters.Add(new BytesConverter());
+        _options.Converters.Add(new ElementConverter());
+        _options.Converters.Add(new ObjectConverter());
         _options.TypeInfoResolver = JsonTypeInfoResolver.Combine(context, SimpleJson.Default);
         _options.MakeReadOnly();
     }

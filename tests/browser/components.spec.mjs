@@ -48,3 +48,11 @@ test("An error while mounting reaches the ErrorBoundary", async ({ page, errors 
   await expect(page.locator("#widget-error")).toContainText("The widget is broken");
   await expect.poll(() => errors.splice(0)).toEqual([expect.stringContaining("An ErrorBoundary without onError")]);
 });
+
+test("A module can return the same object for two components", async ({ page }) => {
+  await page.click("#ping");
+  await expect(page.locator("#shared-result")).toHaveText("pong");
+  await page.click("#remove-shared");
+  await page.click("#ping");
+  await expect(page.locator("#shared-result")).toHaveText("pong pong");
+});

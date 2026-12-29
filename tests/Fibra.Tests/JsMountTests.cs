@@ -28,7 +28,7 @@ public class JsMountTests : IJsComponent, IComponentInstance
         _mount.Show(new("3", []));
         Assert.Equal(["mount 1"], _log);
         _mounting.SetResult(this);
-        await _mount.Component;
+        await _mount.Ready;
         Assert.Equal(["mount 1", "update 3"], _log);
         _mount.Show(new("3", []));
         Assert.Equal(2, _log.Count);
@@ -38,11 +38,23 @@ public class JsMountTests : IJsComponent, IComponentInstance
     public async Task What_mounts_too_late_is_unmounted()
     {
         Start();
-        var command = _mount.Component;
+        var command = _mount.CallAsync("a", new("[]", []));
         _mount.Unmount();
-        await Assert.ThrowsAsync<TaskCanceledException>(() => command);
+        await Assert.ThrowsAsync<ComponentGoneException>(() => command);
         _mounting.SetResult(this);
         Assert.Equal(["mount 1", "unmount"], _log);
+    }
+
+    [Fact]
+    public async Task A_module_whose_first_update_fails_is_still_unmounted()
+    {
+        Start();
+        _mount.Show(new("bad", []));
+        _mounting.SetResult(this);
+        Assert.Equal(["mount 1", "update bad", "error bad"], _log);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _mount.Ready);
+        _mount.Unmount();
+        Assert.Equal("unmount", _log[^1]);
     }
 
     [Fact]
@@ -50,7 +62,7 @@ public class JsMountTests : IJsComponent, IComponentInstance
     {
         Start();
         _mounting.SetException(new InvalidOperationException("x"));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _mount.Component);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _mount.Ready);
         Assert.Equal(["mount 1", "error x"], _log);
     }
 
@@ -63,7 +75,12 @@ public class JsMountTests : IJsComponent, IComponentInstance
         Assert.Equal(["mount 1", "unhandled x"], _log);
     }
 
-    void IJsComponent.Update(JsMessage props) => _log.Add($"update {props.Json}");
+    void IJsComponent.Update(JsMessage props)
+    {
+        _log.Add($"update {props.Json}");
+        if (props.Json == "bad") throw new InvalidOperationException("bad");
+    }
+
     void IJsComponent.Unmount() => _log.Add("unmount");
     Task<JsMessage> IJsComponent.CallAsync(string command, JsMessage arguments) => throw new NotSupportedException();
 

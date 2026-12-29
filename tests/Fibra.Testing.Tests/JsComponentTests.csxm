@@ -69,6 +69,75 @@ public class JsComponentTests {
   }
 
   [Fact]
+  public void AnArrayIsOneArgument() {
+    var map = new Ref<JsCommands>();
+    var got = new List<string>();
+    _map.OnCommand("tag", a => { got.Add(string.Join("+", a.Get<string[]>(0) ?? ["null"])); });
+    _screen.Render(<JsComponent module="./map.js" ref={map}/>);
+    _screen.Act(() => {
+      map.Current!.Call("tag", new[] { "a", "b" });
+      map.Current!.Call("tag", null);
+      map.Current!.Call<string>("tag", new[] { "c", "d" });
+    });
+    Assert.Equal(["a+b", "null", "c+d"], got);
+  }
+
+  [Fact]
+  public void ABufferCanBeUsedAgain() {
+    var buffer = new byte[] { 1 };
+    _screen.Render(Map(new("Rome", 1, buffer)));
+    buffer[0] = 2;
+    Assert.Equal([1], _map.Component.Props<MapProps>().Tile!);
+    _screen.Render(Map(new("Rome", 1, [.. buffer])));
+    Assert.Equal([2], _map.Component.Props<MapProps>().Tile!);
+  }
+
+  [Fact]
+  public void UntypedDataHasBytesAsBase64() {
+    byte[] element = [], value = [];
+    _screen.Render(<JsComponent module="./map.js" events={[
+      JsEvent.On("file", (System.Text.Json.JsonElement file) => element = file.GetProperty("data").GetBytesFromBase64()),
+      JsEvent.On("file", (Dictionary<string, object> file) => value = ((System.Text.Json.JsonElement)file["data"]).GetBytesFromBase64())
+    ]}/>);
+    _map.Component.Send("file", new Dictionary<string, object> { ["name"] = "é", ["data"] = new byte[] { 1, 255 } });
+    Assert.Equal([1, 255], element);
+    Assert.Equal([1, 255], value);
+  }
+
+  [Fact]
+  public void ACommandAfterUnmountingIsCancelledQuietly() {
+    var map = new Ref<JsCommands>();
+    var saved = new TaskCompletionSource();
+    var isCancelled = false;
+    _map.OnCommand("clear", _ => { });
+    async Task Clear() {
+      var commands = map.Current!;
+      await saved.Task;
+      try { await commands.Call("clear"); }
+      catch (OperationCanceledException) {
+        isCancelled = true;
+        throw;
+      }
+    }
+    _screen.Render(<><button onClick={Clear}>Clear</button><JsComponent module="./map.js" ref={map}/></>);
+    _screen.GetByRole("button").Click();
+    _screen.Render(<p/>);
+    _screen.Act(saved.SetResult);
+    Assert.Equal("<p></p>", _screen.Html);
+    Assert.True(isCancelled);
+  }
+
+  [Fact]
+  public void AttributesAndSpreadsMerge() {
+    var first = new JsComponent.Props { module = "./map.js", props = 1, rest = new() { className = "a", title = "b" } };
+    var second = new JsComponent.Props { module = "./map.js", rest = new() { className = "c" } };
+    _screen.Render(<JsComponent json={MapJson.Default} props={5} {...second}/>);
+    Assert.Equal(5, _map.Component.Props<int>());
+    _screen.Render(<JsComponent {...first} {...second}/>);
+    Assert.Equal(("c", "b", 1), (_map.Component.Element.Attribute("class"), _map.Component.Element.Attribute("title"), _map.Component.Props<int>()));
+  }
+
+  [Fact]
   public void LeavingThePageUnmounts() {
     var map = new Ref<JsCommands>();
     _screen.Render(<p><JsComponent module="./map.js" ref={map}/></p>);
