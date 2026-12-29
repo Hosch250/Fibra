@@ -5,7 +5,7 @@ public class FormTests
 {
     private readonly FakeHost _host = new();
 
-    public FormTests() => Js.Runtime = new FakeRuntime();
+    public FormTests() => Js.Runtime = new FormRuntime();
 
     /// <summary>Submits the page's form, like a click on a button in it.</summary>
     private FakeObject Submit(FakeNode? button = null) => _host.Dispatch(_host.Find("form"), "submit", new() { ["submitter"] = button });
@@ -220,16 +220,8 @@ public class FormTests
         public Task<object?> CallAsync(string method, params object?[] arguments) => throw new NotSupportedException();
     }
 
-    private sealed class FakeRuntime : IJsRuntime
+    private sealed class FormRuntime : FakeRuntime
     {
-        public IJsObject CreateFormData(IJsObject form, IJsObject? submitter) => new FakeForm(form, submitter);
-        public Task<byte[]> ReadBytesAsync(IJsObject blob) => throw new NotSupportedException();
-        public IJsObject CreateBlob(byte[] content, string type) => throw new NotSupportedException();
-        public IJsObject Global(string name) => throw new NotSupportedException();
-        public Action Listen(IJsObject target, string eventType, Action<IJsObject> listener, ListenOptions options) => throw new NotSupportedException();
-        public Action RequestFrame(Action<double> callback) => throw new NotSupportedException();
-        public IJsObject New(string type, params object?[] arguments) => throw new NotSupportedException();
-        public Action Schedule(string function, Action callback, double milliseconds) => throw new NotSupportedException();
-        public IJsObject CreateObserver(string type, Action<IJsObject> callback, double threshold) => throw new NotSupportedException();
+        public override IJsObject CreateFormData(IJsObject form, IJsObject? submitter) => new FakeForm(form, submitter);
     }
 }

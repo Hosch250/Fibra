@@ -86,6 +86,13 @@ public sealed class TestScreen(TimeProvider? time = null) : TestQueries, IDispos
         return this;
     }
 
+    /// <summary>
+    /// Adds a stand-in for the module of a JsComponent, because tests don't run JavaScript. It has the props that the
+    /// component passes, and can send events and answer commands.
+    /// </summary>
+    /// <param name="address">As in the component's "module", such as "./editor.js".</param>
+    public TestModule StubModule(string address) => new(this, Page.Modules.Add(address));
+
     internal void Settle() => Page.Act(() => { });
 
     /// <summary>The page as HTML, with one element per line.</summary>

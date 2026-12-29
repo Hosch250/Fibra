@@ -6,7 +6,7 @@ root = true
 # Unused usings. By default nothing lists them.
 dotnet_diagnostic.IDE0005.severity = suggestion
 
-[src/Fibra.{Core/Props,Html/ElementProps,Html/FormActions,Html/Values}.cs]
+[src/Fibra.{Core/Props,Html/ElementProps,Html/FormActions,Html/JsComponent,Html/Values}.cs]
 # These are the names of attributes, as in React.
 dotnet_diagnostic.IDE1006.severity = none
 

@@ -186,54 +186,38 @@ There's also an experimental setting, `FibraExperimentalSplitting`, that splits 
 
 ## 8. JavaScript libraries
 
-A library that doesn't need React can stay. Put its files in `wwwroot` (as one file, made with a bundler if it needs one), and write a small module around it that takes and returns text, numbers and elements:
+A library with content on the page can stay, in a `<JsComponent>`. Write a small module around it:
 
 ```js
-// wwwroot/charts.js
-const drawn = new Map();
-
-export function draw(element, json) {
-  const chart = new Chart(element, JSON.parse(json));
-  chart.on("click", bar => element.dispatchEvent(new CustomEvent("picked", { detail: bar.name })));
-  drawn.set(element, chart);
+// wwwroot/charts.js, or made by a bundler from npm packages
+export function mount(element, props, host) {
+  const chart = new Chart(element, props.sales);
+  chart.on("click", bar => host.send("pick", bar.name));
+  return { update: props => chart.setData(props.sales), unmount: () => chart.destroy() };
 }
-
-export function remove(element) {
-  drawn.get(element)?.destroy();
-  drawn.delete(element);
-}
-```
-
-```js
-// wwwroot/main.js, at the top
-import * as charts from "./charts.js";
-globalThis.charts = charts;
 ```
 
 ```csharp
 // SalesChart.csxm
-Node SalesChart(string json, Action<string> onPick) {
-  var box = UseRef<HtmlDivElement>();
-  var pick = UseEffectEvent(onPick);
-
-  UseEffect(() => {
-    if (box.Current is not { } element) return null;
-    var charts = Js.Runtime.Global("charts");
-    charts.Call("draw", element.Handle, json);
-    var stop = element.Listen("picked", e => pick((string?)e.Get("detail") ?? ""));
-    return () => {
-      stop();
-      charts.Call("remove", element.Handle);
-    };
-  }, [json]);
-
-  return <div ref={box}/>;
-}
+Node SalesChart(ImmutableList<Sale> sales, Action<string> onPick) => (
+  <JsComponent module="./charts.js" json={SalesJson.Default} props={new ChartProps(sales)}
+               events={[JsEvent.On("pick", (string name) => onPick(name))]}/>
+);
 ```
 
-- Values are `null`, `string`, `double`, `bool` or `IJsObject`. Functions can't be passed, so the module sends events.
-- .NET's `[JSImport("globalThis.charts.draw")]` works too, in a `.cs` file and with `<AllowUnsafeBlocks>`, and it can pass functions. It doesn't work in tests.
-- In tests, replace each function before rendering: `screen.Stub("charts.draw", arguments => null)`. That only works for functions of the module, so don't return objects with methods.
+```csharp
+// ChartProps.cs
+record ChartProps(ImmutableList<Sale> Sales);
+
+[JsonSerializable(typeof(ChartProps))]
+partial class SalesJson : JsonSerializerContext;
+```
+
+- Values are copied as JSON, with names in camel case, and `byte[]` is a `Uint8Array`. Functions can't be passed: the module sends events, and has `commands` that a `Ref<JsCommands>` calls.
+- A complex React component, such as a data grid, can stay in the same way: call `createRoot(element).render(…)` in `mount` and `update`, and `root.unmount()` in `unmount`. Don't do that for buttons and layout: each is a React app of its own, and Fibra components can't go inside.
+- "Use a JavaScript library" in `docs/guide.md` of the Fibra repo shows how to bundle npm packages as part of the build.
+- For a library without content on the page, put its functions on `globalThis` in `main.js` and use `Js.Runtime.Global("name").Call(…)`. Values are `null`, `string`, `double`, `bool` or `IJsObject`. In tests, replace each function before rendering: `screen.Stub("name.format", arguments => "")`.
+- In tests, `var module = screen.StubModule("./charts.js");` before rendering stands in for the module: `module.Component.Props<ChartProps>()`, `module.Component.Send("pick", "Rome")`.
 
 ## 9. Tests
 

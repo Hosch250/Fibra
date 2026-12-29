@@ -1,0 +1,26 @@
+/// <summary>ProseMirror, a JavaScript library, with a toolbar in Fibra.</summary>
+/// <param name="html">The text at the start.</param>
+/// <param name="onSave">Gets the text as HTML.</param>
+Node TextEditor(string html, string label, bool isReadOnly = false, Action<string>? onSave = null) {
+  var editor = UseRef<JsCommands>();
+  var (status, setStatus) = UseState(new EditorStatus());
+
+  async Task Save() {
+    if (editor.Current is { } commands) onSave?.Invoke(await commands.Call<string>("getHtml"));
+  }
+
+  return (
+    <div className="editor">
+      <div role="toolbar" aria-label="Format">
+        <button aria-pressed={status.IsBold} disabled={isReadOnly} onClick={() => editor.Current?.Call("bold")}>Bold</button>
+        <button aria-pressed={status.IsItalic} disabled={isReadOnly} onClick={() => editor.Current?.Call("italic")}>Italic</button>
+        <button disabled={isReadOnly || !status.CanUndo} onClick={() => editor.Current?.Call("undo")}>Undo</button>
+        <button disabled={isReadOnly || !status.CanRedo} onClick={() => editor.Current?.Call("redo")}>Redo</button>
+        <button onClick={Save}>Save</button>
+        <output>{status.Words} words</output>
+      </div>
+      <JsComponent module="./dist/editor.js" json={EditorJson.Default} props={new EditorProps(html, label, isReadOnly)}
+                   events={[JsEvent.On("change", (EditorStatus next) => setStatus(next))]} ref={editor}/>
+    </div>
+  );
+}

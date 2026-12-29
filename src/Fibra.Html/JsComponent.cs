@@ -1,0 +1,73 @@
+using System.Text.Json.Serialization;
+using Fibra.Browser;
+
+namespace Fibra;
+
+/// <summary>
+/// An element whose content belongs to a JavaScript module, such as an editor or a map (spec 5.14). The module exports
+/// mount(element, props, host), which returns { update(props), unmount(), commands }. Each of these is optional.
+/// </summary>
+[Component]
+public sealed class JsComponent : IComponent<JsComponent.Props>
+{
+    public sealed record Props : PropsBase
+    {
+        public required string module { get; init; }
+        public object? props { get; init; }
+        public IReadOnlyList<JsEvent>? events { get; init; }
+        public JsonSerializerContext? json { get; init; }
+        public IRefTarget<JsCommands>? @ref { get; init; }
+        public Html.DivProps? rest { get; init; }
+    }
+
+    public static Component<Props> Component { get; } = new(typeof(JsComponent), ComponentFactory<JsComponent, Props>.Create);
+
+    /// <param name="module">The module's address, relative to the page's base address: "./editor.js" is wwwroot/editor.js.</param>
+    /// <param name="props">What the module gets. When it's not equal to the last one, the module's "update" gets it.</param>
+    /// <param name="events">What the module can send: [JsEvent.On("change", (EditorChange change) => …)].</param>
+    /// <param name="json">Knows the types of the props, the events and the commands. Text, numbers and byte arrays don't need it.</param>
+    /// <param name="ref">Gets what runs the module's commands.</param>
+    /// <param name="rest">Attributes of the &lt;div&gt; that the module fills.</param>
+    public static Element Create(string module, object? props = null, IReadOnlyList<JsEvent>? events = null, JsonSerializerContext? json = null,
+        IRefTarget<JsCommands>? @ref = null, [Rest] Html.DivProps? rest = null, object? key = null) =>
+        CreateFrom(new() { module = module, props = props, events = events, json = json, @ref = @ref, rest = rest }, key);
+
+    public static Element CreateFrom(Props props, object? key = null) => new ComponentElement<JsComponent, Props>(props, key);
+
+    public static Node? Render(Props props)
+    {
+        var (module, target) = (props.module, props.@ref);
+        var format = JsonFormat.For(props.json);
+        foreach (var handled in props.events ?? []) handled.Check(format);
+        var message = State.UseMemo(() => format.Write(props.props), [props.props, format]);
+
+        var box = State.UseRef<HtmlDivElement>();
+        var mount = State.UseRef<JsMount>();
+        var latest = State.UseRef<Props>();
+        var owner = Dispatcher.Required.UseCell(component => new Owner(component)).Component;
+
+        void Receive(string name, JsMessage data)
+        {
+            var current = latest.Current!;
+            foreach (var handled in current.events ?? [])
+                if (handled.Name == name) handled.Run(JsonFormat.For(current.json), data, owner.ReportUnhandled);
+        }
+
+        // Layout effects, because their cleanups run while the element is still on the page.
+        State.UseLayoutEffect(() => { latest.Current = props; }, Deps.None);
+        State.UseLayoutEffect(() =>
+        {
+            var current = mount.Current = new(Js.Runtime, owner, Receive);
+            current.Show(message);
+            current.Start(module, box.Current!.Handle);
+            return current.Unmount;
+        }, [module]);
+        State.UseLayoutEffect(() => mount.Current!.Show(message), [message]);
+        State.UseLayoutEffect(() => target?.Attach(new(mount.Current!, format)), [target, module, format]);
+
+        // Another module gets a new element, because the first one can have left something in it.
+        return Html.div(new() { [0] = props.rest, key = module, @ref = box });
+    }
+
+    private sealed record Owner(IComponentInstance Component);
+}

@@ -1,0 +1,34 @@
+/// <summary>A component whose content belongs to wwwroot/widget.js.</summary>
+Node Widgets() {
+  var (name, setName) = UseState("");
+  var (result, setResult) = UseState("");
+  var (clicks, setClicks) = UseState(0);
+  var widget = UseRef<JsCommands>();
+
+  async Task Double() => setResult(string.Join(" ", await widget.Current!.Call<byte[]>("double", new byte[] { 1, 2, 100 })));
+  async Task Fail() {
+    try { await widget.Current!.Call("fail"); }
+    catch (Exception error) { setResult(error.Message); }
+  }
+
+  return (
+    <section>
+      <button id="show-widget" onClick={() => setName("first")}>Show</button>
+      <button id="rename-widget" onClick={() => setName("second")}>Rename</button>
+      <button id="break-widget" onClick={() => setName("broken")}>Break</button>
+      <button id="hide-widget" onClick={() => setName("")}>Hide</button>
+      <button id="double" onClick={Double}>Double</button>
+      <button id="fail" onClick={Fail}>Fail</button>
+      <output id="widget-result">{result}</output>
+      <output id="widget-clicks">{clicks}</output>
+      <div onClick={() => setClicks(c => c + 1)}>
+        <ErrorBoundary fallback={(error, _) => <p id="widget-error">{error.Message}</p>}>
+          {name == "" ? null : (
+            <JsComponent module="./widget.js" json={WidgetJson.Default} props={new WidgetProps(name, [1, 200])} ref={widget} id="widget"
+                         events={[JsEvent.On("sent", (WidgetSent sent) => setResult($"{sent.Text} {string.Join(" ", sent.Data)} {sent.Missing is null}"))]}/>
+          )}
+        </ErrorBoundary>
+      </div>
+    </section>
+  );
+}

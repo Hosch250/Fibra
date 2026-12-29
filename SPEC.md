@@ -481,7 +481,7 @@ Fibra.Dom.CreateRoot("#app").Render(App.Create());
   ```
 
   - **How a lambda gets in.** C# doesn't convert a lambda or a method group to a union (CS1660). So on an intrinsic element, the lowering wraps every `on[A-Z]…` attribute: `onClick={x}` becomes `onClick = Html.onClick.Of(x)`. `Html.onClick` is a `HandlerOverloads<PointerEvent>`, whose `Of` has one overload per shape, plus one that takes a `Handler<PointerEvent>?` for forwarding. Overload resolution picks the shape and types `e`. A new event is one `Html` field and one property.
-  - **Async handlers** bind to a `Task` overload, never to `async void`, so their exceptions are reported.
+  - **Async handlers** bind to a `Task` overload, never to `async void`, so their exceptions are reported. The task can be `null`, so `() => editor.Current?.Call("bold")` works.
   - A literal `onClick={null}` is passed through unwrapped, because it would be ambiguous between the overloads.
   - **Component props aren't wrapped**, because the lowering can't tell which of them are handlers. Declare them with a delegate type, such as `Action onSave`. A caller that passes a lambda to a `Handler<PointerEvent>` prop writes `onPress={Html.onClick.Of(e => …)}`. Handlers that `[Rest]` collects for an HTML element (2.3) are wrapped: the generator knows every component's `[Rest]` parameter, in the project and in referenced libraries.
   - The union isn't named `EventHandler<E>`, because that clashes with `System.EventHandler<T>`.
@@ -553,6 +553,7 @@ React only offers error boundaries as class components, and Fibra has no classes
 - The clipboard takes several formats of one thing: `Window.Navigator.Clipboard.Write(ClipboardItem.Create(Blob.Create("<b>Hi</b>", "text/html"), Blob.Create("Hi")))`. `Read()` gives the items, with `Types` and `GetBlob("text/html")`. Browsers decide which formats a page may use, only allow writing right after a click or a key, and can ask the user before reading.
 - `DomRange` is the browser's `Range`, because C# has a `Range` of its own: `Window.GetSelection()?.GetRangeAt(0).GetClientRects()`. `Text` is what JavaScript gets from `toString()`.
 - SVG elements are `SvgElement`. For measuring text, use `text.Current?.As<SvgTextContentElement>().GetComputedTextLength()`.
+- For a JavaScript library that shows something on the page, use `<JsComponent>` (5.14).
 - For what the bindings don't cover, `Handle` on every object has `Get`, `Set` and `Call`. `Js.New("Intl.NumberFormat", "de", Js.Object(("style", "percent")))` is JavaScript's `new` with an options object. `Js.Array(…)` makes an array. `null` is JavaScript's `null`; `Js.Undefined` is `undefined`, such as for an argument that is left out before another one: `Call("toLocaleString", Js.Undefined, options)`. An app can also write its own `[JSImport]`.
 
 ### 5.8 Culture
@@ -728,6 +729,34 @@ Node CurrentPage() => Routing.UseAddress().Segments switch {
   - For closing the tab, reloading and links to other sites, the browser shows its own question.
 - **State.** The address lives in a context, not in static fields. Then a test can start at any address, by setting `Window.Location.Href` before it renders. The history entry's state holds its position in the app, and a key for the scroll position.
 - **Possible later:** restoring the position once data has loaded.
+
+### 5.14 JavaScript components: `JsComponent`
+
+An editor, a map or a chart from npm owns its part of the page. `<JsComponent>` gives a JavaScript module a `<div>`, and Fibra never touches what's inside:
+
+```csharp
+<JsComponent module="./editor.js" json={AppJson.Default} props={new EditorProps(id, isReadOnly)}
+             events={[JsEvent.On("change", (EditorChange change) => Save(change))]} ref={editor} className="editor"/>
+```
+
+```js
+export function mount(element, props, host) {
+  // host.send(name, data) raises an event
+  return { update(props) {}, unmount() {}, commands: { bold() {} } };
+}
+```
+
+- **The module** is loaded with `import()`. Its address is relative to the page's base address, so `./editor.js` is `wwwroot/editor.js`, and a library's is `./_content/Acme.Ui/editor.js`. `mount` can be async. `update`, `unmount` and `commands` are optional.
+- **Values are messages:** JSON, plus byte arrays next to it. So they're copies, and nothing depends on .NET running in the same process as the page. `byte[]` is a `Uint8Array` in JavaScript. JavaScript can pass any typed array or `ArrayBuffer` back. Functions and elements can't be passed.
+- **JSON is source-generated**, because trimming breaks reflection. `json` takes the app's `JsonSerializerContext`. Without a naming policy of its own, names are in camel case. Text, numbers, `bool`, `byte[]`, arrays of text or `double`, `JsonElement` and `Dictionary<string, object?>` need no context. A type that's missing is an exception when the component renders, also for an event's type.
+- **`update`** runs when `props` isn't equal to the last one and its JSON is different too. Props that change while the module loads or mounts arrive once it has mounted: only the latest ones.
+- **Events** run the handler of the latest render. An exception in one goes to `UnhandledError`, as for other event handlers. Events without a handler, and those sent after unmounting, are ignored.
+- **Commands** run through a `Ref<JsCommands>`: `editor.Current?.Call("bold")`, or `await editor.Current!.Call<string>("getHtml")` for a result. They're always async, and wait while the module is still mounting. When the component goes away before that, they're cancelled.
+- **`unmount`** runs while the element is still on the page. A component that goes away while its module mounts is unmounted as soon as that's done. Another `module` gets a new element.
+- **Errors** while loading, mounting, updating or unmounting go to the nearest `<ErrorBoundary>`. An error in a command goes to its caller.
+- **DOM events** inside the element bubble to the Fibra components around it, as they do in the browser.
+- **Other attributes** go to the `<div>`.
+- **Not yet:** Fibra components inside a module's content. `host` is an object so that it can get more functions.
 
 ## 6. Compilation
 
@@ -1060,7 +1089,7 @@ Tests are `.csxm` files in any xUnit, NUnit or MSTest project that uses `Fibra.S
 - **Exceptions that the app doesn't catch** are thrown from the call that ran the code.
 - **Hidden elements aren't found**, except by test id. This is stricter than React Testing Library, which only skips them by role.
 - **Each screen is a page of its own**, so tests can run in parallel. The exception is `Culture.Set`, which is for the whole process.
-- **Not simulated:** layout (every size is 0) and CSS files. HTML from `dangerouslySetInnerHTML` is kept as text, and queries don't look into it. A browser function that the page lacks throws `NotSupportedException`; `screen.Stub("navigator.share", …)` adds it.
+- **Not simulated:** layout (every size is 0) and CSS files. HTML from `dangerouslySetInnerHTML` is kept as text, and queries don't look into it. JavaScript doesn't run: `screen.StubModule("./editor.js")` stands in for the module of a `<JsComponent>` (5.14). It has the props, and can send events and answer commands. The values go through JSON there too, so a type that's missing from the context fails in a test. A browser function that the page lacks throws `NotSupportedException`; `screen.Stub("navigator.share", …)` adds it.
 
 ## 11. Repository layout
 
@@ -1129,6 +1158,7 @@ samples/  tests/  docs/
 | `[Lazy]` and `<Suspense>` for code | built | 5.11 |
 | Styles | CSS Modules: `X.module.css` becomes the class `XStyles` with constants; not Blazor's scope attributes, which can't be passed to a child component | 5.12 |
 | Routing | an optional package, `Fibra.Router`, that the app template includes; not part of Core or Dom; no route table | 5.13 |
+| JavaScript libraries | a component whose content a module owns; values are JSON and bytes, and commands are async, so that it doesn't need .NET in the page | 5.14 |
 | A lambda as children | allowed when the `children` parameter is a delegate type; lowers to the `children:` argument | 2.3 |
 | How tags lower | a generated static `Create` method per component, so generic type arguments are inferred | 6.3 |
 | Forwarding remaining props | a typed `[Rest]` parameter; spreads follow JSX's source order | 2.3, 3.3 |

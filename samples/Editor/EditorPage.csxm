@@ -1,0 +1,16 @@
+Node EditorPage() {
+  var (isOpen, setIsOpen) = UseState(true);
+  var (isReadOnly, setIsReadOnly) = UseState(false);
+  var (saved, setSaved) = UseState("<p>Some <strong>bold</strong> text.</p>");
+
+  return (
+    <>
+      <h1>An editor from npm</h1>
+      <label><input type="checkbox" checked={isOpen} onChange={e => setIsOpen(e.Target.Checked)}/> Show the editor</label>
+      <label><input type="checkbox" checked={isReadOnly} onChange={e => setIsReadOnly(e.Target.Checked)}/> Read only</label>
+      {isOpen ? <TextEditor html={saved} label="Text" isReadOnly={isReadOnly} onSave={setSaved}/> : null}
+      <h2>Saved</h2>
+      <pre>{saved}</pre>
+    </>
+  );
+}

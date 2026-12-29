@@ -2,6 +2,7 @@
 
 import { browserImports } from "./browser.js";
 import { applyCommit } from "./commit.js";
+import { componentImports } from "./components.js";
 import { listen } from "./events.js";
 import { createLazyLoader } from "./lazy.js";
 
@@ -16,6 +17,7 @@ transitionChannel.port1.onmessage = () => dotnetDom.ContinueTransition(waitingTr
 /** Connects Fibra.Dom to a created .NET runtime. Call it before runMain. */
 export async function connect(runtime) {
   runtime.setModuleImports("fibra-browser", browserImports);
+  runtime.setModuleImports("fibra-components", componentImports);
   runtime.setModuleImports("fibra-dom", {
     createRoot: (id, selector) => { roots[id] = new Root(id, selector); },
     releaseRoot(id) {

@@ -43,6 +43,12 @@ public interface IJsRuntime
 
     /// <summary>Creates a Blob with a copy of the content.</summary>
     IJsObject CreateBlob(byte[] content, string type);
+
+    /// <summary>Loads a JavaScript module, once. The address is relative to the page's base address.</summary>
+    Task<IJsObject> ImportAsync(string address);
+
+    /// <summary>Calls the "mount" of a module. What it sends goes to the callback, with the event's name.</summary>
+    Task<IJsComponent> MountAsync(IJsObject module, IJsObject element, JsMessage props, Action<string, JsMessage> onEvent);
 }
 
 /// <summary>Lets generic code create a wrapper without reflection.</summary>

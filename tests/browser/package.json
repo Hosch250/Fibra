@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pretest": "dotnet build ../../samples/Editor -v q --nologo -p:UseSharedCompilation=false",
     "test": "playwright test",
     "test:published": "node publish.mjs && playwright test"
   },

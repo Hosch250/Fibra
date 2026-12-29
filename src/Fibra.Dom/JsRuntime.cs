@@ -107,6 +107,10 @@ internal sealed partial class JsRuntime : IJsRuntime
 
     public IJsObject CreateBlob(byte[] content, string type) => new JsHandle(JsCreateBlob(content, type));
 
+    public Task<IJsObject> ImportAsync(string address) => JsModuleHost.ImportAsync(address);
+    public Task<IJsComponent> MountAsync(IJsObject module, IJsObject element, JsMessage props, Action<string, JsMessage> onEvent) =>
+        JsModuleHost.MountAsync(module, element, props, onEvent);
+
     [JSImport("global", "fibra-browser")]
     private static partial JSObject JsGlobal(string name);
 

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- Makes one file of editor.js and the npm packages that it uses. It needs Node. It only runs after a change to them. -->
+  <Target Name="BundleScripts" BeforeTargets="AssignTargetPaths;ResolveProjectStaticWebAssets" DependsOnTargets="BuildScripts">
+    <ItemGroup>
+      <!-- Those of the first build didn't exist yet when MSBuild looked for the project's files. -->
+      <Content Remove="wwwroot/dist/**" />
+      <Content Include="wwwroot/dist/**" />
+    </ItemGroup>
+  </Target>
+  <Target Name="BuildScripts" Inputs="Scripts/editor.js;Scripts/package.json;Scripts/package-lock.json" Outputs="wwwroot/dist/editor.js">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="Scripts" />
+    <Exec Command="npm run build" WorkingDirectory="Scripts" />
+  </Target>
+</Project>

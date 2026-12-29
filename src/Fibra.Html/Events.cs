@@ -51,6 +51,7 @@ public class Event : IEvent<Event>
 public readonly union Handler<E>(Action?, Action<E>?, Func<Task>?, Func<E, Task>?);
 
 /// <summary>Lets overload resolution pick a lambda's shape. An async lambda binds to a Task overload, never to async void.</summary>
+/// <remarks>The task can be null, so that "() => editor.Current?.Call("bold")" works.</remarks>
 public sealed class HandlerOverloads<E> where E : Event
 {
     internal static readonly HandlerOverloads<E> Instance = new();
@@ -59,8 +60,8 @@ public sealed class HandlerOverloads<E> where E : Event
 
     public Handler<E>? Of(Action? handler) => handler;
     public Handler<E>? Of(Action<E>? handler) => handler;
-    public Handler<E>? Of(Func<Task>? handler) => handler;
-    public Handler<E>? Of(Func<E, Task>? handler) => handler;
+    public Handler<E>? Of(Func<Task?>? handler) => handler!;
+    public Handler<E>? Of(Func<E, Task?>? handler) => handler!;
     public Handler<E>? Of(Handler<E>? handler) => handler;
 }
 

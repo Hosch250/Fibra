@@ -55,4 +55,8 @@ internal sealed class PageRuntime : IJsRuntime
     public IJsObject CreateFormData(IJsObject form, IJsObject? submitter) => PageFormData.Of((PageNode)form, submitter as PageNode);
     public Task<byte[]> ReadBytesAsync(IJsObject blob) => Task.FromResult(((PageBlob)blob).Content.ToArray());
     public IJsObject CreateBlob(byte[] content, string type) => new PageBlob([.. content], type);
+
+    public Task<IJsObject> ImportAsync(string address) => Task.FromResult<IJsObject>(Page.Current.Modules.Find(address));
+    public Task<IJsComponent> MountAsync(IJsObject module, IJsObject element, JsMessage props, Action<string, JsMessage> onEvent) =>
+        Task.FromResult<IJsComponent>(((PageModule)module).Mount((PageNode)element, props, onEvent));
 }

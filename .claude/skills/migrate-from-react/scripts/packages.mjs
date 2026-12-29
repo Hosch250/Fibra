@@ -10,7 +10,7 @@ export const kinds = {
 };
 
 const ui = "A library of React components. Write your own for the parts that the app uses. HTML's own `<dialog>` and `<details>` cover some.";
-const wrapper = "Doesn't need React. Keep it, and call it from an effect: see \"JavaScript libraries\" in the skill.";
+const wrapper = "Doesn't need React. Keep it. If it shows something on the page, put it in a `<JsComponent>`: see \"JavaScript libraries\" in the skill.";
 const styles = "Move the styles to `.module.css` files. Values that change while the app runs go into `style` or CSS variables.";
 const store = "`UseReducer` or `UseState` in a provider component, with a context. For a store outside of the components, `UseSyncExternalStore`.";
 const fetching = "A hook of your own with an async `UseEffect` covers loading, errors and cancelling. Caching, retries and refetching must be written: check which of them the app relies on.";
@@ -24,7 +24,7 @@ const advice = [
   [/^(lucide-react|react-icons|@heroicons\/.*|@radix-ui\/react-icons|@mui\/icons-material|@fortawesome\/.*|@tabler\/icons-react|@phosphor-icons\/.*)$/, "replace", "Copy the SVGs that the app uses into components."],
 
   [/^(@mui\/.*|@material-ui\/.*|antd|@chakra-ui\/.*|@mantine\/.*|@fluentui\/.*|@radix-ui\/.*|radix-ui|@headlessui\/react|react-bootstrap|@nextui-org\/.*|@heroui\/.*|primereact|semantic-ui-react|@blueprintjs\/.*|react-aria.*|@react-aria\/.*|@base-ui.*|@ariakit\/.*)$/, "blocks", ui],
-  [/^(recharts|@visx\/.*|victory|@nivo\/.*|react-chartjs-2|react-leaflet|react-map-gl|@react-three\/.*|ag-grid-react|react-select|react-datepicker|@dnd-kit\/.*|react-dnd.*|react-beautiful-dnd|@tiptap\/react|slate-react|draft-js|@monaco-editor\/react)$/, "blocks", "React components around something complicated. Look for a library without React underneath, such as Chart.js, Leaflet or Monaco, and use that through a wrapper. Otherwise write it yourself."],
+  [/^(recharts|@visx\/.*|victory|@nivo\/.*|react-chartjs-2|react-leaflet|react-map-gl|@react-three\/.*|ag-grid-react|react-select|react-datepicker|@dnd-kit\/.*|react-dnd.*|react-beautiful-dnd|@tiptap\/react|slate-react|draft-js|@monaco-editor\/react)$/, "blocks", "React components around something complicated. Look for a library without React underneath, such as Chart.js, Leaflet or Monaco, and use that in a `<JsComponent>`. If there's none, a `<JsComponent>` can also run the React component."],
   [/^(@tanstack\/react-query|react-query|swr|@apollo\/client|urql|@trpc\/.*|@reduxjs\/toolkit\/query|relay-runtime|react-relay)$/, "replace", fetching],
   [/^(framer-motion|motion|react-spring|@react-spring\/.*|react-transition-group)$/, "replace", "CSS transitions and animations. Elements that animate while they disappear must stay rendered until `onTransitionEnd`."],
   [/^(@tanstack\/react-(table|virtual)|react-window|react-virtualized|react-virtuoso)$/, "replace", "Sorting, filtering and grouping are LINQ. Showing only the visible rows must be written: a scroll position in state, and spacers."],

@@ -22,10 +22,13 @@ Each sample teaches one thing. This is a good order to read them in:
 | `samples/Todo/App` | an app of several components, with a reducer, styles and [tests](../samples/Todo/Tests) |
 | `samples/Routes` | pages, links, a shared layout, state in the address, and asking before leaving a page |
 | `samples/Lazy/App` | code that is downloaded when it's needed, and what to show until then |
+| `samples/Editor` | [a JavaScript library](#use-a-javascript-library) from npm, ProseMirror, with a toolbar in Fibra |
 | `samples/Notes/Server` | shared state in a context, and an ASP.NET Core server, with [tests](../samples/Notes/Tests) that stand in for it |
 | `samples/Packages/Shop` | a component library, `Acme.Ui`, that an app gets from a NuGet package |
 
 For `Notes`, open the address that the server prints. Run the tests with `dotnet test samples/Todo/Tests` and `dotnet test samples/Notes/Tests`.
+
+`Editor` needs Node, and isn't in `Fibra.slnx` for that reason.
 
 `Packages` uses the Fibra packages instead of this repo's projects, so it isn't in `Fibra.slnx`. Pack first, and again after each change to Fibra or `Acme.Ui`:
 
@@ -171,6 +174,81 @@ Publishing then moves the code of each `[Lazy]` component, and the packages that
 
 It's experimental: it may change, and a new .NET SDK can break it. All the app's styles still load at the start, and so do all types in a `JsonSerializerContext` that the whole app uses. A library project can do better on both. It needs trimming, which is on by default, and doesn't work with AOT.
 
+## Use a JavaScript library
+
+`<JsComponent>` gives an element to a JavaScript module, such as an editor, a map or a chart. Fibra never touches what's inside:
+
+```js
+// wwwroot/map.js
+export function mount(element, props, host) {
+  const map = createMap(element, props.place);
+  map.onclick = e => host.send("click", { x: e.x, y: e.y });
+  return {
+    update(props) { map.show(props.place); },
+    unmount() { map.destroy(); },
+    commands: { zoomIn() { map.zoom++; }, getZoom: () => map.zoom },
+  };
+}
+```
+
+```csharp
+// CityMap.csxm
+Node CityMap(string city) {
+  var map = UseRef<JsCommands>();
+  return (
+    <>
+      <button onClick={() => map.Current?.Call("zoomIn")}>Zoom in</button>
+      <JsComponent module="./map.js" json={MapJson.Default} props={new MapProps(city)}
+                   events={[JsEvent.On("click", (MapClick at) => Console.WriteLine(at.X))]} ref={map} className="map"/>
+    </>
+  );
+}
+```
+
+```csharp
+// MapTypes.cs
+record MapProps(string Place);
+record MapClick(double X, double Y);
+
+[JsonSerializable(typeof(MapProps))]
+[JsonSerializable(typeof(MapClick))]
+partial class MapJson : JsonSerializerContext;
+```
+
+- **Values** are copied as JSON, with names in camel case. `byte[]` is a `Uint8Array` in JavaScript. Functions can't be passed: use events and commands. Text, numbers and `byte[]` need no `json`. The context must be in a `.cs` file.
+- **A command can return something,** also a promise: `var zoom = await map.Current!.Call<double>("getZoom");`.
+- **Props that come from the module's own events can be behind** what the user has typed since. In `update`, don't replace the text of an editor with them.
+- **React components work too:** call `createRoot(element).render(…)` in `mount` and `update`, and `root.unmount()` in `unmount`. This suits a few complex ones, such as a data grid. Each is a React app of its own, and Fibra components can't go inside.
+
+**Packages from npm** need a bundler, because browsers can't load them by name. This makes `wwwroot/dist/map.js` of `Scripts/map.js` when the app is built. `Scripts` has the `package.json` with the packages and `esbuild`, and its `build` script is `esbuild map.js --bundle --format=esm --minify --outdir=../wwwroot/dist`:
+
+```xml
+<Target Name="BundleScripts" BeforeTargets="AssignTargetPaths;ResolveProjectStaticWebAssets" DependsOnTargets="BuildScripts">
+  <ItemGroup>
+    <Content Remove="wwwroot/dist/**" />
+    <Content Include="wwwroot/dist/**" />
+  </ItemGroup>
+</Target>
+<Target Name="BuildScripts" Inputs="Scripts/map.js;Scripts/package.json;Scripts/package-lock.json" Outputs="wwwroot/dist/map.js">
+  <Exec Command="npm ci" WorkingDirectory="Scripts" />
+  <Exec Command="npm run build" WorkingDirectory="Scripts" />
+</Target>
+```
+
+The component's `module` is then `./dist/map.js`. Leave `wwwroot/dist` and `node_modules` out of Git. [samples/Editor](../samples/Editor) does all of this.
+
+**In tests,** JavaScript doesn't run. Add a stand-in for the module before rendering:
+
+```csharp
+var screen = new TestScreen();
+var module = screen.StubModule("./map.js").OnCommand("getZoom", _ => 3);
+screen.Render(<CityMap city="Rome"/>);
+Assert.Equal("Rome", module.Component.Props<MapProps>().Place);
+module.Component.Send("click", new MapClick(1, 2));
+```
+
+See [the spec](../SPEC.md#514-javascript-components-jscomponent) for the details.
+
 ## Let the caller choose the element
 
 A tag's name can't be a variable, as in `<Component>` with `as="section"` in React. But each tag is also a method, and a component can take that as a prop:
@@ -299,6 +377,7 @@ The plugin has the same features, for Rider 2026.2 or newer. JetBrains hasn't li
 
 ## What's missing
 
+- **JavaScript libraries:** Fibra components inside the content of a `<JsComponent>`.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Hot reload** in Rider after **Run** of the usual configuration. It works after **Debug**, and with [a `dotnet-watch` configuration](#hot-reload).
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.

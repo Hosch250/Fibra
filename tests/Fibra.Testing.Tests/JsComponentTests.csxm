@@ -1,0 +1,130 @@
+/// <summary>Components whose content belongs to a JavaScript module (spec 5.14).</summary>
+public class JsComponentTests {
+  private readonly TestScreen _screen = new();
+  private readonly TestModule _map;
+
+  public JsComponentTests() => _map = _screen.StubModule("./map.js");
+
+  private static Node Map(MapProps props, params JsEvent[] events) =>
+    <JsComponent module="./map.js" json={MapJson.Default} props={props} events={events} className="map" data-testid="map"/>;
+
+  [Fact]
+  public void TheModuleGetsAnElementAndTheProps() {
+    _screen.Render(Map(new("Rome", 3, [1, 2, 255])));
+    Assert.Equal("<div class=\"map\" data-testid=\"map\"></div>", _screen.Html);
+    Assert.Equal(_screen.GetByTestId("map"), _map.Component.Element);
+    var props = _map.Component.Props<MapProps>();
+    Assert.Equal(("Rome", 3), (props.Place, props.Zoom));
+    Assert.Equal([1, 2, 255], props.Tile!);
+  }
+
+  [Fact]
+  public void NewPropsKeepTheComponent() {
+    _screen.Render(Map(new("Rome", 3)));
+    var first = _map.Component.Element;
+    _screen.Render(Map(new("Rome", 4)));
+    Assert.Equal((first, 4), (_map.Component.Element, _map.Component.Props<MapProps>().Zoom));
+  }
+
+  [Fact]
+  public void EventsRunTheLatestHandler() {
+    var clicks = new List<string>();
+    _screen.Render(Map(new("Rome", 3), JsEvent.On("click", (MapClick c) => clicks.Add($"old {c.X}"))));
+    _screen.Render(Map(new("Rome", 3), JsEvent.On("click", (MapClick c) => clicks.Add($"new {c.X}")), JsEvent.On("click", () => clicks.Add("both"))));
+    _map.Component.Send("click", new MapClick(1.5, 2));
+    _map.Component.Send("other");
+    Assert.Equal(["new 1.5", "both"], clicks);
+  }
+
+  [Fact]
+  public void AnEventCanSetState() {
+    _screen.Render(<ZoomMap/>);
+    _map.Component.Send("zoom", 5);
+    Assert.Equal("5", _screen.GetByRole("status").Text);
+    Assert.Equal(5, _map.Component.Props<int>());
+  }
+
+  [Fact]
+  public void AnExceptionInAHandlerLeavesThePage() {
+    _screen.Render(Map(new("Rome", 3), JsEvent.On("click", async () => {
+      await Task.Yield();
+      throw new InvalidOperationException("Broken");
+    })));
+    Assert.Equal("Broken", Assert.Throws<InvalidOperationException>(() => _map.Component.Send("click")).Message);
+    Assert.Single(_map.Components);
+  }
+
+  [Fact]
+  public async Task CommandsHaveArgumentsAndResults() {
+    var map = new Ref<JsCommands>();
+    var moves = new List<string>();
+    _map.OnCommand("moveTo", a => { moves.Add($"{a.Get<string>(0)} {a.Get<MapClick>(1).Y} {a.Get<byte[]>(2).Length}"); })
+      .OnCommand("center", _ => new MapClick(1, 2));
+    _screen.Render(<><JsComponent module="./map.js" json={MapJson.Default} ref={map}/><button onClick={() => map.Current?.Call("moveTo", "Oslo", new MapClick(0, 7), new byte[4])}>Go</button></>);
+    _screen.GetByRole("button").Click();
+    Assert.Equal(["Oslo 7 4"], moves);
+    Assert.Equal(new(1, 2), await map.Current!.Call<MapClick>("center"));
+    var error = await Assert.ThrowsAsync<NotSupportedException>(() => map.Current!.Call("fly"));
+    Assert.Contains("module.OnCommand(\"fly\"", error.Message);
+  }
+
+  [Fact]
+  public void LeavingThePageUnmounts() {
+    var map = new Ref<JsCommands>();
+    _screen.Render(<p><JsComponent module="./map.js" ref={map}/></p>);
+    Assert.NotNull(map.Current);
+    var component = _map.Component;
+    _screen.Render(<p/>);
+    Assert.Empty(_map.Components);
+    Assert.Null(map.Current);
+    component.Send("late");
+  }
+
+  [Fact]
+  public void AnotherModuleGetsANewElement() {
+    var chart = _screen.StubModule("./chart.js");
+    _screen.Render(<JsComponent module="./map.js"/>);
+    var first = _map.Component.Element;
+    _screen.Render(<JsComponent module="./chart.js" props="b"/>);
+    Assert.Empty(_map.Components);
+    Assert.NotEqual(first, chart.Component.Element);
+    Assert.Equal("b", chart.Component.Props<string>());
+  }
+
+  [Fact]
+  public void SimpleValuesNeedNoContext() {
+    _screen.Render(<JsComponent module="./map.js" props={new Dictionary<string, object?> { ["zoom"] = 2, ["names"] = new[] { "é" }, ["none"] = null }}/>);
+    var props = _map.Component.Props<System.Text.Json.JsonElement>();
+    Assert.Equal("""{"zoom":2,"names":["é"],"none":null}""", props.GetRawText());
+  }
+
+  [Fact]
+  public void AnUnknownTypeSaysWhatToAdd() {
+    var inProps = Assert.Throws<InvalidOperationException>(() => _screen.Render(<JsComponent module="./map.js" props={new Unknown(1)}/>));
+    Assert.Contains("[JsonSerializable(typeof(Unknown))]", inProps.Message);
+    var inEvent = Assert.Throws<InvalidOperationException>(() => Render(<JsComponent module="./map.js" events={[JsEvent.On("a", (Unknown _) => { })]}/>));
+    Assert.Contains("[JsonSerializable(typeof(Unknown))]", inEvent.Message);
+  }
+
+  [Fact]
+  public void AModuleWithoutAStandInSaysWhatToAdd() {
+    var error = Assert.Throws<NotSupportedException>(() => Render(<JsComponent module="./other.js"/>));
+    Assert.Contains("screen.StubModule(\"./other.js\")", error.Message);
+  }
+
+  [Fact]
+  public void AnErrorBoundaryCatchesAModuleThatFails() {
+    var screen = Render(<ErrorBoundary fallback={(_, _) => <p>No map</p>}><JsComponent module="./other.js"/></ErrorBoundary>);
+    Assert.Equal("<p>No map</p>", screen.Html);
+  }
+}
+
+Node ZoomMap() {
+  var (zoom, setZoom) = UseState(1);
+  return (
+    <>
+      <output>{zoom}</output>
+      <JsComponent module="./map.js" props={zoom} events={[JsEvent.On("zoom", (int value) => setZoom(value))]}/>
+    </>
+  );
+}

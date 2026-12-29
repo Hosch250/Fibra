@@ -38,6 +38,7 @@ internal sealed class Page
     public PageEvents Events { get; }
     public UserActions User { get; }
     public PageHost Host { get; }
+    public PageModules Modules { get; } = new();
 
     /// <summary>What the app failed with last.</summary>
     public Exception? Failure { get; private set; }
