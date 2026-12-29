@@ -34,7 +34,7 @@ internal static class SymbolFinding
     }
 
     public static async Task<ISymbol?> FindAsync(Document document, int position, CancellationToken cancel) =>
-        await SymbolFinder.FindSymbolAtPositionAsync(document, position, cancel) is var symbol && symbol is IAliasSymbol alias ? alias.Target : symbol;
+        await SymbolFinder.FindSymbolAtPositionAsync(document, position, cancel) is var symbol && symbol is IAliasSymbol alias ? alias.Target : PositionalPatterns.ToDeclared(symbol);
 
     /// <summary>Where the symbol is declared in files that the user can edit or read.</summary>
     public static async Task<List<SourceSpan>> DeclarationsAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel)
@@ -53,7 +53,8 @@ internal static class SymbolFinding
     }
 
     public static async Task<List<SourceSpan>> ReferencesAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel) =>
-        [.. (await ReferencedAsync(snapshot, symbol, cancel)).SelectMany(referenced => UsesOf(snapshot, referenced)).Distinct()];
+        [.. (await ReferencedAsync(snapshot, symbol, cancel)).SelectMany(referenced => UsesOf(snapshot, referenced))
+            .Concat(await PositionalPatterns.UsesAsync(snapshot, symbol, cancel)).Distinct()];
 
     /// <summary>With what must have the same name, such as the constructors of a class, and the overrides of a method.</summary>
     public static async Task<List<ReferencedSymbol>> ReferencedAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel)

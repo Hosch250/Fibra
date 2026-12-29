@@ -1004,7 +1004,7 @@ Editor ──LSP──► Fibra.LanguageServer
 | Emmet | the server (9.2.1) |
 | Hover | Roslyn quick info. On a tag, the component signature and XML docs |
 | Go to definition and find references | Roslyn, mapped back to `.csxm`; for packages, see section 8. The definition of a style constant (5.12) is the first use of its class in the CSS file. Its references include the CSS file, and in VS Code, those of a class there include the C# |
-| Rename | the server, from Roslyn's references. A component or prop is several C# symbols (6.3), which are renamed as one; both tags of an element are renamed. A style constant and its class are renamed together: `IsOpen` to `IsShown` makes `.is-open` `.is-shown`, and camel case or underscores stay. In VS Code, that can start in the CSS file too |
+| Rename | the server, from Roslyn's references, plus the names in positional patterns such as `todo is (Id: 3, _)`, which Roslyn leaves out. A component or prop is several C# symbols (6.3), which are renamed as one; both tags of an element are renamed. A style constant and its class are renamed together: `IsOpen` to `IsShown` makes `.is-open` `.is-shown`, and camel case or underscores stay. In VS Code, that can start in the CSS file too |
 | Outline | the server, from the C# as it's written: components with their local functions, and types with their members. Elements aren't in it |
 | Search for symbols | the server: the outlines of all `.csxm` files. Those of `.cs` files are left to the editor's C# support |
 | Folding | the server: elements, blocks, brackets, comments, `#region` and using directives. Editors then don't fold by indentation |

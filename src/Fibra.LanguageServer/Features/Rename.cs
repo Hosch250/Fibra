@@ -64,7 +64,7 @@ internal static class Rename
         Check(snapshot, symbol, referenced);
         var definitions = referenced.SelectMany(r => r.Definition.Locations).Select(l => SymbolFinding.ToSource(snapshot, l)).OfType<SourceSpan>();
         var uses = referenced.SelectMany(r => SymbolFinding.UsesOf(snapshot, r));
-        List<SourceSpan> spans = [.. declarations, .. definitions, .. uses];
+        List<SourceSpan> spans = [.. declarations, .. definitions, .. uses, .. await PositionalPatterns.UsesAsync(snapshot, symbol, cancel)];
         spans.AddRange([.. spans.SelectMany(span => CloseTagOf(snapshot, span))]);
         var shortName = newName.EndsWith(AttributeEnding, StringComparison.Ordinal) ? newName[..^AttributeEnding.Length] : newName;
         // Names that are written in another way, such as "this" for a constructor, stay.

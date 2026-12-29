@@ -43,6 +43,37 @@ public class CSharpFilesTests
         "Node A() => <p>{new Todo(Title: \"a\").Title}</p>;", Todos.Replace("Title", "Text") + "class B { Todo A = new(Text: \"\"); }", "Node A() => <p>{new Todo(Text: \"a\").Text}</p>;");
 
     [Theory]
+    [InlineData("record Todo(int I$$d, string Text) { public static bool Is(object o) => o is Todo(Id: 1, _); }", "Node A(Todo t) => <p>{t is (Id: 3, _) ? t.Id : 2}</p>;")]
+    [InlineData("record Todo(int Id, string Text) { public static bool Is(object o) => o is Todo(I$$d: 1, _); }", "Node A(Todo t) => <p>{t switch { (Id: 3, Text: \"\") => 1, _ => 2 }}</p>;")]
+    [InlineData("record struct Todo(int I$$d, string Text) { public static bool Is(Todo? o) => o is (Id: 1, _); }", "Node A(Todo t) => <p>{t is (Id: 3, _) ? t.Id : 2}</p>;")]
+    [InlineData("record Todo<T>(T I$$d, string Text) { static bool Is(Todo<int> t) => t is (Id: 1, _); }", "Node A(Todo<int> t) => <p>{t is (Id: 3, _) ? t.Id : 2}</p>;")]
+    public Task Renames_a_property_in_positional_patterns(string code, string csxm) => ExpectRename("Number", "namespace App;\n" + code, csxm,
+        "namespace App;\n" + code.Replace("$$", "").Replace("Id", "Number"), csxm.Replace("Id", "Number"));
+
+    [Fact]
+    public Task Renames_only_the_parameter_when_the_record_declares_the_property_itself() => ExpectRename("Number",
+        "namespace App;\nrecord Todo(int Id, string Text) { public int Id { get; } = Id; static bool Is(Todo t) => t is (I$$d: 1, _); }", "Node A(Todo t) => <p>{t is (Id: 3, _) ? t.Id : 2}</p>;",
+        "namespace App;\nrecord Todo(int Number, string Text) { public int Id { get; } = Number; static bool Is(Todo t) => t is (Number: 1, _); }", "Node A(Todo t) => <p>{t is (Number: 3, _) ? t.Id : 2}</p>;");
+
+    [Fact]
+    public async Task Positional_patterns_of_other_types_stay()
+    {
+        var workspace = await CreateAsync("namespace App;\nrecord Todo(int I$$d, string Text);\nrecord Other(int Id, string Text);",
+            "Node A(Todo t, Other o, (int Id, int B) p) => <p>{t is ([|Id|]: 3, _)}{o is (Id: 3, _)}{p is (Id: 3, _)}</p>;");
+        workspace.ExpectMarked((await workspace.AtCaretAsync((snapshot, path, position, cancel) =>
+            CSharpFiles.ReferencesAsync(snapshot, path, position, true, cancel))).Select(d => (d.Path, d.Span)));
+    }
+
+    [Fact]
+    public async Task Renames_from_a_positional_pattern_in_a_csxm_file_across_projects()
+    {
+        var workspace = await TestWorkspace.CreateAsync(("Test.csxm", "Node A(Lib.Todo t) => <p>{t is (I$$d: 3, _)}</p>;"), ("Lib/Todo.cs", "namespace Lib;\npublic record Todo(int Id, string Text);"));
+        var changed = await workspace.RenameAsync("Number");
+        Assert.Equal("Node A(Lib.Todo t) => <p>{t is (Number: 3, _)}</p>;", changed["Test.csxm"]);
+        Assert.Equal("namespace Lib;\npublic record Todo(int Number, string Text);", changed["Todo.cs"]);
+    }
+
+    [Theory]
     [InlineData("class St$$ore { public Store() { } ~Store() { } }")]
     [InlineData("class Store { public St$$ore() { } ~Store() { } }")]
     [InlineData("class Store { public Store() { } ~Store() { } static object A = new $$Store(); }")]
