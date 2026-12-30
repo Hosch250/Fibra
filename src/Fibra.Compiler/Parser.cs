@@ -6,7 +6,8 @@ namespace Fibra.Compiler;
 
 /// <summary>
 /// Splits a .csxm file into C# and markup (spec 6.1). This part reads the C#, with Roslyn's lexer, so strings and
-/// comments that contain markup are left alone. Parser.Markup.cs reads the markup, and Parser.Casts.cs markup after a cast.
+/// comments that contain markup are left alone. Parser.Markup.cs reads the markup, and Parser.Misplaced.cs markup where
+/// it can't be.
 /// It never fails: an error is recorded, and parsing goes on with the most useful tree it can make.
 /// </summary>
 public sealed partial class Parser
@@ -36,6 +37,7 @@ public sealed partial class Parser
         var parts = new List<ICodePart>();
         var tracker = new ExpressionTracker(markupAllowed: inHole);
         var casts = new CastTracker();
+        MarkupElement? previous = null;
         var textStart = _position;
 
         while (true)
@@ -55,31 +57,36 @@ public sealed partial class Parser
                 return new(parts);
             }
 
-            var element = ParseElementIn(tracker, casts, tokenStart);
+            var element = ParseElementIn(tracker, casts, previous, tokenStart);
             if (closeTag || element is not null)
             {
                 AddText(parts, textStart, tokenStart);
                 if (element is not null) parts.Add(element);
                 else SkipStrayCloseTag(tokenStart);
                 textStart = _position;
+                previous = element;
                 tracker.AfterMarkup();
                 casts.AfterMarkup();
                 continue;
             }
 
             _position += token.FullSpan.Length;
+            previous = null;
             casts.Next(token, tokenStart, canStart: tracker.MarkupAllowed);
             tracker.Next(token);
         }
     }
 
     /// <summary>Reads the element that starts at this token. Null, with nothing read, when it's C#.</summary>
-    private MarkupElement? ParseElementIn(ExpressionTracker tracker, CastTracker casts, int tokenStart)
+    /// <param name="previous">The element that ends right before it.</param>
+    private MarkupElement? ParseElementIn(ExpressionTracker tracker, CastTracker casts, MarkupElement? previous, int tokenStart)
     {
-        if (!IsMarkupStart(tokenStart) || (!tracker.MarkupAllowed && casts.Last is null)) return null;
+        if (!IsMarkupStart(tokenStart) || (!tracker.MarkupAllowed && casts.Last is null && previous is null)) return null;
         var before = _position;
         _position = tokenStart;
-        var element = tracker.MarkupAllowed ? ParseElement() : ParseCastMarkup(casts.Last!.Value);
+        var element = tracker.MarkupAllowed ? ParseElement()
+            : previous is not null ? ParseSecondElement(previous)
+            : ParseCastMarkup(casts.Last!.Value);
         if (element is null) _position = before;
         return element;
     }

@@ -18,10 +18,19 @@ internal sealed partial class MarkupLowering(string source, ComponentIndex compo
     public MappedText Lower(CodeSyntax code)
     {
         var output = new MappedText.Builder(source);
-        foreach (var part in code.Parts)
+        for (var i = 0; i < code.Parts.Count; i++)
         {
-            if (part is MarkupElement element) LowerElement(output, element);
-            else output.AddSource(part.Span);
+            if (code.Parts[i] is not MarkupElement element)
+            {
+                output.AddSource(code.Parts[i].Span);
+                continue;
+            }
+            // Several in a row were reported already. As a fragment, they lead to no other errors.
+            var isFollowed = code.Parts.Skip(i + 1).OfType<MarkupElement>().FirstOrDefault() is { Previous: not null };
+            if (isFollowed && element.Previous is null) output.Add("global::Fibra.Fragment.Create(children: [");
+            LowerElement(output, element);
+            if (isFollowed) output.Add(", ");
+            else if (element.Previous is not null) output.Add("])");
         }
         return output.Build();
     }

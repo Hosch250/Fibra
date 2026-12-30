@@ -125,6 +125,18 @@ public class QuickFixTests
     [InlineData("(Node)$$<>x</>", "(Node)(<>x</>)")]
     public Task Markup(string before, string after) => Expect($"Node A() => {before};", $"Node A() => {after};");
 
+    [Theory]
+    [InlineData("<b/><$$i/>", "<><b/><i/></>")]
+    [InlineData("<b>x</b> <$$i/> <p/>", "<><b>x</b> <i/> <p/></>")]
+    [InlineData("(\n    <p>\n      a\n    </p>\n\n    <$$p/>\n    <b/>\n  )", "(\n    <>\n      <p>\n        a\n      </p>\n\n      <p/>\n      <b/>\n    </>\n  )")]
+    [InlineData("<p>{true ? <b/> <$$i/> : null}</p>", "<p>{true ? <><b/> <i/></> : null}</p>")]
+    public Task Several_elements(string before, string after) =>
+        Expect($"Node A() {{\n  return {before};\n}}", $"Node A() {{\n  return {after};\n}}");
+
+    [Fact]
+    public async Task Several_elements_with_a_comment_between() =>
+        Assert.Empty(await (await TestWorkspace.CreateAsync("Node A() => <b/> /* and */ <$$i/>;")).FixesAsync());
+
     [Fact]
     public Task A_function_as_children() => Expect(
         "Node List(int n, Func<int, Node> children) => children(n);\nNode A(Func<int, Node> f) => <List n={1}>{$$f}</List>;",

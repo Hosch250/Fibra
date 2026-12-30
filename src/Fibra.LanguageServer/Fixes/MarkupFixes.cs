@@ -12,6 +12,7 @@ internal static class MarkupFixes
     {
         { Replacement: { } name } => new($"Change to '{name}'", new TextChange(error.Span, name)),
         { Id: DiagnosticIds.NotAFunction } => PassAsProp(file, error.Span),
+        { Id: DiagnosticIds.SecondElement } => FragmentFix.Find(file, error.Span),
         { Id: DiagnosticIds.CastMarkup } => Parenthesize(file, error.Span),
         _ => null,
     };

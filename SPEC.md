@@ -159,6 +159,8 @@ Markup can't be a pattern, so these exceptions don't cost any expressiveness.
 - `(Node?)`, `(string)`, `(Node[])` and `(List<Node>)` can't be values, so a tag after them is always this error.
 - `(Node)` could be a value, as in `(count) <limit`. It's the error only when a complete element without syntax errors follows. Otherwise it stays a comparison.
 
+**Several elements in a row,** as in `return (<p/> <b/>)`, need a fragment around them. Nothing can be compared with an element, so a tag right after one is always this error, CSX0010. The language server offers a code fix that adds the fragment.
+
 **Possible later: casts without parentheses.** The parser already finds these casts and reads the element after them, so it could accept `(Node)<div/>` instead of reporting it. We chose the error for now, because it keeps one simple rule: after `)`, `<` is a comparison. What accepting them would cost:
 
 - After a plain name such as `(Node)`, the element counts only once it's complete. So `(Node)<di` has no completion, and an unfinished tag gets C#'s errors for a comparison.
@@ -1074,7 +1076,7 @@ Visual Studio always renames in the `.cs` files itself, so there the server only
 
 | Range | Area |
 |---|---|
-| CSX0001–0199 | markup syntax: unclosed tag, mismatched close tag, bad attribute, markup after a cast |
+| CSX0001–0199 | markup syntax: unclosed tag, mismatched close tag, bad attribute, markup after a cast, several elements without a fragment |
 | CSX0200–0299 | intrinsic elements and HTML safety: unknown element or attribute, raw HTML, `javascript:` URLs |
 | CSX0300–0399 | top-level declarations: a component name that starts lowercase, a top-level function that doesn't return `Node`, a reserved prop name, name clashes |
 | CSX0400–0499 | `.module.css` files: names that clash, a bare `:global` |

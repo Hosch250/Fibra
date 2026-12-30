@@ -279,3 +279,33 @@ C# ;
 ! 1,17 CSX0003 The tag '<pa' has no '>'.
 ! 1,9 CSX0009 To cast markup, put it in parentheses: (Node?)(<pa/>).
 
+=== several elements without a parent
+return (
+  <b>a</b>
+  <i>b</i>
+  <Card/>
+);
+---
+C# return (
+<b>
+  "a"
+C# 
+<i>
+  "b"
+C# 
+<Card>
+C# );
+! 3,3 CSX0010 Only one element can be here. Put it and the one before it in a fragment: <>…</>.
+
+=== an element after a half-typed one
+return (
+  <b
+  <i/>
+);
+---
+C# return (
+<b>
+<i>
+C# );
+! 2,4 CSX0003 The tag '<b' has no '>'.
+

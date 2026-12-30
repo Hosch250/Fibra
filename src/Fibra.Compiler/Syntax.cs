@@ -43,6 +43,9 @@ public sealed record MarkupElement(
     int OpenTagEnd, TextSpan? CloseNameSpan)
     : ICodePart, IMarkupChild
 {
+    /// <summary>The element right before it, which is an error: C# has room for only one there (spec 3.1). Null inside of markup.</summary>
+    public MarkupElement? Previous { get; init; }
+
     /// <summary>Case decides, as in React: lowercase is HTML, anything else is a component.</summary>
     public bool IsIntrinsic => Name.Length > 0 && char.IsLower(Name[0]);
 }

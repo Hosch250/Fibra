@@ -27,7 +27,7 @@ public sealed record FileDeclarations(IReadOnlyList<ComponentSignature> Componen
         var code = new StringBuilder();
         foreach (var part in Parser.Parse(source, options).Code.Parts)
         {
-            if (part is MarkupElement) code.Append(" null ");
+            if (part is MarkupElement element) code.Append(element.Previous is null ? " null " : " ");
             else code.Append(source, part.Span.Start, part.Span.Length);
         }
         return code.ToString();

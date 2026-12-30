@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Fibra.Compiler;
 
-/// <summary>Markup right after a cast, which is an error: C# would read "(Node)&lt;p/&gt;" as a comparison (spec 3.1).</summary>
+/// <summary>Markup where C# would read its "&lt;" as a comparison, which is an error: after a cast or another element (spec 3.1).</summary>
 public sealed partial class Parser
 {
     /// <summary>Reads the element at the current position. Null, with no errors left behind, when it's a comparison.</summary>
@@ -22,6 +22,17 @@ public sealed partial class Parser
 
         Report(DiagnosticIds.CastMarkup, $"To cast markup, put it in parentheses: {_source.Substring(cast.Start, cast.Length)}({Outline(element)}).",
             cast.Start, element.NameSpan.End - cast.Start);
+        return element;
+    }
+
+    /// <summary>Reads the element at the current position, which follows another one. Nothing can be compared with an element.</summary>
+    private MarkupElement ParseSecondElement(MarkupElement previous)
+    {
+        var start = _position;
+        var element = ParseElement() with { Previous = previous };
+        // One error is enough for all that follow, or when the end of the first one is wrong.
+        if (previous.Previous is null && !_diagnostics.Any(d => previous.Span.IntersectsWith(d.Span)))
+            Report(DiagnosticIds.SecondElement, "Only one element can be here. Put it and the one before it in a fragment: <>…</>.", start, element.NameSpan.End - start);
         return element;
     }
 
