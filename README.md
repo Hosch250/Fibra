@@ -112,7 +112,7 @@ Then install the extension for your editor: [VS Code](docs/guide.md#edit-in-vs-c
 
 ## Is it for you?
 
-Fibra is version 0.2. It's ready to try and to build side projects with, but expect changes.
+Fibra is in beta release. It's ready to try and to build side projects with, but expect changes.
 
 - **The first visit downloads .NET.** The app from the template is about 1.8 MB, compressed. That suits internal tools and apps that people keep open better than landing pages.
 - **It only runs in the browser.** There's no server-side rendering.
