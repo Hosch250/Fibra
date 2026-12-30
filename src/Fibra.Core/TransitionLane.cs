@@ -27,7 +27,11 @@ public sealed class TransitionLane
     internal Dictionary<LazyAssembly, Task> Loads { get; } = [];
     /// <summary>What its new components load, by their place in the tree and the position of the hook.</summary>
     internal Dictionary<(object Place, int Hook), LoadingCell> Kept { get; } = [];
-    /// <summary>Whether it can't go on before some code or data has loaded, or something else has changed.</summary>
+    /// <summary>The code and data that its last render found missing.</summary>
+    internal HashSet<Task> Missing { get; } = [];
+    /// <summary>What its last render depended on, if it had to wait. When the page changes there, it may not have to anymore.</summary>
+    internal HashSet<object> Seen { get; } = [];
+    /// <summary>Whether it can't go on before something missing has loaded, or something that it has seen has changed.</summary>
     internal bool IsBlocked { get; set; }
     /// <summary>When it began to render.</summary>
     internal TimeSpan? Start { get; set; }
@@ -36,6 +40,9 @@ public sealed class TransitionLane
 
     /// <param name="source">What starts the transitions, such as a UseTransition. All that it starts belongs together.</param>
     internal bool IsFrom(object source) => _sources.Contains(source);
+
+    /// <summary>Whether its last render depended on one of these. Goes through the smaller set.</summary>
+    internal bool HasSeen(HashSet<object> changed) => changed.Count < Seen.Count ? Seen.Overlaps(changed) : changed.Overlaps(Seen);
 
     /// <summary>Makes one lane out of two, and returns it: the older one, so that it keeps its turn.</summary>
     internal TransitionLane Join(TransitionLane other)

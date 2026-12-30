@@ -16,10 +16,15 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
     /// <summary>Whether content that the page shows would have to make way for a Suspense's fallback.</summary>
     public bool WouldHideContent { get; private set; }
 
+    /// <summary>The fibers rendered since the start, if something needs to know.</summary>
+    public HashSet<object>? Changed { get; private set; }
+
     /// <param name="all">Renders every fiber, even unchanged ones.</param>
     /// <param name="isReload">Whether hot reload has just changed the code. Then all must be true too.</param>
-    public void Start(bool all, bool isReload = false)
+    /// <param name="keepChanged">Whether to fill <see cref="Changed"/>.</param>
+    public void Start(bool all, bool isReload = false, bool keepChanged = false)
     {
+        Changed = keepChanged ? [] : null;
         (_renderAll, _isReload, _next, WouldHideContent) = (all, isReload, tree, false);
     }
 
@@ -109,6 +114,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
             if (fiber is not { Kind: FiberKind.ErrorBoundary, Boundary: { Error: null } state }) continue;
             state.Error = error;
             root.NotifyBoundary(fiber, error);
+            Changed?.Add(fiber);
             // An error in the fallback itself goes to the next boundary.
             try { RenderErrorBoundary(fiber); }
             catch (Exception second) { error = second; continue; }
@@ -120,6 +126,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
 
     private void RenderSelf(Fiber fiber, bool mustRender)
     {
+        Changed?.Add(fiber);
         switch (fiber.Kind)
         {
             case FiberKind.Component:
@@ -235,6 +242,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
         var state = fiber.Suspense!;
         // The commit decides what to show from the state, so it always has to look.
         fiber.HasWorkBelow = true;
+        if (state.IsWaiting != state.IsHidden) Changed?.Add(fiber);
         if (!state.IsWaiting)
         {
             if (content.Sibling is { } old) ChildReconciler.Remove(fiber, old);
@@ -262,6 +270,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
             return;
         }
         suspense.Wait(fiber);
+        Journal.Current?.Lane.Missing.Add(loading);
         if (isFirst) UpdateWhenDone(fiber, loading);
     }
 
@@ -271,7 +280,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
         catch { /* Rendering the fiber again throws it where a boundary can catch it. */ }
         fiber.RequestUpdate();
         // The fiber is gone when a transition had created it and then waited.
-        fiber.Root.RetryTransition();
+        fiber.Root.ContinueTransitions(loading);
     }
 
     /// <summary>The nearest Suspense that has the fiber in its content, not in its fallback.</summary>

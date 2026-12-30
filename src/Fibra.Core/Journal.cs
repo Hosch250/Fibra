@@ -32,6 +32,9 @@ internal sealed class Journal(TransitionLane lane)
     public void Save(ISavedState state) => _saved.Add(state);
     public void AddCreated(IDiscardable created) => _created.Add(created);
 
+    /// <summary>The objects that it has the old state of. That's at least each that the render had to look into.</summary>
+    public IEnumerable<object> Changed => _saved.Select(state => state.Owner);
+
     /// <summary>Puts the old state back for a while.</summary>
     public void Park() => Exchange(park: true);
     public void Resume() => Exchange(park: false);
@@ -61,6 +64,7 @@ internal sealed class Journal(TransitionLane lane)
 
 internal interface ISavedState
 {
+    object Owner { get; }
     void Exchange();
 }
 
@@ -96,6 +100,7 @@ internal class Journaled<T>(T initial) where T : struct
     private sealed class Saved(Journaled<T> owner, T state) : ISavedState
     {
         private T _other = state;
+        public object Owner => owner;
         public void Exchange() => (owner._state, _other) = (_other, owner._state);
     }
 }

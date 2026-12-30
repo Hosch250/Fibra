@@ -151,7 +151,7 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     }
     public void ReportUnhandled(Exception error) => Root.ReportUnhandled(error);
     public void AfterCommit(Action action) => Root.AfterCommit(action);
-    public void ContinueAfterLoading() => Root.ContinueAfterLoading(this);
+    public void ContinueAfterLoading(Task data) => Root.ContinueAfterLoading(this, data);
 
     T IComponentInstance.Keep<T>(Func<T> create)
     {

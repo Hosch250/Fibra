@@ -24,6 +24,8 @@ public sealed partial class Root
     private bool _isFlushing;
     private bool _isBatching;
     private bool _isFlushScheduled;
+    /// <summary>Whether the page doesn't show the last renders, because something outside every Suspense waits.</summary>
+    private bool _isHeldBack;
     private bool _hasWarnedAboutSuspense;
     private Exception? _failure;
     private static int _lastId;
@@ -86,15 +88,15 @@ public sealed partial class Root
         if (!_isFlushing) _transition.Schedule();
     }
 
-    internal void RetryTransition() => _transition.Retry();
+    /// <summary>Goes on with the transitions that wait for this code or data.</summary>
+    internal void ContinueTransitions(Task loaded) => _transition.Continue(loaded);
 
     /// <summary>Renders the component again if the page waits for its data, and also the transitions that do.</summary>
-    internal void ContinueAfterLoading(Fiber fiber)
+    internal void ContinueAfterLoading(Fiber fiber, Task data)
     {
-        // An unfinished render may have been at the component already, and would wait for what is there now.
-        _transition.Discard();
+        _transition.Park();
         if (fiber.IsSuspended) RequestUpdate(fiber);
-        _transition.Retry();
+        _transition.Continue(data);
     }
 
     internal Task Load(LazyAssembly assembly) => _transition.Load(assembly);
@@ -209,7 +211,7 @@ public sealed partial class Root
         {
             if (_failure is null)
             {
-                _renderer.Start(all, isReload);
+                _renderer.Start(all, isReload, _transition.IsAnyBlocked);
                 _renderer.Run();
             }
         }
@@ -229,11 +231,17 @@ public sealed partial class Root
         var failure = _failure;
         if (failure is not null) Clear();
         // Without a fallback to show, the page stays as it was until everything is there.
-        if (Suspense.IsWaiting) return;
+        if (Suspense.IsWaiting)
+        {
+            _isHeldBack = true;
+            return;
+        }
 
         _committer.Commit(_tree);
-        // What a transition waited for may be gone now.
-        _transition.Retry();
+        // What a transition waited for may be gone now. After several renders or an error, it isn't known what changed.
+        if (_isHeldBack || failure is not null) _transition.RetryAll();
+        else _transition.RetryAfter(_renderer.Changed);
+        _isHeldBack = false;
         if (failure is not null) ReportUnhandled(failure);
         var callbacks = _afterCommit.ToArray();
         _afterCommit.Clear();

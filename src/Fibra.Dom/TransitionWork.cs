@@ -24,6 +24,7 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
     /// <summary>Whether there's an unfinished render. Then nothing urgent is waiting, because that would have discarded it.</summary>
     public bool HasStarted => _journal is not null;
     public bool CanRender => HasStarted || Next is not null;
+    public bool IsAnyBlocked => _lanes.Exists(lane => lane.IsBlocked);
     private bool IsRenderingNow => _journal is not null && Journal.Current == _journal;
     private TransitionLane? Next => _lanes.Find(lane => !lane.IsBlocked);
 
@@ -41,10 +42,26 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
         lane.IsBlocked = false;
     }
 
-    /// <summary>Tries again after code or data has loaded, or after the page has changed.</summary>
-    public void Retry()
+    /// <summary>Goes on with those that wait for some code or data, now that it's there.</summary>
+    public void Continue(Task loaded)
     {
-        foreach (var lane in _lanes) lane.IsBlocked = false;
+        // An unfinished render that found it missing would still wait for it.
+        if (_journal?.Lane.Missing.Contains(loaded) == true) Discard();
+        Retry(lane => lane.Missing.Contains(loaded));
+    }
+
+    /// <summary>Tries those again that may not have to wait anymore, now that the page shows other renders of these fibers.</summary>
+    public void RetryAfter(HashSet<object>? changed)
+    {
+        if (changed is not null) Retry(lane => lane.HasSeen(changed));
+    }
+
+    public void RetryAll() => Retry(_ => true);
+
+    private void Retry(Predicate<TransitionLane> mayGoOn)
+    {
+        foreach (var lane in _lanes)
+            if (lane.IsBlocked && mayGoOn(lane)) lane.IsBlocked = false;
         Schedule();
     }
 
@@ -99,19 +116,23 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
     private void Start(TransitionLane lane)
     {
         lane.HasGrown = false;
+        lane.Missing.Clear();
+        lane.Seen.Clear();
         _rendering.UnionWith(lane.Components);
         lane.Components.Clear();
         _rendering.RemoveWhere(component => ((Fiber)component).IsRemoved);
         foreach (var component in _rendering) ((Fiber)component).MarkDirty();
-        renderer.Start(all: false);
+        renderer.Start(all: false, keepChanged: IsAnyBlocked);
     }
 
     /// <summary>Drops the finished render. The page stays as it is until what's missing has loaded, and other lanes go on.</summary>
     public void Block()
     {
         var lane = _journal!.Lane;
+        lane.Seen.UnionWith(_journal.Changed);
         Discard();
-        lane.IsBlocked = true;
+        // Something can have arrived while the rest rendered.
+        lane.IsBlocked = !lane.Missing.Any(load => load.IsCompleted);
         lane.Start = null;
     }
 

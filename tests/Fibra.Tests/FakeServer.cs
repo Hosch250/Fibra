@@ -22,6 +22,14 @@ internal sealed class FakeServer
     public void Answer(string key) => Take(key).SetResult($"<{key}>");
     public void Fail(string key) => Take(key).SetException(new IOException($"no {key}"));
 
+    /// <summary>Answers one of the open questions. Returns whether there was any.</summary>
+    public bool AnswerAny(Random random)
+    {
+        if (Open.ToList() is not { Count: > 0 } open) return false;
+        Answer(open[random.Next(open.Count)]);
+        return true;
+    }
+
     private TaskCompletionSource<string> Take(string key)
     {
         var index = _open.FindIndex(o => o.Key == key);

@@ -51,7 +51,11 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
         if (lane is null) _readUrgently = load;
         else _readInLane = load;
         if (_loads.Count > 1 || load.Lane is not null) Component.AfterCommit(() => Keep(load, lane));
-        if (!load.Task.IsCompleted) throw new SuspendedException();
+        if (!load.Task.IsCompleted)
+        {
+            lane?.Missing.Add(load.Task);
+            throw new SuspendedException();
+        }
         load.IsRead = true;
         _wasted = 0;
         return load.Task.GetAwaiter().GetResult();
@@ -89,7 +93,7 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
             // Rendering again throws it where a boundary can catch it. After a cancellation, nothing on the page has to do with it.
             if (load.Cancellation.IsCancellationRequested && error is not OperationCanceledException) Component.ReportUnhandled(error);
         }
-        if (_loads.Contains(load)) Component.ContinueAfterLoading();
+        if (_loads.Contains(load)) Component.ContinueAfterLoading(load.Task);
     }
 
     /// <summary>The page shows a render with this load, so what the same component loaded for it before isn't needed anymore.</summary>

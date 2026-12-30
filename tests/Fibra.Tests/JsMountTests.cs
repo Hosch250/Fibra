@@ -89,7 +89,7 @@ public class JsMountTests : IJsComponent, IComponentInstance
     void IComponentInstance.RequestTransition(TransitionLane lane, Action? finish) => throw new NotSupportedException();
     void IComponentInstance.AfterCommit(Action action) => throw new NotSupportedException();
     T IComponentInstance.Keep<T>(Func<T> create) => throw new NotSupportedException();
-    void IComponentInstance.ContinueAfterLoading() => throw new NotSupportedException();
+    void IComponentInstance.ContinueAfterLoading(Task data) => throw new NotSupportedException();
     void IComponentInstance.ReportError(Exception error) => _log.Add($"error {error.Message}");
     void IComponentInstance.ReportUnhandled(Exception error) => _log.Add($"unhandled {error.Message}");
 

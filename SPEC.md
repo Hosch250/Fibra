@@ -14,7 +14,8 @@ Status: draft spec, v0.4 (2026-12-24)
 **Non-goals**
 
 - Blazor or Razor patterns: no `@code`, no component classes holding state in fields, no `RenderTreeBuilder`, no `[Parameter]` properties, no `StateHasChanged`.
-- Server-side rendering, React Native and DevTools in v1. Section 12 lists them as later phases.
+- Server-side rendering. Every component would have to run in two places, and plain files would no longer be enough to host an app. It pays off for public pages, which ASP.NET Core can render already. Fibra is for apps that people keep open.
+- React Native and DevTools in v1.
 - Compiling to JavaScript, or rendering with React. The result would be a worse TSX: only part of C# and few NuGet packages would work, and TypeScript already does that job. What Fibra adds is all of C# and .NET in the browser.
 
 ## 2. File format
@@ -1154,7 +1155,7 @@ samples/  tests/  docs/
 | Rider (built) | the language server in Rider (9.3) | what works in VS Code works there |
 | Hot reload (built) | changes to components and styles in the running app, with Fast Refresh semantics (6.5) | an edit under `dotnet watch` shows without a new page, and the state is still there |
 | Loading data (built) | `UseTask` with `<Suspense>` (5.9), transitions that finish separately (4.6) | random updates, answers and interruptions end with the right data, and leave no load behind |
-| 5. Later | server-side rendering, DevTools | |
+| 5. Later | DevTools | |
 
 ## 13. Decisions
 

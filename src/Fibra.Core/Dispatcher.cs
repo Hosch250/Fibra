@@ -44,7 +44,7 @@ public interface IComponentInstance
     internal T Keep<T>(Func<T> create) where T : LoadingCell;
 
     /// <summary>Renders again what waited for the component's data.</summary>
-    void ContinueAfterLoading();
+    void ContinueAfterLoading(Task data);
 }
 
 public static class Dispatcher
