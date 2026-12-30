@@ -50,8 +50,8 @@
   </Target>
 
   <ItemGroup>
-    <!-- Only for VsixPublisher.exe, which release.yml publishes with. The one that the build brings along (18.11) asks the
-         Marketplace for a token in a way that it refuses (VsixPub0047). -->
-    <PackageDownload Include="Microsoft.VSSDK.BuildTools" Version="[18.13.1091]" />
+    <!-- Only for VsixPublisher.exe, which release.yml publishes with. Try a real upload before changing the version: 18.13.1091
+         can't upload (VS30063). -->
+    <PackageDownload Include="Microsoft.VSSDK.BuildTools" Version="[18.12.1606]" />
   </ItemGroup>
 </Project>
