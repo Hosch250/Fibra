@@ -8,7 +8,11 @@ internal sealed class Page
 {
     private static readonly AsyncLocal<Page?> CurrentPage = new();
 
-    static Page() => Js.Runtime = new PageRuntime();
+    static Page()
+    {
+        Js.Runtime = new PageRuntime();
+        QueryCache.Finder = () => CurrentPage.Value?.Queries;
+    }
 
     private readonly long _start;
     private bool _isActing;
@@ -16,6 +20,7 @@ internal sealed class Page
     public Page(TimeProvider time)
     {
         Time = time;
+        Queries = new(time);
         _start = time.GetTimestamp();
         Document = new(this);
         Window = new(this);
@@ -33,6 +38,8 @@ internal sealed class Page
     /// <summary>What performance.now() returns.</summary>
     public double Now => Time.GetElapsedTime(_start).TotalMilliseconds;
     public PageLoop Loop { get; } = new();
+    /// <summary>What the app has loaded with queries.</summary>
+    public QueryCache Queries { get; }
     public PageDocument Document { get; }
     public PageWindow Window { get; }
     public PageEvents Events { get; }

@@ -248,6 +248,7 @@ Style uses target-typed `new` instead of a JavaScript object literal:
 | `UseLayoutEffect` | the same overloads as `UseEffect` | runs before paint |
 | `UseMemo` | `T UseMemo<T>(Func<T>, Deps)` | |
 | `UseTask` | `T UseTask<T>(Func<CancellationToken, Task<T>>, Deps)`, or a function without the token | loads data, 5.9 |
+| `UseTask` | `T UseTask<TKey, T>(Query<TKey, T>, TKey)`, or only a `Query<T>` | data that components share, 5.9 |
 | `UseCallback` | `TDelegate UseCallback<TDelegate>(TDelegate, Deps)` | |
 | `UseRef` | `Ref<T> UseRef<T>(T initial = default)` | `.Current` |
 | `XContext.Use()` | `T Use()`, on each context class | reads the nearest provided value (4.5) |
@@ -583,12 +584,37 @@ Node Orders(int customerId) {
 - **It loads when the component first renders, and when the deps change.** That cancels the token of the last load, and so does unmounting. Exceptions go to the nearest `ErrorBoundary`. After its `reset`, the data loads again.
 - **In a transition (4.6),** the old content stays until the new data is there. New deps outside a transition show the fallback, as in React.
 - **To load again on purpose,** put a counter in the deps, and change it in a transition: `startTransition(() => setVersion(v => v + 1))`.
-- **Each call has a task of its own.** Two components that need the same data get it from a common parent, or the service that loads it caches it. A cache shared by all components would need keys and rules for when data is out of date, which is a library of its own.
+- **Each call has a task of its own.** Components that need the same data share it with a `Query` (below).
 - **Two calls in one component load one after the other,** because the first ends the render. To load both at once, use `Task.WhenAll` in one call, or two components: those next to each other load at the same time.
 - **The deps are required.** `Deps.None` is an error, and so are deps that are different on every render, such as a new list, once that has loaded ten times for nothing.
 - **Hot reload** loads again in an edited component, as it runs effects again.
 
 **How it works.** The hook ends the render with an exception, which the renderer catches. The task is kept in the component. Unlike in React, a component that suspends on its first render keeps its state, so nothing has to be cached outside of it. A transition that has to wait does throw its new components away. So it keeps their tasks, by the place in the tree, until it's done.
+
+#### Shared data: `Query`
+
+**Built.** A `Query` describes data once, for all components that show it:
+
+```csharp
+public static readonly Query<int, Order[]> Orders = new((customerId, cancel) => Api.GetOrdersAsync(customerId, cancel));
+
+var orders = UseTask(Data.Orders, customerId);   // in any component
+Data.Orders.Invalidate(customerId);              // after a save. Without a key, for all keys
+Data.Orders.Preload(customerId);                 // before a component needs it
+```
+
+- **The key** is the function's argument, compared with `Equals`, so the compiler checks its type. There are no string keys as in TanStack Query. `Query<T>` is for data without a key.
+- **It suspends like the other `UseTask`,** and works the same way in transitions and with error boundaries. A load is cancelled when the last component that waits for it goes away, unless it was preloaded.
+- **`Invalidate`** loads again what the page shows, and what is loading now, because that may have been read before the change. The old data stays on the page meanwhile, without `isPending`. Data that no component shows is never shown again: the next component that needs it waits for new data.
+- **Data that comes back to the page** shows at once, and loads again if it's older than ten seconds. That limit is there for data that was just preloaded, or that moved from one page to another.
+- **Data that nothing shows** is kept for `KeepFor`, five minutes by default. There's no timer: it goes the next time that another key is needed.
+- **Errors:** without any data, all components that wait throw, and the first `reset` loads again for all of them. When loading again fails, the old data stays, and the error is reported as unhandled.
+- **Where the data is:** not in the query, which is a static field, but with the running app. In `Fibra.Testing`, each screen has its own.
+- **Left out** until someone needs them: polling, loading again when the window gets the focus, paging, and trying again after an error.
+
+**How it works.** `UseTask(query, key)` is made of the other `UseTask`, which waits for the first data of a key, and `UseSyncExternalStore`, which follows what comes later.
+
+#### Why not async components
 
 **Async components** (`async Task<Node> Orders(…)`) were the other option. They read naturally, but the renderer would have to cache the task for each set of props, which can't be seen in the code. `Create` stays synchronous either way: it only builds the element, and the renderer runs the component later (6.3).
 
@@ -1174,7 +1200,7 @@ samples/  tests/  docs/
 | `bool` children | compile error; no conversion to `Node` | 3.4 |
 | Concurrent rendering | one tree and a journal to undo changes, not React's two trees; transitions render one after another, and those that set the same state together | 4.6, 7 |
 | Async transitions | a method, `startTransition.Async(…)`, because a delegate has no overloads | 4.6 |
-| Async data and Suspense for data | a hook, `UseTask`, with its data kept in the component; no async components, and no shared cache | 5.9 |
+| Async data and Suspense for data | a hook, `UseTask`, with its data kept in the component, or shared through a `Query` with typed keys; no async components | 5.9 |
 | Components as values | `X.Component`, a `Component<TProps>`; uppercase tags lower to `X.Create(…)` for both types and values; not `typeof` | 2.4 |
 | Portals | built-in `<Portal target={…}>`, like React's `createPortal` | 5.10 |
 | `[Lazy]` and `<Suspense>` for code | built | 5.11 |

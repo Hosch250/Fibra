@@ -1,0 +1,53 @@
+namespace Fibra;
+
+/// <summary>What the queries of one running app have loaded. Each page of a test has its own, so that tests don't see each other's data.</summary>
+internal sealed class QueryCache(TimeProvider time)
+{
+    private static readonly QueryCache Default = new(TimeProvider.System);
+
+    private static readonly TimeSpan CleanupInterval = TimeSpan.FromSeconds(10);
+
+    private readonly Dictionary<(object Query, object Key), IQueryEntry> _entries = [];
+    private TimeSpan _cleanedUpAt;
+
+    /// <summary>Finds the cache of the page whose code runs. Fibra.Testing sets it. There's only one in a browser.</summary>
+    public static Func<QueryCache?> Finder { get; set; } = () => null;
+
+    public static QueryCache Current => Finder() ?? Default;
+
+    /// <summary>How many keys it has data for, or loads it.</summary>
+    public int Count => _entries.Count;
+
+    /// <summary>The time since some fixed moment.</summary>
+    public TimeSpan Now => time.GetElapsedTime(0);
+
+    public IQueryEntry? Find(object query, object key) => _entries.GetValueOrDefault((query, key));
+
+    public IEnumerable<IQueryEntry> AllOf(object query) => [.. _entries.Where(e => e.Key.Query == query).Select(e => e.Value)];
+
+    public IQueryEntry GetOrAdd(object query, object key, Func<IQueryEntry> create)
+    {
+        if (_entries.TryGetValue((query, key), out var known) && !known.IsExpired(Now)) return known;
+        RemoveExpired();
+        return _entries[(query, key)] = create();
+    }
+
+    /// <summary>For an entry that expired while a transition had it, and that is on the page now.</summary>
+    public void Restore((object Query, object Key) id, IQueryEntry entry) => _entries.TryAdd(id, entry);
+
+    /// <summary>Not with a timer, because old data does no harm until there's more of it. Not each time, because there can be many keys.</summary>
+    private void RemoveExpired()
+    {
+        var now = Now;
+        if (now - _cleanedUpAt < CleanupInterval) return;
+        _cleanedUpAt = now;
+        foreach (var (id, entry) in _entries)
+            if (entry.IsExpired(now)) _entries.Remove(id);
+    }
+}
+
+internal interface IQueryEntry
+{
+    bool IsExpired(TimeSpan now);
+    void Invalidate();
+}

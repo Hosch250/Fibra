@@ -23,8 +23,30 @@ Node PlanetFacts(string planet, int version) {
   return <output>{planet}: {facts}</output>;
 }
 
+Node QueryDemo() => (
+  <Demo hook="UseTask-query" about="Shares data between components. Both parts come from one request, and Add a moon loads it again for both.">
+    <button onClick={() => _ = Planets.AddMoonAsync()}>Add a moon</button>
+    <Suspense fallback={<output>Loading…</output>}>
+      <MoonCount/>
+      <MoonList/>
+    </Suspense>
+  </Demo>
+);
+
+Node MoonCount() => <output>Moons: {UseTask(Planets.Moons).Length}</output>;
+Node MoonList() => <small>{string.Join(", ", UseTask(Planets.Moons))}</small>;
+
 /// <summary>Stands for a slow server.</summary>
 public static class Planets {
+  private static readonly List<string> _moons = ["Phobos", "Deimos"];
+  public static readonly Query<string[]> Moons = new(async cancel => { await Task.Delay(800, cancel); return [.. _moons]; });
+
+  public static async Task AddMoonAsync() {
+    await Task.Delay(300);
+    _moons.Add($"Moon {_moons.Count + 1}");
+    Moons.Invalidate();
+  }
+
   public static async Task<string> LoadAsync(string name, CancellationToken cancel) {
     await Task.Delay(800, cancel);
     var facts = name switch { "Mars" => "2 moons", "Saturn" => "rings of ice", _ => "the strongest winds" };

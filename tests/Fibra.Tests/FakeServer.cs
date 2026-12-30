@@ -19,7 +19,7 @@ internal sealed class FakeServer
         return answer.Task;
     }
 
-    public void Answer(string key) => Take(key).SetResult($"<{key}>");
+    public void Answer(string key, string? value = null) => Take(key).SetResult(value ?? $"<{key}>");
     public void Fail(string key) => Take(key).SetException(new IOException($"no {key}"));
 
     /// <summary>Answers one of the open questions. Returns whether there was any.</summary>

@@ -1,0 +1,30 @@
+public class SharedDataTests {
+  private static int _loads;
+  private static readonly Query<int, string> Names = new(id => Task.FromResult($"Name {id}, load {Interlocked.Increment(ref _loads)}"));
+  private static readonly Query<string> User = new(async cancel => { await Task.Delay(20, cancel); return "Ana"; });
+
+  [Fact]
+  public void EachScreenHasItsOwnData() {
+    var first = Render(<Suspense><SharedName query={Names}/><SharedName query={Names}/></Suspense>);
+    Assert.Equal("<b>Name 1, load 1</b><b>Name 1, load 1</b>", first.Html);
+    var second = Render(<Suspense><SharedName query={Names}/></Suspense>);
+    Assert.Equal("<b>Name 1, load 2</b>", second.Html);
+
+    second.Act(() => Names.Invalidate(1));
+    Assert.Equal("<b>Name 1, load 3</b>", second.Html);
+    Assert.Equal("<b>Name 1, load 1</b><b>Name 1, load 1</b>", first.Html);
+
+    // Without Act, it's for the latest screen.
+    Names.Invalidate();
+    Assert.Equal("<b>Name 1, load 4</b>", second.Html);
+  }
+
+  [Fact]
+  public async Task FindsSharedDataThatTakesTime() {
+    var screen = Render(<Suspense fallback={<p>Loading</p>}><SharedUser query={User}/></Suspense>);
+    Assert.Equal("Ana", (await screen.FindByRole("heading")).Text);
+  }
+}
+
+Node SharedName(Query<int, string> query) => <b>{UseTask(query, 1)}</b>;
+Node SharedUser(Query<string> query) => <h1>{UseTask(query)}</h1>;

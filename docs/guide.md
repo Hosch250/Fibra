@@ -155,9 +155,37 @@ Node Orders(int customerId) {
 
 - **Load again,** such as after a change: add a counter to the deps, and count it up in a transition.
 - **Load two things at once** with `Task.WhenAll` in one `UseTask`. Two calls in one component load one after the other.
-- **Each component loads for itself.** If several need the same data, load it in a parent and pass it down.
+- **Each component loads for itself.** If several need the same data, [share it](#share-loaded-data).
 
 To load after something the user does, such as saving, use a form action or `startTransition.Async` instead. [The Hooks sample](../samples/Hooks/Loading.csxm) has a small example, with a slow server.
+
+### Share loaded data
+
+When several components need the same data, or it should load again after a save, describe it once with a `Query`. It gets the function that loads the data for a key:
+
+```csharp
+// Data.cs
+public static class Data
+{
+    public static readonly Query<int, Order[]> Orders = new((customerId, cancel) => Api.GetOrdersAsync(customerId, cancel));
+    public static readonly Query<User> CurrentUser = new(cancel => Api.GetUserAsync(cancel)); // without a key
+}
+```
+
+Components read it with `UseTask`, also inside a `<Suspense>` and an `<ErrorBoundary>`:
+
+```csharp
+var orders = UseTask(Data.Orders, customerId);
+var user = UseTask(Data.CurrentUser);
+```
+
+- **One request for all:** components with the same key share the data.
+- **After a save,** call `Data.Orders.Invalidate(customerId)`, or `Data.Orders.Invalidate()` for all customers. Components that show the data load it again, and keep the old data until the new is there.
+- **Load early** with `Data.Orders.Preload(customerId)`, such as when the pointer moves over a link: `<Link to={address} onMouseEnter={() => Data.Orders.Preload(id)}>`.
+- **Going back to a page** shows its data at once, and loads it again in the background if it's older than ten seconds. Data that nothing shows is kept for five minutes. Change that with `new(…) { KeepFor = TimeSpan.FromMinutes(1) }`.
+- **For several values,** use a tuple or a record as the key: `Query<(int Customer, int Page), Order[]>`, and `UseTask(Data.Orders, (customerId, page))`.
+- **If loading again fails,** the old data stays, and the error goes to the console.
+- **In tests,** each `TestScreen` has its own data. Call `Invalidate` and `Preload` inside `screen.Act(…)`.
 
 ## Load pages on demand
 

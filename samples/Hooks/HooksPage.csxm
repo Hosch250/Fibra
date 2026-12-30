@@ -12,6 +12,7 @@ Node HooksPage() => (
     <EffectEventDemo/>
     <h2>Data</h2>
     <TaskDemo/>
+    <QueryDemo/>
     <h2>Refs and ids</h2>
     <RefDemo/>
     <IdDemo/>
