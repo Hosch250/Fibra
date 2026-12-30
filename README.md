@@ -79,6 +79,10 @@ public void CountsClicks() {
 - **Support in [VS Code](editors/vscode/README.md), [Visual Studio](editors/visualstudio/README.md) and [Rider](editors/rider/README.md):** completion, errors as you type, quick fixes, go to definition, rename and formatting.
 - **[Component libraries](docs/guide.md#projects-and-packages):** ordinary NuGet packages. Add one, and use its tags.
 
+## See it running
+
+[Geo.Games](https://geographygame-dev.agreeablewave-006e12e6.eastus.azurecontainerapps.io/) is a multiplayer geography game with a Fibra client and an ASP.NET Core server.
+
 ## Try it
 
 You need the [.NET 11 SDK](https://dotnet.microsoft.com/download). Run a sample, and open the address it prints:
