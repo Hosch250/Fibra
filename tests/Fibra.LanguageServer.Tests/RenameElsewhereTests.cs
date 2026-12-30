@@ -1,5 +1,4 @@
 using Fibra.LanguageServer.Features;
-using Fibra.LanguageServer.Protocol;
 using Fibra.LanguageServer.Workspaces;
 
 namespace Fibra.LanguageServer.Tests;

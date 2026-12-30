@@ -378,7 +378,6 @@ code --install-extension fibra.fibra-vscode
 
 ## What's missing
 
-- **JavaScript libraries:** Fibra components inside the content of a `<JsComponent>`.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Hot reload** in Rider after **Run** of the usual configuration. It works after **Debug**, and with [a `dotnet-watch` configuration](#hot-reload).
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.

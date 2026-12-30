@@ -757,7 +757,7 @@ export function mount(element, props, host) {
 - **Hot reload** (6.5) of the app's code keeps the module mounted.
 - **DOM events** inside the element bubble to the Fibra components around it, as they do in the browser.
 - **Other attributes** go to the `<div>`.
-- **Not yet:** Fibra components inside a module's content. `host` is an object so that it can get more functions.
+- **The content is JavaScript's.** Fibra components can't go inside it. A popup or a grid cell is written in the module, and sends events back.
 
 ## 6. Compilation
 
