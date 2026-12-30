@@ -4,7 +4,7 @@ using Microsoft.Build.Framework;
 
 namespace Fibra.Build;
 
-/// <summary>Writes the CSS that goes into the bundle. In .module.css files, class names get the suffix that the constants have (spec 5.12).</summary>
+/// <summary>Writes the CSS that goes into the bundle. In .module.css files, the names of classes and @keyframes get the suffix that the constants have (spec 5.12).</summary>
 public sealed class WriteCss : Microsoft.Build.Utilities.Task
 {
     /// <summary>Their metadata OutputFile says where to.</summary>

@@ -53,7 +53,7 @@ internal static class Rename
         if (Target(found, written) is not { } symbol) return null;
         if (IsShortFor(symbol, written)) newName += AttributeEnding;
         if (symbol is IFieldSymbol && await StylesFile.OfAsync(snapshot, symbol, cancel) is { } styles)
-            return await StylesRename.FromConstantAsync(snapshot, styles, symbol.Name, newName, cancel);
+            return await StylesRename.FromConstantAsync(snapshot, styles, symbol, newName, cancel);
         if (!SyntaxFacts.IsValidIdentifier(newName)) throw new ArgumentException($"'{newName}' isn't a valid name.");
         var isComponent = symbol is INamedTypeSymbol type && RelatedSymbols.IsComponent(type);
         if (isComponent && char.IsLower(newName[0])) throw new ArgumentException("The name of a component must start with an uppercase letter.");

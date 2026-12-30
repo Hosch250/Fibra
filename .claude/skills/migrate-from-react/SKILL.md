@@ -179,7 +179,7 @@ There's also an experimental setting, `FibraExperimentalSplitting`, that splits 
 
 ## 7. Styles
 
-- `Button.module.css` moves next to `Button.csxm`. `styles.primary` is `ButtonStyles.Primary`. Without a component of that name, the file's name still makes the constants.
+- `Button.module.css` moves next to `Button.csxm`. `styles.primary` is `ButtonStyles.Primary`. Without a component of that name, the file's name still makes the constants. `@keyframes spin` is `ButtonStyles.Keyframes.Spin`, not `ButtonStyles.Spin`.
 - Other `.css` files next to components are bundled as they are, in the order of their paths. If the order of the imports mattered, check the result.
 - **Pictures and fonts go to `wwwroot`.** The styles end up in one file at the app's root, so a `url(…)` is relative to that, not to the `.css` file. Files next to the CSS aren't copied.
 - The template's `index.html` has the link to the styles. Move the rest of the old `index.html` there: title, icons, fonts, `lang`.

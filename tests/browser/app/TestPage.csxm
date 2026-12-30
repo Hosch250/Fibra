@@ -6,6 +6,8 @@ Node TestPage() => (
     <Moves/>
     <Roots/>
     <Styles/>
+    <Slides/>
+    <Fades/>
     <Controls/>
     <Attributes/>
     <Events/>

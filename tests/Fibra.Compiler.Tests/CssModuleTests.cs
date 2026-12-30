@@ -4,7 +4,7 @@ namespace Fibra.Compiler.Tests;
 
 public class CssModuleTests
 {
-    /// <summary>The class names get the suffix "+", so that the expected text shows which were found.</summary>
+    /// <summary>The class names and @keyframes get the suffix "+", so that the expected text shows which were found.</summary>
     [Theory]
     [InlineData(".a { color: red }", ".a+ { color: red }")]
     [InlineData(".a.b > .c:hover,.d::before{}", ".a+.b+ > .c+:hover,.d+::before{}")]
@@ -26,7 +26,7 @@ public class CssModuleTests
     [Theory]
     [InlineData("@layer base.reset, x; @layer base.reset { .a {} }", "@layer base.reset, x; @layer base.reset { .a+ {} }")]
     [InlineData("@import 'x.css' layer(a.b); .a {}", "@import 'x.css' layer(a.b); .a+ {}")]
-    [InlineData("@keyframes k { 12.5% { top: .5px } to {} }", "@keyframes k { 12.5% { top: .5px } to {} }")]
+    [InlineData("@keyframes k { 12.5% { top: .5px } to {} }", "@keyframes k+ { 12.5% { top: .5px } to {} }")]
     [InlineData("/* .x { */ .a /* .y */ {}", "/* .x { */ .a+ /* .y */ {}")]
     [InlineData(".a { content: '} .x {'; } .b {}", ".a+ { content: '} .x {'; } .b+ {}")]
     [InlineData(@"[t='\'.x'].a {}", @"[t='\'.x'].a+ {}")]
@@ -36,6 +36,38 @@ public class CssModuleTests
     [InlineData(".a { filter: progid:Some.Filter(x.y) }", ".a+ { filter: progid:Some.Filter(x.y) }")]
     [InlineData(":root { --x: { .y {} }; --z: .5; } .a {}", ":root { --x: { .y {} }; --z: .5; } .a+ {}")]
     public void Other_dots_stay(string css, string expected) => Expect(css, expected);
+
+    [Theory]
+    [InlineData("animation: 1s spin", "animation: 1s spin+")]
+    [InlineData("ANIMATION-NAME: spin", "ANIMATION-NAME: spin+")]
+    [InlineData("animation-name: 'spin', \"s\"", "animation-name: 'spin+', \"s+\"")]
+    [InlineData("-webkit-animation: spin 1s !important", "-webkit-animation: spin+ 1s !important")]
+    [InlineData("animation: spin 1s, s .5s -1s, page 2s", "animation: spin+ 1s, s+ .5s -1s, page 2s")]
+    [InlineData("animation: /* spin */ sp\\69n 1s", "animation: /* spin */ sp\\69n+ 1s")]
+    [InlineData("animation: SPIN 1s", "animation: SPIN 1s")]
+    [InlineData("animation: ease-in 1s, 1s ease-in ease-in", "animation: ease-in 1s, 1s ease-in ease-in+")]
+    [InlineData("animation-name: ease-in", "animation-name: ease-in+")]
+    [InlineData("animation: 1s steps(2, s) spin", "animation: 1s steps(2, s) spin+")]
+    [InlineData("animation: var(--spin, spin 1s) 2s", "animation: var(--spin, spin+ 1s) 2s")]
+    [InlineData("animation: var(--a, var(--b, spin)) s", "animation: var(--a, var(--b, spin+)) s+")]
+    [InlineData("animation-name: if(style(--s: spin): spin; media(s) and (x: s): none; else: s), s", "animation-name: if(style(--s: spin): spin+; media(s) and (x: s): none; else: s+), s+")]
+    [InlineData("animation: IF(else:spin 1s ease-in) ease-in", "animation: IF(else:spin+ 1s ease-in) ease-in")]
+    [InlineData("animation-name: if(else: :global(spin); s: var(--x, s))", "animation-name: if(else: spin; s: var(--x, s+))")]
+    [InlineData("animation: var(--spin) s", "animation: var(--spin) s+")]
+    [InlineData("animation: :global(spin) 1s", "animation: spin 1s")]
+    [InlineData("--spin: spin; transition: spin 1s; will-change: s", "--spin: spin; transition: spin 1s; will-change: s")]
+    public void Animations(string declarations, string expected)
+    {
+        const string before = "@keyframes ease-in {} @-webkit-keyframes 'spin' {}", after = "@media print { @keyframes s { to {} } }";
+        Expect($"{before} .a {{ {declarations} }} {after}",
+            $"@keyframes ease-in+ {{}} @-webkit-keyframes 'spin+' {{}} .a+ {{ {expected} }} @media print {{ @keyframes s+ {{ to {{}} }} }}");
+    }
+
+    [Theory]
+    [InlineData("@keyframes :global(spin) {} .a { animation: spin 1s }", "@keyframes spin {} .a+ { animation: spin 1s }")]
+    [InlineData("@keyframes important {} .a { animation: important 1s !important }", "@keyframes important+ {} .a+ { animation: important+ 1s !important }")]
+    [InlineData("@property --spin { syntax: '*' } @font-face { src: spin }", "@property --spin { syntax: '*' } @font-face { src: spin }")]
+    public void Other_at_rules_and_global_animations_stay(string css, string expected) => Expect(css, expected);
 
     [Theory]
     [InlineData(":global(.x) .a {}", ".x .a+ {}")]
@@ -48,7 +80,8 @@ public class CssModuleTests
     [Fact]
     public void Every_beginning_of_a_file_is_accepted()
     {
-        const string css = "@scope (.a) { .b\\31 :global(.c, 'd\\'') { x: url( \"e\" ) url(f\\)g); --h: {i} } } /* j */ .k";
+        const string css = "@scope (.a) { .b\\31 :global(.c, 'd\\'') { x: url( \"e\" ) url(f\\)g); --h: {i} } } /* j */ .k"
+            + " { -webkit-animation: 'l' 1s, var(--m, l) steps(2), :global(n) \\6c, if(style(--x: (l)): l; else: 'l') !important } @-webkit-keyframes 'l' {} @keyframes :global(n) {} @keyframes l";
         for (var length = 0; length <= css.Length; length++) Assert.StartsWith(css[..Math.Min(length, 9)], new CssModule(css[..length]).AddSuffix(""));
     }
 

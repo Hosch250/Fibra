@@ -1,10 +1,11 @@
 using Fibra.Compiler.Css;
+using Fibra.LanguageServer.Features;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Fibra.LanguageServer.Workspaces;
 
-/// <summary>A .module.css file, whose class names are constants in C# (spec 5.12).</summary>
+/// <summary>A .module.css file, whose names are constants in C# (spec 5.12).</summary>
 /// <param name="project">The one whose code has the constants.</param>
 internal sealed class StylesFile(string path, SourceText text, FibraProject project)
 {
@@ -12,25 +13,36 @@ internal sealed class StylesFile(string path, SourceText text, FibraProject proj
     public SourceText Text => text;
     public FibraProject Project => project;
 
-    /// <summary>Its class names, as often as they are used.</summary>
-    public IReadOnlyList<CssClass> Classes { get; } = new CssModule(text.ToString()).Classes;
+    public CssModule Css { get; } = new(text.ToString());
 
     /// <summary>The name that has a constant. Another name for the same constant is an error (CSX0401).</summary>
-    public CssClass? OwnerOf(string constant) => Classes.FirstOrDefault(use => StylesWriter.ConstantName(use.Name) == constant);
+    public CssName? OwnerOf(CssNameKind kind, string constant) => Css.Names.FirstOrDefault(use => use.Kind == kind && StylesWriter.ConstantName(use.Name) == constant);
+
+    public CssName? OwnerOf(ISymbol constant) => OwnerOf(KindOf(constant), constant.Name);
+
+    private static CssNameKind KindOf(ISymbol constant) =>
+        constant.ContainingType is { Name: StylesWriter.KeyframesClass, ContainingType: not null } ? CssNameKind.Keyframes : CssNameKind.Class;
+
+    /// <summary>Everywhere that the file has the name.</summary>
+    public IEnumerable<SourceSpan> UsesOf(CssName name) =>
+        Css.Names.Where(use => use.Kind == name.Kind && use.Name == name.Name).Select(SpanOf);
+
+    public SourceSpan SpanOf(CssName use) => new(path, text, new(use.Start, use.Length));
 
     /// <summary>A caret at either end of a name is on it.</summary>
-    public CssClass? ClassAt(int position) => Classes.FirstOrDefault(use => use.Start <= position && position <= use.Start + use.Length);
+    public CssName? NameAt(int position) => Css.Names.FirstOrDefault(use => use.Start <= position && position <= use.Start + use.Length);
 
     /// <summary>One in each project that has the file. Empty when the name has no constant, because of an error.</summary>
-    public async Task<List<ISymbol>> ConstantsOfAsync(Snapshot snapshot, string className, CancellationToken cancel)
+    public async Task<List<ISymbol>> ConstantsOfAsync(Snapshot snapshot, CssName owner, CancellationToken cancel)
     {
-        var name = StylesWriter.ConstantName(className);
+        var name = StylesWriter.ConstantName(owner.Name);
         var constants = new List<ISymbol>();
-        if (OwnerOf(name)?.Name != className) return constants;
+        if (OwnerOf(owner.Kind, name)?.Name != owner.Name) return constants;
         foreach (var user in ProjectsWith(snapshot, path))
         {
             var (space, type) = (user.Settings.DefaultNamespace(path), StylesWriter.ClassName(path));
             var compilation = await snapshot.Solution.GetProject(user.Id)!.GetCompilationAsync(cancel);
+            if (owner.Kind == CssNameKind.Keyframes) type += "+" + StylesWriter.KeyframesClass;
             constants.AddRange(compilation?.Assembly.GetTypeByMetadataName(space == "" ? type : $"{space}.{type}")?.GetMembers(name) ?? []);
         }
         return constants;

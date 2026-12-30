@@ -1,0 +1,2 @@
+.box { animation: move 0.05s forwards; }
+@keyframes move { to { margin-left: 30px; } }

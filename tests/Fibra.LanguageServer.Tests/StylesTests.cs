@@ -33,6 +33,9 @@ public class StylesTests
     [InlineData("Node Card() => <p className={$\"{CardStyles.Card} {CardStyles.Md$$Flex}\"}/>;", "/* .md\\:flex */ .Card, .[|md\\:flex|] {}")]
     [InlineData("Node Card() => <p className={Card$$Styles.Card}/>;", "[||]/* Cards */ .Card {}")]
     [InlineData("using styles = App.CardStyles;\nNode Card() => <p className={styles.Ca$$rd}/>;", ".[|Card|] {}")]
+    [InlineData("Node Card() => <p title={CardStyles.Keyframes.Sp$$in}/>;", ".spin { animation: spin 1s } @keyframes [|spin|] {}")]
+    [InlineData("Node Card() => <p title={CardStyles.Sp$$in}/>;", "@keyframes spin {} .[|spin|] { animation: spin 1s }")]
+    [InlineData("Node Card() => <p title={CardStyles.Key$$frames.Spin}/>;", "[||]@keyframes spin {}")]
     public async Task Definition_is_in_the_css_file(string source, string css)
     {
         var workspace = await TestWorkspace.CreateAsync(("Card.csxm", source), ("Card.module.css", css), ("Other.module.css", ".Card, .is-open {}"));
@@ -132,6 +135,50 @@ public class StylesTests
                 files.OrderBy(file => file.Key, StringComparer.Ordinal).Select(file => file.Value));
     }
 
+    private const string Spinner = ".spin { animation: spin 1s, 'spin' 2s } @keyframes spin {} :global(.x) { animation-name: :global(spin) }";
+
+    /// <summary>The class has the same name, and keeps it.</summary>
+    [Fact]
+    public async Task Renaming_an_animation_works_from_both_sides()
+    {
+        const string source = "Node Card() => <p className={CardStyles.Spin} title={CardStyles.Keyframes.Spin}/>;";
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", source.Replace("frames.Sp", "frames.Sp$$")), ("Card.module.css", Spinner));
+        Assert.Empty(await workspace.DiagnosticsAsync());
+        var file = await CssAsync(workspace);
+        foreach (var place in new[] { "spin 1s", "spin' 2s", "spin {} " })
+            Expect(await workspace.ApplyAsync((await StylesRename.FromCssAsync(workspace.Snapshot, file, Spinner.IndexOf(place), "turn-round", default))!));
+        Expect(await workspace.RenameAsync("turn-round"));
+
+        static void Expect(Dictionary<string, string> files)
+        {
+            Assert.Equal(".spin { animation: turn-round 1s, 'turn-round' 2s } @keyframes turn-round {} :global(.x) { animation-name: :global(spin) }", files["Card.module.css"]);
+            Assert.Equal(source.Replace("Keyframes.Spin", "Keyframes.TurnRound"), files["Card.csxm"]);
+        }
+    }
+
+    [Theory]
+    [InlineData("fade", "'@keyframes fade' already has the constant 'Fade'.")]
+    [InlineData("Keyframes", "The constant of '@keyframes keyframes' would have the name of its class, 'CardStyles.Keyframes'.")]
+    [InlineData("a b", "'a b' isn't a valid name for @keyframes.")]
+    [InlineData("Reverse", "'reverse' has another meaning in 'animation'.")]
+    [InlineData("inherit", "'inherit' has another meaning in 'animation'.")]
+    [InlineData("page", "The file already uses an animation 'page' from elsewhere.")]
+    public async Task Some_names_are_not_for_animations(string newName, string expected)
+    {
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p title={CardStyles.Keyframes.Spin$$}/>;"), ("Card.module.css", Spinner + "@keyframes fade {} .x { animation: page 1s }"));
+        Assert.Equal(expected, (await Assert.ThrowsAsync<ArgumentException>(() => workspace.RenameAsync(newName))).Message);
+    }
+
+    [Fact]
+    public async Task Uses_of_an_animation_are_not_those_of_the_class()
+    {
+        var workspace = await TestWorkspace.CreateAsync(
+            ("Card.csxm", "Node Card() => <p className={CardStyles.Spin} title={CardStyles.Keyframes.[|Sp$$in|]}/>;"), ("Card.module.css", Spinner));
+        workspace.ExpectMarked((await StylesFeatures.UsesInCodeAsync(workspace.Snapshot, await CssAsync(workspace), Spinner.IndexOf("spin 1s"), default)).Select(d => (d.Path, d.Span)));
+        var constant = await SymbolFinding.FindAsync(workspace.Snapshot, workspace.File, workspace.Caret, default);
+        Assert.Equal(["19-23", "29-33", "51-55"], (await StylesFeatures.UsesInCssAsync(workspace.Snapshot, constant!, default)).Select(use => $"{use.Span.Start}-{use.Span.End}").Order());
+    }
+
     [Theory]
     [InlineData("{}", "")]
     [InlineData("""{"workspace":{"didChangeWatchedFiles":{"dynamicRegistration":true}}}""", "workspace/didChangeWatchedFiles")]
@@ -144,10 +191,12 @@ public class StylesTests
         Assert.Equal(methods, string.Join(' ', registrations.Select(r => JsonSerializer.SerializeToElement(r).GetProperty("method").GetString())));
     }
 
-    [Fact]
-    public async Task The_class_with_the_constants_cannot_be_renamed()
+    [Theory]
+    [InlineData("Card$$Styles.Card")]
+    [InlineData("CardStyles.Key$$frames.Spin")]
+    public async Task The_classes_with_the_constants_cannot_be_renamed(string value)
     {
-        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p className={Card$$Styles.Card}/>;"), ("Card.module.css", ".Card {}"));
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", $"Node Card() => <p className={{{value}}}/>;"), ("Card.module.css", ".Card {} @keyframes spin {}"));
         Assert.Null(await Rename.PrepareAsync(workspace.Snapshot, workspace.File, workspace.Caret, default));
     }
 

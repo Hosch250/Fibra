@@ -1,0 +1,6 @@
+/// <summary>Its @keyframes have the same name as those of Fades.</summary>
+Node Slides() {
+  var (ended, setEnded) = UseState("");
+  var isOwn = ended == SlidesStyles.Keyframes.Move;
+  return <div id="slides" className={SlidesStyles.Box} onAnimationEnd={e => setEnded(e.AnimationName)}>{isOwn ? "own" : ended}</div>;
+}

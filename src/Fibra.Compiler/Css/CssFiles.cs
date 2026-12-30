@@ -28,7 +28,7 @@ public static class CssFiles
         return parts;
     }
 
-    /// <summary>What makes a file's class names unique. The same on every machine, so that builds are reproducible.</summary>
+    /// <summary>What makes a file's names unique. The same on every machine, so that builds are reproducible.</summary>
     public static string Suffix(string assemblyName, string relativePath)
     {
         const string digits = "0123456789abcdefghijklmnopqrstuvwxyz";

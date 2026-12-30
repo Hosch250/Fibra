@@ -83,6 +83,22 @@ Put `Card.module.css` next to `Card.csxm`, and its class names become constants:
 <link rel="stylesheet" href="TodoSample.styles.css">
 ```
 
+The names of `@keyframes` are unique too, and `animation` in the same file finds them:
+
+```css
+/* Spinner.module.css */
+.spinner { animation: spin 1s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+```
+
+In C#, that animation is `SpinnerStyles.Keyframes.Spin`:
+
+```csharp
+<div style={new() { animation = $"{SpinnerStyles.Keyframes.Spin} {seconds}s linear infinite" }}/>
+```
+
+To share an animation between components, put its `@keyframes` in an ordinary `.css` file, where names stay as they are. A name in a custom property, such as `--enter: spin 1s`, isn't changed either, so it doesn't find the animation of a `.module.css` file.
+
 See [the spec](../SPEC.md#512-styles-css-files-next-to-components) for global styles and the details.
 
 ## Pages and links
@@ -382,10 +398,10 @@ code --install-extension fibra.fibra-vscode
 
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
-- **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
+- **Styles:** `composes`. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Testing:** elements inside `dangerouslySetInnerHTML`, and dragging.
-- **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations. In Visual Studio and Rider, errors in `.module.css` files, and renaming a class from there. Its constant can be renamed. Find references that starts in a `.cs` file only reaches `.csxm` files in VS Code. Start in the `.csxm` file elsewhere.
+- **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations. In Visual Studio and Rider, errors in `.module.css` files, and renaming a class or animation from there. Its constant can be renamed. Find references that starts in a `.cs` file only reaches `.csxm` files in VS Code. Start in the `.csxm` file elsewhere.
 
 ## Known build problem
 

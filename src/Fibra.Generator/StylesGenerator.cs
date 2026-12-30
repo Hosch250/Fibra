@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Fibra.Generator;
 
-/// <summary>For each .module.css file, writes a class with its class names (spec 5.12). Fibra.Build writes the CSS that matches.</summary>
+/// <summary>For each .module.css file, writes a class with the names in it (spec 5.12). Fibra.Build writes the CSS that matches.</summary>
 [Generator]
 public sealed class StylesGenerator : IIncrementalGenerator
 {

@@ -2,15 +2,12 @@ using System.Text;
 
 namespace Fibra.Compiler.Css;
 
-/// <summary>A class name where a selector uses it, without the dot.</summary>
-/// <param name="Name">With its escapes resolved.</param>
-public sealed record CssClass(string Name, int Start, int Length);
-
 /// <summary>
-/// The class names of a .module.css file (spec 5.12). It only tells selectors from the rest, so CSS that is newer than
-/// this code goes through unchanged. Fibra.Build compiles this file too: what it writes must match the generated constants.
+/// The names of classes and @keyframes in a .module.css file (spec 5.12). It only tells selectors and animations from the
+/// rest, so CSS that is newer than this code goes through unchanged. Fibra.Build compiles this file too: what it writes
+/// must match the generated constants.
 /// </summary>
-public sealed class CssModule
+public sealed partial class CssModule
 {
     private const string Global = ":global";
 
@@ -18,14 +15,17 @@ public sealed class CssModule
     private static readonly string[] AtRulesWithSelectors = ["scope", "supports"];
 
     private readonly string _css;
-    private readonly List<CssClass> _classes = [];
+    private readonly List<CssName> _classes = [];
     private readonly List<int> _bareGlobals = [];
 
-    /// <summary>What ":global(…)" leaves out: its start and its closing parenthesis. In order, like the classes.</summary>
+    /// <summary>What ":global(…)" leaves out: its start and its closing parenthesis. </summary>
     private readonly List<(int Start, int Length)> _removed = [];
 
     /// <summary>In the order of the file. A name is there as often as it's used.</summary>
-    public IReadOnlyList<CssClass> Classes => _classes;
+    public IReadOnlyList<CssName> Classes => _classes;
+
+    /// <summary>All names that get the suffix.</summary>
+    public IEnumerable<CssName> Names => _classes.Concat(_keyframes);
 
     /// <summary>Where a ":global" has no parentheses. Browsers would drop the whole rule.</summary>
     public IReadOnlyList<int> BareGlobals => _bareGlobals;
@@ -36,9 +36,12 @@ public sealed class CssModule
         for (var start = 0; start < css.Length;)
         {
             var end = EndOfPrelude(start);
-            if (end < css.Length && css[end] == '{' && HasSelectors(start)) ReadSelectors(start, end);
+            if (end == css.Length || css[end] != '{') ReadDeclaration(start, end);
+            else if (HasSelectors(start)) ReadSelectors(start, end);
+            else ReadAtRule(start, end);
             start = end + 1;
         }
+        ReadAnimations();
     }
 
     /// <summary>The text of a CSS file as the bundle has it. Files other than .module.css stay as they are.</summary>
@@ -46,10 +49,10 @@ public sealed class CssModule
     public static string ForBundle(string css, string assemblyName, string relativePath) =>
         CssFiles.IsModule(relativePath) ? new CssModule(css).AddSuffix(CssFiles.Suffix(assemblyName, relativePath)) : css;
 
-    /// <summary>The CSS with the suffix after each class name, except in ":global(…)".</summary>
+    /// <summary>The CSS with the suffix after each name, except in ":global(…)".</summary>
     public string AddSuffix(string suffix)
     {
-        var edits = _classes.Select(c => (Start: c.Start + c.Length, Length: 0, Text: suffix))
+        var edits = Names.Select(c => (Start: c.Start + c.Length, Length: 0, Text: suffix))
             .Concat(_removed.Select(r => (r.Start, r.Length, Text: "")))
             .OrderBy(edit => edit.Start);
         var result = new StringBuilder();
@@ -83,9 +86,12 @@ public sealed class CssModule
     {
         start = CssTokens.SkipSpace(_css, start);
         if (_css[start] != '@') return true;
-        var name = _css.Substring(start + 1, CssTokens.End(_css, start + 1) - start - 1);
-        return AtRulesWithSelectors.Contains(name, StringComparer.OrdinalIgnoreCase);
+        return AtRulesWithSelectors.Contains(AtRuleName(start), StringComparer.OrdinalIgnoreCase);
     }
+
+    private string AtRuleName(int at) => _css[(at + 1)..CssTokens.End(_css, at + 1)];
+
+    private CssName NameBetween(CssNameKind kind, int start, int end) => new(kind, CssTokens.Unescape(_css[start..end]), start, end - start);
 
     private void ReadSelectors(int start, int end)
     {
@@ -94,7 +100,7 @@ public sealed class CssModule
             if (_css[i] == '.' && CssTokens.IsNameStart(_css, i + 1))
             {
                 var nameEnd = CssTokens.EndOfName(_css, i + 1);
-                _classes.Add(new(CssTokens.Unescape(_css.Substring(i + 1, nameEnd - i - 1)), i + 1, nameEnd - i - 1));
+                _classes.Add(NameBetween(CssNameKind.Class, i + 1, nameEnd));
                 i = nameEnd;
             }
             else if (IsGlobal(i)) i = ReadGlobal(i);

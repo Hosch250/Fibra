@@ -35,6 +35,26 @@ public class StylesTests
     }
 
     [Fact]
+    public async Task Each_animation_is_a_constant_apart_from_the_classes()
+    {
+        var result = await CompileValid(new()
+        {
+            ["A.csxm"] = "Node A() => <p className={AStyles.Spin} style={new() { animationName = AStyles.Keyframes.Spin }}/>;",
+            ["A.module.css"] = ".spin { animation: spin 1s, page 1s } @keyframes spin {} @keyframes fade-in {} @keyframes :global(shared) {}",
+        });
+        var suffix = CssFiles.Suffix("App", "A.module.css");
+        Assert.Equal(new() { ["Spin"] = "spin" + suffix }, Constants(result, "App.AStyles"));
+        Assert.Equal(new() { ["Spin"] = "spin" + suffix, ["FadeIn"] = "fade-in" + suffix }, Constants(result, "App.AStyles+Keyframes"));
+    }
+
+    [Fact]
+    public async Task Without_keyframes_a_class_can_have_that_name()
+    {
+        var result = await CompileValid(new() { ["A.module.css"] = ".keyframes { animation: page 1s }" });
+        Assert.Equal(["Keyframes"], Constants(result, "App.AStyles").Keys);
+    }
+
+    [Fact]
     public async Task The_folder_is_the_namespace_and_the_file_name_the_class()
     {
         var result = await CompileValid(new()
@@ -59,7 +79,11 @@ public class StylesTests
     [Theory]
     [InlineData(".is-done {}\n.isDone {}", "CSX0401", 1, 1, 7)]
     [InlineData(".a-styles {}", "CSX0401", 0, 1, 9)]
+    [InlineData("@keyframes fade-in {}\n@keyframes fadeIn {}", "CSX0401", 1, 11, 17)]
+    [InlineData("@keyframes keyframes {}", "CSX0401", 0, 11, 20)]
+    [InlineData("@keyframes a {}\n.keyframes {}", "CSX0401", 1, 1, 10)]
     [InlineData(".x {}\n:global .y {}", "CSX0402", 1, 0, 7)]
+    [InlineData("@keyframes :global x {}", "CSX0402", 0, 11, 18)]
     public async Task Mistakes_are_reported_where_they_are(string css, string id, int line, int start, int end)
     {
         var error = Assert.Single((await Harness.Compile(new() { ["A.module.css"] = css })).Diagnostics);
