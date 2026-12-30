@@ -3,10 +3,15 @@
   <ItemGroup>
     <!-- Visual Studio takes an app without this for a console program, and opens no browser. -->
     <ProjectCapability Include="DotNetCoreWeb" />
-    <!-- Visual Studio only attaches the debugger that can change running code when the project refers to this package, which is
-         Blazor's development server. Nothing of it is used: WasmAppHost still serves the app. -->
-    <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" Version="$(BundledNETCoreAppPackageVersion)"
-                      ExcludeAssets="all" PrivateAssets="all" IsImplicitlyDefined="true" />
+  </ItemGroup>
+
+  <!-- Two of Blazor's development servers, which editors look for before they change running code: Visual Studio when it
+       attaches its debugger, and Rider when it starts an app without one. Nothing of them is used or published: WasmAppHost
+       still serves the app. There's no condition for Debug builds, because a NuGet lock file is for all configurations, and a locked
+       restore fails when their references differ (NU1004). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Gateway;Microsoft.AspNetCore.Components.WebAssembly.DevServer"
+                      Version="$(BundledNETCoreAppPackageVersion)" ExcludeAssets="all" PrivateAssets="all" IsImplicitlyDefined="true" />
   </ItemGroup>
 
   <!-- .NET reads these when it starts, and then lets a tool change the code of the running app. "dotnet watch" and Visual Studio

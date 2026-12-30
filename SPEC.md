@@ -905,7 +905,7 @@ Each markup construct lowers to the C# construct whose Roslyn behavior is the on
 - **`Render` isn't hidden code,** as other generated code is (`#line hidden`). .NET 11.0.1 crashes in the browser when an exception's stack trace has a hidden method that was added since the start. Attributes keep `Render` out of the debugger and of stack traces instead.
 - Publishing leaves all of it out: it turns off .NET's own switch `MetadataUpdater.IsSupported`, and Release builds have no `[Uses]` and no text of CSS files.
 
-**Known limitations.** Changes to `Program.cs` need a restart, because it has already run. In Rider it needs the debugger or `dotnet watch`, for which Rider has a run configuration. After Run of a launch profile, Rider offers "Apply changes", but only Blazor apps get them: it looks for the package of Blazor's server.
+**Known limitations.** Changes to `Program.cs` need a restart, because it has already run.
 
 ### 6.6 Debugging
 
@@ -914,7 +914,7 @@ Each markup construct lowers to the C# construct whose Roslyn behavior is the on
 **Visual Studio** has this for Blazor, and decides by what a project declares. So `Fibra.Debugging.targets` declares two things for apps:
 
 - **The capability `DotNetCoreWeb`.** Visual Studio takes an app without it for a console program, and opens no browser.
-- **A reference to `Microsoft.AspNetCore.Components.Gateway`,** Blazor's development server. Only with it does Visual Studio attach the debugger that can change running code. Nothing of the package is used (`ExcludeAssets="all"`), and `WasmAppHost` still serves the app. Its version is that of the .NET SDK.
+- **A reference to `Microsoft.AspNetCore.Components.Gateway`,** Blazor's development server. Only with it does Visual Studio attach the debugger that can change running code. Nothing of the package is used (`ExcludeAssets="all"`), and `WasmAppHost` still serves the app. Its version is that of the .NET SDK. As in Blazor apps, Release builds download it too, but nothing of it is published. A reference only in Debug builds would break NuGet lock files, which are for all configurations.
 
 The app's `Properties/launchSettings.json` needs `launchBrowser` and an `inspectUri`, which connects the debugger to the browser. An SDK can't bring that file, so the template has it.
 
@@ -934,6 +934,7 @@ Visual Studio can't debug WebAssembly in Firefox. With F5 the app starts there, 
 - **Edits in `.csxm` and `.css` files** count for hot reload because the plugin registers them. As for C#, Rider asks to apply them.
 - **.NET's hot reload agent.** .NET 11 starts it when the tool answers a new request, which Rider 2026.3 doesn't know. So its script on the page would drop the changes and load the page again. `host.js` recognizes that script, and `hot-reload.js` then starts the agent and offers it where the script looks for Blazor's. The agent only works with two variables that .NET reads when it starts. Debug builds always set them.
 - **Styles.** The script also loads all style sheets again, as the last build left them. `hot-styles.js` then puts the edits back.
+- **Hot reload after Run,** without the debugger. Rider only connects to the page when the project refers to Blazor's older development server, `Microsoft.AspNetCore.Components.WebAssembly.DevServer`. So apps do, in the same way as for Visual Studio.
 - The project is compiled with component bodies (9.3). Rider sets `JetBrainsDesignTimeBuild`.
 
 Rider refuses to start an app when the browser of its run configuration isn't Chromium-based, and the default one of the system counts too.

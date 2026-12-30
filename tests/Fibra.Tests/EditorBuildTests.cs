@@ -23,13 +23,20 @@ public sealed class EditorBuildTests
     public async Task Each_editor_has_a_settings_file_of_its_own(string expected, params string[] properties) =>
         Assert.EndsWith(expected, await ReadAsync(["-t:SeparateDesignTimeEditorConfig", "-getProperty:GeneratedMSBuildEditorConfigFile", "-p:DesignTimeBuild=true", .. properties]));
 
-    /// <summary>Without these, Visual Studio opens no browser, or attaches no debugger that can change running code.</summary>
+    /// <summary>Without it, Visual Studio opens no browser.</summary>
     [Fact]
-    public async Task Visual_Studio_can_debug_an_app()
-    {
+    public async Task Visual_Studio_takes_an_app_for_a_web_app() =>
         Assert.Contains("\"DotNetCoreWeb\"", await ReadAsync("-getItem:ProjectCapability"));
-        var packages = await ReadAsync("-getItem:PackageReference");
+
+    /// <summary>Without these, Visual Studio and Rider don't change the code of a running app. Lock files need them in Release builds too.</summary>
+    [Theory]
+    [InlineData("Debug")]
+    [InlineData("Release")]
+    public async Task Apps_refer_to_the_packages_that_editors_look_for(string configuration)
+    {
+        var packages = await ReadAsync("-getItem:PackageReference", $"-p:Configuration={configuration}");
         Assert.Contains("\"Microsoft.AspNetCore.Components.Gateway\"", packages);
+        Assert.Contains("\"Microsoft.AspNetCore.Components.WebAssembly.DevServer\"", packages);
         Assert.Contains("\"ExcludeAssets\": \"all\"", packages);
     }
 

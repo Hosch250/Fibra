@@ -54,7 +54,9 @@ In **VS Code** with [the extension](#edit-in-vs-code), F5 does the same, and bre
 
 In **Visual Studio**, F5 does the same, and breakpoints work too. That needs Edge or Chrome, which you can choose next to the start button. In Firefox, start with Ctrl+F5 instead: hot reload works, but breakpoints don't. After an edit, choose Hot Reload (Alt+F10). The menu next to that button can turn it on for each save.
 
-In **Rider** with [the plugin](#edit-in-rider), Debug does the same, and breakpoints work too. After an edit, choose "Apply changes" at the top of the editor. If Rider opens the run configuration instead of starting the app, choose Edge or Chrome there. To run without debugging, add a configuration of the type `dotnet-watch` under Run > Edit Configurations, and choose the project there. Then each save shows. The usual configuration has no hot reload after Run, although Rider offers "Apply changes".
+In **Rider** with [the plugin](#edit-in-rider), Debug does the same, and breakpoints work too. After an edit, choose "Apply changes" at the top of the editor. If Rider opens the run configuration instead of starting the app, choose Edge or Chrome there. Run works the same way, without breakpoints. Rider sometimes misses an edit, although it says "Applied". The next edit brings both. To see each save without "Apply changes", add a configuration of the type `dotnet-watch` under Run > Edit Configurations, and choose the project there.
+
+Fibra apps download two of Blazor's packages, because Visual Studio and Rider look for them before they change running code. Nothing of them is in the published app.
 
 For Visual Studio and Rider, a new app from the template is ready. In an older app, add `Properties/launchSettings.json`, with a port of your own:
 
@@ -379,7 +381,6 @@ code --install-extension fibra.fibra-vscode
 ## What's missing
 
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
-- **Hot reload** in Rider after **Run** of the usual configuration. It works after **Debug**, and with [a `dotnet-watch` configuration](#hot-reload).
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
 - **Styles:** `composes` and unique `@keyframes` names. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
