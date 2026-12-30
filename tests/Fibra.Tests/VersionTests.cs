@@ -23,7 +23,7 @@ public partial class VersionTests
 
     private static string Read(string file) => File.ReadAllText(Path.Combine(Repo, file));
 
-    /// <summary>As in Fibra.Sdk/0.2.0, Fibra.Templates.0.2.0.nupkg and Include="Fibra.Sdk" Version="0.2.0".</summary>
+    /// <summary>As in Fibra.Sdk/0.3.0, Fibra.Templates.0.3.0.nupkg and Include="Fibra.Sdk" Version="0.3.0".</summary>
     [GeneratedRegex("""\bfibra[a-z.-]*(?:[/.-]|" Version=")(\d+\.\d+\.\d+)""", RegexOptions.IgnoreCase)]
     private static partial Regex Named();
 }

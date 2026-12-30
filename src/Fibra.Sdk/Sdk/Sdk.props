@@ -1,5 +1,5 @@
 <Project>
-  <!-- <Project Sdk="Fibra.Sdk/0.2.0"> is a browser app. A library uses Microsoft.NET.Sdk and a PackageReference to Fibra.Sdk. -->
+  <!-- <Project Sdk="Fibra.Sdk/0.3.0"> is a browser app. A library uses Microsoft.NET.Sdk and a PackageReference to Fibra.Sdk. -->
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.WebAssembly" />
   <Import Project="Fibra.Version.props" />
   <PropertyGroup>
