@@ -3,7 +3,7 @@ using Fibra.Testing.Pages;
 
 namespace Fibra.Testing;
 
-/// <summary>Creates files for <see cref="TestElement.Upload"/>.</summary>
+/// <summary>Creates files for <see cref="TestElement.Upload"/> and <see cref="TestElement.DropFiles"/>.</summary>
 public static class TestFile
 {
     /// <summary>A file with these bytes.</summary>

@@ -98,6 +98,8 @@ test.describe("DevTools", () => {
   });
 
   const updates = page => page.getByRole("listbox", { name: "Updates of the page" }).getByRole("option");
+  /** Only these, because the mouse can cause others on its way to the button. */
+  const clicks = page => updates(page).filter({ hasText: "Click in <Loading>" });
   const renders = page => page.getByRole("listbox", { name: "Components that rendered" }).getByRole("option");
 
   test("A recording lists the updates, and what rendered for each", async ({ page, open }) => {
@@ -106,20 +108,20 @@ test.describe("DevTools", () => {
     await button.click(); // before the recording
     await page.getByRole("button", { name: "Record", exact: true }).click();
     await button.click();
-    await expect(updates(page).first()).toContainText("Click in <Loading>");
-    const count = await updates(page).count();
+    await expect(clicks(page)).toHaveCount(1);
     await page.keyboard.press("Alt+Shift+D"); // it goes on while the panel is closed
     await button.click();
     await page.keyboard.press("Alt+Shift+D");
-    await expect(updates(page)).toHaveCount(count + 1);
+    await expect(clicks(page)).toHaveCount(2);
 
     await page.getByRole("button", { name: "Stop recording" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Update ${count + 1}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Update \d+$/);
+    await clicks(page).first().click();
     await expect(renders(page).first()).toContainText("Loading");
     await expect(renders(page).first()).toContainText("changed. 2 → 3");
     await button.click();
     await page.waitForTimeout(300);
-    await expect(updates(page)).toHaveCount(count + 1);
+    await expect(clicks(page)).toHaveCount(2);
 
     await renders(page).first().click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Loading");
@@ -136,9 +138,8 @@ test.describe("DevTools", () => {
     await updates(page).last().click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Update 1");
     await expect(renders(page).first()).toContainText("TestPage");
-    const count = await updates(page).count();
     await page.locator("#data-count").click();
-    await expect(updates(page)).toHaveCount(count + 1);
+    await expect(clicks(page)).toHaveCount(1);
 
     await page.reload(); // only once
     await expect(page.getByRole("button", { name: "Record", exact: true })).toBeVisible();

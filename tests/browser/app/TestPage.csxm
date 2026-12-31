@@ -15,5 +15,6 @@ Node TestPage() => (
     <Loading/>
     <Widgets/>
     <SharedWidgets/>
+    <Boards/>
   </main>
 );

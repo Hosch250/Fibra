@@ -1,0 +1,48 @@
+using System.Collections.Immutable;
+
+/// <summary>Cards that can be dragged to another column. Fibra.Testing.Tests has the same file, so that both drag alike.</summary>
+Node Boards() {
+  var (columns, setColumns) = UseState(ImmutableDictionary<string, string>.Empty.Add("tea", "todo").Add("milk", "todo"));
+  var (dragged, setDragged) = UseState<string?>(null);
+  var (log, setLog) = UseState(ImmutableList<string>.Empty);
+  // A browser sends "dragover" all the time.
+  void Log(string text) => setLog(all => all.LastOrDefault() == text ? all : all.Add(text));
+
+  void Start(DragEvent e, string card) {
+    e.DataTransfer!.SetData("text/plain", card);
+    e.DataTransfer.EffectAllowed = "move";
+    setDragged(card);
+    Log($"start {card}");
+  }
+
+  void Over(DragEvent e, string column) {
+    if (column != "locked") e.PreventDefault();
+    Log($"over {column} [{string.Join(",", e.DataTransfer!.Types)}] '{e.DataTransfer.GetData("text/plain")}' {e.DataTransfer.DropEffect}");
+  }
+
+  void Drop(DragEvent e, string column) {
+    e.PreventDefault();
+    var card = e.DataTransfer!.GetData("text/plain");
+    Log($"drop {card} {dragged}");
+    setColumns(all => all.SetItem(card, column));
+  }
+
+  void End(DragEvent e) {
+    Log($"end {e.DataTransfer!.DropEffect}");
+    setDragged(null);
+  }
+
+  return (
+    <div style={new() { display = "flex", gap = 10 }}>
+      {new[] { "todo", "done", "locked" }.Select(column =>
+        <ul key={column} aria-label={column} style={new() { width = 120, height = 80, margin = 0 }}
+          onDragEnter={() => Log($"enter {column}")} onDragLeave={() => Log($"leave {column}")}
+          onDragOver={e => Over(e, column)} onDrop={e => Drop(e, column)}>
+          {columns.Where(card => card.Value == column).OrderBy(card => card.Key).Select(card =>
+            <li key={card.Key} draggable={true} onDragStart={e => Start(e, card.Key)} onDragEnd={End}>{card.Key}</li>)}
+        </ul>)}
+      <button onClick={() => setLog(ImmutableList<string>.Empty)}>Clear log</button>
+      <output id="drag-log">{string.Join("; ", log)}</output>
+    </div>
+  );
+}

@@ -425,6 +425,7 @@ public class CounterTests {
 
 - **Find elements** by role, label, text, placeholder, value, alt text, title or test id. `GetBy…` throws when there isn't exactly one, `QueryBy…` returns null when there's none, and `await screen.FindBy…` waits for it.
 - **Use them** with `Click`, `Type`, `Clear`, `Press`, `Select`, `Upload`, `Hover` and more.
+- **Drag** with `card.DragTo(column)`, for elements with `draggable`, and drop files with `zone.DropFiles(TestFile.Create("a.txt", "Hi"))`. If your app drags with pointer events instead, it depends on where things are on the page. A test has no layout, so use a real browser for that.
 - **Prepare the page** by creating it first: `var screen = new TestScreen();`, then for example `Window.LocalStorage.SetItem(…)`, then `screen.Render(<App/>)`.
 - **To make a test project,** go to the folder that has your app's folder in it. The template uses xUnit:
 
@@ -537,7 +538,6 @@ code --install-extension fibra.fibra-vscode
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Styles:** `composes`.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
-- **Testing:** dragging.
 - **Editors:** the number of references that Visual Studio and Rider show above C# members also counts generated code. Find references has the real uses.
 
 ## Known build problem

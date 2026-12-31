@@ -1,0 +1,77 @@
+/// <summary>Drag and drop. dragging.spec.mjs expects the same from a browser.</summary>
+public class DraggingTests {
+  [Fact]
+  public void ACardCanBeDraggedToAnotherColumn() {
+    var screen = Render(<Boards/>);
+    string Log() => screen.GetByRole("status").Text;
+    screen.GetByText("milk").DragTo(screen.GetByRole("list", "done"));
+    Assert.Equal("milk", screen.GetByRole("list", "done").GetByRole("listitem").Text);
+    // There's no "end": the app has removed the element that was dragged.
+    Assert.Equal("start milk; enter todo; over todo [text/plain] '' move; enter done; leave todo; over done [text/plain] '' move; drop milk milk", Log());
+
+    screen.GetByRole("button", "Clear log").Click();
+    screen.GetByText("milk").DragTo(screen.GetByRole("list", "locked"));
+    Assert.Equal("start milk; enter done; over done [text/plain] '' move; enter locked; leave done; over locked [text/plain] '' move; leave locked; end none", Log());
+    Assert.Equal("milk", screen.GetByRole("list", "done").GetByRole("listitem").Text);
+  }
+
+  [Fact]
+  public void HandlersCanKeepADragFromStarting() {
+    List<string> log = [];
+    var screen = Render((
+      <>
+        <p draggable={true} onDragStart={e => e.PreventDefault()} onDragEnd={() => log.Add("end")}><b>a</b></p>
+        <p onDragEnter={() => log.Add("enter")} onMouseUp={() => log.Add("up")}>b</p>
+      </>));
+    screen.GetByText("a").DragTo(screen.GetByText("b"));
+    Assert.Equal(["up"], log);
+  }
+
+  [Theory]
+  [InlineData("copyMove", "move", "move")]
+  [InlineData("copyMove", null, "copy")]
+  [InlineData("copy", "move", "none")]
+  [InlineData("all", "none", "none")]
+  public void TheEffectMustBeAllowed(string allowed, string? wanted, string result) {
+    var end = "";
+    var isDropped = false;
+    void Over(DragEvent e) {
+      e.PreventDefault();
+      if (wanted is not null) e.DataTransfer!.DropEffect = wanted;
+    }
+    var screen = Render((
+      <>
+        <p draggable={true} onDragStart={e => e.DataTransfer!.EffectAllowed = allowed} onDragEnd={e => end = e.DataTransfer!.DropEffect}>a</p>
+        <p onDragOver={Over} onDrop={() => isDropped = true}>b</p>
+      </>));
+    screen.GetByText("a").DragTo(screen.GetByText("b"));
+    Assert.Equal((result, result != "none"), (end, isDropped));
+  }
+
+  [Fact]
+  public void SaysWhyNothingCanBeDragged() {
+    var screen = Render(<><p>a</p><p>b</p></>);
+    var error = Assert.Throws<InvalidOperationException>(() => screen.GetByText("a").DragTo(screen.GetByText("b")));
+    Assert.StartsWith("<p> can't be dragged. It needs draggable={true}", error.Message);
+  }
+
+  [Fact]
+  public void FilesCanBeDropped() {
+    List<string> log = [];
+    void Over(DragEvent e) {
+      e.PreventDefault();
+      log.Add($"over {string.Join(",", e.DataTransfer!.Types)} {e.DataTransfer.Files.Count}");
+    }
+    void Drop(DragEvent e) {
+      e.PreventDefault();
+      log.Add($"drop {string.Join(",", e.DataTransfer!.Files.Select(file => file.Name))}");
+    }
+    var screen = Render(<><p onDragOver={Over} onDrop={Drop}>here</p><p onDragOver={Over}>half</p><input type="file" aria-label="File"/></>);
+    var file = TestFile.Create("a.txt", "A");
+    screen.GetByText("here").DropFiles(file, TestFile.Create("b.txt", "B"));
+    Assert.Equal(["over Files 0", "drop a.txt,b.txt"], log);
+    Assert.Contains("onDrop", Assert.Throws<InvalidOperationException>(() => screen.GetByText("half").DropFiles(file)).Message);
+    screen.GetByLabelText("File").DropFiles(file);
+    Assert.Equal("a.txt", Assert.Single(new HtmlInputElement(screen.GetByLabelText("File").Element.Handle).Files!).Name);
+  }
+}

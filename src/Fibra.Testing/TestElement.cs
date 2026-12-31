@@ -64,7 +64,15 @@ public sealed class TestElement : TestQueries, IEquatable<TestElement>
     /// <summary>Selects exactly these options of a select, by their text or value.</summary>
     public void Select(params string[] options) => Act(user => user.Select(Node, options));
     /// <summary>Chooses files in a file input. <see cref="TestFile"/> creates them.</summary>
-    public void Upload(params Browser.File[] files) => Act(user => user.Upload(Node, [.. files.Select(file => (PageBlob)file.Handle)]));
+    public void Upload(params Browser.File[] files) => Act(user => user.Upload(Node, BlobsOf(files)));
+    /// <summary>Drags it to another element with the mouse, and lets go there. It needs draggable={true}, or to be in an element that has it.</summary>
+    public void DragTo(TestElement target)
+    {
+        target.CheckIsOnPage();
+        Act(user => user.Drag(Node, target.Node));
+    }
+    /// <summary>Drags files from outside of the browser onto it. <see cref="TestFile"/> creates them.</summary>
+    public void DropFiles(params Browser.File[] files) => Act(user => user.DropFiles(Node, BlobsOf(files)));
     /// <summary>Moves the mouse over it.</summary>
     public void Hover() => Act(user => user.Hover(Node));
     /// <summary>Moves the mouse away from everything.</summary>
@@ -93,9 +101,16 @@ public sealed class TestElement : TestQueries, IEquatable<TestElement>
         return !e.IsDefaultPrevented;
     }
 
-    private void Act(Action<UserActions> action)
+    private static PageBlob[] BlobsOf(Browser.File[] files) => [.. files.Select(file => (PageBlob)file.Handle)];
+
+    private void CheckIsOnPage()
     {
         if (!IsOnPage) throw new InvalidOperationException($"{HtmlWriter.OpenTag(Node)} isn't on the page anymore. Look for it again after the app has changed the page.");
+    }
+
+    private void Act(Action<UserActions> action)
+    {
+        CheckIsOnPage();
         Screen.Page.Act(() => action(Screen.Page.User));
     }
 

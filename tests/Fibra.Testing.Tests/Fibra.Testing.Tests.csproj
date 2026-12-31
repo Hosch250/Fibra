@@ -19,6 +19,10 @@
     <!-- A lazy component has to come from another project. -->
     <ProjectReference Include="../../samples/Lazy/Help/LazyHelp.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- dragging.spec.mjs drags on it in a browser. -->
+    <AdditionalFiles Include="../browser/app/Boards.csxm" />
+  </ItemGroup>
   <!-- What the package of Fibra.Testing adds to a project. -->
   <Import Project="../../src/Fibra.Testing/build/Fibra.Testing.props" />
   <Import Project="../../src/Fibra.Sdk/FromSource.targets" />

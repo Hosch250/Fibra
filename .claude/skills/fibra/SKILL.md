@@ -306,7 +306,7 @@ public class CounterTests {
 ```
 
 - Prefer `GetByRole("button", "Save")`, `GetByLabelText` and `GetByText`. `QueryBy…` returns null when there's nothing, and `await screen.FindBy…` waits for something that comes later.
-- Actions: `Click`, `Type("Milk\n")`, `Clear`, `Press("Escape")`, `Select`, `Upload`.
+- Actions: `Click`, `Type("Milk\n")`, `Clear`, `Press("Escape")`, `Select`, `Upload`, `DragTo(target)` (for elements with `draggable`), `DropFiles`.
 - `screen.Warnings` has the renderer's warnings, such as missing or duplicate keys. Printing `screen` shows the HTML.
 - Replace what a `Query` loads, on one screen, before `Render` (after 0.4): `new TestScreen().Stub(Data.CurrentUser, user).Stub(Data.Orders, id => [new Order(id, "Tea")])`. The function can also return a task, or throw to test an error. Calling it again is for the next load, such as after `Invalidate`. `.StubSave(Data.Orders)` replaces the save of `UpdateAsync`, and keeps what was saved in the stubbed data. Pass a function that throws, or returns a task, to test an error or the page during the save.
 - Replace a server with an `HttpMessageHandler`, as `samples/Notes/Tests/FakeServer.cs` does.
