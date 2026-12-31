@@ -26,6 +26,9 @@ public sealed record LoweringOptions(
     /// <summary>Whether publishing moves the code of [Lazy] components out of this project (spec 5.11).</summary>
     public bool SplitsLazy { get; init; }
 
+    /// <summary>Whether components tell DevTools where they are (spec 7.1).</summary>
+    public bool WritesPlaces { get; init; }
+
     /// <summary>Whether it's a Debug build of a library, whose components other projects use.</summary>
     public bool IsDebugLibrary { get; init; }
 }
@@ -100,7 +103,7 @@ public sealed class Lowering
         {
             var withBody = _options.Bodies == Bodies.All || (_options.Bodies == Bodies.Valid && isValid);
             if (DeclarationChecks.Check(component, _options.SplitsLazy, Report) && CheckName(component))
-                new ComponentWriter(_code, component, NamespaceName, _options, output).Write(withBody);
+                new ComponentWriter(_code, component, NamespaceName, _options, output).Write(withBody, _options.WritesPlaces && withBody ? LineOf(component) : null);
         }
         else if (member is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax)
         {
@@ -112,6 +115,10 @@ public sealed class Lowering
             Report(DiagnosticIds.NotAllowedAtTopLevel, "A .csxm file can contain only using directives, a file-scoped namespace, components and types.", member);
         }
     }
+
+    /// <summary>Counted from 1.</summary>
+    private int LineOf(ComponentDeclaration component) =>
+        _source.Lines.GetLinePosition(_code.ToSource(component.Identifier.Span).Start).Line + 1;
 
     /// <summary>Returns whether to write the component. Another one with its name would only add C#'s errors to this one.</summary>
     private bool CheckName(ComponentDeclaration component)

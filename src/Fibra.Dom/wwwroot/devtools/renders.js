@@ -73,9 +73,10 @@ export function createRenders({ ask, hover, openComponent }) {
     nodes: [element("div", { className: "left" }, hint, list.node), element("div", { className: "right" }, summary, bars.node)],
     show: () => refresh.now(),
     update: () => refresh.soon(),
-    record(isOn) {
+    /** @param isRunning Whether .NET records already, from the first render on. */
+    record(isOn, { isRunning = false } = {}) {
       if (isOn) clear();
-      ask("Record", isOn);
+      if (!isRunning) ask("Record", isOn);
       refresh.now();
       [hint.hidden, hint.textContent] = [updates.length > 0, isOn ? WAIT : START];
       if (!isOn && !selected && updates.length) select(updates[0]);

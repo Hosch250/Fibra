@@ -1,0 +1,16 @@
+<Project>
+  <!-- Tells DevTools (spec 7.1) which editor builds the app, so that a component's file opens in that one. -->
+  <PropertyGroup Condition="'$(FibraEditor)' == ''">
+    <!-- Its terminal sets this, and F5 runs the app in there. -->
+    <FibraEditor Condition="'$(TERM_PROGRAM)' == 'vscode'">vscode</FibraEditor>
+    <!-- The first is for Rider's own builds, the second for its terminal. -->
+    <FibraEditor Condition="'$(BuildingByReSharper)' == 'true' or '$(TERMINAL_EMULATOR)' == 'JetBrains-JediTerm'">rider</FibraEditor>
+    <FibraEditor Condition="'$(BuildingInsideVisualStudio)' == 'true' and '$(DevEnvDir)' != '' and '$(DevEnvDir)' != '*Undefined*'">visualstudio</FibraEditor>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="Fibra.Editor" Value="$(FibraEditor)" Condition="'$(FibraEditor)' != ''" />
+    <!-- Rider's links have the solution's name, and paths from its folder. -->
+    <RuntimeHostConfigurationOption Include="Fibra.Solution" Value="$(SolutionPath)" Condition="'$(SolutionPath)' != '' and '$(SolutionPath)' != '*Undefined*'" />
+  </ItemGroup>
+</Project>

@@ -43,6 +43,7 @@
     <CompilerVisibleProperty Include="ProjectDir" />
     <CompilerVisibleProperty Include="FibraSignaturesOnly" />
     <CompilerVisibleProperty Include="FibraSplitsLazyCode" />
+    <CompilerVisibleProperty Include="FibraDevTools" />
   </ItemGroup>
 
   <!-- FibraSignaturesOnly goes into a file, and it differs between tools. So each has a file of its own. With one for all, a
@@ -86,6 +87,7 @@
   <Import Project="Fibra.Css.targets" />
   <Import Project="Fibra.Lazy.targets" Condition="'$(RuntimeIdentifier)' == 'browser-wasm'" />
   <Import Project="Fibra.Debugging.targets" Condition="'$(RuntimeIdentifier)' == 'browser-wasm'" />
+  <Import Project="Fibra.DevTools.targets" Condition="'$(RuntimeIdentifier)' == 'browser-wasm' and '$(FibraDevTools)' == 'true'" />
 
   <Import Project="Fibra.Splitting.targets" Condition="'$(FibraSplitsLazyCode)' == 'true'" />
 

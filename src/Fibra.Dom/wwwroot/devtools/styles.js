@@ -17,6 +17,7 @@ header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: cente
 header b { margin-right: 10px; }
 header i { flex: 1; }
 header button { padding: 4px 10px; border-radius: 5px; color: #bcc2cc; }
+select { font: inherit; padding: 3px 6px; border: 1px solid #5b6270; border-radius: 5px; background: #1b1d22; color: #bcc2cc; }
 header button:hover { background: #333842; }
 header button[aria-pressed=true] { background: #294a75; color: #fff; }
 
@@ -53,6 +54,7 @@ header button[aria-pressed=true] { background: #294a75; color: #fff; }
 
 .details { overflow: auto; padding: 10px 16px 18px; }
 h1 { margin: 0; font: 600 16px ui-monospace, Consolas, monospace; }
+.details > a, .details > button { padding: 0; color: #7ab0f5; text-decoration: underline; }
 h2 { margin: 14px 0 4px; font-size: 13px; font-weight: 600; color: #aeb4bf; }
 .why, .tip { margin: 0; padding: 8px 12px; border-radius: 6px; list-style: none; overflow-wrap: anywhere; }
 .why { background: #3b2530; }

@@ -40,6 +40,17 @@ public sealed class EditorBuildTests
         Assert.Contains("\"ExcludeAssets\": \"all\"", packages);
     }
 
+    /// <summary>For DevTools, which opens files in it. The tests can run in a terminal of one of them, so that is always set.</summary>
+    [Theory]
+    [InlineData("vscode", "-p:TERM_PROGRAM=vscode")]
+    [InlineData("rider", "-p:BuildingByReSharper=True")]
+    [InlineData("rider", "-p:TERMINAL_EMULATOR=JetBrains-JediTerm")]
+    [InlineData("visualstudio", "-p:BuildingInsideVisualStudio=true", "-p:DevEnvDir=C:/VisualStudio/")]
+    [InlineData("", "-p:DevEnvDir=*Undefined*")]
+    [InlineData("", "-p:TERM_PROGRAM=vscode", "-p:Configuration=Release")]
+    public async Task The_app_knows_which_editor_built_it(string expected, params string[] properties) =>
+        Assert.Equal(expected, await ReadAsync(["-getProperty:FibraEditor", "-p:TERM_PROGRAM=", "-p:TERMINAL_EMULATOR=", .. properties]));
+
     private static async Task<string> ReadAsync(params string[] arguments)
     {
         var (succeeded, output) = await Dotnet.RunAsync(App, ["msbuild", .. arguments]);

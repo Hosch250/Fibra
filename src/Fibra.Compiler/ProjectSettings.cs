@@ -7,11 +7,12 @@ namespace Fibra.Compiler;
 /// <summary>The MSBuild properties that the lowering depends on. Fibra.Sdk.targets makes them visible to the compiler.</summary>
 /// <param name="HasSignaturesOnly">True for the builds that editors run in the background (spec 9.3).</param>
 /// <param name="SplitsLazy">Whether publishing splits [Lazy] components off this project (spec 5.11).</param>
-public sealed record ProjectSettings(string RootNamespace, string AssemblyName, string Directory, bool HasSignaturesOnly, bool SplitsLazy)
+/// <param name="HasDevTools">Whether DevTools can open the files of components (spec 7.1).</param>
+public sealed record ProjectSettings(string RootNamespace, string AssemblyName, string Directory, bool HasSignaturesOnly, bool SplitsLazy, bool HasDevTools)
 {
     public static ProjectSettings Read(AnalyzerConfigOptions options) => new(
         Read(options, "RootNamespace"), Read(options, "AssemblyName"), Read(options, "ProjectDir"),
-        IsTrue(options, "FibraSignaturesOnly"), IsTrue(options, "FibraSplitsLazyCode"));
+        IsTrue(options, "FibraSignaturesOnly"), IsTrue(options, "FibraSplitsLazyCode"), IsTrue(options, "FibraDevTools"));
 
     private static bool IsTrue(AnalyzerConfigOptions options, string property) =>
         string.Equals(Read(options, property), "true", StringComparison.OrdinalIgnoreCase);

@@ -60,6 +60,17 @@ public class DevToolsTests
     }
 
     [Fact]
+    public void Components_from_csxm_files_have_a_place()
+    {
+        _host.Render(InspectedApp.Create());
+        var place = Details("Label").GetProperty("place");
+        var path = place.GetProperty("path").GetString()!;
+        Assert.EndsWith("Inspected.csxm", path);
+        Assert.Contains(" Label(", System.IO.File.ReadLines(path).ElementAt(place.GetProperty("line").GetInt32() - 1));
+        Assert.False(Details("Tint").TryGetProperty("place", out _));
+    }
+
+    [Fact]
     public void Each_render_has_its_cause()
     {
         _host.Render(InspectedApp.Create());

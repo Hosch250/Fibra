@@ -104,9 +104,11 @@ While you develop, press Alt+Shift+D in the app, or click "Fibra DevTools" in th
 - why it rendered last, such as "State search changed", with the old and the new value;
 - whether `[Memo]` would have skipped that render.
 
+The link under its name, such as `OrderRow.csxm:12`, opens its code in the editor that you started the app from. To use another one, choose it from the list at the top of the panel. Visual Studio can't be opened from a page, so there a click copies the path of the file. Rider's links need a build of the solution, as Rider makes. Without one, a click copies the path too.
+
 **Pick in page** goes the other way: click something in the app, and its component is selected. That click doesn't reach the app. Escape ends it.
 
-**Record** lists each update of the page under **Renders**, until you press it again: what asked for it, such as "Click in \<OrderRow>", and which components rendered, why, and how long their code took. Renders that `[Memo]` would have skipped have a hollow bar. Click a component to see it in the tree. A Debug build is much slower than a published app, so compare the times with each other.
+**Record** lists each update of the page under **Renders**, until you press it again: what asked for it, such as "Click in \<OrderRow>", and which components rendered, why, and how long their code took. Renders that `[Memo]` would have skipped have a hollow bar. Click a component to see it in the tree. A Debug build is much slower than a published app, so compare the times with each other. To see the first render of the page too, press **Reload and record**.
 
 **Highlight renders** flashes each component on the page when it renders, while the panel is open.
 
@@ -531,7 +533,7 @@ code --install-extension fibra.fibra-vscode
 
 ## What's missing
 
-- **DevTools:** recording from the first render of the page, changing values, and opening a component's file in the editor.
+- **DevTools:** changing values.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Styles:** `composes`.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).

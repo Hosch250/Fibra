@@ -45,7 +45,10 @@ public sealed class CsxGenerator : IIncrementalGenerator
             var (((((file, index), clashed), project), options), isDebugLibrary) = input;
             Generate(output, file, new(
                 file.Path, project.DefaultNamespace(file.Path), index,
-                project.HasSignaturesOnly ? Bodies.None : Bodies.Valid, options) { Clashes = clashed, SplitsLazy = project.SplitsLazy, IsDebugLibrary = isDebugLibrary }, project);
+                project.HasSignaturesOnly ? Bodies.None : Bodies.Valid, options)
+            {
+                Clashes = clashed, SplitsLazy = project.SplitsLazy, WritesPlaces = project.HasDevTools, IsDebugLibrary = isDebugLibrary,
+            }, project);
         });
     }
 

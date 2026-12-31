@@ -27,6 +27,7 @@ internal static class InspectorJson
     {
         json.WriteStartObject();
         WriteNameAndTag(json, fiber);
+        if (SourcePlace.Of(fiber) is { } place) WritePlace(json, place);
         if (fiber.Info?.Last is { } render) WriteCause(json, RenderCause.Of(fiber, render));
         if (fiber.Pending is ContextElement context) WriteValues(json, "value", [("value", context.Shown, "")]);
         if (fiber is { Kind: FiberKind.Component, Pending: ComponentElement element })
@@ -46,6 +47,14 @@ internal static class InspectorJson
         WriteNodes(json, fiber);
         json.WriteEndObject();
     });
+
+    private static void WritePlace(Utf8JsonWriter json, (string Path, int Line) place)
+    {
+        json.WriteStartObject("place");
+        json.WriteString("path", place.Path);
+        json.WriteNumber("line", place.Line);
+        json.WriteEndObject();
+    }
 
     public static void WriteNodes(Utf8JsonWriter json, Fiber fiber)
     {

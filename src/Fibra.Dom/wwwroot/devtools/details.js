@@ -2,8 +2,11 @@ import { element } from "./element.js";
 
 const LISTS = { value: "Value", props: "Props", hooks: "Hooks", contexts: "Contexts" };
 
-/** What there is to know about the selected component. */
-export function createDetails() {
+/**
+ * What there is to know about the selected component.
+ * @param linkTo Makes the link to its code.
+ */
+export function createDetails({ linkTo }) {
   const node = element("div", { className: "details", tabIndex: 0, role: "region", ariaLabel: "Selected component" });
   let last;
 
@@ -14,14 +17,17 @@ export function createDetails() {
       const text = JSON.stringify(component);
       if (text === last) return;
       last = text;
-      node.replaceChildren(...(component ? describe(component) : ["Nothing has rendered."]));
+      node.replaceChildren(...(component ? describe(component, linkTo) : ["Nothing has rendered."]));
     },
+    /** For when links go elsewhere now. */
+    forget() { last = undefined; },
   };
 }
 
-function describe(component) {
+function describe(component, linkTo) {
   return [
     element("h1", {}, component.name),
+    ...(component.place ? [linkTo(component.place)] : []),
     ...(component.changes ? cause(component) : []),
     ...Object.entries(LISTS).flatMap(([list, title]) => (component[list]?.length ? [element("h2", {}, title), values(component[list])] : [])),
   ];

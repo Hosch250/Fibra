@@ -127,6 +127,66 @@ test.describe("DevTools", () => {
     await expect(updates(page)).toHaveCount(0); // they're hidden
   });
 
+  test("The first render of the page can be recorded", async ({ page, open }) => {
+    await show(page, open);
+    await page.getByRole("button", { name: "Reload and record" }).click();
+    const stop = page.getByRole("button", { name: "Stop recording" });
+    await expect(stop).toBeVisible();
+    await expect(updates(page).last()).toContainText("First render");
+    await updates(page).last().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Update 1");
+    await expect(renders(page).first()).toContainText("TestPage");
+    const count = await updates(page).count();
+    await page.locator("#data-count").click();
+    await expect(updates(page)).toHaveCount(count + 1);
+
+    await page.reload(); // only once
+    await expect(page.getByRole("button", { name: "Record", exact: true })).toBeVisible();
+    await expect(stop).toBeHidden();
+  });
+
+  test("The file of a component opens in the editor", async ({ page, open, context, browserName }) => {
+    await show(page, open);
+    await row(page, "TestPage").click();
+    const editor = page.getByRole("combobox", { name: "Files of components" });
+    const file = page.locator(".details").getByText(/^TestPage\.csxm:\d+$/);
+    await editor.selectOption("Open files in VS Code");
+    await expect(file).toHaveAttribute("href", /^vscode:\/\/file\/.+\/tests\/browser\/app\/TestPage\.csxm:\d+$/);
+
+    if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await editor.selectOption("Copy paths of files");
+    await file.click();
+    await expect(page.getByText("Copied the path")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/TestPage\.csxm$/);
+    await page.reload(); // it's remembered
+    await expect(editor).toHaveValue("copy");
+  });
+
+  test("Links to files fit the editor and the operating system", async ({ page, open }) => {
+    await open("app");
+    const links = await page.evaluate(async () => {
+      const { createEditors } = await import("/_content/Fibra.Dom/devtools/editors.js");
+      const link = (editor, solution, path) => createEditors({ editor, solution }).linkTo({ path, line: 12 }).href ?? "copy";
+      return [
+        link("vscode", undefined, "C:\\My apps\\100%\\A#1.csxm"),
+        link("vscode", undefined, "/home/me/A.csxm"),
+        link("rider", "C:\\apps\\My shop.slnx", "c:\\apps\\Shop\\A&B.csxm"),
+        link("rider", "/apps/shop/Shop.sln", "/apps/library/A.csxm"),
+        link("rider", "D:\\Shop.sln", "C:\\A.csxm"),
+        link("rider", undefined, "C:\\A.csxm"),
+        link("visualstudio", "C:\\Shop.sln", "C:\\A.csxm"),
+        link(undefined, undefined, "C:\\A.csxm"),
+      ];
+    });
+    expect(links).toEqual([
+      "vscode://file/C:/My%20apps/100%25/A%231.csxm:12",
+      "vscode://file/home/me/A.csxm:12",
+      "jetbrains://rider/navigate/reference?project=My%20shop&path=Shop%2FA%26B.csxm:11",
+      "jetbrains://rider/navigate/reference?project=Shop&path=..%2Flibrary%2FA.csxm:11",
+      "copy", "copy", "copy", "copy",
+    ]);
+  });
+
   test("A new recording starts empty", async ({ page, open }) => {
     await show(page, open);
     const record = page.getByRole("button", { name: "Record", exact: true });

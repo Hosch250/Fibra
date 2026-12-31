@@ -26,9 +26,12 @@ export async function connect(runtime) {
       delete roots[id];
       updateDevTools();
     },
-    startDevTools() {
-      devTools ??= import("./devtools/panel.js").then(module => module.createPanel(roots, dotnetDom));
+    startDevTools(editor, solution) {
+      if (devTools) return false;
+      const isRecording = takeRecordFlag();
+      devTools = import("./devtools/panel.js").then(module => module.createPanel(roots, dotnetDom, { editor, solution, isRecording, recordFromStart }));
       devTools.catch(error => console.debug("Fibra: DevTools aren't available.", error));
+      return isRecording;
     },
     updateDevTools,
     commit: (root, memory) => roots[root].commit(memory.slice()), // copies out of WebAssembly memory
@@ -61,6 +64,22 @@ export async function connect(runtime) {
 async function prepareHotReload(runtime) {
   if (globalThis.__DOTNET_WATCH_HOT_RELOAD_AGENT?.applyHotReloadDeltas) globalThis.Blazor ??= {};
   else if (document.querySelector("script[src*='aspnetcore-browser-refresh']")) await (await import("./hot-reload.js")).startAgent(runtime);
+}
+
+const RECORD_FLAG = "fibra-devtools-record";
+
+function recordFromStart() {
+  sessionStorage.setItem(RECORD_FLAG, "true");
+  location.reload();
+}
+
+/** Only for one load of the page. Not in the panel's own files, which load too late for the first render. */
+function takeRecordFlag() {
+  try {
+    const isSet = sessionStorage.getItem(RECORD_FLAG) !== null;
+    sessionStorage.removeItem(RECORD_FLAG);
+    return isSet;
+  } catch { return false; } // Storage can be forbidden.
 }
 
 function updateDevTools() {

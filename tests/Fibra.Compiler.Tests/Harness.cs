@@ -41,7 +41,7 @@ internal static class Harness
 
     public static async Task<Result> Compile(
         Dictionary<string, string> files, bool signaturesOnly = false, string assemblyName = "App", OutputKind kind = OutputKind.DynamicallyLinkedLibrary,
-        bool splitsLazy = false, params MetadataReference[] libraries)
+        bool splitsLazy = false, bool hasDevTools = false, params MetadataReference[] libraries)
     {
         var options = new CSharpParseOptions(LanguageVersion.Preview, DocumentationMode.Diagnose);
         var trees = files.Where(f => f.Key.EndsWith(".cs")).Select(f => CSharpSyntaxTree.ParseText(f.Value, options, f.Key))
@@ -54,7 +54,7 @@ internal static class Harness
         var driver = CSharpGeneratorDriver.Create(
             CreateAll<IIncrementalGenerator>(typeof(CsxGenerator)).Select(GeneratorExtensions.AsSourceGenerator),
             files.Where(f => !f.Key.EndsWith(".cs")).Select(f => new AdditionalFile(Directory + f.Key, f.Value)),
-            options, new ProjectOptions(signaturesOnly, splitsLazy));
+            options, new ProjectOptions(signaturesOnly, splitsLazy, hasDevTools));
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var generatorDiagnostics);
 
         var analyzed = await output.WithAnalyzers([.. CreateAll<DiagnosticAnalyzer>(typeof(SetterAnalyzer))]).GetAllDiagnosticsAsync();
@@ -85,7 +85,7 @@ internal static class Harness
         public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(text);
     }
 
-    private sealed class ProjectOptions(bool signaturesOnly, bool splitsLazy) : AnalyzerConfigOptionsProvider
+    private sealed class ProjectOptions(bool signaturesOnly, bool splitsLazy, bool hasDevTools) : AnalyzerConfigOptionsProvider
     {
         public override AnalyzerConfigOptions GlobalOptions { get; } = new Values(new()
         {
@@ -94,6 +94,7 @@ internal static class Harness
             ["build_property.ProjectDir"] = Directory,
             ["build_property.FibraSignaturesOnly"] = signaturesOnly ? "true" : "",
             ["build_property.FibraSplitsLazyCode"] = splitsLazy ? "true" : "false",
+            ["build_property.FibraDevTools"] = hasDevTools ? "true" : "false",
         });
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => new Values([]);
         public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => new Values([]);

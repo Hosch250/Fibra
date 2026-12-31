@@ -28,7 +28,8 @@ internal sealed partial class ComponentWriter(
         LazyEntry,
     }
 
-    public void Write(bool withBody)
+    /// <param name="place">Its line, if DevTools has to know.</param>
+    public void Write(bool withBody, int? place)
     {
         output.Add("\n");
         foreach (var line in component.Node.GetLeadingTrivia().ToFullString().Split('\n').Select(l => l.Trim()))
@@ -45,6 +46,7 @@ internal sealed partial class ComponentWriter(
         if (component.TypeParameters is null) WriteCreateMethods();
         if (!IsSplit) WriteRender(withBody);
         if (options.IsDebugLibrary) WriteParameters();
+        if (place is { } number) WritePlace(number);
         output.Add("}\n");
 
         if (component.TypeParameters is not null)
@@ -195,6 +197,10 @@ internal sealed partial class ComponentWriter(
     /// start, such as a new Create method. "dotnet watch" restarts the app when a constant changes, which avoids that.
     /// </summary>
     private void WriteParameters() => output.Add($"private const string __Parameters = {Literal(component.Parameters)};\n");
+
+    /// <summary>For DevTools (spec 7.1), which find it by its name.</summary>
+    private void WritePlace(int line) =>
+        output.Add($"private static (string Path, int Line) __Place => ({Literal(options.Path)}, {line});\n");
 
     private static string Literal(string text) => SymbolDisplay.FormatLiteral(text, quote: true);
 

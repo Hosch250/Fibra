@@ -11,9 +11,10 @@ public static partial class Dom
 
     private static void StartDevTools(int id, Root root)
     {
+        // From Fibra.DevTools.targets.
+        if (JsStartDevTools(AppContext.GetData("Fibra.Editor") as string, AppContext.GetData("Fibra.Solution") as string)) Record(true);
         root.Inspector = new(JsUpdateDevTools) { Root = id };
         ApplyTo(root.Inspector);
-        JsStartDevTools();
     }
 
     private static void ApplyTo(Inspector inspector)
@@ -29,8 +30,11 @@ public static partial class Dom
             if (root.Inspector is { } inspector) ApplyTo(inspector);
     }
 
+    /// <param name="editor">The one that the app was built in, if it's known.</param>
+    /// <param name="solution">The path of the solution, if one was built.</param>
+    /// <returns>Whether to record from the first render on.</returns>
     [JSImport("startDevTools", "fibra-dom")]
-    private static partial void JsStartDevTools();
+    private static partial bool JsStartDevTools(string? editor, string? solution);
 
     [JSImport("updateDevTools", "fibra-dom")]
     private static partial void JsUpdateDevTools();
