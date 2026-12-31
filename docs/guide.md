@@ -536,6 +536,74 @@ node .claude/skills/migrate-from-react/scripts/report.mjs <folder with package.j
 
 [The skill](../.claude/skills/migrate-from-react/SKILL.md) next to it describes the whole way, for people and for Claude. To use it with Claude Code in your app's folder, copy `migrate-from-react` and `fibra` from `.claude/skills` into the `.claude/skills` folder there, and ask Claude to move the app to Fibra.
 
+## Come from Blazor
+
+Both run C# in the browser with .NET WebAssembly. In Fibra, a component is a function that runs again on each change, and not a class whose fields change:
+
+```csharp
+// Counter.csxm
+Node Counter(int start = 0, Action<int>? onChange = null) {
+  var (count, setCount) = UseState(start);
+
+  void Add() {
+    setCount(count + 1);
+    onChange?.Invoke(count + 1);
+  }
+
+  return <button onClick={Add}>Clicked {count} times</button>;
+}
+```
+
+| Blazor | Fibra |
+|---|---|
+| `[Parameter]` | a parameter of the function |
+| a field, `StateHasChanged()` | `UseState`. Setting it renders again |
+| `EventCallback<T>` | `Action<T>` |
+| `@bind="name"` | `value={name} onChange={e => setName(e.Target.Value)}` |
+| `ChildContent`, `RenderFragment` | `Children children` |
+| `@if`, `@foreach`, `@key` | `{isOpen ? <Menu/> : null}`, `{rows.Select(row => <RowView key={row.Id} row={row}/>)}` |
+| `OnInitializedAsync` | [`UseTask`](#load-data) to load data |
+| `OnAfterRenderAsync`, `Dispose` | `UseEffect`, which can return its cleanup |
+| `ShouldRender` | `[Memo]` |
+| `CascadingValue` | a context, as below |
+| `@page "/orders/{id:int}"` | [a `switch` over the address](#pages-and-links) |
+| `Card.razor.css` | [`Card.module.css`](#styles) |
+| `IJSRuntime` | typed browser APIs, such as `Window.LocalStorage`, and [`JsComponent`](#use-a-javascript-library) |
+| bUnit | [`Fibra.Testing`](#test-your-components) |
+
+**State is never changed in place.** `rows.Add(row)` on a `List<Row>` doesn't show. Use records and `ImmutableList<Row>`, and `setRows(rows.Add(row))`.
+
+### Where do services go?
+
+There's no dependency injection, and most apps don't need it. Pass a service as a prop, or through a context when many components use it:
+
+```csharp
+// Services.cs
+public sealed record Services(HttpClient Http, Cart Cart);
+
+public sealed partial class ServicesContext : Context<Services> {
+  public static Services Default => throw new InvalidOperationException("Program.cs has to provide the services.");
+}
+
+// Program.cs
+var http = new HttpClient { BaseAddress = new(Window.Location.Origin) };
+var services = new Services(http, new Cart());
+Fibra.Dom.CreateRoot("#app").Render(ServicesContext.Create(services, [App.Create()]));
+
+// In a component
+var cart = ServicesContext.Use().Cart;
+```
+
+- **In tests,** render the component inside a `<ServicesContext value={…}>` with other services.
+- **Data from a server** that components share belongs in a [`Query`](#share-loaded-data).
+- **If a library needs dependency injection,** add the package `Microsoft.Extensions.DependencyInjection`, build the services in `Program.cs`, and give them to the context.
+
+### What Fibra doesn't have
+
+- **Rendering on the server.** Fibra only runs in the browser.
+- **Blazor's components,** also those of libraries. Razor components don't work in Fibra.
+- **`EditForm` and its validation.** Use the browser's own, such as `required` and `type="email"`, or check the values in your code.
+
 ## Edit in VS Code
 
 [The extension](https://marketplace.visualstudio.com/items?itemName=fibra.fibra-vscode) is for `.csxm` files, with completion, errors and quick fixes, navigation, rename, formatting and Emmet abbreviations. [Its readme](../editors/vscode/README.md) has the details. Search for "Fibra" in the Extensions view, or run:
