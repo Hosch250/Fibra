@@ -224,8 +224,11 @@ test.describe("DevTools", () => {
     await allowClipboard(context, browserName);
     await editor.selectOption("Copy paths of files");
     await file.click();
+    await page.getByText("Copied the path").click(); // again, before the name is back
     await expect(page.getByText("Copied the path")).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/TestPage\.csxm$/);
+    await page.waitForTimeout(2000);
+    await expect(file).toBeVisible();
     await page.reload(); // it's remembered
     await expect(editor).toHaveValue("copy");
   });

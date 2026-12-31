@@ -27,7 +27,7 @@ export function createEditors({ editor, solution, onChange }) {
     linkTo({ path, line }) {
       const text = `${path.split(/[\\/]/).at(-1)}:${line}`;
       const href = linkFor(chosen(), path, line, solution);
-      return href ? element("a", { href, title: path }, text) : element("button", { title: `Copy ${path}`, onclick: event => copy(event.target, path) }, text);
+      return href ? element("a", { href, title: path }, text) : element("button", { title: `Copy ${path}`, onclick: event => copy(event.target, path, text) }, text);
     },
   };
 }
@@ -52,8 +52,8 @@ function relativePath(from, to) {
   return shared ? [...folder.slice(shared).fill(".."), ...target.slice(shared)].join("/") : null;
 }
 
-async function copy(button, path) {
-  const text = button.textContent;
+/** @param text What the button says again after a moment. */
+async function copy(button, path, text) {
   try {
     await navigator.clipboard.writeText(path);
     button.textContent = "Copied the path";
