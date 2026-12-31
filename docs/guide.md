@@ -329,6 +329,30 @@ Publishing then moves the code of each `[Lazy]` component, and the packages that
 
 It's experimental: it may change, and a new .NET SDK can break it. All the app's styles still load at the start, and so do all types in a `JsonSerializerContext` that the whole app uses. A library project can do better on both. It needs trimming, which is on by default, and doesn't work with AOT.
 
+## Experimental: compile ahead of time (AOT)
+
+The browser runs much of an app's C# through an interpreter. .NET can also compile it to WebAssembly when you publish. Install the tools once with `dotnet workload install wasm-tools`, and add this to the app's project file:
+
+```xml
+<RunAOTCompilation>true</RunAOTCompilation>
+```
+
+**Not every app runs with it.** The compiler in .NET 11 has bugs that show only in the browser, and the build gives no warning. Of the four samples we tried, `Todo` and `Routes` start, but `Lazy` and `Hooks` don't. So try every part of the published app, and do it again after each change of the .NET SDK.
+
+In [the benchmark](../benchmarks/README.md), it does this:
+
+| | Without AOT | With AOT |
+|---|---|---|
+| Create 1,000 rows | 26.9 ms | 16.4 ms |
+| Create 10,000 rows | 209 ms | 110 ms |
+| Type into one of 200 fields | 4.6 ms | 1.8 ms |
+| Start, without a network | 183 ms | 209 ms |
+| Download, compressed | 1.77 MB | 2.70 MB |
+
+- **It fits** apps that people keep open and that update a lot at once. For most others, the smaller download matters more.
+- **`[Lazy]` helps less,** because the compiled code of lazy libraries is in the first download too.
+- **Publishing takes longer.** `dotnet run` and hot reload don't use AOT.
+
 ## Use a JavaScript library
 
 `<JsComponent>` gives an element to a JavaScript module, such as an editor, a map or a chart. Fibra never touches what's inside:
@@ -622,6 +646,7 @@ code --install-extension fibra.fibra-vscode
 
 ## What's missing
 
+- **AOT:** some apps [don't start with it](#experimental-compile-ahead-of-time-aot), because of bugs in .NET's compiler.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Editors:** the number of references that Visual Studio and Rider show above C# members also counts generated code. Find references has the real uses.
