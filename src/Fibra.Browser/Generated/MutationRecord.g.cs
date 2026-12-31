@@ -3,15 +3,24 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>MutationRecord</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MutationRecord">MDN</see>).</summary>
 public sealed partial class MutationRecord(IJsObject handle) : JsObject(handle), IJsWrapper<MutationRecord>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static MutationRecord Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>attributeName</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MutationRecord/attributeName">MDN</see>).</summary>
     public string? AttributeName => Js.NullableString(Handle.Get("attributeName"));
+    /// <summary><c>attributeNamespace</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MutationRecord/attributeNamespace">MDN</see>).</summary>
     public string? AttributeNamespace => Js.NullableString(Handle.Get("attributeNamespace"));
+    /// <summary><c>nextSibling</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MutationRecord/nextSibling">MDN</see>).</summary>
     public DomElement? NextSibling => Js.NullableWrap<DomElement>(Handle.Get("nextSibling"));
+    /// <summary><c>oldValue</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MutationRecord/oldValue">MDN</see>).</summary>
     public string? OldValue => Js.NullableString(Handle.Get("oldValue"));
+    /// <summary><c>previousSibling</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MutationRecord/previousSibling">MDN</see>).</summary>
     public DomElement? PreviousSibling => Js.NullableWrap<DomElement>(Handle.Get("previousSibling"));
+    /// <summary><c>target</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MutationRecord/target">MDN</see>).</summary>
     public DomElement Target => Js.Wrap<DomElement>(Handle.Get("target"));
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MutationRecord/type">MDN</see>).</summary>
     public string Type => Js.String(Handle.Get("type"));
 }

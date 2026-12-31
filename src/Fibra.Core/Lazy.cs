@@ -46,6 +46,7 @@ public sealed class LazyAssembly
     /// <summary>Loads an assembly by name. The renderer sets it. Elsewhere, such as in tests, assemblies load by themselves.</summary>
     public static Func<string, Task> Loader { get; set; } = _ => Task.CompletedTask;
 
+    /// <summary>The one for a name. It's the same object each time.</summary>
     public static LazyAssembly Get(string name) => All.GetOrAdd(name, n => new(n));
 
     /// <summary>Returns the load in progress or the finished one. After a failure it tries again.</summary>
@@ -61,7 +62,10 @@ public sealed class LazyAssembly
 /// <param name="create">Creates the real element. Runs only once the assembly is loaded.</param>
 public sealed class LazyElement(string component, LazyAssembly assembly, Func<Element> create, object? key) : Element(key)
 {
+    /// <summary>The component's full name.</summary>
     public string Component { get; } = component;
+    /// <summary>Where the component's code is.</summary>
     public LazyAssembly Assembly { get; } = assembly;
+    /// <summary>Creates the real element. The assembly must be loaded.</summary>
     public Element CreateElement() => create();
 }

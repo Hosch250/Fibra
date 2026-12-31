@@ -31,6 +31,7 @@ public sealed class Address : IEquatable<Address>
     /// </summary>
     public ImmutableArray<string> Segments { get; }
 
+    /// <summary>The part after "?".</summary>
     public QueryValues Query { get; }
 
     /// <summary>The part after "#", without escapes. Empty when there's none.</summary>
@@ -47,11 +48,16 @@ public sealed class Address : IEquatable<Address>
     /// <summary>The same page with one query value changed, or without it when the value is null. The hash is left out.</summary>
     public Address WithQuery(string name, string? value) => new(Path, Query.With(name, value), "");
 
+    /// <summary>The whole address, with escapes.</summary>
     public override string ToString() => Path + Query + (Hash == "" ? "" : "#" + Uri.EscapeDataString(Hash));
+    /// <summary>The whole address, for a link or To().</summary>
     public static implicit operator string(Address address) => address.ToString();
 
+    /// <summary>Whether it's the same address.</summary>
     public bool Equals(Address? other) => other is not null && ToString() == other.ToString();
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as Address);
+    /// <inheritdoc/>
     public override int GetHashCode() => ToString().GetHashCode();
 
     /// <summary>

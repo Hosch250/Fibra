@@ -3,10 +3,14 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLModElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLModElement">MDN</see>).</summary>
 public sealed partial class HtmlModElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlModElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlModElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>cite</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLModElement/cite">MDN</see>).</summary>
     public string Cite { get => Js.String(Handle.Get("cite")); set => Handle.Set("cite", value); }
+    /// <summary><c>dateTime</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLModElement/dateTime">MDN</see>).</summary>
     public string DateTime { get => Js.String(Handle.Get("dateTime")); set => Handle.Set("dateTime", value); }
 }

@@ -3,8 +3,10 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLParamElement</c> in JavaScript.</summary>
 public sealed partial class HtmlParamElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlParamElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlParamElement Wrap(IJsObject handle) => new(handle);
 
 }

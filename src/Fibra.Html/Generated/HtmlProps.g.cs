@@ -5,797 +5,1255 @@ namespace Fibra;
 
 public static partial class Html
 {
+    /// <summary>The attributes that every HTML element has (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes">MDN</see>).</summary>
     public partial class HtmlProps : ElementProps
     {
+        /// <summary>The attribute <c>accesskey</c>.</summary>
         public string? accessKey { init => Attribute("accesskey", value); }
+        /// <summary>The attribute <c>autocapitalize</c>.</summary>
         public string? autoCapitalize { init => Attribute("autocapitalize", value); }
+        /// <summary>The attribute <c>class</c>.</summary>
         public string? className { init => Attribute("class", value); }
+        /// <summary>The attribute <c>contenteditable</c>.</summary>
         public BoolOrString? contentEditable { init => Word("contenteditable", value); }
+        /// <summary>The attribute <c>contextmenu</c>.</summary>
         public string? contextMenu { init => Attribute("contextmenu", value); }
+        /// <summary>The attribute <c>dir</c>.</summary>
         public string? dir { init => Attribute("dir", value); }
+        /// <summary>The attribute <c>draggable</c>.</summary>
         public bool? draggable { init => Word("draggable", value); }
+        /// <summary>The attribute <c>enterkeyhint</c>.</summary>
         public string? enterKeyHint { init => Attribute("enterkeyhint", value); }
+        /// <summary>The attribute <c>hidden</c>.</summary>
         public bool? hidden { init => Flag("hidden", value); }
+        /// <summary>The attribute <c>id</c>.</summary>
         public string? id { init => Attribute("id", value); }
+        /// <summary>The attribute <c>lang</c>.</summary>
         public string? lang { init => Attribute("lang", value); }
+        /// <summary>The attribute <c>nonce</c>.</summary>
         public string? nonce { init => Attribute("nonce", value); }
+        /// <summary>The attribute <c>slot</c>.</summary>
         public string? slot { init => Attribute("slot", value); }
+        /// <summary>The attribute <c>spellcheck</c>.</summary>
         public bool? spellCheck { init => Word("spellcheck", value); }
+        /// <summary>The attribute <c>tabindex</c>.</summary>
         public double? tabIndex { init => Attribute("tabindex", value); }
+        /// <summary>The attribute <c>title</c>.</summary>
         public string? title { init => Attribute("title", value); }
+        /// <summary>The attribute <c>translate</c>.</summary>
         public string? translate { init => Attribute("translate", value); }
+        /// <summary>The attribute <c>radiogroup</c>.</summary>
         public string? radioGroup { init => Attribute("radiogroup", value); }
+        /// <summary>The attribute <c>role</c>.</summary>
         public string? role { init => Attribute("role", value); }
+        /// <summary>The attribute <c>about</c>.</summary>
         public string? about { init => Attribute("about", value); }
+        /// <summary>The attribute <c>content</c>.</summary>
         public string? content { init => Attribute("content", value); }
+        /// <summary>The attribute <c>datatype</c>.</summary>
         public string? datatype { init => Attribute("datatype", value); }
+        /// <summary>The attribute <c>inlist</c>.</summary>
         public BoolOrString? inlist { init => Flag("inlist", value); }
+        /// <summary>The attribute <c>prefix</c>.</summary>
         public string? prefix { init => Attribute("prefix", value); }
+        /// <summary>The attribute <c>property</c>.</summary>
         public string? property { init => Attribute("property", value); }
+        /// <summary>The attribute <c>rel</c>.</summary>
         public string? rel { init => Attribute("rel", value); }
+        /// <summary>The attribute <c>resource</c>.</summary>
         public string? resource { init => Attribute("resource", value); }
+        /// <summary>The attribute <c>rev</c>.</summary>
         public string? rev { init => Attribute("rev", value); }
+        /// <summary>The attribute <c>typeof</c>.</summary>
         public string? @typeof { init => Attribute("typeof", value); }
+        /// <summary>The attribute <c>vocab</c>.</summary>
         public string? vocab { init => Attribute("vocab", value); }
+        /// <summary>The attribute <c>autocorrect</c>.</summary>
         public string? autoCorrect { init => Attribute("autocorrect", value); }
+        /// <summary>The attribute <c>autosave</c>.</summary>
         public string? autoSave { init => Attribute("autosave", value); }
+        /// <summary>The attribute <c>color</c>.</summary>
         public string? color { init => Attribute("color", value); }
+        /// <summary>The attribute <c>itemprop</c>.</summary>
         public string? itemProp { init => Attribute("itemprop", value); }
+        /// <summary>The attribute <c>itemscope</c>.</summary>
         public bool? itemScope { init => Flag("itemscope", value); }
+        /// <summary>The attribute <c>itemtype</c>.</summary>
         public string? itemType { init => Attribute("itemtype", value); }
+        /// <summary>The attribute <c>itemid</c>.</summary>
         public string? itemID { init => Attribute("itemid", value); }
+        /// <summary>The attribute <c>itemref</c>.</summary>
         public string? itemRef { init => Attribute("itemref", value); }
+        /// <summary>The attribute <c>results</c>.</summary>
         public double? results { init => Attribute("results", value); }
+        /// <summary>The attribute <c>security</c>.</summary>
         public string? security { init => Attribute("security", value); }
+        /// <summary>The attribute <c>unselectable</c>.</summary>
         public string? unselectable { init => Attribute("unselectable", value); }
+        /// <summary>The attribute <c>popover</c>.</summary>
         public string? popover { init => Attribute("popover", value); }
+        /// <summary>The attribute <c>popovertargetaction</c>.</summary>
         public string? popoverTargetAction { init => Attribute("popovertargetaction", value); }
+        /// <summary>The attribute <c>popovertarget</c>.</summary>
         public string? popoverTarget { init => Attribute("popovertarget", value); }
+        /// <summary>The attribute <c>inert</c>.</summary>
         public bool? inert { init => Flag("inert", value); }
+        /// <summary>The attribute <c>inputmode</c>.</summary>
         public string? inputMode { init => Attribute("inputmode", value); }
+        /// <summary>The attribute <c>is</c>.</summary>
         public string? @is { init => Attribute("is", value); }
+        /// <summary>The attribute <c>exportparts</c>.</summary>
         public string? exportparts { init => Attribute("exportparts", value); }
+        /// <summary>The attribute <c>part</c>.</summary>
         public string? part { init => Attribute("part", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public IRefTarget<Browser.HtmlElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.HtmlProps.Ref.Of(x).</summary>
         public static RefOverloads<Browser.HtmlElement> Ref => RefOverloads<Browser.HtmlElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;a></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/a">MDN</see>).</summary>
     public sealed partial class AnchorProps : HtmlProps
     {
+        /// <summary>The attribute <c>download</c>.</summary>
         public BoolOrString? download { init => Flag("download", value); }
+        /// <summary>The attribute <c>href</c>.</summary>
         public string? href { init => Attribute("href", value); }
+        /// <summary>The attribute <c>hreflang</c>.</summary>
         public string? hrefLang { init => Attribute("hreflang", value); }
+        /// <summary>The attribute <c>media</c>.</summary>
         public string? media { init => Attribute("media", value); }
+        /// <summary>The attribute <c>ping</c>.</summary>
         public string? ping { init => Attribute("ping", value); }
+        /// <summary>The attribute <c>target</c>.</summary>
         public string? target { init => Attribute("target", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>referrerpolicy</c>.</summary>
         public string? referrerPolicy { init => Attribute("referrerpolicy", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlAnchorElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.AnchorProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlAnchorElement> Ref => RefOverloads<Browser.HtmlAnchorElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;area></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/area">MDN</see>).</summary>
     public sealed partial class AreaProps : HtmlProps
     {
+        /// <summary>The attribute <c>alt</c>.</summary>
         public string? alt { init => Attribute("alt", value); }
+        /// <summary>The attribute <c>coords</c>.</summary>
         public string? coords { init => Attribute("coords", value); }
+        /// <summary>The attribute <c>download</c>.</summary>
         public BoolOrString? download { init => Flag("download", value); }
+        /// <summary>The attribute <c>href</c>.</summary>
         public string? href { init => Attribute("href", value); }
+        /// <summary>The attribute <c>hreflang</c>.</summary>
         public string? hrefLang { init => Attribute("hreflang", value); }
+        /// <summary>The attribute <c>media</c>.</summary>
         public string? media { init => Attribute("media", value); }
+        /// <summary>The attribute <c>referrerpolicy</c>.</summary>
         public string? referrerPolicy { init => Attribute("referrerpolicy", value); }
+        /// <summary>The attribute <c>shape</c>.</summary>
         public string? shape { init => Attribute("shape", value); }
+        /// <summary>The attribute <c>target</c>.</summary>
         public string? target { init => Attribute("target", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlAreaElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.AreaProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlAreaElement> Ref => RefOverloads<Browser.HtmlAreaElement>.Instance;
     }
 
+    /// <summary>The attributes that audio and video share.</summary>
     public abstract partial class MediaProps : HtmlProps
     {
+        /// <summary>The attribute <c>autoplay</c>.</summary>
         public bool? autoPlay { init => Flag("autoplay", value); }
+        /// <summary>The attribute <c>controls</c>.</summary>
         public bool? controls { init => Flag("controls", value); }
+        /// <summary>The attribute <c>controlslist</c>.</summary>
         public string? controlsList { init => Attribute("controlslist", value); }
+        /// <summary>The attribute <c>crossorigin</c>.</summary>
         public string? crossOrigin { init => Attribute("crossorigin", value); }
+        /// <summary>The attribute <c>loop</c>.</summary>
         public bool? loop { init => Flag("loop", value); }
+        /// <summary>The attribute <c>mediagroup</c>.</summary>
         public string? mediaGroup { init => Attribute("mediagroup", value); }
+        /// <summary>The attribute <c>muted</c>.</summary>
         public bool? muted { init => Flag("muted", value); }
+        /// <summary>The attribute <c>playsinline</c>.</summary>
         public bool? playsInline { init => Flag("playsinline", value); }
+        /// <summary>The attribute <c>preload</c>.</summary>
         public string? preload { init => Attribute("preload", value); }
+        /// <summary>The attribute <c>src</c>.</summary>
         public string? src { init => Attribute("src", value); }
     }
 
+    /// <summary>The attributes of <c>&lt;audio></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/audio">MDN</see>).</summary>
     public sealed partial class AudioProps : MediaProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlAudioElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.AudioProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlAudioElement> Ref => RefOverloads<Browser.HtmlAudioElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;base></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/base">MDN</see>).</summary>
     public sealed partial class BaseProps : HtmlProps
     {
+        /// <summary>The attribute <c>href</c>.</summary>
         public string? href { init => Attribute("href", value); }
+        /// <summary>The attribute <c>target</c>.</summary>
         public string? target { init => Attribute("target", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlBaseElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.BaseProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlBaseElement> Ref => RefOverloads<Browser.HtmlBaseElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;blockquote></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/blockquote">MDN</see>).</summary>
     public sealed partial class BlockquoteProps : HtmlProps
     {
+        /// <summary>The attribute <c>cite</c>.</summary>
         public string? cite { init => Attribute("cite", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlQuoteElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.BlockquoteProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlQuoteElement> Ref => RefOverloads<Browser.HtmlQuoteElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;body></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/body">MDN</see>).</summary>
     public sealed partial class BodyProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlBodyElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.BodyProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlBodyElement> Ref => RefOverloads<Browser.HtmlBodyElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;br></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/br">MDN</see>).</summary>
     public sealed partial class BRProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlBRElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.BRProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlBRElement> Ref => RefOverloads<Browser.HtmlBRElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;button></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button">MDN</see>).</summary>
     public sealed partial class ButtonProps : HtmlProps
     {
+        /// <summary>The attribute <c>disabled</c>.</summary>
         public bool? disabled { init => Flag("disabled", value); }
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>formenctype</c>.</summary>
         public string? formEncType { init => Attribute("formenctype", value); }
+        /// <summary>The attribute <c>formmethod</c>.</summary>
         public string? formMethod { init => Attribute("formmethod", value); }
+        /// <summary>The attribute <c>formnovalidate</c>.</summary>
         public bool? formNoValidate { init => Flag("formnovalidate", value); }
+        /// <summary>The attribute <c>formtarget</c>.</summary>
         public string? formTarget { init => Attribute("formtarget", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>value</c>.</summary>
         public StringOrNumber? value { init => Attribute("value", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlButtonElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ButtonProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlButtonElement> Ref => RefOverloads<Browser.HtmlButtonElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;canvas></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/canvas">MDN</see>).</summary>
     public sealed partial class CanvasProps : HtmlProps
     {
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlCanvasElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.CanvasProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlCanvasElement> Ref => RefOverloads<Browser.HtmlCanvasElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;col></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/col">MDN</see>).</summary>
     public sealed partial class ColProps : HtmlProps
     {
+        /// <summary>The attribute <c>span</c>.</summary>
         public double? span { init => Attribute("span", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTableColElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ColProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTableColElement> Ref => RefOverloads<Browser.HtmlTableColElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;colgroup></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/colgroup">MDN</see>).</summary>
     public sealed partial class ColgroupProps : HtmlProps
     {
+        /// <summary>The attribute <c>span</c>.</summary>
         public double? span { init => Attribute("span", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTableColElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ColgroupProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTableColElement> Ref => RefOverloads<Browser.HtmlTableColElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;data></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/data">MDN</see>).</summary>
     public sealed partial class DataProps : HtmlProps
     {
+        /// <summary>The attribute <c>value</c>.</summary>
         public StringOrNumber? value { init => Attribute("value", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlDataElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.DataProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlDataElement> Ref => RefOverloads<Browser.HtmlDataElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;datalist></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/datalist">MDN</see>).</summary>
     public sealed partial class DataListProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlDataListElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.DataListProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlDataListElement> Ref => RefOverloads<Browser.HtmlDataListElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;del></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/del">MDN</see>).</summary>
     public sealed partial class DelProps : HtmlProps
     {
+        /// <summary>The attribute <c>cite</c>.</summary>
         public string? cite { init => Attribute("cite", value); }
+        /// <summary>The attribute <c>datetime</c>.</summary>
         public string? dateTime { init => Attribute("datetime", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlModElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.DelProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlModElement> Ref => RefOverloads<Browser.HtmlModElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;details></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/details">MDN</see>).</summary>
     public sealed partial class DetailsProps : HtmlProps
     {
+        /// <summary>The attribute <c>open</c>.</summary>
         public bool? open { init => Flag("open", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlDetailsElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.DetailsProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlDetailsElement> Ref => RefOverloads<Browser.HtmlDetailsElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;dialog></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/dialog">MDN</see>).</summary>
     public sealed partial class DialogProps : HtmlProps
     {
+        /// <summary>The attribute <c>closedby</c>.</summary>
         public string? closedby { init => Attribute("closedby", value); }
+        /// <summary>The attribute <c>open</c>.</summary>
         public bool? open { init => Flag("open", value); }
+        /// <summary>The event <c>cancel</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/cancel_event">MDN</see>).</summary>
         public Handler<Event>? onCancel { init => Listen("cancel", value); }
+        /// <summary>The event <c>close</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/close_event">MDN</see>).</summary>
         public Handler<Event>? onClose { init => Listen("close", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlDialogElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.DialogProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlDialogElement> Ref => RefOverloads<Browser.HtmlDialogElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;div></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/div">MDN</see>).</summary>
     public sealed partial class DivProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlDivElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.DivProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlDivElement> Ref => RefOverloads<Browser.HtmlDivElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;dl></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/dl">MDN</see>).</summary>
     public sealed partial class DListProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlDListElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.DListProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlDListElement> Ref => RefOverloads<Browser.HtmlDListElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;embed></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/embed">MDN</see>).</summary>
     public sealed partial class EmbedProps : HtmlProps
     {
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>src</c>.</summary>
         public string? src { init => Attribute("src", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlEmbedElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.EmbedProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlEmbedElement> Ref => RefOverloads<Browser.HtmlEmbedElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;fieldset></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/fieldset">MDN</see>).</summary>
     public sealed partial class FieldsetProps : HtmlProps
     {
+        /// <summary>The attribute <c>disabled</c>.</summary>
         public bool? disabled { init => Flag("disabled", value); }
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlFieldSetElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.FieldsetProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlFieldSetElement> Ref => RefOverloads<Browser.HtmlFieldSetElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;form></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/form">MDN</see>).</summary>
     public sealed partial class FormProps : HtmlProps
     {
+        /// <summary>The attribute <c>accept-charset</c>.</summary>
         public string? acceptCharset { init => Attribute("accept-charset", value); }
+        /// <summary>The attribute <c>autocomplete</c>.</summary>
         public string? autoComplete { init => Attribute("autocomplete", value); }
+        /// <summary>The attribute <c>enctype</c>.</summary>
         public string? encType { init => Attribute("enctype", value); }
+        /// <summary>The attribute <c>method</c>.</summary>
         public string? method { init => Attribute("method", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>novalidate</c>.</summary>
         public bool? noValidate { init => Flag("novalidate", value); }
+        /// <summary>The attribute <c>target</c>.</summary>
         public string? target { init => Attribute("target", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlFormElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.FormProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlFormElement> Ref => RefOverloads<Browser.HtmlFormElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;h1></c>, <c>&lt;h2></c>, <c>&lt;h3></c>, <c>&lt;h4></c>, <c>&lt;h5></c>, <c>&lt;h6></c>.</summary>
     public sealed partial class HeadingProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlHeadingElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.HeadingProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlHeadingElement> Ref => RefOverloads<Browser.HtmlHeadingElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;head></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/head">MDN</see>).</summary>
     public sealed partial class HeadProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlHeadElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.HeadProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlHeadElement> Ref => RefOverloads<Browser.HtmlHeadElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;hr></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/hr">MDN</see>).</summary>
     public sealed partial class HRProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlHRElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.HRProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlHRElement> Ref => RefOverloads<Browser.HtmlHRElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;html></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/html">MDN</see>).</summary>
     public sealed partial class HtmlRootProps : HtmlProps
     {
+        /// <summary>The attribute <c>manifest</c>.</summary>
         public string? manifest { init => Attribute("manifest", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlHtmlElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.HtmlRootProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlHtmlElement> Ref => RefOverloads<Browser.HtmlHtmlElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;iframe></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/iframe">MDN</see>).</summary>
     public sealed partial class IframeProps : HtmlProps
     {
+        /// <summary>The attribute <c>allow</c>.</summary>
         public string? allow { init => Attribute("allow", value); }
+        /// <summary>The attribute <c>allowfullscreen</c>.</summary>
         public bool? allowFullScreen { init => Flag("allowfullscreen", value); }
+        /// <summary>The attribute <c>allowtransparency</c>.</summary>
         public bool? allowTransparency { init => Flag("allowtransparency", value); }
+        /// <summary>The attribute <c>frameborder</c>.</summary>
         public StringOrNumber? frameBorder { init => Attribute("frameborder", value); }
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>loading</c>.</summary>
         public string? loading { init => Attribute("loading", value); }
+        /// <summary>The attribute <c>marginheight</c>.</summary>
         public double? marginHeight { init => Attribute("marginheight", value); }
+        /// <summary>The attribute <c>marginwidth</c>.</summary>
         public double? marginWidth { init => Attribute("marginwidth", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>referrerpolicy</c>.</summary>
         public string? referrerPolicy { init => Attribute("referrerpolicy", value); }
+        /// <summary>The attribute <c>sandbox</c>.</summary>
         public string? sandbox { init => Attribute("sandbox", value); }
+        /// <summary>The attribute <c>scrolling</c>.</summary>
         public string? scrolling { init => Attribute("scrolling", value); }
+        /// <summary>The attribute <c>seamless</c>.</summary>
         public bool? seamless { init => Flag("seamless", value); }
+        /// <summary>The attribute <c>src</c>.</summary>
         public string? src { init => Attribute("src", value); }
+        /// <summary>The attribute <c>srcdoc</c>.</summary>
         public string? srcDoc { init => Attribute("srcdoc", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlIFrameElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.IframeProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlIFrameElement> Ref => RefOverloads<Browser.HtmlIFrameElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;img></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/img">MDN</see>).</summary>
     public sealed partial class ImgProps : HtmlProps
     {
+        /// <summary>The attribute <c>alt</c>.</summary>
         public string? alt { init => Attribute("alt", value); }
+        /// <summary>The attribute <c>crossorigin</c>.</summary>
         public string? crossOrigin { init => Attribute("crossorigin", value); }
+        /// <summary>The attribute <c>decoding</c>.</summary>
         public string? decoding { init => Attribute("decoding", value); }
+        /// <summary>The attribute <c>fetchpriority</c>.</summary>
         public string? fetchPriority { init => Attribute("fetchpriority", value); }
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>loading</c>.</summary>
         public string? loading { init => Attribute("loading", value); }
+        /// <summary>The attribute <c>referrerpolicy</c>.</summary>
         public string? referrerPolicy { init => Attribute("referrerpolicy", value); }
+        /// <summary>The attribute <c>sizes</c>.</summary>
         public string? sizes { init => Attribute("sizes", value); }
+        /// <summary>The attribute <c>src</c>.</summary>
         public string? src { init => Attribute("src", value); }
+        /// <summary>The attribute <c>srcset</c>.</summary>
         public string? srcSet { init => Attribute("srcset", value); }
+        /// <summary>The attribute <c>usemap</c>.</summary>
         public string? useMap { init => Attribute("usemap", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlImageElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ImgProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlImageElement> Ref => RefOverloads<Browser.HtmlImageElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;input></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/input">MDN</see>).</summary>
     public sealed partial class InputProps : HtmlProps
     {
+        /// <summary>The attribute <c>accept</c>.</summary>
         public string? accept { init => Attribute("accept", value); }
+        /// <summary>The attribute <c>alt</c>.</summary>
         public string? alt { init => Attribute("alt", value); }
+        /// <summary>The attribute <c>autocomplete</c>.</summary>
         public string? autoComplete { init => Attribute("autocomplete", value); }
+        /// <summary>The attribute <c>capture</c>.</summary>
         public BoolOrString? capture { init => Flag("capture", value); }
+        /// <summary>The attribute <c>disabled</c>.</summary>
         public bool? disabled { init => Flag("disabled", value); }
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>formenctype</c>.</summary>
         public string? formEncType { init => Attribute("formenctype", value); }
+        /// <summary>The attribute <c>formmethod</c>.</summary>
         public string? formMethod { init => Attribute("formmethod", value); }
+        /// <summary>The attribute <c>formnovalidate</c>.</summary>
         public bool? formNoValidate { init => Flag("formnovalidate", value); }
+        /// <summary>The attribute <c>formtarget</c>.</summary>
         public string? formTarget { init => Attribute("formtarget", value); }
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>list</c>.</summary>
         public string? list { init => Attribute("list", value); }
+        /// <summary>The attribute <c>max</c>.</summary>
         public StringOrNumber? max { init => Attribute("max", value); }
+        /// <summary>The attribute <c>maxlength</c>.</summary>
         public double? maxLength { init => Attribute("maxlength", value); }
+        /// <summary>The attribute <c>min</c>.</summary>
         public StringOrNumber? min { init => Attribute("min", value); }
+        /// <summary>The attribute <c>minlength</c>.</summary>
         public double? minLength { init => Attribute("minlength", value); }
+        /// <summary>The attribute <c>multiple</c>.</summary>
         public bool? multiple { init => Flag("multiple", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>pattern</c>.</summary>
         public string? pattern { init => Attribute("pattern", value); }
+        /// <summary>The attribute <c>placeholder</c>.</summary>
         public string? placeholder { init => Attribute("placeholder", value); }
+        /// <summary>The attribute <c>readonly</c>.</summary>
         public bool? readOnly { init => Flag("readonly", value); }
+        /// <summary>The attribute <c>required</c>.</summary>
         public bool? required { init => Flag("required", value); }
+        /// <summary>The attribute <c>size</c>.</summary>
         public double? size { init => Attribute("size", value); }
+        /// <summary>The attribute <c>src</c>.</summary>
         public string? src { init => Attribute("src", value); }
+        /// <summary>The attribute <c>step</c>.</summary>
         public StringOrNumber? step { init => Attribute("step", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>webkitdirectory</c>.</summary>
         public BoolOrString? webkitdirectory { init => Flag("webkitdirectory", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlInputElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.InputProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlInputElement> Ref => RefOverloads<Browser.HtmlInputElement>.Instance;
+        /// <summary>Runs on each edit, as in React, and not only when the control loses focus.</summary>
         public new Handler<ChangeEvent<Browser.HtmlInputElement>>? onChange { init => Listen("change", value); }
     }
 
+    /// <summary>The attributes of <c>&lt;ins></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/ins">MDN</see>).</summary>
     public sealed partial class InsProps : HtmlProps
     {
+        /// <summary>The attribute <c>cite</c>.</summary>
         public string? cite { init => Attribute("cite", value); }
+        /// <summary>The attribute <c>datetime</c>.</summary>
         public string? dateTime { init => Attribute("datetime", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlModElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.InsProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlModElement> Ref => RefOverloads<Browser.HtmlModElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;keygen></c>.</summary>
     public sealed partial class KeygenProps : HtmlProps
     {
+        /// <summary>The attribute <c>challenge</c>.</summary>
         public string? challenge { init => Attribute("challenge", value); }
+        /// <summary>The attribute <c>disabled</c>.</summary>
         public bool? disabled { init => Flag("disabled", value); }
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>keytype</c>.</summary>
         public string? keyType { init => Attribute("keytype", value); }
+        /// <summary>The attribute <c>keyparams</c>.</summary>
         public string? keyParams { init => Attribute("keyparams", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.KeygenProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlElement> Ref => RefOverloads<Browser.HtmlElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;label></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/label">MDN</see>).</summary>
     public sealed partial class LabelProps : HtmlProps
     {
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>for</c>.</summary>
         public string? htmlFor { init => Attribute("for", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlLabelElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.LabelProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlLabelElement> Ref => RefOverloads<Browser.HtmlLabelElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;legend></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/legend">MDN</see>).</summary>
     public sealed partial class LegendProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlLegendElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.LegendProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlLegendElement> Ref => RefOverloads<Browser.HtmlLegendElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;li></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/li">MDN</see>).</summary>
     public sealed partial class LiProps : HtmlProps
     {
+        /// <summary>The attribute <c>value</c>.</summary>
         public StringOrNumber? value { init => Attribute("value", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlLIElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.LiProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlLIElement> Ref => RefOverloads<Browser.HtmlLIElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;link></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/link">MDN</see>).</summary>
     public sealed partial class LinkProps : HtmlProps
     {
+        /// <summary>The attribute <c>as</c>.</summary>
         public string? @as { init => Attribute("as", value); }
+        /// <summary>The attribute <c>blocking</c>.</summary>
         public string? blocking { init => Attribute("blocking", value); }
+        /// <summary>The attribute <c>crossorigin</c>.</summary>
         public string? crossOrigin { init => Attribute("crossorigin", value); }
+        /// <summary>The attribute <c>fetchpriority</c>.</summary>
         public string? fetchPriority { init => Attribute("fetchpriority", value); }
+        /// <summary>The attribute <c>href</c>.</summary>
         public string? href { init => Attribute("href", value); }
+        /// <summary>The attribute <c>hreflang</c>.</summary>
         public string? hrefLang { init => Attribute("hreflang", value); }
+        /// <summary>The attribute <c>integrity</c>.</summary>
         public string? integrity { init => Attribute("integrity", value); }
+        /// <summary>The attribute <c>media</c>.</summary>
         public string? media { init => Attribute("media", value); }
+        /// <summary>The attribute <c>imagesrcset</c>.</summary>
         public string? imageSrcSet { init => Attribute("imagesrcset", value); }
+        /// <summary>The attribute <c>imagesizes</c>.</summary>
         public string? imageSizes { init => Attribute("imagesizes", value); }
+        /// <summary>The attribute <c>referrerpolicy</c>.</summary>
         public string? referrerPolicy { init => Attribute("referrerpolicy", value); }
+        /// <summary>The attribute <c>sizes</c>.</summary>
         public string? sizes { init => Attribute("sizes", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>charset</c>.</summary>
         public string? charSet { init => Attribute("charset", value); }
+        /// <summary>The attribute <c>precedence</c>.</summary>
         public string? precedence { init => Attribute("precedence", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlLinkElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.LinkProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlLinkElement> Ref => RefOverloads<Browser.HtmlLinkElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;map></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/map">MDN</see>).</summary>
     public sealed partial class MapProps : HtmlProps
     {
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlMapElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.MapProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlMapElement> Ref => RefOverloads<Browser.HtmlMapElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;menu></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/menu">MDN</see>).</summary>
     public sealed partial class MenuProps : HtmlProps
     {
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.MenuProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlElement> Ref => RefOverloads<Browser.HtmlElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;meta></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/meta">MDN</see>).</summary>
     public sealed partial class MetaProps : HtmlProps
     {
+        /// <summary>The attribute <c>charset</c>.</summary>
         public string? charSet { init => Attribute("charset", value); }
+        /// <summary>The attribute <c>http-equiv</c>.</summary>
         public string? httpEquiv { init => Attribute("http-equiv", value); }
+        /// <summary>The attribute <c>media</c>.</summary>
         public string? media { init => Attribute("media", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlMetaElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.MetaProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlMetaElement> Ref => RefOverloads<Browser.HtmlMetaElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;meter></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/meter">MDN</see>).</summary>
     public sealed partial class MeterProps : HtmlProps
     {
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>high</c>.</summary>
         public double? high { init => Attribute("high", value); }
+        /// <summary>The attribute <c>low</c>.</summary>
         public double? low { init => Attribute("low", value); }
+        /// <summary>The attribute <c>max</c>.</summary>
         public StringOrNumber? max { init => Attribute("max", value); }
+        /// <summary>The attribute <c>min</c>.</summary>
         public StringOrNumber? min { init => Attribute("min", value); }
+        /// <summary>The attribute <c>optimum</c>.</summary>
         public double? optimum { init => Attribute("optimum", value); }
+        /// <summary>The attribute <c>value</c>.</summary>
         public StringOrNumber? value { init => Attribute("value", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlMeterElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.MeterProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlMeterElement> Ref => RefOverloads<Browser.HtmlMeterElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;object></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/object">MDN</see>).</summary>
     public sealed partial class ObjectProps : HtmlProps
     {
+        /// <summary>The attribute <c>classid</c>.</summary>
         public string? classID { init => Attribute("classid", value); }
+        /// <summary>The attribute <c>data</c>.</summary>
         public string? data { init => Attribute("data", value); }
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>usemap</c>.</summary>
         public string? useMap { init => Attribute("usemap", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>The attribute <c>wmode</c>.</summary>
         public string? wmode { init => Attribute("wmode", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlObjectElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ObjectProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlObjectElement> Ref => RefOverloads<Browser.HtmlObjectElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;ol></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/ol">MDN</see>).</summary>
     public sealed partial class OlProps : HtmlProps
     {
+        /// <summary>The attribute <c>reversed</c>.</summary>
         public bool? reversed { init => Flag("reversed", value); }
+        /// <summary>The attribute <c>start</c>.</summary>
         public double? start { init => Attribute("start", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlOListElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.OlProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlOListElement> Ref => RefOverloads<Browser.HtmlOListElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;optgroup></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/optgroup">MDN</see>).</summary>
     public sealed partial class OptgroupProps : HtmlProps
     {
+        /// <summary>The attribute <c>disabled</c>.</summary>
         public bool? disabled { init => Flag("disabled", value); }
+        /// <summary>The attribute <c>label</c>.</summary>
         public string? label { init => Attribute("label", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlOptGroupElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.OptgroupProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlOptGroupElement> Ref => RefOverloads<Browser.HtmlOptGroupElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;option></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/option">MDN</see>).</summary>
     public sealed partial class OptionProps : HtmlProps
     {
+        /// <summary>The attribute <c>disabled</c>.</summary>
         public bool? disabled { init => Flag("disabled", value); }
+        /// <summary>The attribute <c>label</c>.</summary>
         public string? label { init => Attribute("label", value); }
+        /// <summary>The attribute <c>selected</c>.</summary>
         public bool? selected { init => Flag("selected", value); }
+        /// <summary>The attribute <c>value</c>.</summary>
         public StringOrNumber? value { init => Attribute("value", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlOptionElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.OptionProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlOptionElement> Ref => RefOverloads<Browser.HtmlOptionElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;output></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/output">MDN</see>).</summary>
     public sealed partial class OutputProps : HtmlProps
     {
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>for</c>.</summary>
         public string? htmlFor { init => Attribute("for", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlOutputElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.OutputProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlOutputElement> Ref => RefOverloads<Browser.HtmlOutputElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;p></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/p">MDN</see>).</summary>
     public sealed partial class ParagraphProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlParagraphElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ParagraphProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlParagraphElement> Ref => RefOverloads<Browser.HtmlParagraphElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;param></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/param">MDN</see>).</summary>
     public sealed partial class ParamProps : HtmlProps
     {
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>value</c>.</summary>
         public StringOrNumber? value { init => Attribute("value", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlParamElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ParamProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlParamElement> Ref => RefOverloads<Browser.HtmlParamElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;pre></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/pre">MDN</see>).</summary>
     public sealed partial class PreProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlPreElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.PreProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlPreElement> Ref => RefOverloads<Browser.HtmlPreElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;progress></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/progress">MDN</see>).</summary>
     public sealed partial class ProgressProps : HtmlProps
     {
+        /// <summary>The attribute <c>max</c>.</summary>
         public StringOrNumber? max { init => Attribute("max", value); }
+        /// <summary>The attribute <c>value</c>.</summary>
         public StringOrNumber? value { init => Attribute("value", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlProgressElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ProgressProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlProgressElement> Ref => RefOverloads<Browser.HtmlProgressElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;q></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/q">MDN</see>).</summary>
     public sealed partial class QuoteProps : HtmlProps
     {
+        /// <summary>The attribute <c>cite</c>.</summary>
         public string? cite { init => Attribute("cite", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlQuoteElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.QuoteProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlQuoteElement> Ref => RefOverloads<Browser.HtmlQuoteElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;slot></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/slot">MDN</see>).</summary>
     public sealed partial class SlotProps : HtmlProps
     {
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlSlotElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.SlotProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlSlotElement> Ref => RefOverloads<Browser.HtmlSlotElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;script></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/script">MDN</see>).</summary>
     public sealed partial class ScriptProps : HtmlProps
     {
+        /// <summary>The attribute <c>async</c>.</summary>
         public bool? async { init => Flag("async", value); }
+        /// <summary>The attribute <c>blocking</c>.</summary>
         public string? blocking { init => Attribute("blocking", value); }
+        /// <summary>The attribute <c>charset</c>.</summary>
         public string? charSet { init => Attribute("charset", value); }
+        /// <summary>The attribute <c>crossorigin</c>.</summary>
         public string? crossOrigin { init => Attribute("crossorigin", value); }
+        /// <summary>The attribute <c>defer</c>.</summary>
         public bool? defer { init => Flag("defer", value); }
+        /// <summary>The attribute <c>fetchpriority</c>.</summary>
         public string? fetchPriority { init => Attribute("fetchpriority", value); }
+        /// <summary>The attribute <c>integrity</c>.</summary>
         public string? integrity { init => Attribute("integrity", value); }
+        /// <summary>The attribute <c>nomodule</c>.</summary>
         public bool? noModule { init => Flag("nomodule", value); }
+        /// <summary>The attribute <c>referrerpolicy</c>.</summary>
         public string? referrerPolicy { init => Attribute("referrerpolicy", value); }
+        /// <summary>The attribute <c>src</c>.</summary>
         public string? src { init => Attribute("src", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlScriptElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ScriptProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlScriptElement> Ref => RefOverloads<Browser.HtmlScriptElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;select></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/select">MDN</see>).</summary>
     public sealed partial class SelectProps : HtmlProps
     {
+        /// <summary>The attribute <c>autocomplete</c>.</summary>
         public string? autoComplete { init => Attribute("autocomplete", value); }
+        /// <summary>The attribute <c>disabled</c>.</summary>
         public bool? disabled { init => Flag("disabled", value); }
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>multiple</c>.</summary>
         public bool? multiple { init => Flag("multiple", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>required</c>.</summary>
         public bool? required { init => Flag("required", value); }
+        /// <summary>The attribute <c>size</c>.</summary>
         public double? size { init => Attribute("size", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlSelectElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.SelectProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlSelectElement> Ref => RefOverloads<Browser.HtmlSelectElement>.Instance;
+        /// <summary>Runs on each edit, as in React, and not only when the control loses focus.</summary>
         public new Handler<ChangeEvent<Browser.HtmlSelectElement>>? onChange { init => Listen("change", value); }
     }
 
+    /// <summary>The attributes of <c>&lt;source></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/source">MDN</see>).</summary>
     public sealed partial class SourceProps : HtmlProps
     {
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>media</c>.</summary>
         public string? media { init => Attribute("media", value); }
+        /// <summary>The attribute <c>sizes</c>.</summary>
         public string? sizes { init => Attribute("sizes", value); }
+        /// <summary>The attribute <c>src</c>.</summary>
         public string? src { init => Attribute("src", value); }
+        /// <summary>The attribute <c>srcset</c>.</summary>
         public string? srcSet { init => Attribute("srcset", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlSourceElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.SourceProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlSourceElement> Ref => RefOverloads<Browser.HtmlSourceElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;span></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/span">MDN</see>).</summary>
     public sealed partial class SpanProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlSpanElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.SpanProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlSpanElement> Ref => RefOverloads<Browser.HtmlSpanElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;style></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/style">MDN</see>).</summary>
     public sealed partial class StyleProps : HtmlProps
     {
+        /// <summary>The attribute <c>blocking</c>.</summary>
         public string? blocking { init => Attribute("blocking", value); }
+        /// <summary>The attribute <c>media</c>.</summary>
         public string? media { init => Attribute("media", value); }
+        /// <summary>The attribute <c>scoped</c>.</summary>
         public bool? scoped { init => Flag("scoped", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>href</c>.</summary>
         public string? href { init => Attribute("href", value); }
+        /// <summary>The attribute <c>precedence</c>.</summary>
         public string? precedence { init => Attribute("precedence", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlStyleElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.StyleProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlStyleElement> Ref => RefOverloads<Browser.HtmlStyleElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;table></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/table">MDN</see>).</summary>
     public sealed partial class TableProps : HtmlProps
     {
+        /// <summary>The attribute <c>align</c>.</summary>
         public string? align { init => Attribute("align", value); }
+        /// <summary>The attribute <c>bgcolor</c>.</summary>
         public string? bgcolor { init => Attribute("bgcolor", value); }
+        /// <summary>The attribute <c>border</c>.</summary>
         public double? border { init => Attribute("border", value); }
+        /// <summary>The attribute <c>cellpadding</c>.</summary>
         public StringOrNumber? cellPadding { init => Attribute("cellpadding", value); }
+        /// <summary>The attribute <c>cellspacing</c>.</summary>
         public StringOrNumber? cellSpacing { init => Attribute("cellspacing", value); }
+        /// <summary>The attribute <c>frame</c>.</summary>
         public bool? frame { init => Flag("frame", value); }
+        /// <summary>The attribute <c>rules</c>.</summary>
         public string? rules { init => Attribute("rules", value); }
+        /// <summary>The attribute <c>summary</c>.</summary>
         public string? summary { init => Attribute("summary", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTableElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TableProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTableElement> Ref => RefOverloads<Browser.HtmlTableElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;template></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/template">MDN</see>).</summary>
     public sealed partial class TemplateProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTemplateElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TemplateProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTemplateElement> Ref => RefOverloads<Browser.HtmlTemplateElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;tbody></c>, <c>&lt;tfoot></c>, <c>&lt;thead></c>.</summary>
     public sealed partial class TableSectionProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTableSectionElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TableSectionProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTableSectionElement> Ref => RefOverloads<Browser.HtmlTableSectionElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;td></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/td">MDN</see>).</summary>
     public sealed partial class TdProps : HtmlProps
     {
+        /// <summary>The attribute <c>align</c>.</summary>
         public string? align { init => Attribute("align", value); }
+        /// <summary>The attribute <c>colspan</c>.</summary>
         public double? colSpan { init => Attribute("colspan", value); }
+        /// <summary>The attribute <c>headers</c>.</summary>
         public string? headers { init => Attribute("headers", value); }
+        /// <summary>The attribute <c>rowspan</c>.</summary>
         public double? rowSpan { init => Attribute("rowspan", value); }
+        /// <summary>The attribute <c>scope</c>.</summary>
         public string? scope { init => Attribute("scope", value); }
+        /// <summary>The attribute <c>abbr</c>.</summary>
         public string? abbr { init => Attribute("abbr", value); }
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>The attribute <c>valign</c>.</summary>
         public string? valign { init => Attribute("valign", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTableCellElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TdProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTableCellElement> Ref => RefOverloads<Browser.HtmlTableCellElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;textarea></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/textarea">MDN</see>).</summary>
     public sealed partial class TextareaProps : HtmlProps
     {
+        /// <summary>The attribute <c>autocomplete</c>.</summary>
         public string? autoComplete { init => Attribute("autocomplete", value); }
+        /// <summary>The attribute <c>cols</c>.</summary>
         public double? cols { init => Attribute("cols", value); }
+        /// <summary>The attribute <c>dirname</c>.</summary>
         public string? dirName { init => Attribute("dirname", value); }
+        /// <summary>The attribute <c>disabled</c>.</summary>
         public bool? disabled { init => Flag("disabled", value); }
+        /// <summary>The attribute <c>form</c>.</summary>
         public string? form { init => Attribute("form", value); }
+        /// <summary>The attribute <c>maxlength</c>.</summary>
         public double? maxLength { init => Attribute("maxlength", value); }
+        /// <summary>The attribute <c>minlength</c>.</summary>
         public double? minLength { init => Attribute("minlength", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>placeholder</c>.</summary>
         public string? placeholder { init => Attribute("placeholder", value); }
+        /// <summary>The attribute <c>readonly</c>.</summary>
         public bool? readOnly { init => Flag("readonly", value); }
+        /// <summary>The attribute <c>required</c>.</summary>
         public bool? required { init => Flag("required", value); }
+        /// <summary>The attribute <c>rows</c>.</summary>
         public double? rows { init => Attribute("rows", value); }
+        /// <summary>The attribute <c>wrap</c>.</summary>
         public string? wrap { init => Attribute("wrap", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTextAreaElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TextareaProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTextAreaElement> Ref => RefOverloads<Browser.HtmlTextAreaElement>.Instance;
+        /// <summary>Runs on each edit, as in React, and not only when the control loses focus.</summary>
         public new Handler<ChangeEvent<Browser.HtmlTextAreaElement>>? onChange { init => Listen("change", value); }
     }
 
+    /// <summary>The attributes of <c>&lt;th></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/th">MDN</see>).</summary>
     public sealed partial class ThProps : HtmlProps
     {
+        /// <summary>The attribute <c>align</c>.</summary>
         public string? align { init => Attribute("align", value); }
+        /// <summary>The attribute <c>colspan</c>.</summary>
         public double? colSpan { init => Attribute("colspan", value); }
+        /// <summary>The attribute <c>headers</c>.</summary>
         public string? headers { init => Attribute("headers", value); }
+        /// <summary>The attribute <c>rowspan</c>.</summary>
         public double? rowSpan { init => Attribute("rowspan", value); }
+        /// <summary>The attribute <c>scope</c>.</summary>
         public string? scope { init => Attribute("scope", value); }
+        /// <summary>The attribute <c>abbr</c>.</summary>
         public string? abbr { init => Attribute("abbr", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTableCellElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.ThProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTableCellElement> Ref => RefOverloads<Browser.HtmlTableCellElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;time></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/time">MDN</see>).</summary>
     public sealed partial class TimeProps : HtmlProps
     {
+        /// <summary>The attribute <c>datetime</c>.</summary>
         public string? dateTime { init => Attribute("datetime", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTimeElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TimeProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTimeElement> Ref => RefOverloads<Browser.HtmlTimeElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;title></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/title">MDN</see>).</summary>
     public sealed partial class TitleProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTitleElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TitleProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTitleElement> Ref => RefOverloads<Browser.HtmlTitleElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;tr></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/tr">MDN</see>).</summary>
     public sealed partial class TableRowProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTableRowElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TableRowProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTableRowElement> Ref => RefOverloads<Browser.HtmlTableRowElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;track></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/track">MDN</see>).</summary>
     public sealed partial class TrackProps : HtmlProps
     {
+        /// <summary>The attribute <c>default</c>.</summary>
         public bool? @default { init => Flag("default", value); }
+        /// <summary>The attribute <c>kind</c>.</summary>
         public string? kind { init => Attribute("kind", value); }
+        /// <summary>The attribute <c>label</c>.</summary>
         public string? label { init => Attribute("label", value); }
+        /// <summary>The attribute <c>src</c>.</summary>
         public string? src { init => Attribute("src", value); }
+        /// <summary>The attribute <c>srclang</c>.</summary>
         public string? srcLang { init => Attribute("srclang", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlTrackElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.TrackProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlTrackElement> Ref => RefOverloads<Browser.HtmlTrackElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;ul></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/ul">MDN</see>).</summary>
     public sealed partial class UListProps : HtmlProps
     {
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlUListElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.UListProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlUListElement> Ref => RefOverloads<Browser.HtmlUListElement>.Instance;
     }
 
+    /// <summary>The attributes of <c>&lt;video></c> (<see href="https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/video">MDN</see>).</summary>
     public sealed partial class VideoProps : MediaProps
     {
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>poster</c>.</summary>
         public string? poster { init => Attribute("poster", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>The attribute <c>disablepictureinpicture</c>.</summary>
         public bool? disablePictureInPicture { init => Flag("disablepictureinpicture", value); }
+        /// <summary>The attribute <c>disableremoteplayback</c>.</summary>
         public bool? disableRemotePlayback { init => Flag("disableremoteplayback", value); }
+        /// <summary>The event <c>resize</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/resize_event">MDN</see>).</summary>
         public Handler<Event>? onResize { init => Listen("resize", value); }
+        /// <summary>The event <c>resize</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/resize_event">MDN</see>).</summary>
         public Handler<Event>? onResizeCapture { init => Listen("resize", value, capture: true); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public new IRefTarget<Browser.HtmlVideoElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.VideoProps.Ref.Of(x).</summary>
         public new static RefOverloads<Browser.HtmlVideoElement> Ref => RefOverloads<Browser.HtmlVideoElement>.Instance;

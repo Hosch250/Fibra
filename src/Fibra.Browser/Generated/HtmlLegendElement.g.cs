@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLLegendElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLegendElement">MDN</see>).</summary>
 public sealed partial class HtmlLegendElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlLegendElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlLegendElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLegendElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
 }

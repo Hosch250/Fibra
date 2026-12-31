@@ -3,18 +3,30 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLFieldSetElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement">MDN</see>).</summary>
 public sealed partial class HtmlFieldSetElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlFieldSetElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlFieldSetElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/type">MDN</see>).</summary>
     public string Type => Js.String(Handle.Get("type"));
+    /// <summary><c>validationMessage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/validationMessage">MDN</see>).</summary>
     public string ValidationMessage => Js.String(Handle.Get("validationMessage"));
+    /// <summary><c>validity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/validity">MDN</see>).</summary>
     public ValidityState Validity => Js.Wrap<ValidityState>(Handle.Get("validity"));
+    /// <summary><c>willValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/willValidate">MDN</see>).</summary>
     public bool WillValidate => Js.Bool(Handle.Get("willValidate"));
+    /// <summary><c>checkValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/checkValidity">MDN</see>).</summary>
     public bool CheckValidity() => Js.Bool(Handle.Call("checkValidity"));
+    /// <summary><c>reportValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/reportValidity">MDN</see>).</summary>
     public bool ReportValidity() => Js.Bool(Handle.Call("reportValidity"));
+    /// <summary><c>setCustomValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFieldSetElement/setCustomValidity">MDN</see>).</summary>
     public void SetCustomValidity(string error) => Handle.Call("setCustomValidity", error);
 }

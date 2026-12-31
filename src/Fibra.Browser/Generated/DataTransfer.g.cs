@@ -3,16 +3,26 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>DataTransfer</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer">MDN</see>).</summary>
 public sealed partial class DataTransfer(IJsObject handle) : JsObject(handle), IJsWrapper<DataTransfer>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static DataTransfer Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>dropEffect</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer/dropEffect">MDN</see>).</summary>
     public string DropEffect { get => Js.String(Handle.Get("dropEffect")); set => Handle.Set("dropEffect", value); }
+    /// <summary><c>effectAllowed</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer/effectAllowed">MDN</see>).</summary>
     public string EffectAllowed { get => Js.String(Handle.Get("effectAllowed")); set => Handle.Set("effectAllowed", value); }
+    /// <summary><c>files</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer/files">MDN</see>).</summary>
     public IReadOnlyList<File> Files => Js.List<File>(Handle.Get("files"));
+    /// <summary><c>types</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer/types">MDN</see>).</summary>
     public IReadOnlyList<string> Types => Js.Strings(Handle.Get("types"));
+    /// <summary><c>clearData</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer/clearData">MDN</see>).</summary>
     public void ClearData(string? format = null) => Handle.Call("clearData", Js.Optional(format));
+    /// <summary><c>getData</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer/getData">MDN</see>).</summary>
     public string GetData(string format) => Js.String(Handle.Call("getData", format));
+    /// <summary><c>setData</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer/setData">MDN</see>).</summary>
     public void SetData(string format, string data) => Handle.Call("setData", format, data);
+    /// <summary><c>setDragImage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DataTransfer/setDragImage">MDN</see>).</summary>
     public void SetDragImage(DomElement image, double x, double y) => Handle.Call("setDragImage", image, x, y);
 }

@@ -3,14 +3,22 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Screen</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Screen">MDN</see>).</summary>
 public sealed partial class Screen(IJsObject handle) : JsObject(handle), IJsWrapper<Screen>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static Screen Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>availHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Screen/availHeight">MDN</see>).</summary>
     public double AvailHeight => Js.Number(Handle.Get("availHeight"));
+    /// <summary><c>availWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Screen/availWidth">MDN</see>).</summary>
     public double AvailWidth => Js.Number(Handle.Get("availWidth"));
+    /// <summary><c>colorDepth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Screen/colorDepth">MDN</see>).</summary>
     public double ColorDepth => Js.Number(Handle.Get("colorDepth"));
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Screen/height">MDN</see>).</summary>
     public double Height => Js.Number(Handle.Get("height"));
+    /// <summary><c>pixelDepth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Screen/pixelDepth">MDN</see>).</summary>
     public double PixelDepth => Js.Number(Handle.Get("pixelDepth"));
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Screen/width">MDN</see>).</summary>
     public double Width => Js.Number(Handle.Get("width"));
 }

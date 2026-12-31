@@ -3,11 +3,16 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTableSectionElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableSectionElement">MDN</see>).</summary>
 public sealed partial class HtmlTableSectionElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTableSectionElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTableSectionElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>rows</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableSectionElement/rows">MDN</see>).</summary>
     public IReadOnlyList<HtmlTableRowElement> Rows => Js.List<HtmlTableRowElement>(Handle.Get("rows"));
+    /// <summary><c>deleteRow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableSectionElement/deleteRow">MDN</see>).</summary>
     public void DeleteRow(double index) => Handle.Call("deleteRow", index);
+    /// <summary><c>insertRow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableSectionElement/insertRow">MDN</see>).</summary>
     public HtmlTableRowElement InsertRow(double? index = null) => Js.Wrap<HtmlTableRowElement>(Handle.Call("insertRow", Js.Optional(index)));
 }

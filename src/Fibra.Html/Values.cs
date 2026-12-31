@@ -14,6 +14,7 @@ public readonly union SelectValue(string?, int, long, IEnumerable<string>);
 /// <summary>The argument of dangerouslySetInnerHTML.</summary>
 public sealed class InnerHtml
 {
+    /// <summary>The HTML. It isn't escaped.</summary>
     public string? __html { get; init; }
 }
 

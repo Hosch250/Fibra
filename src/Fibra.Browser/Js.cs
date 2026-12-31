@@ -46,21 +46,30 @@ public static class Js
         return [.. arguments.Take(count).Select(a => a is JsObject wrapper ? wrapper.Handle : a)];
     }
 
+    /// <summary>The value as text, or "" when it isn't text.</summary>
     public static string String(object? value) => value as string ?? "";
+    /// <summary>The value as text, or null when it isn't text.</summary>
     public static string? NullableString(object? value) => value as string;
+    /// <summary>The value as a number, or 0 when it isn't one.</summary>
     public static double Number(object? value) => value is double number ? number : 0;
+    /// <summary>The value as a number, or null when it isn't one.</summary>
     public static double? NullableNumber(object? value) => value as double?;
+    /// <summary>True only for true.</summary>
     public static bool Bool(object? value) => value is true;
+    /// <summary>The value as a boolean, or null when it isn't one.</summary>
     public static bool? NullableBool(object? value) => value as bool?;
 
+    /// <summary>The value as a typed object. Throws when it isn't an object.</summary>
     public static T Wrap<T>(object? value) where T : IJsWrapper<T> =>
         value is IJsObject handle ? T.Wrap(handle) : throw new InvalidOperationException($"The browser returned no {typeof(T).Name}.");
 
+    /// <summary>The value as a typed object, or null when it isn't an object.</summary>
     public static T? NullableWrap<T>(object? value) where T : class, IJsWrapper<T> =>
         value is IJsObject handle ? T.Wrap(handle) : null;
 
     /// <summary>Copies an array or a live collection. Null is an empty list.</summary>
     public static IReadOnlyList<T> List<T>(object? value) where T : IJsWrapper<T> => [.. Items(value).Select(Wrap<T>)];
+    /// <summary>Copies an array of texts. Null is an empty list.</summary>
     public static IReadOnlyList<string> Strings(object? value) => [.. Items(value).Select(String)];
 
     internal static IEnumerable<object?> Items(object? value)

@@ -12,6 +12,7 @@ public sealed class QueryValues
     /// <summary>The first value with this name, or null. "?done" has the value "".</summary>
     public string? this[string name] => GetAll(name).FirstOrDefault();
 
+    /// <summary>All values with this name, in their order.</summary>
     public IEnumerable<string> GetAll(string name) => _values.Where(v => v.Name == name).Select(v => v.Value);
 
     /// <summary>Empty, or with a "?" in front.</summary>

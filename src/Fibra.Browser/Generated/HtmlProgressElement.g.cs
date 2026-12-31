@@ -3,12 +3,18 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLProgressElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLProgressElement">MDN</see>).</summary>
 public sealed partial class HtmlProgressElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlProgressElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlProgressElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>labels</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLProgressElement/labels">MDN</see>).</summary>
     public IReadOnlyList<HtmlLabelElement> Labels => Js.List<HtmlLabelElement>(Handle.Get("labels"));
+    /// <summary><c>max</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLProgressElement/max">MDN</see>).</summary>
     public double Max { get => Js.Number(Handle.Get("max")); set => Handle.Set("max", value); }
+    /// <summary><c>position</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLProgressElement/position">MDN</see>).</summary>
     public double Position => Js.Number(Handle.Get("position"));
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLProgressElement/value">MDN</see>).</summary>
     public double Value { get => Js.Number(Handle.Get("value")); set => Handle.Set("value", value); }
 }

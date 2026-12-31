@@ -67,7 +67,6 @@ public sealed class Query<TKey, T>(Func<TKey, CancellationToken, Task<T>> load) 
     internal QueryEntry<T> EntryOf(TKey key, QueryCache cache) =>
         (QueryEntry<T>)cache.GetOrAdd(this, key, () => new QueryEntry<T>(cache, cancel => LoadOf(cache)(key, cancel), KeepFor));
 
-    /// <summary>Looks each time, because a test can replace it after the first load.</summary>
     /// <summary>Without a server, later loads in a test wouldn't have what was saved.</summary>
     private void KeepInStub(QueryCache cache, TKey key, Func<T, T> change)
     {
@@ -79,6 +78,7 @@ public sealed class Query<TKey, T>(Func<TKey, CancellationToken, Task<T>> load) 
         };
     }
 
+    /// <summary>Looks each time, because a test can replace it after the first load.</summary>
     private Func<TKey, CancellationToken, Task<T>> LoadOf(QueryCache cache) =>
         cache.Stubs.TryGetValue(this, out var stub) ? (Func<TKey, CancellationToken, Task<T>>)stub : load;
 }

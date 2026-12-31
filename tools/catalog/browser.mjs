@@ -1,6 +1,7 @@
 // Fibra.Browser: C# classes for the browser's own API, from TypeScript's lib.dom.d.ts.
 import ts from "typescript";
 import { className, escape, pascal } from "./csharp.mjs";
+import { code, linkOf, summary } from "./docs.mjs";
 
 const singletons = { Window: "window", Document: "document" }; // static classes, as in Document.Title
 const others = ["Location", "History", "Navigator", "Storage", "Clipboard", "Screen", "MediaQueryList", "DOMTokenList", "DOMRect", "Blob",
@@ -53,8 +54,9 @@ class Generator {
     const isLeaf = !["Element", "HTMLElement", "SVGElement", "HTMLMediaElement", "Blob"].includes(name);
     const members = this.members(this.properties(name).filter(p => !inherited.has(p.name)), self, false);
     const realBase = name === "File" ? "Blob" : base;
-    return [
+    return [this.summary(name),
       `public ${isLeaf ? "sealed " : ""}partial class ${self}(IJsObject handle) : ${realBase}(handle), IJsWrapper<${self}>`, "{",
+      `    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>`,
       `    public static ${realBase === "JsObject" ? "" : "new "}${self} Wrap(IJsObject handle) => new(handle);`, "", ...members, "}"];
   }
 
@@ -67,9 +69,11 @@ class Generator {
 
   staticLines(name, global) {
     const members = this.members(this.properties(name), name, true);
-    return [`public static partial class ${name}`, "{",
+    return [this.summary(name), `public static partial class ${name}`, "{",
       `    private static readonly JsGlobal Handle = new("${global}");`, "", ...members, "}"];
   }
+
+  summary(name) { return summary(code(name) + " in JavaScript", linkOf(this.find(name), this.checker)); }
 
   properties(name) { return this.checker.getPropertiesOfType(this.typeOf(name)); }
 
@@ -81,7 +85,7 @@ class Generator {
       const type = this.checker.getTypeOfSymbol(property);
       const signatures = type.getCallSignatures();
       const line = signatures.length > 0 ? this.method(property.name, signatures, isStatic) : this.property(property, type, isStatic, self);
-      if (line) lines.push("    " + line);
+      if (line) lines.push("    " + summary(code(property.name) + " in JavaScript", linkOf(property, this.checker)), "    " + line);
     }
     return lines;
   }

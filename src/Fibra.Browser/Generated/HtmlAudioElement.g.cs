@@ -3,8 +3,10 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLAudioElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAudioElement">MDN</see>).</summary>
 public sealed partial class HtmlAudioElement(IJsObject handle) : HtmlMediaElement(handle), IJsWrapper<HtmlAudioElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlAudioElement Wrap(IJsObject handle) => new(handle);
 
 }

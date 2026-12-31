@@ -3,34 +3,62 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Range</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range">MDN</see>).</summary>
 public sealed partial class DomRange(IJsObject handle) : JsObject(handle), IJsWrapper<DomRange>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static DomRange Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>commonAncestorContainer</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/commonAncestorContainer">MDN</see>).</summary>
     public DomElement CommonAncestorContainer => Js.Wrap<DomElement>(Handle.Get("commonAncestorContainer"));
+    /// <summary><c>cloneRange</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/cloneRange">MDN</see>).</summary>
     public DomRange CloneRange() => Js.Wrap<DomRange>(Handle.Call("cloneRange"));
+    /// <summary><c>collapse</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/collapse">MDN</see>).</summary>
     public void Collapse(bool? toStart = null) => Handle.Call("collapse", Js.Optional(toStart));
+    /// <summary><c>compareBoundaryPoints</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/compareBoundaryPoints">MDN</see>).</summary>
     public double CompareBoundaryPoints(double how, DomRange sourceRange) => Js.Number(Handle.Call("compareBoundaryPoints", how, sourceRange));
+    /// <summary><c>comparePoint</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/comparePoint">MDN</see>).</summary>
     public double ComparePoint(DomElement node, double offset) => Js.Number(Handle.Call("comparePoint", node, offset));
+    /// <summary><c>deleteContents</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/deleteContents">MDN</see>).</summary>
     public void DeleteContents() => Handle.Call("deleteContents");
+    /// <summary><c>detach</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/detach">MDN</see>).</summary>
     public void Detach() => Handle.Call("detach");
+    /// <summary><c>getBoundingClientRect</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/getBoundingClientRect">MDN</see>).</summary>
     public DomRect GetBoundingClientRect() => Js.Wrap<DomRect>(Handle.Call("getBoundingClientRect"));
+    /// <summary><c>getClientRects</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/getClientRects">MDN</see>).</summary>
     public IReadOnlyList<DomRect> GetClientRects() => Js.List<DomRect>(Handle.Call("getClientRects"));
+    /// <summary><c>insertNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/insertNode">MDN</see>).</summary>
     public void InsertNode(DomElement node) => Handle.Call("insertNode", node);
+    /// <summary><c>intersectsNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/intersectsNode">MDN</see>).</summary>
     public bool IntersectsNode(DomElement node) => Js.Bool(Handle.Call("intersectsNode", node));
+    /// <summary><c>isPointInRange</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/isPointInRange">MDN</see>).</summary>
     public bool IsPointInRange(DomElement node, double offset) => Js.Bool(Handle.Call("isPointInRange", node, offset));
+    /// <summary><c>selectNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/selectNode">MDN</see>).</summary>
     public void SelectNode(DomElement node) => Handle.Call("selectNode", node);
+    /// <summary><c>selectNodeContents</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/selectNodeContents">MDN</see>).</summary>
     public void SelectNodeContents(DomElement node) => Handle.Call("selectNodeContents", node);
+    /// <summary><c>setEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/setEnd">MDN</see>).</summary>
     public void SetEnd(DomElement node, double offset) => Handle.Call("setEnd", node, offset);
+    /// <summary><c>setEndAfter</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/setEndAfter">MDN</see>).</summary>
     public void SetEndAfter(DomElement node) => Handle.Call("setEndAfter", node);
+    /// <summary><c>setEndBefore</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/setEndBefore">MDN</see>).</summary>
     public void SetEndBefore(DomElement node) => Handle.Call("setEndBefore", node);
+    /// <summary><c>setStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/setStart">MDN</see>).</summary>
     public void SetStart(DomElement node, double offset) => Handle.Call("setStart", node, offset);
+    /// <summary><c>setStartAfter</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/setStartAfter">MDN</see>).</summary>
     public void SetStartAfter(DomElement node) => Handle.Call("setStartAfter", node);
+    /// <summary><c>setStartBefore</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/setStartBefore">MDN</see>).</summary>
     public void SetStartBefore(DomElement node) => Handle.Call("setStartBefore", node);
+    /// <summary><c>surroundContents</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Range/surroundContents">MDN</see>).</summary>
     public void SurroundContents(DomElement newParent) => Handle.Call("surroundContents", newParent);
+    /// <summary><c>collapsed</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/AbstractRange/collapsed">MDN</see>).</summary>
     public bool Collapsed => Js.Bool(Handle.Get("collapsed"));
+    /// <summary><c>endContainer</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/AbstractRange/endContainer">MDN</see>).</summary>
     public DomElement EndContainer => Js.Wrap<DomElement>(Handle.Get("endContainer"));
+    /// <summary><c>endOffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/AbstractRange/endOffset">MDN</see>).</summary>
     public double EndOffset => Js.Number(Handle.Get("endOffset"));
+    /// <summary><c>startContainer</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/AbstractRange/startContainer">MDN</see>).</summary>
     public DomElement StartContainer => Js.Wrap<DomElement>(Handle.Get("startContainer"));
+    /// <summary><c>startOffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/AbstractRange/startOffset">MDN</see>).</summary>
     public double StartOffset => Js.Number(Handle.Get("startOffset"));
 }

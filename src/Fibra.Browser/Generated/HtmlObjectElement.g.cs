@@ -3,20 +3,34 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLObjectElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement">MDN</see>).</summary>
 public sealed partial class HtmlObjectElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlObjectElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlObjectElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>data</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/data">MDN</see>).</summary>
     public string Data { get => Js.String(Handle.Get("data")); set => Handle.Set("data", value); }
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/height">MDN</see>).</summary>
     public string Height { get => Js.String(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/type">MDN</see>).</summary>
     public string Type { get => Js.String(Handle.Get("type")); set => Handle.Set("type", value); }
+    /// <summary><c>validationMessage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/validationMessage">MDN</see>).</summary>
     public string ValidationMessage => Js.String(Handle.Get("validationMessage"));
+    /// <summary><c>validity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/validity">MDN</see>).</summary>
     public ValidityState Validity => Js.Wrap<ValidityState>(Handle.Get("validity"));
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/width">MDN</see>).</summary>
     public string Width { get => Js.String(Handle.Get("width")); set => Handle.Set("width", value); }
+    /// <summary><c>willValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/willValidate">MDN</see>).</summary>
     public bool WillValidate => Js.Bool(Handle.Get("willValidate"));
+    /// <summary><c>checkValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/checkValidity">MDN</see>).</summary>
     public bool CheckValidity() => Js.Bool(Handle.Call("checkValidity"));
+    /// <summary><c>reportValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/reportValidity">MDN</see>).</summary>
     public bool ReportValidity() => Js.Bool(Handle.Call("reportValidity"));
+    /// <summary><c>setCustomValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLObjectElement/setCustomValidity">MDN</see>).</summary>
     public void SetCustomValidity(string error) => Handle.Call("setCustomValidity", error);
 }

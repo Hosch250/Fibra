@@ -37,7 +37,6 @@ public sealed partial class TestScreen
     public TestScreen Stub<T>(Query<T> query, T data) => Stub(query, _ => Task.FromResult(data));
 
     /// <summary>For data that takes time, or an error.</summary>
-    /// <param name="query">Such as Data.CurrentUser.</param>
     /// <param name="load">Loads the data instead.</param>
     /// <inheritdoc cref="Stub{T}(Query{T}, T)"/>
     public TestScreen Stub<T>(Query<T> query, Func<Task<T>> load) => Stub(query, _ => load());

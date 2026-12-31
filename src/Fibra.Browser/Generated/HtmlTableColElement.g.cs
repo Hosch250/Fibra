@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTableColElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableColElement">MDN</see>).</summary>
 public sealed partial class HtmlTableColElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTableColElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTableColElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>span</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableColElement/span">MDN</see>).</summary>
     public double Span { get => Js.Number(Handle.Get("span")); set => Handle.Set("span", value); }
 }

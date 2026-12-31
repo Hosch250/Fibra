@@ -3,10 +3,14 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>MediaQueryList</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MediaQueryList">MDN</see>).</summary>
 public sealed partial class MediaQueryList(IJsObject handle) : JsObject(handle), IJsWrapper<MediaQueryList>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static MediaQueryList Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>matches</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MediaQueryList/matches">MDN</see>).</summary>
     public bool Matches => Js.Bool(Handle.Get("matches"));
+    /// <summary><c>media</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/MediaQueryList/media">MDN</see>).</summary>
     public string Media => Js.String(Handle.Get("media"));
 }

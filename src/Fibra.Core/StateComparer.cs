@@ -14,6 +14,8 @@ public sealed class AlwaysChangedComparer<T> : IEqualityComparer<T>
 
     private AlwaysChangedComparer() { }
 
+    /// <inheritdoc/>
     public bool Equals(T? x, T? y) => false;
+    /// <inheritdoc/>
     public int GetHashCode(T value) => 0;
 }

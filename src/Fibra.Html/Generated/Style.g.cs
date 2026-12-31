@@ -5,556 +5,1108 @@ namespace Fibra;
 
 public sealed partial class Style
 {
+    /// <summary>The CSS property <c>accent-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/accent-color">MDN</see>).</summary>
     public StringOrNumber? accentColor { init => Set("accent-color", value); }
+    /// <summary>The CSS property <c>align-content</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/align-content">MDN</see>).</summary>
     public StringOrNumber? alignContent { init => Set("align-content", value); }
+    /// <summary>The CSS property <c>align-items</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/align-items">MDN</see>).</summary>
     public StringOrNumber? alignItems { init => Set("align-items", value); }
+    /// <summary>The CSS property <c>align-self</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/align-self">MDN</see>).</summary>
     public StringOrNumber? alignSelf { init => Set("align-self", value); }
+    /// <summary>The CSS property <c>align-tracks</c>.</summary>
     public StringOrNumber? alignTracks { init => Set("align-tracks", value); }
+    /// <summary>The CSS property <c>alignment-baseline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/alignment-baseline">MDN</see>).</summary>
     public StringOrNumber? alignmentBaseline { init => Set("alignment-baseline", value); }
+    /// <summary>The CSS property <c>all</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/all">MDN</see>).</summary>
     public StringOrNumber? all { init => Set("all", value); }
+    /// <summary>The CSS property <c>anchor-name</c>.</summary>
     public StringOrNumber? anchorName { init => Set("anchor-name", value); }
+    /// <summary>The CSS property <c>anchor-scope</c>.</summary>
     public StringOrNumber? anchorScope { init => Set("anchor-scope", value); }
+    /// <summary>The CSS property <c>animation</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation">MDN</see>).</summary>
     public StringOrNumber? animation { init => Set("animation", value); }
+    /// <summary>The CSS property <c>animation-composition</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-composition">MDN</see>).</summary>
     public StringOrNumber? animationComposition { init => Set("animation-composition", value); }
+    /// <summary>The CSS property <c>animation-delay</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-delay">MDN</see>).</summary>
     public StringOrNumber? animationDelay { init => Set("animation-delay", value); }
+    /// <summary>The CSS property <c>animation-direction</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-direction">MDN</see>).</summary>
     public StringOrNumber? animationDirection { init => Set("animation-direction", value); }
+    /// <summary>The CSS property <c>animation-duration</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-duration">MDN</see>).</summary>
     public StringOrNumber? animationDuration { init => Set("animation-duration", value); }
+    /// <summary>The CSS property <c>animation-fill-mode</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-fill-mode">MDN</see>).</summary>
     public StringOrNumber? animationFillMode { init => Set("animation-fill-mode", value); }
+    /// <summary>The CSS property <c>animation-iteration-count</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-iteration-count">MDN</see>).</summary>
     public StringOrNumber? animationIterationCount { init => Set("animation-iteration-count", value, unit: ""); }
+    /// <summary>The CSS property <c>animation-name</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-name">MDN</see>).</summary>
     public StringOrNumber? animationName { init => Set("animation-name", value); }
+    /// <summary>The CSS property <c>animation-play-state</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-play-state">MDN</see>).</summary>
     public StringOrNumber? animationPlayState { init => Set("animation-play-state", value); }
+    /// <summary>The CSS property <c>animation-range</c>.</summary>
     public StringOrNumber? animationRange { init => Set("animation-range", value); }
+    /// <summary>The CSS property <c>animation-range-end</c>.</summary>
     public StringOrNumber? animationRangeEnd { init => Set("animation-range-end", value); }
+    /// <summary>The CSS property <c>animation-range-start</c>.</summary>
     public StringOrNumber? animationRangeStart { init => Set("animation-range-start", value); }
+    /// <summary>The CSS property <c>animation-timeline</c>.</summary>
     public StringOrNumber? animationTimeline { init => Set("animation-timeline", value); }
+    /// <summary>The CSS property <c>animation-timing-function</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-timing-function">MDN</see>).</summary>
     public StringOrNumber? animationTimingFunction { init => Set("animation-timing-function", value); }
+    /// <summary>The CSS property <c>animation-trigger</c>.</summary>
     public StringOrNumber? animationTrigger { init => Set("animation-trigger", value); }
+    /// <summary>The CSS property <c>appearance</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/appearance">MDN</see>).</summary>
     public StringOrNumber? appearance { init => Set("appearance", value); }
+    /// <summary>The CSS property <c>aspect-ratio</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/aspect-ratio">MDN</see>).</summary>
     public StringOrNumber? aspectRatio { init => Set("aspect-ratio", value, unit: ""); }
+    /// <summary>The CSS property <c>backdrop-filter</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/backdrop-filter">MDN</see>).</summary>
     public StringOrNumber? backdropFilter { init => Set("backdrop-filter", value); }
+    /// <summary>The CSS property <c>backface-visibility</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/backface-visibility">MDN</see>).</summary>
     public StringOrNumber? backfaceVisibility { init => Set("backface-visibility", value); }
+    /// <summary>The CSS property <c>background</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background">MDN</see>).</summary>
     public StringOrNumber? background { init => Set("background", value); }
+    /// <summary>The CSS property <c>background-attachment</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-attachment">MDN</see>).</summary>
     public StringOrNumber? backgroundAttachment { init => Set("background-attachment", value); }
+    /// <summary>The CSS property <c>background-blend-mode</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-blend-mode">MDN</see>).</summary>
     public StringOrNumber? backgroundBlendMode { init => Set("background-blend-mode", value); }
+    /// <summary>The CSS property <c>background-clip</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-clip">MDN</see>).</summary>
     public StringOrNumber? backgroundClip { init => Set("background-clip", value); }
+    /// <summary>The CSS property <c>background-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-color">MDN</see>).</summary>
     public StringOrNumber? backgroundColor { init => Set("background-color", value); }
+    /// <summary>The CSS property <c>background-image</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-image">MDN</see>).</summary>
     public StringOrNumber? backgroundImage { init => Set("background-image", value); }
+    /// <summary>The CSS property <c>background-origin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-origin">MDN</see>).</summary>
     public StringOrNumber? backgroundOrigin { init => Set("background-origin", value); }
+    /// <summary>The CSS property <c>background-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-position">MDN</see>).</summary>
     public StringOrNumber? backgroundPosition { init => Set("background-position", value); }
+    /// <summary>The CSS property <c>background-position-x</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-position-x">MDN</see>).</summary>
     public StringOrNumber? backgroundPositionX { init => Set("background-position-x", value); }
+    /// <summary>The CSS property <c>background-position-y</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-position-y">MDN</see>).</summary>
     public StringOrNumber? backgroundPositionY { init => Set("background-position-y", value); }
+    /// <summary>The CSS property <c>background-repeat</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-repeat">MDN</see>).</summary>
     public StringOrNumber? backgroundRepeat { init => Set("background-repeat", value); }
+    /// <summary>The CSS property <c>background-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/background-size">MDN</see>).</summary>
     public StringOrNumber? backgroundSize { init => Set("background-size", value); }
+    /// <summary>The CSS property <c>baseline-shift</c>.</summary>
     public StringOrNumber? baselineShift { init => Set("baseline-shift", value); }
+    /// <summary>The CSS property <c>baseline-source</c>.</summary>
     public StringOrNumber? baselineSource { init => Set("baseline-source", value); }
+    /// <summary>The CSS property <c>block-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/block-size">MDN</see>).</summary>
     public StringOrNumber? blockSize { init => Set("block-size", value); }
+    /// <summary>The CSS property <c>border</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border">MDN</see>).</summary>
     public StringOrNumber? border { init => Set("border", value); }
+    /// <summary>The CSS property <c>border-block</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block">MDN</see>).</summary>
     public StringOrNumber? borderBlock { init => Set("border-block", value); }
+    /// <summary>The CSS property <c>border-block-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-color">MDN</see>).</summary>
     public StringOrNumber? borderBlockColor { init => Set("border-block-color", value); }
+    /// <summary>The CSS property <c>border-block-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-end">MDN</see>).</summary>
     public StringOrNumber? borderBlockEnd { init => Set("border-block-end", value); }
+    /// <summary>The CSS property <c>border-block-end-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-end-color">MDN</see>).</summary>
     public StringOrNumber? borderBlockEndColor { init => Set("border-block-end-color", value); }
+    /// <summary>The CSS property <c>border-block-end-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-end-style">MDN</see>).</summary>
     public StringOrNumber? borderBlockEndStyle { init => Set("border-block-end-style", value); }
+    /// <summary>The CSS property <c>border-block-end-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-end-width">MDN</see>).</summary>
     public StringOrNumber? borderBlockEndWidth { init => Set("border-block-end-width", value); }
+    /// <summary>The CSS property <c>border-block-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-start">MDN</see>).</summary>
     public StringOrNumber? borderBlockStart { init => Set("border-block-start", value); }
+    /// <summary>The CSS property <c>border-block-start-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-start-color">MDN</see>).</summary>
     public StringOrNumber? borderBlockStartColor { init => Set("border-block-start-color", value); }
+    /// <summary>The CSS property <c>border-block-start-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-start-style">MDN</see>).</summary>
     public StringOrNumber? borderBlockStartStyle { init => Set("border-block-start-style", value); }
+    /// <summary>The CSS property <c>border-block-start-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-start-width">MDN</see>).</summary>
     public StringOrNumber? borderBlockStartWidth { init => Set("border-block-start-width", value); }
+    /// <summary>The CSS property <c>border-block-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-style">MDN</see>).</summary>
     public StringOrNumber? borderBlockStyle { init => Set("border-block-style", value); }
+    /// <summary>The CSS property <c>border-block-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-width">MDN</see>).</summary>
     public StringOrNumber? borderBlockWidth { init => Set("border-block-width", value); }
+    /// <summary>The CSS property <c>border-bottom</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom">MDN</see>).</summary>
     public StringOrNumber? borderBottom { init => Set("border-bottom", value); }
+    /// <summary>The CSS property <c>border-bottom-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-color">MDN</see>).</summary>
     public StringOrNumber? borderBottomColor { init => Set("border-bottom-color", value); }
+    /// <summary>The CSS property <c>border-bottom-left-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-left-radius">MDN</see>).</summary>
     public StringOrNumber? borderBottomLeftRadius { init => Set("border-bottom-left-radius", value); }
+    /// <summary>The CSS property <c>border-bottom-right-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-right-radius">MDN</see>).</summary>
     public StringOrNumber? borderBottomRightRadius { init => Set("border-bottom-right-radius", value); }
+    /// <summary>The CSS property <c>border-bottom-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-style">MDN</see>).</summary>
     public StringOrNumber? borderBottomStyle { init => Set("border-bottom-style", value); }
+    /// <summary>The CSS property <c>border-bottom-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-width">MDN</see>).</summary>
     public StringOrNumber? borderBottomWidth { init => Set("border-bottom-width", value); }
+    /// <summary>The CSS property <c>border-collapse</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-collapse">MDN</see>).</summary>
     public StringOrNumber? borderCollapse { init => Set("border-collapse", value); }
+    /// <summary>The CSS property <c>border-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-color">MDN</see>).</summary>
     public StringOrNumber? borderColor { init => Set("border-color", value); }
+    /// <summary>The CSS property <c>border-end-end-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-end-end-radius">MDN</see>).</summary>
     public StringOrNumber? borderEndEndRadius { init => Set("border-end-end-radius", value); }
+    /// <summary>The CSS property <c>border-end-start-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-end-start-radius">MDN</see>).</summary>
     public StringOrNumber? borderEndStartRadius { init => Set("border-end-start-radius", value); }
+    /// <summary>The CSS property <c>border-image</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image">MDN</see>).</summary>
     public StringOrNumber? borderImage { init => Set("border-image", value); }
+    /// <summary>The CSS property <c>border-image-outset</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-outset">MDN</see>).</summary>
     public StringOrNumber? borderImageOutset { init => Set("border-image-outset", value, unit: ""); }
+    /// <summary>The CSS property <c>border-image-repeat</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-repeat">MDN</see>).</summary>
     public StringOrNumber? borderImageRepeat { init => Set("border-image-repeat", value); }
+    /// <summary>The CSS property <c>border-image-slice</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-slice">MDN</see>).</summary>
     public StringOrNumber? borderImageSlice { init => Set("border-image-slice", value, unit: ""); }
+    /// <summary>The CSS property <c>border-image-source</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-source">MDN</see>).</summary>
     public StringOrNumber? borderImageSource { init => Set("border-image-source", value); }
+    /// <summary>The CSS property <c>border-image-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-width">MDN</see>).</summary>
     public StringOrNumber? borderImageWidth { init => Set("border-image-width", value, unit: ""); }
+    /// <summary>The CSS property <c>border-inline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline">MDN</see>).</summary>
     public StringOrNumber? borderInline { init => Set("border-inline", value); }
+    /// <summary>The CSS property <c>border-inline-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-color">MDN</see>).</summary>
     public StringOrNumber? borderInlineColor { init => Set("border-inline-color", value); }
+    /// <summary>The CSS property <c>border-inline-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-end">MDN</see>).</summary>
     public StringOrNumber? borderInlineEnd { init => Set("border-inline-end", value); }
+    /// <summary>The CSS property <c>border-inline-end-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-end-color">MDN</see>).</summary>
     public StringOrNumber? borderInlineEndColor { init => Set("border-inline-end-color", value); }
+    /// <summary>The CSS property <c>border-inline-end-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-end-style">MDN</see>).</summary>
     public StringOrNumber? borderInlineEndStyle { init => Set("border-inline-end-style", value); }
+    /// <summary>The CSS property <c>border-inline-end-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-end-width">MDN</see>).</summary>
     public StringOrNumber? borderInlineEndWidth { init => Set("border-inline-end-width", value); }
+    /// <summary>The CSS property <c>border-inline-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-start">MDN</see>).</summary>
     public StringOrNumber? borderInlineStart { init => Set("border-inline-start", value); }
+    /// <summary>The CSS property <c>border-inline-start-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-start-color">MDN</see>).</summary>
     public StringOrNumber? borderInlineStartColor { init => Set("border-inline-start-color", value); }
+    /// <summary>The CSS property <c>border-inline-start-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-start-style">MDN</see>).</summary>
     public StringOrNumber? borderInlineStartStyle { init => Set("border-inline-start-style", value); }
+    /// <summary>The CSS property <c>border-inline-start-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-start-width">MDN</see>).</summary>
     public StringOrNumber? borderInlineStartWidth { init => Set("border-inline-start-width", value); }
+    /// <summary>The CSS property <c>border-inline-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-style">MDN</see>).</summary>
     public StringOrNumber? borderInlineStyle { init => Set("border-inline-style", value); }
+    /// <summary>The CSS property <c>border-inline-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-width">MDN</see>).</summary>
     public StringOrNumber? borderInlineWidth { init => Set("border-inline-width", value); }
+    /// <summary>The CSS property <c>border-left</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-left">MDN</see>).</summary>
     public StringOrNumber? borderLeft { init => Set("border-left", value); }
+    /// <summary>The CSS property <c>border-left-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-left-color">MDN</see>).</summary>
     public StringOrNumber? borderLeftColor { init => Set("border-left-color", value); }
+    /// <summary>The CSS property <c>border-left-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-left-style">MDN</see>).</summary>
     public StringOrNumber? borderLeftStyle { init => Set("border-left-style", value); }
+    /// <summary>The CSS property <c>border-left-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-left-width">MDN</see>).</summary>
     public StringOrNumber? borderLeftWidth { init => Set("border-left-width", value); }
+    /// <summary>The CSS property <c>border-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-radius">MDN</see>).</summary>
     public StringOrNumber? borderRadius { init => Set("border-radius", value); }
+    /// <summary>The CSS property <c>border-right</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-right">MDN</see>).</summary>
     public StringOrNumber? borderRight { init => Set("border-right", value); }
+    /// <summary>The CSS property <c>border-right-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-right-color">MDN</see>).</summary>
     public StringOrNumber? borderRightColor { init => Set("border-right-color", value); }
+    /// <summary>The CSS property <c>border-right-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-right-style">MDN</see>).</summary>
     public StringOrNumber? borderRightStyle { init => Set("border-right-style", value); }
+    /// <summary>The CSS property <c>border-right-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-right-width">MDN</see>).</summary>
     public StringOrNumber? borderRightWidth { init => Set("border-right-width", value); }
+    /// <summary>The CSS property <c>border-shape</c>.</summary>
     public StringOrNumber? borderShape { init => Set("border-shape", value); }
+    /// <summary>The CSS property <c>border-spacing</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-spacing">MDN</see>).</summary>
     public StringOrNumber? borderSpacing { init => Set("border-spacing", value); }
+    /// <summary>The CSS property <c>border-start-end-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-start-end-radius">MDN</see>).</summary>
     public StringOrNumber? borderStartEndRadius { init => Set("border-start-end-radius", value); }
+    /// <summary>The CSS property <c>border-start-start-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-start-start-radius">MDN</see>).</summary>
     public StringOrNumber? borderStartStartRadius { init => Set("border-start-start-radius", value); }
+    /// <summary>The CSS property <c>border-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-style">MDN</see>).</summary>
     public StringOrNumber? borderStyle { init => Set("border-style", value); }
+    /// <summary>The CSS property <c>border-top</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top">MDN</see>).</summary>
     public StringOrNumber? borderTop { init => Set("border-top", value); }
+    /// <summary>The CSS property <c>border-top-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-color">MDN</see>).</summary>
     public StringOrNumber? borderTopColor { init => Set("border-top-color", value); }
+    /// <summary>The CSS property <c>border-top-left-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-left-radius">MDN</see>).</summary>
     public StringOrNumber? borderTopLeftRadius { init => Set("border-top-left-radius", value); }
+    /// <summary>The CSS property <c>border-top-right-radius</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-right-radius">MDN</see>).</summary>
     public StringOrNumber? borderTopRightRadius { init => Set("border-top-right-radius", value); }
+    /// <summary>The CSS property <c>border-top-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-style">MDN</see>).</summary>
     public StringOrNumber? borderTopStyle { init => Set("border-top-style", value); }
+    /// <summary>The CSS property <c>border-top-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-width">MDN</see>).</summary>
     public StringOrNumber? borderTopWidth { init => Set("border-top-width", value); }
+    /// <summary>The CSS property <c>border-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/border-width">MDN</see>).</summary>
     public StringOrNumber? borderWidth { init => Set("border-width", value); }
+    /// <summary>The CSS property <c>bottom</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/bottom">MDN</see>).</summary>
     public StringOrNumber? bottom { init => Set("bottom", value); }
+    /// <summary>The CSS property <c>box-decoration-break</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/box-decoration-break">MDN</see>).</summary>
     public StringOrNumber? boxDecorationBreak { init => Set("box-decoration-break", value); }
+    /// <summary>The CSS property <c>box-shadow</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/box-shadow">MDN</see>).</summary>
     public StringOrNumber? boxShadow { init => Set("box-shadow", value); }
+    /// <summary>The CSS property <c>box-sizing</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/box-sizing">MDN</see>).</summary>
     public StringOrNumber? boxSizing { init => Set("box-sizing", value); }
+    /// <summary>The CSS property <c>break-after</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/break-after">MDN</see>).</summary>
     public StringOrNumber? breakAfter { init => Set("break-after", value); }
+    /// <summary>The CSS property <c>break-before</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/break-before">MDN</see>).</summary>
     public StringOrNumber? breakBefore { init => Set("break-before", value); }
+    /// <summary>The CSS property <c>break-inside</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/break-inside">MDN</see>).</summary>
     public StringOrNumber? breakInside { init => Set("break-inside", value); }
+    /// <summary>The CSS property <c>caption-side</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/caption-side">MDN</see>).</summary>
     public StringOrNumber? captionSide { init => Set("caption-side", value); }
+    /// <summary>The CSS property <c>caret</c>.</summary>
     public StringOrNumber? caret { init => Set("caret", value); }
+    /// <summary>The CSS property <c>caret-animation</c>.</summary>
     public StringOrNumber? caretAnimation { init => Set("caret-animation", value); }
+    /// <summary>The CSS property <c>caret-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/caret-color">MDN</see>).</summary>
     public StringOrNumber? caretColor { init => Set("caret-color", value); }
+    /// <summary>The CSS property <c>caret-shape</c>.</summary>
     public StringOrNumber? caretShape { init => Set("caret-shape", value); }
+    /// <summary>The CSS property <c>clear</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/clear">MDN</see>).</summary>
     public StringOrNumber? clear { init => Set("clear", value); }
+    /// <summary>The CSS property <c>clip</c>.</summary>
     public StringOrNumber? clip { init => Set("clip", value); }
+    /// <summary>The CSS property <c>clip-path</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/clip-path">MDN</see>).</summary>
     public StringOrNumber? clipPath { init => Set("clip-path", value); }
+    /// <summary>The CSS property <c>clip-rule</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/clip-rule">MDN</see>).</summary>
     public StringOrNumber? clipRule { init => Set("clip-rule", value); }
+    /// <summary>The CSS property <c>color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/color">MDN</see>).</summary>
     public StringOrNumber? color { init => Set("color", value); }
+    /// <summary>The CSS property <c>color-adjust</c>.</summary>
     public StringOrNumber? colorAdjust { init => Set("color-adjust", value); }
+    /// <summary>The CSS property <c>color-interpolation</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/color-interpolation">MDN</see>).</summary>
     public StringOrNumber? colorInterpolation { init => Set("color-interpolation", value); }
+    /// <summary>The CSS property <c>color-interpolation-filters</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/color-interpolation-filters">MDN</see>).</summary>
     public StringOrNumber? colorInterpolationFilters { init => Set("color-interpolation-filters", value); }
+    /// <summary>The CSS property <c>color-rendering</c>.</summary>
     public StringOrNumber? colorRendering { init => Set("color-rendering", value); }
+    /// <summary>The CSS property <c>color-scheme</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/color-scheme">MDN</see>).</summary>
     public StringOrNumber? colorScheme { init => Set("color-scheme", value); }
+    /// <summary>The CSS property <c>column-count</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-count">MDN</see>).</summary>
     public StringOrNumber? columnCount { init => Set("column-count", value, unit: ""); }
+    /// <summary>The CSS property <c>column-fill</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-fill">MDN</see>).</summary>
     public StringOrNumber? columnFill { init => Set("column-fill", value); }
+    /// <summary>The CSS property <c>column-gap</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-gap">MDN</see>).</summary>
     public StringOrNumber? columnGap { init => Set("column-gap", value); }
+    /// <summary>The CSS property <c>column-height</c>.</summary>
     public StringOrNumber? columnHeight { init => Set("column-height", value); }
+    /// <summary>The CSS property <c>column-rule</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-rule">MDN</see>).</summary>
     public StringOrNumber? columnRule { init => Set("column-rule", value); }
+    /// <summary>The CSS property <c>column-rule-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-rule-color">MDN</see>).</summary>
     public StringOrNumber? columnRuleColor { init => Set("column-rule-color", value); }
+    /// <summary>The CSS property <c>column-rule-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-rule-style">MDN</see>).</summary>
     public StringOrNumber? columnRuleStyle { init => Set("column-rule-style", value); }
+    /// <summary>The CSS property <c>column-rule-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-rule-width">MDN</see>).</summary>
     public StringOrNumber? columnRuleWidth { init => Set("column-rule-width", value); }
+    /// <summary>The CSS property <c>column-span</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-span">MDN</see>).</summary>
     public StringOrNumber? columnSpan { init => Set("column-span", value); }
+    /// <summary>The CSS property <c>column-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/column-width">MDN</see>).</summary>
     public StringOrNumber? columnWidth { init => Set("column-width", value); }
+    /// <summary>The CSS property <c>column-wrap</c>.</summary>
     public StringOrNumber? columnWrap { init => Set("column-wrap", value); }
+    /// <summary>The CSS property <c>columns</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/columns">MDN</see>).</summary>
     public StringOrNumber? columns { init => Set("columns", value, unit: ""); }
+    /// <summary>The CSS property <c>contain</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/contain">MDN</see>).</summary>
     public StringOrNumber? contain { init => Set("contain", value); }
+    /// <summary>The CSS property <c>contain-intrinsic-block-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-block-size">MDN</see>).</summary>
     public StringOrNumber? containIntrinsicBlockSize { init => Set("contain-intrinsic-block-size", value); }
+    /// <summary>The CSS property <c>contain-intrinsic-height</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-height">MDN</see>).</summary>
     public StringOrNumber? containIntrinsicHeight { init => Set("contain-intrinsic-height", value); }
+    /// <summary>The CSS property <c>contain-intrinsic-inline-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-inline-size">MDN</see>).</summary>
     public StringOrNumber? containIntrinsicInlineSize { init => Set("contain-intrinsic-inline-size", value); }
+    /// <summary>The CSS property <c>contain-intrinsic-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-size">MDN</see>).</summary>
     public StringOrNumber? containIntrinsicSize { init => Set("contain-intrinsic-size", value); }
+    /// <summary>The CSS property <c>contain-intrinsic-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-width">MDN</see>).</summary>
     public StringOrNumber? containIntrinsicWidth { init => Set("contain-intrinsic-width", value); }
+    /// <summary>The CSS property <c>container</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/container">MDN</see>).</summary>
     public StringOrNumber? container { init => Set("container", value); }
+    /// <summary>The CSS property <c>container-name</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/container-name">MDN</see>).</summary>
     public StringOrNumber? containerName { init => Set("container-name", value); }
+    /// <summary>The CSS property <c>container-type</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/container-type">MDN</see>).</summary>
     public StringOrNumber? containerType { init => Set("container-type", value); }
+    /// <summary>The CSS property <c>content</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/content">MDN</see>).</summary>
     public StringOrNumber? content { init => Set("content", value); }
+    /// <summary>The CSS property <c>content-visibility</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/content-visibility">MDN</see>).</summary>
     public StringOrNumber? contentVisibility { init => Set("content-visibility", value); }
+    /// <summary>The CSS property <c>corner-block-end-shape</c>.</summary>
     public StringOrNumber? cornerBlockEndShape { init => Set("corner-block-end-shape", value); }
+    /// <summary>The CSS property <c>corner-block-start-shape</c>.</summary>
     public StringOrNumber? cornerBlockStartShape { init => Set("corner-block-start-shape", value); }
+    /// <summary>The CSS property <c>corner-bottom-left-shape</c>.</summary>
     public StringOrNumber? cornerBottomLeftShape { init => Set("corner-bottom-left-shape", value); }
+    /// <summary>The CSS property <c>corner-bottom-right-shape</c>.</summary>
     public StringOrNumber? cornerBottomRightShape { init => Set("corner-bottom-right-shape", value); }
+    /// <summary>The CSS property <c>corner-bottom-shape</c>.</summary>
     public StringOrNumber? cornerBottomShape { init => Set("corner-bottom-shape", value); }
+    /// <summary>The CSS property <c>corner-end-end-shape</c>.</summary>
     public StringOrNumber? cornerEndEndShape { init => Set("corner-end-end-shape", value); }
+    /// <summary>The CSS property <c>corner-end-start-shape</c>.</summary>
     public StringOrNumber? cornerEndStartShape { init => Set("corner-end-start-shape", value); }
+    /// <summary>The CSS property <c>corner-inline-end-shape</c>.</summary>
     public StringOrNumber? cornerInlineEndShape { init => Set("corner-inline-end-shape", value); }
+    /// <summary>The CSS property <c>corner-inline-start-shape</c>.</summary>
     public StringOrNumber? cornerInlineStartShape { init => Set("corner-inline-start-shape", value); }
+    /// <summary>The CSS property <c>corner-left-shape</c>.</summary>
     public StringOrNumber? cornerLeftShape { init => Set("corner-left-shape", value); }
+    /// <summary>The CSS property <c>corner-right-shape</c>.</summary>
     public StringOrNumber? cornerRightShape { init => Set("corner-right-shape", value); }
+    /// <summary>The CSS property <c>corner-shape</c>.</summary>
     public StringOrNumber? cornerShape { init => Set("corner-shape", value); }
+    /// <summary>The CSS property <c>corner-start-end-shape</c>.</summary>
     public StringOrNumber? cornerStartEndShape { init => Set("corner-start-end-shape", value); }
+    /// <summary>The CSS property <c>corner-start-start-shape</c>.</summary>
     public StringOrNumber? cornerStartStartShape { init => Set("corner-start-start-shape", value); }
+    /// <summary>The CSS property <c>corner-top-left-shape</c>.</summary>
     public StringOrNumber? cornerTopLeftShape { init => Set("corner-top-left-shape", value); }
+    /// <summary>The CSS property <c>corner-top-right-shape</c>.</summary>
     public StringOrNumber? cornerTopRightShape { init => Set("corner-top-right-shape", value); }
+    /// <summary>The CSS property <c>corner-top-shape</c>.</summary>
     public StringOrNumber? cornerTopShape { init => Set("corner-top-shape", value); }
+    /// <summary>The CSS property <c>counter-increment</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/counter-increment">MDN</see>).</summary>
     public StringOrNumber? counterIncrement { init => Set("counter-increment", value); }
+    /// <summary>The CSS property <c>counter-reset</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/counter-reset">MDN</see>).</summary>
     public StringOrNumber? counterReset { init => Set("counter-reset", value); }
+    /// <summary>The CSS property <c>counter-set</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/counter-set">MDN</see>).</summary>
     public StringOrNumber? counterSet { init => Set("counter-set", value); }
+    /// <summary>The CSS property <c>cursor</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/cursor">MDN</see>).</summary>
     public StringOrNumber? cursor { init => Set("cursor", value); }
+    /// <summary>The CSS property <c>cx</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/cx">MDN</see>).</summary>
     public StringOrNumber? cx { init => Set("cx", value); }
+    /// <summary>The CSS property <c>cy</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/cy">MDN</see>).</summary>
     public StringOrNumber? cy { init => Set("cy", value); }
+    /// <summary>The CSS property <c>d</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/d">MDN</see>).</summary>
     public StringOrNumber? d { init => Set("d", value); }
+    /// <summary>The CSS property <c>direction</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/direction">MDN</see>).</summary>
     public StringOrNumber? direction { init => Set("direction", value); }
+    /// <summary>The CSS property <c>display</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/display">MDN</see>).</summary>
     public StringOrNumber? display { init => Set("display", value); }
+    /// <summary>The CSS property <c>dominant-baseline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/dominant-baseline">MDN</see>).</summary>
     public StringOrNumber? dominantBaseline { init => Set("dominant-baseline", value); }
+    /// <summary>The CSS property <c>dynamic-range-limit</c>.</summary>
     public StringOrNumber? dynamicRangeLimit { init => Set("dynamic-range-limit", value); }
+    /// <summary>The CSS property <c>empty-cells</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/empty-cells">MDN</see>).</summary>
     public StringOrNumber? emptyCells { init => Set("empty-cells", value); }
+    /// <summary>The CSS property <c>field-sizing</c>.</summary>
     public StringOrNumber? fieldSizing { init => Set("field-sizing", value); }
+    /// <summary>The CSS property <c>fill</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/fill">MDN</see>).</summary>
     public StringOrNumber? fill { init => Set("fill", value); }
+    /// <summary>The CSS property <c>fill-opacity</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/fill-opacity">MDN</see>).</summary>
     public StringOrNumber? fillOpacity { init => Set("fill-opacity", value, unit: ""); }
+    /// <summary>The CSS property <c>fill-rule</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/fill-rule">MDN</see>).</summary>
     public StringOrNumber? fillRule { init => Set("fill-rule", value); }
+    /// <summary>The CSS property <c>filter</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/filter">MDN</see>).</summary>
     public StringOrNumber? filter { init => Set("filter", value); }
+    /// <summary>The CSS property <c>flex</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flex">MDN</see>).</summary>
     public StringOrNumber? flex { init => Set("flex", value, unit: ""); }
+    /// <summary>The CSS property <c>flex-basis</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-basis">MDN</see>).</summary>
     public StringOrNumber? flexBasis { init => Set("flex-basis", value); }
+    /// <summary>The CSS property <c>flex-direction</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-direction">MDN</see>).</summary>
     public StringOrNumber? flexDirection { init => Set("flex-direction", value); }
+    /// <summary>The CSS property <c>flex-flow</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-flow">MDN</see>).</summary>
     public StringOrNumber? flexFlow { init => Set("flex-flow", value); }
+    /// <summary>The CSS property <c>flex-grow</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-grow">MDN</see>).</summary>
     public StringOrNumber? flexGrow { init => Set("flex-grow", value, unit: ""); }
+    /// <summary>The CSS property <c>flex-line-count</c>.</summary>
     public StringOrNumber? flexLineCount { init => Set("flex-line-count", value); }
+    /// <summary>The CSS property <c>flex-shrink</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-shrink">MDN</see>).</summary>
     public StringOrNumber? flexShrink { init => Set("flex-shrink", value, unit: ""); }
+    /// <summary>The CSS property <c>flex-wrap</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-wrap">MDN</see>).</summary>
     public StringOrNumber? flexWrap { init => Set("flex-wrap", value); }
+    /// <summary>The CSS property <c>float</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/float">MDN</see>).</summary>
     public StringOrNumber? @float { init => Set("float", value); }
+    /// <summary>The CSS property <c>flood-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flood-color">MDN</see>).</summary>
     public StringOrNumber? floodColor { init => Set("flood-color", value); }
+    /// <summary>The CSS property <c>flood-opacity</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/flood-opacity">MDN</see>).</summary>
     public StringOrNumber? floodOpacity { init => Set("flood-opacity", value, unit: ""); }
+    /// <summary>The CSS property <c>font</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font">MDN</see>).</summary>
     public StringOrNumber? font { init => Set("font", value); }
+    /// <summary>The CSS property <c>font-family</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-family">MDN</see>).</summary>
     public StringOrNumber? fontFamily { init => Set("font-family", value); }
+    /// <summary>The CSS property <c>font-feature-settings</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-feature-settings">MDN</see>).</summary>
     public StringOrNumber? fontFeatureSettings { init => Set("font-feature-settings", value); }
+    /// <summary>The CSS property <c>font-kerning</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-kerning">MDN</see>).</summary>
     public StringOrNumber? fontKerning { init => Set("font-kerning", value); }
+    /// <summary>The CSS property <c>font-language-override</c>.</summary>
     public StringOrNumber? fontLanguageOverride { init => Set("font-language-override", value); }
+    /// <summary>The CSS property <c>font-optical-sizing</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-optical-sizing">MDN</see>).</summary>
     public StringOrNumber? fontOpticalSizing { init => Set("font-optical-sizing", value); }
+    /// <summary>The CSS property <c>font-palette</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-palette">MDN</see>).</summary>
     public StringOrNumber? fontPalette { init => Set("font-palette", value); }
+    /// <summary>The CSS property <c>font-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-size">MDN</see>).</summary>
     public StringOrNumber? fontSize { init => Set("font-size", value); }
+    /// <summary>The CSS property <c>font-size-adjust</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-size-adjust">MDN</see>).</summary>
     public StringOrNumber? fontSizeAdjust { init => Set("font-size-adjust", value); }
+    /// <summary>The CSS property <c>font-smooth</c>.</summary>
     public StringOrNumber? fontSmooth { init => Set("font-smooth", value); }
+    /// <summary>The CSS property <c>font-stretch</c>.</summary>
     public StringOrNumber? fontStretch { init => Set("font-stretch", value); }
+    /// <summary>The CSS property <c>font-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-style">MDN</see>).</summary>
     public StringOrNumber? fontStyle { init => Set("font-style", value); }
+    /// <summary>The CSS property <c>font-synthesis</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-synthesis">MDN</see>).</summary>
     public StringOrNumber? fontSynthesis { init => Set("font-synthesis", value); }
+    /// <summary>The CSS property <c>font-synthesis-position</c>.</summary>
     public StringOrNumber? fontSynthesisPosition { init => Set("font-synthesis-position", value); }
+    /// <summary>The CSS property <c>font-synthesis-small-caps</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-synthesis-small-caps">MDN</see>).</summary>
     public StringOrNumber? fontSynthesisSmallCaps { init => Set("font-synthesis-small-caps", value); }
+    /// <summary>The CSS property <c>font-synthesis-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-synthesis-style">MDN</see>).</summary>
     public StringOrNumber? fontSynthesisStyle { init => Set("font-synthesis-style", value); }
+    /// <summary>The CSS property <c>font-synthesis-weight</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-synthesis-weight">MDN</see>).</summary>
     public StringOrNumber? fontSynthesisWeight { init => Set("font-synthesis-weight", value); }
+    /// <summary>The CSS property <c>font-variant</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant">MDN</see>).</summary>
     public StringOrNumber? fontVariant { init => Set("font-variant", value); }
+    /// <summary>The CSS property <c>font-variant-alternates</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-alternates">MDN</see>).</summary>
     public StringOrNumber? fontVariantAlternates { init => Set("font-variant-alternates", value); }
+    /// <summary>The CSS property <c>font-variant-caps</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-caps">MDN</see>).</summary>
     public StringOrNumber? fontVariantCaps { init => Set("font-variant-caps", value); }
+    /// <summary>The CSS property <c>font-variant-east-asian</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-east-asian">MDN</see>).</summary>
     public StringOrNumber? fontVariantEastAsian { init => Set("font-variant-east-asian", value); }
+    /// <summary>The CSS property <c>font-variant-emoji</c>.</summary>
     public StringOrNumber? fontVariantEmoji { init => Set("font-variant-emoji", value); }
+    /// <summary>The CSS property <c>font-variant-ligatures</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-ligatures">MDN</see>).</summary>
     public StringOrNumber? fontVariantLigatures { init => Set("font-variant-ligatures", value); }
+    /// <summary>The CSS property <c>font-variant-numeric</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-numeric">MDN</see>).</summary>
     public StringOrNumber? fontVariantNumeric { init => Set("font-variant-numeric", value); }
+    /// <summary>The CSS property <c>font-variant-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-position">MDN</see>).</summary>
     public StringOrNumber? fontVariantPosition { init => Set("font-variant-position", value); }
+    /// <summary>The CSS property <c>font-variation-settings</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variation-settings">MDN</see>).</summary>
     public StringOrNumber? fontVariationSettings { init => Set("font-variation-settings", value); }
+    /// <summary>The CSS property <c>font-weight</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/font-weight">MDN</see>).</summary>
     public StringOrNumber? fontWeight { init => Set("font-weight", value, unit: ""); }
+    /// <summary>The CSS property <c>font-width</c>.</summary>
     public StringOrNumber? fontWidth { init => Set("font-width", value); }
+    /// <summary>The CSS property <c>forced-color-adjust</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/forced-color-adjust">MDN</see>).</summary>
     public StringOrNumber? forcedColorAdjust { init => Set("forced-color-adjust", value); }
+    /// <summary>The CSS property <c>frame-sizing</c>.</summary>
     public StringOrNumber? frameSizing { init => Set("frame-sizing", value); }
+    /// <summary>The CSS property <c>gap</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/gap">MDN</see>).</summary>
     public StringOrNumber? gap { init => Set("gap", value); }
+    /// <summary>The CSS property <c>glyph-orientation-vertical</c>.</summary>
     public StringOrNumber? glyphOrientationVertical { init => Set("glyph-orientation-vertical", value); }
+    /// <summary>The CSS property <c>grid</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid">MDN</see>).</summary>
     public StringOrNumber? grid { init => Set("grid", value); }
+    /// <summary>The CSS property <c>grid-area</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-area">MDN</see>).</summary>
     public StringOrNumber? gridArea { init => Set("grid-area", value, unit: ""); }
+    /// <summary>The CSS property <c>grid-auto-columns</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-auto-columns">MDN</see>).</summary>
     public StringOrNumber? gridAutoColumns { init => Set("grid-auto-columns", value); }
+    /// <summary>The CSS property <c>grid-auto-flow</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-auto-flow">MDN</see>).</summary>
     public StringOrNumber? gridAutoFlow { init => Set("grid-auto-flow", value); }
+    /// <summary>The CSS property <c>grid-auto-rows</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-auto-rows">MDN</see>).</summary>
     public StringOrNumber? gridAutoRows { init => Set("grid-auto-rows", value); }
+    /// <summary>The CSS property <c>grid-column</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-column">MDN</see>).</summary>
     public StringOrNumber? gridColumn { init => Set("grid-column", value, unit: ""); }
+    /// <summary>The CSS property <c>grid-column-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-column-end">MDN</see>).</summary>
     public StringOrNumber? gridColumnEnd { init => Set("grid-column-end", value, unit: ""); }
+    /// <summary>The CSS property <c>grid-column-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-column-start">MDN</see>).</summary>
     public StringOrNumber? gridColumnStart { init => Set("grid-column-start", value, unit: ""); }
+    /// <summary>The CSS property <c>grid-row</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-row">MDN</see>).</summary>
     public StringOrNumber? gridRow { init => Set("grid-row", value, unit: ""); }
+    /// <summary>The CSS property <c>grid-row-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-row-end">MDN</see>).</summary>
     public StringOrNumber? gridRowEnd { init => Set("grid-row-end", value, unit: ""); }
+    /// <summary>The CSS property <c>grid-row-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-row-start">MDN</see>).</summary>
     public StringOrNumber? gridRowStart { init => Set("grid-row-start", value, unit: ""); }
+    /// <summary>The CSS property <c>grid-template</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-template">MDN</see>).</summary>
     public StringOrNumber? gridTemplate { init => Set("grid-template", value); }
+    /// <summary>The CSS property <c>grid-template-areas</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-template-areas">MDN</see>).</summary>
     public StringOrNumber? gridTemplateAreas { init => Set("grid-template-areas", value); }
+    /// <summary>The CSS property <c>grid-template-columns</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-template-columns">MDN</see>).</summary>
     public StringOrNumber? gridTemplateColumns { init => Set("grid-template-columns", value); }
+    /// <summary>The CSS property <c>grid-template-rows</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-template-rows">MDN</see>).</summary>
     public StringOrNumber? gridTemplateRows { init => Set("grid-template-rows", value); }
+    /// <summary>The CSS property <c>hanging-punctuation</c>.</summary>
     public StringOrNumber? hangingPunctuation { init => Set("hanging-punctuation", value); }
+    /// <summary>The CSS property <c>height</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/height">MDN</see>).</summary>
     public StringOrNumber? height { init => Set("height", value); }
+    /// <summary>The CSS property <c>hyphenate-character</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/hyphenate-character">MDN</see>).</summary>
     public StringOrNumber? hyphenateCharacter { init => Set("hyphenate-character", value); }
+    /// <summary>The CSS property <c>hyphenate-limit-chars</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/hyphenate-limit-chars">MDN</see>).</summary>
     public StringOrNumber? hyphenateLimitChars { init => Set("hyphenate-limit-chars", value); }
+    /// <summary>The CSS property <c>hyphens</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/hyphens">MDN</see>).</summary>
     public StringOrNumber? hyphens { init => Set("hyphens", value); }
+    /// <summary>The CSS property <c>image-orientation</c>.</summary>
     public StringOrNumber? imageOrientation { init => Set("image-orientation", value); }
+    /// <summary>The CSS property <c>image-rendering</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/image-rendering">MDN</see>).</summary>
     public StringOrNumber? imageRendering { init => Set("image-rendering", value); }
+    /// <summary>The CSS property <c>image-resolution</c>.</summary>
     public StringOrNumber? imageResolution { init => Set("image-resolution", value); }
+    /// <summary>The CSS property <c>initial-letter</c>.</summary>
     public StringOrNumber? initialLetter { init => Set("initial-letter", value); }
+    /// <summary>The CSS property <c>initial-letter-align</c>.</summary>
     public StringOrNumber? initialLetterAlign { init => Set("initial-letter-align", value); }
+    /// <summary>The CSS property <c>inline-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/inline-size">MDN</see>).</summary>
     public StringOrNumber? inlineSize { init => Set("inline-size", value); }
+    /// <summary>The CSS property <c>inset</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/inset">MDN</see>).</summary>
     public StringOrNumber? inset { init => Set("inset", value); }
+    /// <summary>The CSS property <c>inset-block</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-block">MDN</see>).</summary>
     public StringOrNumber? insetBlock { init => Set("inset-block", value); }
+    /// <summary>The CSS property <c>inset-block-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-block-end">MDN</see>).</summary>
     public StringOrNumber? insetBlockEnd { init => Set("inset-block-end", value); }
+    /// <summary>The CSS property <c>inset-block-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-block-start">MDN</see>).</summary>
     public StringOrNumber? insetBlockStart { init => Set("inset-block-start", value); }
+    /// <summary>The CSS property <c>inset-inline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-inline">MDN</see>).</summary>
     public StringOrNumber? insetInline { init => Set("inset-inline", value); }
+    /// <summary>The CSS property <c>inset-inline-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-inline-end">MDN</see>).</summary>
     public StringOrNumber? insetInlineEnd { init => Set("inset-inline-end", value); }
+    /// <summary>The CSS property <c>inset-inline-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-inline-start">MDN</see>).</summary>
     public StringOrNumber? insetInlineStart { init => Set("inset-inline-start", value); }
+    /// <summary>The CSS property <c>interactivity</c>.</summary>
     public StringOrNumber? interactivity { init => Set("interactivity", value); }
+    /// <summary>The CSS property <c>interest-delay</c>.</summary>
     public StringOrNumber? interestDelay { init => Set("interest-delay", value); }
+    /// <summary>The CSS property <c>interest-delay-end</c>.</summary>
     public StringOrNumber? interestDelayEnd { init => Set("interest-delay-end", value); }
+    /// <summary>The CSS property <c>interest-delay-start</c>.</summary>
     public StringOrNumber? interestDelayStart { init => Set("interest-delay-start", value); }
+    /// <summary>The CSS property <c>interpolate-size</c>.</summary>
     public StringOrNumber? interpolateSize { init => Set("interpolate-size", value); }
+    /// <summary>The CSS property <c>isolation</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/isolation">MDN</see>).</summary>
     public StringOrNumber? isolation { init => Set("isolation", value); }
+    /// <summary>The CSS property <c>justify-content</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/justify-content">MDN</see>).</summary>
     public StringOrNumber? justifyContent { init => Set("justify-content", value); }
+    /// <summary>The CSS property <c>justify-items</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/justify-items">MDN</see>).</summary>
     public StringOrNumber? justifyItems { init => Set("justify-items", value); }
+    /// <summary>The CSS property <c>justify-self</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/justify-self">MDN</see>).</summary>
     public StringOrNumber? justifySelf { init => Set("justify-self", value); }
+    /// <summary>The CSS property <c>justify-tracks</c>.</summary>
     public StringOrNumber? justifyTracks { init => Set("justify-tracks", value); }
+    /// <summary>The CSS property <c>left</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/left">MDN</see>).</summary>
     public StringOrNumber? left { init => Set("left", value); }
+    /// <summary>The CSS property <c>letter-spacing</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/letter-spacing">MDN</see>).</summary>
     public StringOrNumber? letterSpacing { init => Set("letter-spacing", value); }
+    /// <summary>The CSS property <c>lighting-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/lighting-color">MDN</see>).</summary>
     public StringOrNumber? lightingColor { init => Set("lighting-color", value); }
+    /// <summary>The CSS property <c>line-break</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/line-break">MDN</see>).</summary>
     public StringOrNumber? lineBreak { init => Set("line-break", value); }
+    /// <summary>The CSS property <c>line-clamp</c>.</summary>
     public StringOrNumber? lineClamp { init => Set("line-clamp", value, unit: ""); }
+    /// <summary>The CSS property <c>line-height</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/line-height">MDN</see>).</summary>
     public StringOrNumber? lineHeight { init => Set("line-height", value, unit: ""); }
+    /// <summary>The CSS property <c>line-height-step</c>.</summary>
     public StringOrNumber? lineHeightStep { init => Set("line-height-step", value); }
+    /// <summary>The CSS property <c>link-parameters</c>.</summary>
     public StringOrNumber? linkParameters { init => Set("link-parameters", value); }
+    /// <summary>The CSS property <c>list-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/list-style">MDN</see>).</summary>
     public StringOrNumber? listStyle { init => Set("list-style", value); }
+    /// <summary>The CSS property <c>list-style-image</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/list-style-image">MDN</see>).</summary>
     public StringOrNumber? listStyleImage { init => Set("list-style-image", value); }
+    /// <summary>The CSS property <c>list-style-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/list-style-position">MDN</see>).</summary>
     public StringOrNumber? listStylePosition { init => Set("list-style-position", value); }
+    /// <summary>The CSS property <c>list-style-type</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/list-style-type">MDN</see>).</summary>
     public StringOrNumber? listStyleType { init => Set("list-style-type", value); }
+    /// <summary>The CSS property <c>margin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin">MDN</see>).</summary>
     public StringOrNumber? margin { init => Set("margin", value); }
+    /// <summary>The CSS property <c>margin-block</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-block">MDN</see>).</summary>
     public StringOrNumber? marginBlock { init => Set("margin-block", value); }
+    /// <summary>The CSS property <c>margin-block-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-block-end">MDN</see>).</summary>
     public StringOrNumber? marginBlockEnd { init => Set("margin-block-end", value); }
+    /// <summary>The CSS property <c>margin-block-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-block-start">MDN</see>).</summary>
     public StringOrNumber? marginBlockStart { init => Set("margin-block-start", value); }
+    /// <summary>The CSS property <c>margin-bottom</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-bottom">MDN</see>).</summary>
     public StringOrNumber? marginBottom { init => Set("margin-bottom", value); }
+    /// <summary>The CSS property <c>margin-inline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-inline">MDN</see>).</summary>
     public StringOrNumber? marginInline { init => Set("margin-inline", value); }
+    /// <summary>The CSS property <c>margin-inline-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-inline-end">MDN</see>).</summary>
     public StringOrNumber? marginInlineEnd { init => Set("margin-inline-end", value); }
+    /// <summary>The CSS property <c>margin-inline-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-inline-start">MDN</see>).</summary>
     public StringOrNumber? marginInlineStart { init => Set("margin-inline-start", value); }
+    /// <summary>The CSS property <c>margin-left</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-left">MDN</see>).</summary>
     public StringOrNumber? marginLeft { init => Set("margin-left", value); }
+    /// <summary>The CSS property <c>margin-right</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-right">MDN</see>).</summary>
     public StringOrNumber? marginRight { init => Set("margin-right", value); }
+    /// <summary>The CSS property <c>margin-top</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-top">MDN</see>).</summary>
     public StringOrNumber? marginTop { init => Set("margin-top", value); }
+    /// <summary>The CSS property <c>margin-trim</c>.</summary>
     public StringOrNumber? marginTrim { init => Set("margin-trim", value); }
+    /// <summary>The CSS property <c>marker</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/marker">MDN</see>).</summary>
     public StringOrNumber? marker { init => Set("marker", value); }
+    /// <summary>The CSS property <c>marker-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/marker-end">MDN</see>).</summary>
     public StringOrNumber? markerEnd { init => Set("marker-end", value); }
+    /// <summary>The CSS property <c>marker-mid</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/marker-mid">MDN</see>).</summary>
     public StringOrNumber? markerMid { init => Set("marker-mid", value); }
+    /// <summary>The CSS property <c>marker-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/marker-start">MDN</see>).</summary>
     public StringOrNumber? markerStart { init => Set("marker-start", value); }
+    /// <summary>The CSS property <c>mask</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask">MDN</see>).</summary>
     public StringOrNumber? mask { init => Set("mask", value); }
+    /// <summary>The CSS property <c>mask-border</c>.</summary>
     public StringOrNumber? maskBorder { init => Set("mask-border", value); }
+    /// <summary>The CSS property <c>mask-border-mode</c>.</summary>
     public StringOrNumber? maskBorderMode { init => Set("mask-border-mode", value); }
+    /// <summary>The CSS property <c>mask-border-outset</c>.</summary>
     public StringOrNumber? maskBorderOutset { init => Set("mask-border-outset", value); }
+    /// <summary>The CSS property <c>mask-border-repeat</c>.</summary>
     public StringOrNumber? maskBorderRepeat { init => Set("mask-border-repeat", value); }
+    /// <summary>The CSS property <c>mask-border-slice</c>.</summary>
     public StringOrNumber? maskBorderSlice { init => Set("mask-border-slice", value); }
+    /// <summary>The CSS property <c>mask-border-source</c>.</summary>
     public StringOrNumber? maskBorderSource { init => Set("mask-border-source", value); }
+    /// <summary>The CSS property <c>mask-border-width</c>.</summary>
     public StringOrNumber? maskBorderWidth { init => Set("mask-border-width", value); }
+    /// <summary>The CSS property <c>mask-clip</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-clip">MDN</see>).</summary>
     public StringOrNumber? maskClip { init => Set("mask-clip", value); }
+    /// <summary>The CSS property <c>mask-composite</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-composite">MDN</see>).</summary>
     public StringOrNumber? maskComposite { init => Set("mask-composite", value); }
+    /// <summary>The CSS property <c>mask-image</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-image">MDN</see>).</summary>
     public StringOrNumber? maskImage { init => Set("mask-image", value); }
+    /// <summary>The CSS property <c>mask-mode</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-mode">MDN</see>).</summary>
     public StringOrNumber? maskMode { init => Set("mask-mode", value); }
+    /// <summary>The CSS property <c>mask-origin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-origin">MDN</see>).</summary>
     public StringOrNumber? maskOrigin { init => Set("mask-origin", value); }
+    /// <summary>The CSS property <c>mask-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-position">MDN</see>).</summary>
     public StringOrNumber? maskPosition { init => Set("mask-position", value); }
+    /// <summary>The CSS property <c>mask-repeat</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-repeat">MDN</see>).</summary>
     public StringOrNumber? maskRepeat { init => Set("mask-repeat", value); }
+    /// <summary>The CSS property <c>mask-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-size">MDN</see>).</summary>
     public StringOrNumber? maskSize { init => Set("mask-size", value); }
+    /// <summary>The CSS property <c>mask-type</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-type">MDN</see>).</summary>
     public StringOrNumber? maskType { init => Set("mask-type", value); }
+    /// <summary>The CSS property <c>masonry-auto-flow</c>.</summary>
     public StringOrNumber? masonryAutoFlow { init => Set("masonry-auto-flow", value); }
+    /// <summary>The CSS property <c>math-depth</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/math-depth">MDN</see>).</summary>
     public StringOrNumber? mathDepth { init => Set("math-depth", value); }
+    /// <summary>The CSS property <c>math-shift</c>.</summary>
     public StringOrNumber? mathShift { init => Set("math-shift", value); }
+    /// <summary>The CSS property <c>math-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/math-style">MDN</see>).</summary>
     public StringOrNumber? mathStyle { init => Set("math-style", value); }
+    /// <summary>The CSS property <c>max-block-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/max-block-size">MDN</see>).</summary>
     public StringOrNumber? maxBlockSize { init => Set("max-block-size", value); }
+    /// <summary>The CSS property <c>max-height</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/max-height">MDN</see>).</summary>
     public StringOrNumber? maxHeight { init => Set("max-height", value); }
+    /// <summary>The CSS property <c>max-inline-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/max-inline-size">MDN</see>).</summary>
     public StringOrNumber? maxInlineSize { init => Set("max-inline-size", value); }
+    /// <summary>The CSS property <c>max-lines</c>.</summary>
     public StringOrNumber? maxLines { init => Set("max-lines", value); }
+    /// <summary>The CSS property <c>max-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/max-width">MDN</see>).</summary>
     public StringOrNumber? maxWidth { init => Set("max-width", value); }
+    /// <summary>The CSS property <c>min-block-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/min-block-size">MDN</see>).</summary>
     public StringOrNumber? minBlockSize { init => Set("min-block-size", value); }
+    /// <summary>The CSS property <c>min-height</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/min-height">MDN</see>).</summary>
     public StringOrNumber? minHeight { init => Set("min-height", value); }
+    /// <summary>The CSS property <c>min-inline-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/min-inline-size">MDN</see>).</summary>
     public StringOrNumber? minInlineSize { init => Set("min-inline-size", value); }
+    /// <summary>The CSS property <c>min-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/min-width">MDN</see>).</summary>
     public StringOrNumber? minWidth { init => Set("min-width", value); }
+    /// <summary>The CSS property <c>mix-blend-mode</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/mix-blend-mode">MDN</see>).</summary>
     public StringOrNumber? mixBlendMode { init => Set("mix-blend-mode", value); }
+    /// <summary>The CSS property <c>motion</c>.</summary>
     public StringOrNumber? motion { init => Set("motion", value); }
+    /// <summary>The CSS property <c>motion-distance</c>.</summary>
     public StringOrNumber? motionDistance { init => Set("motion-distance", value); }
+    /// <summary>The CSS property <c>motion-path</c>.</summary>
     public StringOrNumber? motionPath { init => Set("motion-path", value); }
+    /// <summary>The CSS property <c>motion-rotation</c>.</summary>
     public StringOrNumber? motionRotation { init => Set("motion-rotation", value); }
+    /// <summary>The CSS property <c>object-fit</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/object-fit">MDN</see>).</summary>
     public StringOrNumber? objectFit { init => Set("object-fit", value); }
+    /// <summary>The CSS property <c>object-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/object-position">MDN</see>).</summary>
     public StringOrNumber? objectPosition { init => Set("object-position", value); }
+    /// <summary>The CSS property <c>object-view-box</c>.</summary>
     public StringOrNumber? objectViewBox { init => Set("object-view-box", value); }
+    /// <summary>The CSS property <c>offset</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/offset">MDN</see>).</summary>
     public StringOrNumber? offset { init => Set("offset", value); }
+    /// <summary>The CSS property <c>offset-anchor</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-anchor">MDN</see>).</summary>
     public StringOrNumber? offsetAnchor { init => Set("offset-anchor", value); }
+    /// <summary>The CSS property <c>offset-distance</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-distance">MDN</see>).</summary>
     public StringOrNumber? offsetDistance { init => Set("offset-distance", value); }
+    /// <summary>The CSS property <c>offset-path</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-path">MDN</see>).</summary>
     public StringOrNumber? offsetPath { init => Set("offset-path", value); }
+    /// <summary>The CSS property <c>offset-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-position">MDN</see>).</summary>
     public StringOrNumber? offsetPosition { init => Set("offset-position", value); }
+    /// <summary>The CSS property <c>offset-rotate</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-rotate">MDN</see>).</summary>
     public StringOrNumber? offsetRotate { init => Set("offset-rotate", value); }
+    /// <summary>The CSS property <c>offset-rotation</c>.</summary>
     public StringOrNumber? offsetRotation { init => Set("offset-rotation", value); }
+    /// <summary>The CSS property <c>opacity</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/opacity">MDN</see>).</summary>
     public StringOrNumber? opacity { init => Set("opacity", value, unit: ""); }
+    /// <summary>The CSS property <c>order</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/order">MDN</see>).</summary>
     public StringOrNumber? order { init => Set("order", value, unit: ""); }
+    /// <summary>The CSS property <c>orphans</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/orphans">MDN</see>).</summary>
     public StringOrNumber? orphans { init => Set("orphans", value, unit: ""); }
+    /// <summary>The CSS property <c>outline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/outline">MDN</see>).</summary>
     public StringOrNumber? outline { init => Set("outline", value); }
+    /// <summary>The CSS property <c>outline-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/outline-color">MDN</see>).</summary>
     public StringOrNumber? outlineColor { init => Set("outline-color", value); }
+    /// <summary>The CSS property <c>outline-offset</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/outline-offset">MDN</see>).</summary>
     public StringOrNumber? outlineOffset { init => Set("outline-offset", value); }
+    /// <summary>The CSS property <c>outline-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/outline-style">MDN</see>).</summary>
     public StringOrNumber? outlineStyle { init => Set("outline-style", value); }
+    /// <summary>The CSS property <c>outline-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/outline-width">MDN</see>).</summary>
     public StringOrNumber? outlineWidth { init => Set("outline-width", value); }
+    /// <summary>The CSS property <c>overflow</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow">MDN</see>).</summary>
     public StringOrNumber? overflow { init => Set("overflow", value); }
+    /// <summary>The CSS property <c>overflow-anchor</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-anchor">MDN</see>).</summary>
     public StringOrNumber? overflowAnchor { init => Set("overflow-anchor", value); }
+    /// <summary>The CSS property <c>overflow-block</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-block">MDN</see>).</summary>
     public StringOrNumber? overflowBlock { init => Set("overflow-block", value); }
+    /// <summary>The CSS property <c>overflow-clip-box</c>.</summary>
     public StringOrNumber? overflowClipBox { init => Set("overflow-clip-box", value); }
+    /// <summary>The CSS property <c>overflow-clip-margin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-clip-margin">MDN</see>).</summary>
     public StringOrNumber? overflowClipMargin { init => Set("overflow-clip-margin", value); }
+    /// <summary>The CSS property <c>overflow-inline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-inline">MDN</see>).</summary>
     public StringOrNumber? overflowInline { init => Set("overflow-inline", value); }
+    /// <summary>The CSS property <c>overflow-wrap</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-wrap">MDN</see>).</summary>
     public StringOrNumber? overflowWrap { init => Set("overflow-wrap", value); }
+    /// <summary>The CSS property <c>overflow-x</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-x">MDN</see>).</summary>
     public StringOrNumber? overflowX { init => Set("overflow-x", value); }
+    /// <summary>The CSS property <c>overflow-y</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-y">MDN</see>).</summary>
     public StringOrNumber? overflowY { init => Set("overflow-y", value); }
+    /// <summary>The CSS property <c>overlay</c>.</summary>
     public StringOrNumber? overlay { init => Set("overlay", value); }
+    /// <summary>The CSS property <c>overscroll-behavior</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior">MDN</see>).</summary>
     public StringOrNumber? overscrollBehavior { init => Set("overscroll-behavior", value); }
+    /// <summary>The CSS property <c>overscroll-behavior-block</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior-block">MDN</see>).</summary>
     public StringOrNumber? overscrollBehaviorBlock { init => Set("overscroll-behavior-block", value); }
+    /// <summary>The CSS property <c>overscroll-behavior-inline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior-inline">MDN</see>).</summary>
     public StringOrNumber? overscrollBehaviorInline { init => Set("overscroll-behavior-inline", value); }
+    /// <summary>The CSS property <c>overscroll-behavior-x</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior-x">MDN</see>).</summary>
     public StringOrNumber? overscrollBehaviorX { init => Set("overscroll-behavior-x", value); }
+    /// <summary>The CSS property <c>overscroll-behavior-y</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior-y">MDN</see>).</summary>
     public StringOrNumber? overscrollBehaviorY { init => Set("overscroll-behavior-y", value); }
+    /// <summary>The CSS property <c>padding</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding">MDN</see>).</summary>
     public StringOrNumber? padding { init => Set("padding", value); }
+    /// <summary>The CSS property <c>padding-block</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-block">MDN</see>).</summary>
     public StringOrNumber? paddingBlock { init => Set("padding-block", value); }
+    /// <summary>The CSS property <c>padding-block-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-block-end">MDN</see>).</summary>
     public StringOrNumber? paddingBlockEnd { init => Set("padding-block-end", value); }
+    /// <summary>The CSS property <c>padding-block-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-block-start">MDN</see>).</summary>
     public StringOrNumber? paddingBlockStart { init => Set("padding-block-start", value); }
+    /// <summary>The CSS property <c>padding-bottom</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-bottom">MDN</see>).</summary>
     public StringOrNumber? paddingBottom { init => Set("padding-bottom", value); }
+    /// <summary>The CSS property <c>padding-inline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-inline">MDN</see>).</summary>
     public StringOrNumber? paddingInline { init => Set("padding-inline", value); }
+    /// <summary>The CSS property <c>padding-inline-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-inline-end">MDN</see>).</summary>
     public StringOrNumber? paddingInlineEnd { init => Set("padding-inline-end", value); }
+    /// <summary>The CSS property <c>padding-inline-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-inline-start">MDN</see>).</summary>
     public StringOrNumber? paddingInlineStart { init => Set("padding-inline-start", value); }
+    /// <summary>The CSS property <c>padding-left</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-left">MDN</see>).</summary>
     public StringOrNumber? paddingLeft { init => Set("padding-left", value); }
+    /// <summary>The CSS property <c>padding-right</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-right">MDN</see>).</summary>
     public StringOrNumber? paddingRight { init => Set("padding-right", value); }
+    /// <summary>The CSS property <c>padding-top</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-top">MDN</see>).</summary>
     public StringOrNumber? paddingTop { init => Set("padding-top", value); }
+    /// <summary>The CSS property <c>page</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/page">MDN</see>).</summary>
     public StringOrNumber? page { init => Set("page", value); }
+    /// <summary>The CSS property <c>paint-order</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/paint-order">MDN</see>).</summary>
     public StringOrNumber? paintOrder { init => Set("paint-order", value); }
+    /// <summary>The CSS property <c>path-length</c>.</summary>
     public StringOrNumber? pathLength { init => Set("path-length", value); }
+    /// <summary>The CSS property <c>perspective</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/perspective">MDN</see>).</summary>
     public StringOrNumber? perspective { init => Set("perspective", value); }
+    /// <summary>The CSS property <c>perspective-origin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/perspective-origin">MDN</see>).</summary>
     public StringOrNumber? perspectiveOrigin { init => Set("perspective-origin", value); }
+    /// <summary>The CSS property <c>place-content</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/place-content">MDN</see>).</summary>
     public StringOrNumber? placeContent { init => Set("place-content", value); }
+    /// <summary>The CSS property <c>place-items</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/place-items">MDN</see>).</summary>
     public StringOrNumber? placeItems { init => Set("place-items", value); }
+    /// <summary>The CSS property <c>place-self</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/place-self">MDN</see>).</summary>
     public StringOrNumber? placeSelf { init => Set("place-self", value); }
+    /// <summary>The CSS property <c>pointer-events</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/pointer-events">MDN</see>).</summary>
     public StringOrNumber? pointerEvents { init => Set("pointer-events", value); }
+    /// <summary>The CSS property <c>position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/position">MDN</see>).</summary>
     public StringOrNumber? position { init => Set("position", value); }
+    /// <summary>The CSS property <c>position-anchor</c>.</summary>
     public StringOrNumber? positionAnchor { init => Set("position-anchor", value); }
+    /// <summary>The CSS property <c>position-area</c>.</summary>
     public StringOrNumber? positionArea { init => Set("position-area", value); }
+    /// <summary>The CSS property <c>position-try</c>.</summary>
     public StringOrNumber? positionTry { init => Set("position-try", value); }
+    /// <summary>The CSS property <c>position-try-fallbacks</c>.</summary>
     public StringOrNumber? positionTryFallbacks { init => Set("position-try-fallbacks", value); }
+    /// <summary>The CSS property <c>position-try-order</c>.</summary>
     public StringOrNumber? positionTryOrder { init => Set("position-try-order", value); }
+    /// <summary>The CSS property <c>position-visibility</c>.</summary>
     public StringOrNumber? positionVisibility { init => Set("position-visibility", value); }
+    /// <summary>The CSS property <c>print-color-adjust</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/print-color-adjust">MDN</see>).</summary>
     public StringOrNumber? printColorAdjust { init => Set("print-color-adjust", value); }
+    /// <summary>The CSS property <c>quotes</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/quotes">MDN</see>).</summary>
     public StringOrNumber? quotes { init => Set("quotes", value); }
+    /// <summary>The CSS property <c>r</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/r">MDN</see>).</summary>
     public StringOrNumber? r { init => Set("r", value); }
+    /// <summary>The CSS property <c>reading-flow</c>.</summary>
     public StringOrNumber? readingFlow { init => Set("reading-flow", value); }
+    /// <summary>The CSS property <c>reading-order</c>.</summary>
     public StringOrNumber? readingOrder { init => Set("reading-order", value); }
+    /// <summary>The CSS property <c>resize</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/resize">MDN</see>).</summary>
     public StringOrNumber? resize { init => Set("resize", value); }
+    /// <summary>The CSS property <c>right</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/right">MDN</see>).</summary>
     public StringOrNumber? right { init => Set("right", value); }
+    /// <summary>The CSS property <c>rotate</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/rotate">MDN</see>).</summary>
     public StringOrNumber? rotate { init => Set("rotate", value); }
+    /// <summary>The CSS property <c>row-gap</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/row-gap">MDN</see>).</summary>
     public StringOrNumber? rowGap { init => Set("row-gap", value); }
+    /// <summary>The CSS property <c>ruby-align</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/ruby-align">MDN</see>).</summary>
     public StringOrNumber? rubyAlign { init => Set("ruby-align", value); }
+    /// <summary>The CSS property <c>ruby-merge</c>.</summary>
     public StringOrNumber? rubyMerge { init => Set("ruby-merge", value); }
+    /// <summary>The CSS property <c>ruby-overhang</c>.</summary>
     public StringOrNumber? rubyOverhang { init => Set("ruby-overhang", value); }
+    /// <summary>The CSS property <c>ruby-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/ruby-position">MDN</see>).</summary>
     public StringOrNumber? rubyPosition { init => Set("ruby-position", value); }
+    /// <summary>The CSS property <c>rx</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/rx">MDN</see>).</summary>
     public StringOrNumber? rx { init => Set("rx", value); }
+    /// <summary>The CSS property <c>ry</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/ry">MDN</see>).</summary>
     public StringOrNumber? ry { init => Set("ry", value); }
+    /// <summary>The CSS property <c>scale</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scale">MDN</see>).</summary>
     public StringOrNumber? scale { init => Set("scale", value, unit: ""); }
+    /// <summary>The CSS property <c>scroll-axis-lock</c>.</summary>
     public StringOrNumber? scrollAxisLock { init => Set("scroll-axis-lock", value); }
+    /// <summary>The CSS property <c>scroll-behavior</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-behavior">MDN</see>).</summary>
     public StringOrNumber? scrollBehavior { init => Set("scroll-behavior", value); }
+    /// <summary>The CSS property <c>scroll-initial-target</c>.</summary>
     public StringOrNumber? scrollInitialTarget { init => Set("scroll-initial-target", value); }
+    /// <summary>The CSS property <c>scroll-margin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin">MDN</see>).</summary>
     public StringOrNumber? scrollMargin { init => Set("scroll-margin", value); }
+    /// <summary>The CSS property <c>scroll-margin-block</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-block">MDN</see>).</summary>
     public StringOrNumber? scrollMarginBlock { init => Set("scroll-margin-block", value); }
+    /// <summary>The CSS property <c>scroll-margin-block-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-block-end">MDN</see>).</summary>
     public StringOrNumber? scrollMarginBlockEnd { init => Set("scroll-margin-block-end", value); }
+    /// <summary>The CSS property <c>scroll-margin-block-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-block-start">MDN</see>).</summary>
     public StringOrNumber? scrollMarginBlockStart { init => Set("scroll-margin-block-start", value); }
+    /// <summary>The CSS property <c>scroll-margin-bottom</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-bottom">MDN</see>).</summary>
     public StringOrNumber? scrollMarginBottom { init => Set("scroll-margin-bottom", value); }
+    /// <summary>The CSS property <c>scroll-margin-inline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-inline">MDN</see>).</summary>
     public StringOrNumber? scrollMarginInline { init => Set("scroll-margin-inline", value); }
+    /// <summary>The CSS property <c>scroll-margin-inline-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-inline-end">MDN</see>).</summary>
     public StringOrNumber? scrollMarginInlineEnd { init => Set("scroll-margin-inline-end", value); }
+    /// <summary>The CSS property <c>scroll-margin-inline-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-inline-start">MDN</see>).</summary>
     public StringOrNumber? scrollMarginInlineStart { init => Set("scroll-margin-inline-start", value); }
+    /// <summary>The CSS property <c>scroll-margin-left</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-left">MDN</see>).</summary>
     public StringOrNumber? scrollMarginLeft { init => Set("scroll-margin-left", value); }
+    /// <summary>The CSS property <c>scroll-margin-right</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-right">MDN</see>).</summary>
     public StringOrNumber? scrollMarginRight { init => Set("scroll-margin-right", value); }
+    /// <summary>The CSS property <c>scroll-margin-top</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-top">MDN</see>).</summary>
     public StringOrNumber? scrollMarginTop { init => Set("scroll-margin-top", value); }
+    /// <summary>The CSS property <c>scroll-marker-group</c>.</summary>
     public StringOrNumber? scrollMarkerGroup { init => Set("scroll-marker-group", value); }
+    /// <summary>The CSS property <c>scroll-padding</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding">MDN</see>).</summary>
     public StringOrNumber? scrollPadding { init => Set("scroll-padding", value); }
+    /// <summary>The CSS property <c>scroll-padding-block</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-block">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingBlock { init => Set("scroll-padding-block", value); }
+    /// <summary>The CSS property <c>scroll-padding-block-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-block-end">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingBlockEnd { init => Set("scroll-padding-block-end", value); }
+    /// <summary>The CSS property <c>scroll-padding-block-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-block-start">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingBlockStart { init => Set("scroll-padding-block-start", value); }
+    /// <summary>The CSS property <c>scroll-padding-bottom</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-bottom">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingBottom { init => Set("scroll-padding-bottom", value); }
+    /// <summary>The CSS property <c>scroll-padding-inline</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-inline">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingInline { init => Set("scroll-padding-inline", value); }
+    /// <summary>The CSS property <c>scroll-padding-inline-end</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-inline-end">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingInlineEnd { init => Set("scroll-padding-inline-end", value); }
+    /// <summary>The CSS property <c>scroll-padding-inline-start</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-inline-start">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingInlineStart { init => Set("scroll-padding-inline-start", value); }
+    /// <summary>The CSS property <c>scroll-padding-left</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-left">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingLeft { init => Set("scroll-padding-left", value); }
+    /// <summary>The CSS property <c>scroll-padding-right</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-right">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingRight { init => Set("scroll-padding-right", value); }
+    /// <summary>The CSS property <c>scroll-padding-top</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-top">MDN</see>).</summary>
     public StringOrNumber? scrollPaddingTop { init => Set("scroll-padding-top", value); }
+    /// <summary>The CSS property <c>scroll-snap-align</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-snap-align">MDN</see>).</summary>
     public StringOrNumber? scrollSnapAlign { init => Set("scroll-snap-align", value); }
+    /// <summary>The CSS property <c>scroll-snap-margin</c>.</summary>
     public StringOrNumber? scrollSnapMargin { init => Set("scroll-snap-margin", value); }
+    /// <summary>The CSS property <c>scroll-snap-margin-bottom</c>.</summary>
     public StringOrNumber? scrollSnapMarginBottom { init => Set("scroll-snap-margin-bottom", value); }
+    /// <summary>The CSS property <c>scroll-snap-margin-left</c>.</summary>
     public StringOrNumber? scrollSnapMarginLeft { init => Set("scroll-snap-margin-left", value); }
+    /// <summary>The CSS property <c>scroll-snap-margin-right</c>.</summary>
     public StringOrNumber? scrollSnapMarginRight { init => Set("scroll-snap-margin-right", value); }
+    /// <summary>The CSS property <c>scroll-snap-margin-top</c>.</summary>
     public StringOrNumber? scrollSnapMarginTop { init => Set("scroll-snap-margin-top", value); }
+    /// <summary>The CSS property <c>scroll-snap-stop</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-snap-stop">MDN</see>).</summary>
     public StringOrNumber? scrollSnapStop { init => Set("scroll-snap-stop", value); }
+    /// <summary>The CSS property <c>scroll-snap-type</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-snap-type">MDN</see>).</summary>
     public StringOrNumber? scrollSnapType { init => Set("scroll-snap-type", value); }
+    /// <summary>The CSS property <c>scroll-target-group</c>.</summary>
     public StringOrNumber? scrollTargetGroup { init => Set("scroll-target-group", value); }
+    /// <summary>The CSS property <c>scroll-timeline</c>.</summary>
     public StringOrNumber? scrollTimeline { init => Set("scroll-timeline", value); }
+    /// <summary>The CSS property <c>scroll-timeline-axis</c>.</summary>
     public StringOrNumber? scrollTimelineAxis { init => Set("scroll-timeline-axis", value); }
+    /// <summary>The CSS property <c>scroll-timeline-name</c>.</summary>
     public StringOrNumber? scrollTimelineName { init => Set("scroll-timeline-name", value); }
+    /// <summary>The CSS property <c>scrollbar-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scrollbar-color">MDN</see>).</summary>
     public StringOrNumber? scrollbarColor { init => Set("scrollbar-color", value); }
+    /// <summary>The CSS property <c>scrollbar-gutter</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scrollbar-gutter">MDN</see>).</summary>
     public StringOrNumber? scrollbarGutter { init => Set("scrollbar-gutter", value); }
+    /// <summary>The CSS property <c>scrollbar-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/scrollbar-width">MDN</see>).</summary>
     public StringOrNumber? scrollbarWidth { init => Set("scrollbar-width", value); }
+    /// <summary>The CSS property <c>shape-image-threshold</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/shape-image-threshold">MDN</see>).</summary>
     public StringOrNumber? shapeImageThreshold { init => Set("shape-image-threshold", value); }
+    /// <summary>The CSS property <c>shape-margin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/shape-margin">MDN</see>).</summary>
     public StringOrNumber? shapeMargin { init => Set("shape-margin", value); }
+    /// <summary>The CSS property <c>shape-outside</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/shape-outside">MDN</see>).</summary>
     public StringOrNumber? shapeOutside { init => Set("shape-outside", value); }
+    /// <summary>The CSS property <c>shape-rendering</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/shape-rendering">MDN</see>).</summary>
     public StringOrNumber? shapeRendering { init => Set("shape-rendering", value); }
+    /// <summary>The CSS property <c>speak-as</c>.</summary>
     public StringOrNumber? speakAs { init => Set("speak-as", value); }
+    /// <summary>The CSS property <c>stop-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stop-color">MDN</see>).</summary>
     public StringOrNumber? stopColor { init => Set("stop-color", value); }
+    /// <summary>The CSS property <c>stop-opacity</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stop-opacity">MDN</see>).</summary>
     public StringOrNumber? stopOpacity { init => Set("stop-opacity", value, unit: ""); }
+    /// <summary>The CSS property <c>stroke</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke">MDN</see>).</summary>
     public StringOrNumber? stroke { init => Set("stroke", value); }
+    /// <summary>The CSS property <c>stroke-color</c>.</summary>
     public StringOrNumber? strokeColor { init => Set("stroke-color", value); }
+    /// <summary>The CSS property <c>stroke-dasharray</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-dasharray">MDN</see>).</summary>
     public StringOrNumber? strokeDasharray { init => Set("stroke-dasharray", value, unit: ""); }
+    /// <summary>The CSS property <c>stroke-dashoffset</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-dashoffset">MDN</see>).</summary>
     public StringOrNumber? strokeDashoffset { init => Set("stroke-dashoffset", value, unit: ""); }
+    /// <summary>The CSS property <c>stroke-linecap</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-linecap">MDN</see>).</summary>
     public StringOrNumber? strokeLinecap { init => Set("stroke-linecap", value); }
+    /// <summary>The CSS property <c>stroke-linejoin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-linejoin">MDN</see>).</summary>
     public StringOrNumber? strokeLinejoin { init => Set("stroke-linejoin", value); }
+    /// <summary>The CSS property <c>stroke-miterlimit</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-miterlimit">MDN</see>).</summary>
     public StringOrNumber? strokeMiterlimit { init => Set("stroke-miterlimit", value, unit: ""); }
+    /// <summary>The CSS property <c>stroke-opacity</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-opacity">MDN</see>).</summary>
     public StringOrNumber? strokeOpacity { init => Set("stroke-opacity", value, unit: ""); }
+    /// <summary>The CSS property <c>stroke-width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-width">MDN</see>).</summary>
     public StringOrNumber? strokeWidth { init => Set("stroke-width", value, unit: ""); }
+    /// <summary>The CSS property <c>tab-size</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/tab-size">MDN</see>).</summary>
     public StringOrNumber? tabSize { init => Set("tab-size", value, unit: ""); }
+    /// <summary>The CSS property <c>table-layout</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/table-layout">MDN</see>).</summary>
     public StringOrNumber? tableLayout { init => Set("table-layout", value); }
+    /// <summary>The CSS property <c>text-align</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-align">MDN</see>).</summary>
     public StringOrNumber? textAlign { init => Set("text-align", value); }
+    /// <summary>The CSS property <c>text-align-last</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-align-last">MDN</see>).</summary>
     public StringOrNumber? textAlignLast { init => Set("text-align-last", value); }
+    /// <summary>The CSS property <c>text-anchor</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-anchor">MDN</see>).</summary>
     public StringOrNumber? textAnchor { init => Set("text-anchor", value); }
+    /// <summary>The CSS property <c>text-autospace</c>.</summary>
     public StringOrNumber? textAutospace { init => Set("text-autospace", value); }
+    /// <summary>The CSS property <c>text-box</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-box">MDN</see>).</summary>
     public StringOrNumber? textBox { init => Set("text-box", value); }
+    /// <summary>The CSS property <c>text-box-edge</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-box-edge">MDN</see>).</summary>
     public StringOrNumber? textBoxEdge { init => Set("text-box-edge", value); }
+    /// <summary>The CSS property <c>text-box-trim</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-box-trim">MDN</see>).</summary>
     public StringOrNumber? textBoxTrim { init => Set("text-box-trim", value); }
+    /// <summary>The CSS property <c>text-combine-upright</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-combine-upright">MDN</see>).</summary>
     public StringOrNumber? textCombineUpright { init => Set("text-combine-upright", value); }
+    /// <summary>The CSS property <c>text-decoration</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration">MDN</see>).</summary>
     public StringOrNumber? textDecoration { init => Set("text-decoration", value); }
+    /// <summary>The CSS property <c>text-decoration-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-color">MDN</see>).</summary>
     public StringOrNumber? textDecorationColor { init => Set("text-decoration-color", value); }
+    /// <summary>The CSS property <c>text-decoration-inset</c>.</summary>
     public StringOrNumber? textDecorationInset { init => Set("text-decoration-inset", value); }
+    /// <summary>The CSS property <c>text-decoration-line</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-line">MDN</see>).</summary>
     public StringOrNumber? textDecorationLine { init => Set("text-decoration-line", value); }
+    /// <summary>The CSS property <c>text-decoration-skip-ink</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-skip-ink">MDN</see>).</summary>
     public StringOrNumber? textDecorationSkipInk { init => Set("text-decoration-skip-ink", value); }
+    /// <summary>The CSS property <c>text-decoration-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-style">MDN</see>).</summary>
     public StringOrNumber? textDecorationStyle { init => Set("text-decoration-style", value); }
+    /// <summary>The CSS property <c>text-decoration-thickness</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-thickness">MDN</see>).</summary>
     public StringOrNumber? textDecorationThickness { init => Set("text-decoration-thickness", value); }
+    /// <summary>The CSS property <c>text-emphasis</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-emphasis">MDN</see>).</summary>
     public StringOrNumber? textEmphasis { init => Set("text-emphasis", value); }
+    /// <summary>The CSS property <c>text-emphasis-color</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-emphasis-color">MDN</see>).</summary>
     public StringOrNumber? textEmphasisColor { init => Set("text-emphasis-color", value); }
+    /// <summary>The CSS property <c>text-emphasis-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-emphasis-position">MDN</see>).</summary>
     public StringOrNumber? textEmphasisPosition { init => Set("text-emphasis-position", value); }
+    /// <summary>The CSS property <c>text-emphasis-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-emphasis-style">MDN</see>).</summary>
     public StringOrNumber? textEmphasisStyle { init => Set("text-emphasis-style", value); }
+    /// <summary>The CSS property <c>text-fit</c>.</summary>
     public StringOrNumber? textFit { init => Set("text-fit", value); }
+    /// <summary>The CSS property <c>text-indent</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-indent">MDN</see>).</summary>
     public StringOrNumber? textIndent { init => Set("text-indent", value); }
+    /// <summary>The CSS property <c>text-justify</c>.</summary>
     public StringOrNumber? textJustify { init => Set("text-justify", value); }
+    /// <summary>The CSS property <c>text-orientation</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-orientation">MDN</see>).</summary>
     public StringOrNumber? textOrientation { init => Set("text-orientation", value); }
+    /// <summary>The CSS property <c>text-overflow</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-overflow">MDN</see>).</summary>
     public StringOrNumber? textOverflow { init => Set("text-overflow", value); }
+    /// <summary>The CSS property <c>text-rendering</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-rendering">MDN</see>).</summary>
     public StringOrNumber? textRendering { init => Set("text-rendering", value); }
+    /// <summary>The CSS property <c>text-shadow</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-shadow">MDN</see>).</summary>
     public StringOrNumber? textShadow { init => Set("text-shadow", value); }
+    /// <summary>The CSS property <c>text-size-adjust</c>.</summary>
     public StringOrNumber? textSizeAdjust { init => Set("text-size-adjust", value); }
+    /// <summary>The CSS property <c>text-spacing-trim</c>.</summary>
     public StringOrNumber? textSpacingTrim { init => Set("text-spacing-trim", value); }
+    /// <summary>The CSS property <c>text-transform</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-transform">MDN</see>).</summary>
     public StringOrNumber? textTransform { init => Set("text-transform", value); }
+    /// <summary>The CSS property <c>text-underline-offset</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-underline-offset">MDN</see>).</summary>
     public StringOrNumber? textUnderlineOffset { init => Set("text-underline-offset", value); }
+    /// <summary>The CSS property <c>text-underline-position</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-underline-position">MDN</see>).</summary>
     public StringOrNumber? textUnderlinePosition { init => Set("text-underline-position", value); }
+    /// <summary>The CSS property <c>text-wrap</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-wrap">MDN</see>).</summary>
     public StringOrNumber? textWrap { init => Set("text-wrap", value); }
+    /// <summary>The CSS property <c>text-wrap-mode</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-wrap-mode">MDN</see>).</summary>
     public StringOrNumber? textWrapMode { init => Set("text-wrap-mode", value); }
+    /// <summary>The CSS property <c>text-wrap-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/text-wrap-style">MDN</see>).</summary>
     public StringOrNumber? textWrapStyle { init => Set("text-wrap-style", value); }
+    /// <summary>The CSS property <c>timeline-scope</c>.</summary>
     public StringOrNumber? timelineScope { init => Set("timeline-scope", value); }
+    /// <summary>The CSS property <c>timeline-trigger</c>.</summary>
     public StringOrNumber? timelineTrigger { init => Set("timeline-trigger", value); }
+    /// <summary>The CSS property <c>timeline-trigger-activation-range</c>.</summary>
     public StringOrNumber? timelineTriggerActivationRange { init => Set("timeline-trigger-activation-range", value); }
+    /// <summary>The CSS property <c>timeline-trigger-activation-range-end</c>.</summary>
     public StringOrNumber? timelineTriggerActivationRangeEnd { init => Set("timeline-trigger-activation-range-end", value); }
+    /// <summary>The CSS property <c>timeline-trigger-activation-range-start</c>.</summary>
     public StringOrNumber? timelineTriggerActivationRangeStart { init => Set("timeline-trigger-activation-range-start", value); }
+    /// <summary>The CSS property <c>timeline-trigger-active-range</c>.</summary>
     public StringOrNumber? timelineTriggerActiveRange { init => Set("timeline-trigger-active-range", value); }
+    /// <summary>The CSS property <c>timeline-trigger-active-range-end</c>.</summary>
     public StringOrNumber? timelineTriggerActiveRangeEnd { init => Set("timeline-trigger-active-range-end", value); }
+    /// <summary>The CSS property <c>timeline-trigger-active-range-start</c>.</summary>
     public StringOrNumber? timelineTriggerActiveRangeStart { init => Set("timeline-trigger-active-range-start", value); }
+    /// <summary>The CSS property <c>timeline-trigger-name</c>.</summary>
     public StringOrNumber? timelineTriggerName { init => Set("timeline-trigger-name", value); }
+    /// <summary>The CSS property <c>timeline-trigger-source</c>.</summary>
     public StringOrNumber? timelineTriggerSource { init => Set("timeline-trigger-source", value); }
+    /// <summary>The CSS property <c>top</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/top">MDN</see>).</summary>
     public StringOrNumber? top { init => Set("top", value); }
+    /// <summary>The CSS property <c>touch-action</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/touch-action">MDN</see>).</summary>
     public StringOrNumber? touchAction { init => Set("touch-action", value); }
+    /// <summary>The CSS property <c>transform</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transform">MDN</see>).</summary>
     public StringOrNumber? transform { init => Set("transform", value); }
+    /// <summary>The CSS property <c>transform-box</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transform-box">MDN</see>).</summary>
     public StringOrNumber? transformBox { init => Set("transform-box", value); }
+    /// <summary>The CSS property <c>transform-origin</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transform-origin">MDN</see>).</summary>
     public StringOrNumber? transformOrigin { init => Set("transform-origin", value); }
+    /// <summary>The CSS property <c>transform-style</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transform-style">MDN</see>).</summary>
     public StringOrNumber? transformStyle { init => Set("transform-style", value); }
+    /// <summary>The CSS property <c>transition</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transition">MDN</see>).</summary>
     public StringOrNumber? transition { init => Set("transition", value); }
+    /// <summary>The CSS property <c>transition-behavior</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-behavior">MDN</see>).</summary>
     public StringOrNumber? transitionBehavior { init => Set("transition-behavior", value); }
+    /// <summary>The CSS property <c>transition-delay</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-delay">MDN</see>).</summary>
     public StringOrNumber? transitionDelay { init => Set("transition-delay", value); }
+    /// <summary>The CSS property <c>transition-duration</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-duration">MDN</see>).</summary>
     public StringOrNumber? transitionDuration { init => Set("transition-duration", value); }
+    /// <summary>The CSS property <c>transition-property</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-property">MDN</see>).</summary>
     public StringOrNumber? transitionProperty { init => Set("transition-property", value); }
+    /// <summary>The CSS property <c>transition-timing-function</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-timing-function">MDN</see>).</summary>
     public StringOrNumber? transitionTimingFunction { init => Set("transition-timing-function", value); }
+    /// <summary>The CSS property <c>translate</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/translate">MDN</see>).</summary>
     public StringOrNumber? translate { init => Set("translate", value); }
+    /// <summary>The CSS property <c>trigger-scope</c>.</summary>
     public StringOrNumber? triggerScope { init => Set("trigger-scope", value); }
+    /// <summary>The CSS property <c>unicode-bidi</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/unicode-bidi">MDN</see>).</summary>
     public StringOrNumber? unicodeBidi { init => Set("unicode-bidi", value); }
+    /// <summary>The CSS property <c>user-select</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/user-select">MDN</see>).</summary>
     public StringOrNumber? userSelect { init => Set("user-select", value); }
+    /// <summary>The CSS property <c>vector-effect</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/vector-effect">MDN</see>).</summary>
     public StringOrNumber? vectorEffect { init => Set("vector-effect", value); }
+    /// <summary>The CSS property <c>vertical-align</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/vertical-align">MDN</see>).</summary>
     public StringOrNumber? verticalAlign { init => Set("vertical-align", value); }
+    /// <summary>The CSS property <c>view-timeline</c>.</summary>
     public StringOrNumber? viewTimeline { init => Set("view-timeline", value); }
+    /// <summary>The CSS property <c>view-timeline-axis</c>.</summary>
     public StringOrNumber? viewTimelineAxis { init => Set("view-timeline-axis", value); }
+    /// <summary>The CSS property <c>view-timeline-inset</c>.</summary>
     public StringOrNumber? viewTimelineInset { init => Set("view-timeline-inset", value); }
+    /// <summary>The CSS property <c>view-timeline-name</c>.</summary>
     public StringOrNumber? viewTimelineName { init => Set("view-timeline-name", value); }
+    /// <summary>The CSS property <c>view-transition-class</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/view-transition-class">MDN</see>).</summary>
     public StringOrNumber? viewTransitionClass { init => Set("view-transition-class", value); }
+    /// <summary>The CSS property <c>view-transition-name</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/view-transition-name">MDN</see>).</summary>
     public StringOrNumber? viewTransitionName { init => Set("view-transition-name", value); }
+    /// <summary>The CSS property <c>view-transition-scope</c>.</summary>
     public StringOrNumber? viewTransitionScope { init => Set("view-transition-scope", value); }
+    /// <summary>The CSS property <c>visibility</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/visibility">MDN</see>).</summary>
     public StringOrNumber? visibility { init => Set("visibility", value); }
+    /// <summary>The CSS property <c>white-space</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/white-space">MDN</see>).</summary>
     public StringOrNumber? whiteSpace { init => Set("white-space", value); }
+    /// <summary>The CSS property <c>white-space-collapse</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/white-space-collapse">MDN</see>).</summary>
     public StringOrNumber? whiteSpaceCollapse { init => Set("white-space-collapse", value); }
+    /// <summary>The CSS property <c>widows</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/widows">MDN</see>).</summary>
     public StringOrNumber? widows { init => Set("widows", value, unit: ""); }
+    /// <summary>The CSS property <c>width</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/width">MDN</see>).</summary>
     public StringOrNumber? width { init => Set("width", value); }
+    /// <summary>The CSS property <c>will-change</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/will-change">MDN</see>).</summary>
     public StringOrNumber? willChange { init => Set("will-change", value); }
+    /// <summary>The CSS property <c>window-drag</c>.</summary>
     public StringOrNumber? windowDrag { init => Set("window-drag", value); }
+    /// <summary>The CSS property <c>word-break</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/word-break">MDN</see>).</summary>
     public StringOrNumber? wordBreak { init => Set("word-break", value); }
+    /// <summary>The CSS property <c>word-spacing</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/word-spacing">MDN</see>).</summary>
     public StringOrNumber? wordSpacing { init => Set("word-spacing", value); }
+    /// <summary>The CSS property <c>word-wrap</c>.</summary>
     public StringOrNumber? wordWrap { init => Set("word-wrap", value); }
+    /// <summary>The CSS property <c>writing-mode</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/writing-mode">MDN</see>).</summary>
     public StringOrNumber? writingMode { init => Set("writing-mode", value); }
+    /// <summary>The CSS property <c>x</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/x">MDN</see>).</summary>
     public StringOrNumber? x { init => Set("x", value); }
+    /// <summary>The CSS property <c>y</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/y">MDN</see>).</summary>
     public StringOrNumber? y { init => Set("y", value); }
+    /// <summary>The CSS property <c>z-index</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/z-index">MDN</see>).</summary>
     public StringOrNumber? zIndex { init => Set("z-index", value, unit: ""); }
+    /// <summary>The CSS property <c>zoom</c> (<see href="https://developer.mozilla.org/docs/Web/CSS/zoom">MDN</see>).</summary>
     public StringOrNumber? zoom { init => Set("zoom", value, unit: ""); }
 }

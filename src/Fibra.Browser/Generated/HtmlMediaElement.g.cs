@@ -3,36 +3,66 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLMediaElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement">MDN</see>).</summary>
 public partial class HtmlMediaElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlMediaElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlMediaElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>autoplay</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/autoplay">MDN</see>).</summary>
     public bool Autoplay { get => Js.Bool(Handle.Get("autoplay")); set => Handle.Set("autoplay", value); }
+    /// <summary><c>controls</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/controls">MDN</see>).</summary>
     public bool Controls { get => Js.Bool(Handle.Get("controls")); set => Handle.Set("controls", value); }
+    /// <summary><c>crossOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/crossOrigin">MDN</see>).</summary>
     public string? CrossOrigin { get => Js.NullableString(Handle.Get("crossOrigin")); set => Handle.Set("crossOrigin", value); }
+    /// <summary><c>currentSrc</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/currentSrc">MDN</see>).</summary>
     public string CurrentSrc => Js.String(Handle.Get("currentSrc"));
+    /// <summary><c>currentTime</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/currentTime">MDN</see>).</summary>
     public double CurrentTime { get => Js.Number(Handle.Get("currentTime")); set => Handle.Set("currentTime", value); }
+    /// <summary><c>defaultMuted</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/defaultMuted">MDN</see>).</summary>
     public bool DefaultMuted { get => Js.Bool(Handle.Get("defaultMuted")); set => Handle.Set("defaultMuted", value); }
+    /// <summary><c>defaultPlaybackRate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/defaultPlaybackRate">MDN</see>).</summary>
     public double DefaultPlaybackRate { get => Js.Number(Handle.Get("defaultPlaybackRate")); set => Handle.Set("defaultPlaybackRate", value); }
+    /// <summary><c>disableRemotePlayback</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/disableRemotePlayback">MDN</see>).</summary>
     public bool DisableRemotePlayback { get => Js.Bool(Handle.Get("disableRemotePlayback")); set => Handle.Set("disableRemotePlayback", value); }
+    /// <summary><c>duration</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/duration">MDN</see>).</summary>
     public double Duration => Js.Number(Handle.Get("duration"));
+    /// <summary><c>ended</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/ended">MDN</see>).</summary>
     public bool Ended => Js.Bool(Handle.Get("ended"));
+    /// <summary><c>loop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/loop">MDN</see>).</summary>
     public bool Loop { get => Js.Bool(Handle.Get("loop")); set => Handle.Set("loop", value); }
+    /// <summary><c>muted</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/muted">MDN</see>).</summary>
     public bool Muted { get => Js.Bool(Handle.Get("muted")); set => Handle.Set("muted", value); }
+    /// <summary><c>networkState</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/networkState">MDN</see>).</summary>
     public double NetworkState => Js.Number(Handle.Get("networkState"));
+    /// <summary><c>paused</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/paused">MDN</see>).</summary>
     public bool Paused => Js.Bool(Handle.Get("paused"));
+    /// <summary><c>playbackRate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/playbackRate">MDN</see>).</summary>
     public double PlaybackRate { get => Js.Number(Handle.Get("playbackRate")); set => Handle.Set("playbackRate", value); }
+    /// <summary><c>preload</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/preload">MDN</see>).</summary>
     public string Preload { get => Js.String(Handle.Get("preload")); set => Handle.Set("preload", value); }
+    /// <summary><c>preservesPitch</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/preservesPitch">MDN</see>).</summary>
     public bool PreservesPitch { get => Js.Bool(Handle.Get("preservesPitch")); set => Handle.Set("preservesPitch", value); }
+    /// <summary><c>readyState</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/readyState">MDN</see>).</summary>
     public double ReadyState => Js.Number(Handle.Get("readyState"));
+    /// <summary><c>seeking</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/seeking">MDN</see>).</summary>
     public bool Seeking => Js.Bool(Handle.Get("seeking"));
+    /// <summary><c>sinkId</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/sinkId">MDN</see>).</summary>
     public string SinkId => Js.String(Handle.Get("sinkId"));
+    /// <summary><c>src</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/src">MDN</see>).</summary>
     public string Src { get => Js.String(Handle.Get("src")); set => Handle.Set("src", value); }
+    /// <summary><c>volume</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/volume">MDN</see>).</summary>
     public double Volume { get => Js.Number(Handle.Get("volume")); set => Handle.Set("volume", value); }
+    /// <summary><c>canPlayType</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/canPlayType">MDN</see>).</summary>
     public string CanPlayType(string type) => Js.String(Handle.Call("canPlayType", type));
+    /// <summary><c>fastSeek</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/fastSeek">MDN</see>).</summary>
     public void FastSeek(double time) => Handle.Call("fastSeek", time);
+    /// <summary><c>load</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/load">MDN</see>).</summary>
     public void Load() => Handle.Call("load");
+    /// <summary><c>pause</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/pause">MDN</see>).</summary>
     public void Pause() => Handle.Call("pause");
+    /// <summary><c>play</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/play">MDN</see>).</summary>
     public Task Play() => Handle.CallAsync("play");
+    /// <summary><c>setSinkId</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/setSinkId">MDN</see>).</summary>
     public Task SetSinkId(string sinkId) => Handle.CallAsync("setSinkId", sinkId);
 }

@@ -3,11 +3,16 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLLabelElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLabelElement">MDN</see>).</summary>
 public sealed partial class HtmlLabelElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlLabelElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlLabelElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>control</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLabelElement/control">MDN</see>).</summary>
     public HtmlElement? Control => Js.NullableWrap<HtmlElement>(Handle.Get("control"));
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLabelElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
+    /// <summary><c>htmlFor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLabelElement/htmlFor">MDN</see>).</summary>
     public string HtmlFor { get => Js.String(Handle.Get("htmlFor")); set => Handle.Set("htmlFor", value); }
 }

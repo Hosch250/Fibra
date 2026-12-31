@@ -22,6 +22,7 @@ public interface IComponentInstance
     /// </summary>
     TransitionLane? BeginUpdate();
 
+    /// <summary>Asks for a render, because a change of state is urgent.</summary>
     void RequestUpdate();
 
     /// <summary>Asks for a render in a transition.</summary>
@@ -47,11 +48,13 @@ public interface IComponentInstance
     void ContinueAfterLoading(Task data);
 }
 
+/// <summary>Connects the hooks with the renderer. Apps don't need it.</summary>
 public static class Dispatcher
 {
     // Per thread, so tests that render in parallel don't see each other's renderer.
     [ThreadStatic] private static IDispatcher? _current;
 
+    /// <summary>The renderer whose component renders right now on this thread, or null.</summary>
     public static IDispatcher? Current { get => _current; set => _current = value; }
 
     internal static IDispatcher Required =>

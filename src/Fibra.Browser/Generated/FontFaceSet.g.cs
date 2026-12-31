@@ -3,12 +3,18 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>FontFaceSet</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFaceSet">MDN</see>).</summary>
 public sealed partial class FontFaceSet(IJsObject handle) : JsObject(handle), IJsWrapper<FontFaceSet>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static FontFaceSet Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>ready</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFaceSet/ready">MDN</see>).</summary>
     public Task<FontFaceSet> Ready => Js.Then(Handle.GetAsync("ready"), result => Js.Wrap<FontFaceSet>(result));
+    /// <summary><c>status</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFaceSet/status">MDN</see>).</summary>
     public string Status => Js.String(Handle.Get("status"));
+    /// <summary><c>check</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFaceSet/check">MDN</see>).</summary>
     public bool Check(string font, string? text = null) => Js.Bool(Handle.Call("check", font, Js.Optional(text)));
+    /// <summary><c>load</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFaceSet/load">MDN</see>).</summary>
     public Task<IReadOnlyList<FontFace>> Load(string font, string? text = null) => Js.Then(Handle.CallAsync("load", font, Js.Optional(text)), result => Js.List<FontFace>(result));
 }

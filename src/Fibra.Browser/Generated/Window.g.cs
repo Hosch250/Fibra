@@ -3,54 +3,101 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Window</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window">MDN</see>).</summary>
 public static partial class Window
 {
     private static readonly JsGlobal Handle = new("window");
 
+    /// <summary><c>closed</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/closed">MDN</see>).</summary>
     public static bool Closed => Js.Bool(Handle.Get("closed"));
+    /// <summary><c>devicePixelRatio</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/devicePixelRatio">MDN</see>).</summary>
     public static double DevicePixelRatio => Js.Number(Handle.Get("devicePixelRatio"));
+    /// <summary><c>frameElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/frameElement">MDN</see>).</summary>
     public static DomElement? FrameElement => Js.NullableWrap<DomElement>(Handle.Get("frameElement"));
+    /// <summary><c>history</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/history">MDN</see>).</summary>
     public static History History => Js.Wrap<History>(Handle.Get("history"));
+    /// <summary><c>innerHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/innerHeight">MDN</see>).</summary>
     public static double InnerHeight => Js.Number(Handle.Get("innerHeight"));
+    /// <summary><c>innerWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/innerWidth">MDN</see>).</summary>
     public static double InnerWidth => Js.Number(Handle.Get("innerWidth"));
+    /// <summary><c>length</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/length">MDN</see>).</summary>
     public static double Length => Js.Number(Handle.Get("length"));
+    /// <summary><c>location</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/location">MDN</see>).</summary>
     public static Location Location => Js.Wrap<Location>(Handle.Get("location"));
+    /// <summary><c>navigator</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/navigator">MDN</see>).</summary>
     public static Navigator Navigator => Js.Wrap<Navigator>(Handle.Get("navigator"));
+    /// <summary><c>originAgentCluster</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/originAgentCluster">MDN</see>).</summary>
     public static bool OriginAgentCluster => Js.Bool(Handle.Get("originAgentCluster"));
+    /// <summary><c>outerHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/outerHeight">MDN</see>).</summary>
     public static double OuterHeight => Js.Number(Handle.Get("outerHeight"));
+    /// <summary><c>outerWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/outerWidth">MDN</see>).</summary>
     public static double OuterWidth => Js.Number(Handle.Get("outerWidth"));
+    /// <summary><c>pageXOffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/scrollX">MDN</see>).</summary>
     public static double PageXOffset => Js.Number(Handle.Get("pageXOffset"));
+    /// <summary><c>pageYOffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/scrollY">MDN</see>).</summary>
     public static double PageYOffset => Js.Number(Handle.Get("pageYOffset"));
+    /// <summary><c>screen</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/screen">MDN</see>).</summary>
     public static Screen Screen => Js.Wrap<Screen>(Handle.Get("screen"));
+    /// <summary><c>screenLeft</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/screenLeft">MDN</see>).</summary>
     public static double ScreenLeft => Js.Number(Handle.Get("screenLeft"));
+    /// <summary><c>screenTop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/screenTop">MDN</see>).</summary>
     public static double ScreenTop => Js.Number(Handle.Get("screenTop"));
+    /// <summary><c>screenX</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/screenX">MDN</see>).</summary>
     public static double ScreenX => Js.Number(Handle.Get("screenX"));
+    /// <summary><c>screenY</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/screenY">MDN</see>).</summary>
     public static double ScreenY => Js.Number(Handle.Get("screenY"));
+    /// <summary><c>scrollX</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/scrollX">MDN</see>).</summary>
     public static double ScrollX => Js.Number(Handle.Get("scrollX"));
+    /// <summary><c>scrollY</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/scrollY">MDN</see>).</summary>
     public static double ScrollY => Js.Number(Handle.Get("scrollY"));
+    /// <summary><c>cancelIdleCallback</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/cancelIdleCallback">MDN</see>).</summary>
     public static void CancelIdleCallback(double handle) => Handle.Call("cancelIdleCallback", handle);
+    /// <summary><c>close</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/close">MDN</see>).</summary>
     public static void Close() => Handle.Call("close");
+    /// <summary><c>confirm</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/confirm">MDN</see>).</summary>
     public static bool Confirm(string? message = null) => Js.Bool(Handle.Call("confirm", Js.Optional(message)));
+    /// <summary><c>focus</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/focus">MDN</see>).</summary>
     public static void Focus() => Handle.Call("focus");
+    /// <summary><c>getComputedStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/getComputedStyle">MDN</see>).</summary>
     public static CssStyleDeclaration GetComputedStyle(DomElement elt, string? pseudoElt = null) => Js.Wrap<CssStyleDeclaration>(Handle.Call("getComputedStyle", elt, Js.Optional(pseudoElt)));
+    /// <summary><c>getSelection</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/getSelection">MDN</see>).</summary>
     public static Selection? GetSelection() => Js.NullableWrap<Selection>(Handle.Call("getSelection"));
+    /// <summary><c>matchMedia</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/matchMedia">MDN</see>).</summary>
     public static MediaQueryList MatchMedia(string query) => Js.Wrap<MediaQueryList>(Handle.Call("matchMedia", query));
+    /// <summary><c>moveBy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/moveBy">MDN</see>).</summary>
     public static void MoveBy(double x, double y) => Handle.Call("moveBy", x, y);
+    /// <summary><c>moveTo</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/moveTo">MDN</see>).</summary>
     public static void MoveTo(double x, double y) => Handle.Call("moveTo", x, y);
+    /// <summary><c>print</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/print">MDN</see>).</summary>
     public static void Print() => Handle.Call("print");
+    /// <summary><c>prompt</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/prompt">MDN</see>).</summary>
     public static string? Prompt(string? message = null, string? _default = null) => Js.NullableString(Handle.Call("prompt", Js.Optional(message), Js.Optional(_default)));
+    /// <summary><c>resizeBy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/resizeBy">MDN</see>).</summary>
     public static void ResizeBy(double x, double y) => Handle.Call("resizeBy", x, y);
+    /// <summary><c>resizeTo</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/resizeTo">MDN</see>).</summary>
     public static void ResizeTo(double width, double height) => Handle.Call("resizeTo", width, height);
+    /// <summary><c>scroll</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/scroll">MDN</see>).</summary>
     public static void Scroll(double x, double y) => Handle.Call("scroll", x, y);
+    /// <summary><c>scrollBy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/scrollBy">MDN</see>).</summary>
     public static void ScrollBy(double x, double y) => Handle.Call("scrollBy", x, y);
+    /// <summary><c>scrollTo</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/scrollTo">MDN</see>).</summary>
     public static void ScrollTo(double x, double y) => Handle.Call("scrollTo", x, y);
+    /// <summary><c>stop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/stop">MDN</see>).</summary>
     public static void Stop() => Handle.Call("stop");
+    /// <summary><c>localStorage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/localStorage">MDN</see>).</summary>
     public static Storage LocalStorage => Js.Wrap<Storage>(Handle.Get("localStorage"));
+    /// <summary><c>crossOriginIsolated</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/crossOriginIsolated">MDN</see>).</summary>
     public static bool CrossOriginIsolated => Js.Bool(Handle.Get("crossOriginIsolated"));
+    /// <summary><c>isSecureContext</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/isSecureContext">MDN</see>).</summary>
     public static bool IsSecureContext => Js.Bool(Handle.Get("isSecureContext"));
+    /// <summary><c>origin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/origin">MDN</see>).</summary>
     public static string Origin => Js.String(Handle.Get("origin"));
+    /// <summary><c>performance</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/performance">MDN</see>).</summary>
     public static Performance Performance => Js.Wrap<Performance>(Handle.Get("performance"));
+    /// <summary><c>atob</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/atob">MDN</see>).</summary>
     public static string Atob(string data) => Js.String(Handle.Call("atob", data));
+    /// <summary><c>btoa</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/btoa">MDN</see>).</summary>
     public static string Btoa(string data) => Js.String(Handle.Call("btoa", data));
+    /// <summary><c>sessionStorage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Window/sessionStorage">MDN</see>).</summary>
     public static Storage SessionStorage => Js.Wrap<Storage>(Handle.Get("sessionStorage"));
 }

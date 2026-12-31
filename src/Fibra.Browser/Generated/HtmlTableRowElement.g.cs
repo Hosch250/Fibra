@@ -3,13 +3,20 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTableRowElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableRowElement">MDN</see>).</summary>
 public sealed partial class HtmlTableRowElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTableRowElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTableRowElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>cells</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableRowElement/cells">MDN</see>).</summary>
     public IReadOnlyList<HtmlTableCellElement> Cells => Js.List<HtmlTableCellElement>(Handle.Get("cells"));
+    /// <summary><c>rowIndex</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableRowElement/rowIndex">MDN</see>).</summary>
     public double RowIndex => Js.Number(Handle.Get("rowIndex"));
+    /// <summary><c>sectionRowIndex</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableRowElement/sectionRowIndex">MDN</see>).</summary>
     public double SectionRowIndex => Js.Number(Handle.Get("sectionRowIndex"));
+    /// <summary><c>deleteCell</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableRowElement/deleteCell">MDN</see>).</summary>
     public void DeleteCell(double index) => Handle.Call("deleteCell", index);
+    /// <summary><c>insertCell</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableRowElement/insertCell">MDN</see>).</summary>
     public HtmlTableCellElement InsertCell(double? index = null) => Js.Wrap<HtmlTableCellElement>(Handle.Call("insertCell", Js.Optional(index)));
 }

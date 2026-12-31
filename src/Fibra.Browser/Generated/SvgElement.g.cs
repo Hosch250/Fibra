@@ -3,15 +3,24 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>SVGElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGElement">MDN</see>).</summary>
 public partial class SvgElement(IJsObject handle) : DomElement(handle), IJsWrapper<SvgElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new SvgElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>viewportElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGElement/viewportElement">MDN</see>).</summary>
     public SvgElement? ViewportElement => Js.NullableWrap<SvgElement>(Handle.Get("viewportElement"));
+    /// <summary><c>style</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/style">MDN</see>).</summary>
     public CssStyleDeclaration Style => Js.Wrap<CssStyleDeclaration>(Handle.Get("style"));
+    /// <summary><c>autofocus</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/autofocus">MDN</see>).</summary>
     public bool Autofocus { get => Js.Bool(Handle.Get("autofocus")); set => Handle.Set("autofocus", value); }
+    /// <summary><c>nonce</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/nonce">MDN</see>).</summary>
     public string? Nonce { get => Js.NullableString(Handle.Get("nonce")); set => Handle.Set("nonce", value); }
+    /// <summary><c>tabIndex</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/tabIndex">MDN</see>).</summary>
     public double TabIndex { get => Js.Number(Handle.Get("tabIndex")); set => Handle.Set("tabIndex", value); }
+    /// <summary><c>blur</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/blur">MDN</see>).</summary>
     public void Blur() => Handle.Call("blur");
+    /// <summary><c>focus</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/focus">MDN</see>).</summary>
     public void Focus() => Handle.Call("focus");
 }

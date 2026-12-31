@@ -3,24 +3,42 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLLinkElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement">MDN</see>).</summary>
 public sealed partial class HtmlLinkElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlLinkElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlLinkElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>as</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/as">MDN</see>).</summary>
     public string As { get => Js.String(Handle.Get("as")); set => Handle.Set("as", value); }
+    /// <summary><c>blocking</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/blocking">MDN</see>).</summary>
     public DomTokenList Blocking => Js.Wrap<DomTokenList>(Handle.Get("blocking"));
+    /// <summary><c>crossOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/crossOrigin">MDN</see>).</summary>
     public string? CrossOrigin { get => Js.NullableString(Handle.Get("crossOrigin")); set => Handle.Set("crossOrigin", value); }
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>fetchPriority</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/fetchPriority">MDN</see>).</summary>
     public string FetchPriority { get => Js.String(Handle.Get("fetchPriority")); set => Handle.Set("fetchPriority", value); }
+    /// <summary><c>href</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/href">MDN</see>).</summary>
     public string Href { get => Js.String(Handle.Get("href")); set => Handle.Set("href", value); }
+    /// <summary><c>hreflang</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/hreflang">MDN</see>).</summary>
     public string Hreflang { get => Js.String(Handle.Get("hreflang")); set => Handle.Set("hreflang", value); }
+    /// <summary><c>imageSizes</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/imageSizes">MDN</see>).</summary>
     public string ImageSizes { get => Js.String(Handle.Get("imageSizes")); set => Handle.Set("imageSizes", value); }
+    /// <summary><c>imageSrcset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/imageSrcset">MDN</see>).</summary>
     public string ImageSrcset { get => Js.String(Handle.Get("imageSrcset")); set => Handle.Set("imageSrcset", value); }
+    /// <summary><c>integrity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/integrity">MDN</see>).</summary>
     public string Integrity { get => Js.String(Handle.Get("integrity")); set => Handle.Set("integrity", value); }
+    /// <summary><c>media</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/media">MDN</see>).</summary>
     public string Media { get => Js.String(Handle.Get("media")); set => Handle.Set("media", value); }
+    /// <summary><c>referrerPolicy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/referrerPolicy">MDN</see>).</summary>
     public string ReferrerPolicy { get => Js.String(Handle.Get("referrerPolicy")); set => Handle.Set("referrerPolicy", value); }
+    /// <summary><c>rel</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/rel">MDN</see>).</summary>
     public string Rel { get => Js.String(Handle.Get("rel")); set => Handle.Set("rel", value); }
+    /// <summary><c>relList</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/relList">MDN</see>).</summary>
     public DomTokenList RelList => Js.Wrap<DomTokenList>(Handle.Get("relList"));
+    /// <summary><c>sizes</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/sizes">MDN</see>).</summary>
     public DomTokenList Sizes => Js.Wrap<DomTokenList>(Handle.Get("sizes"));
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLinkElement/type">MDN</see>).</summary>
     public string Type { get => Js.String(Handle.Get("type")); set => Handle.Set("type", value); }
 }

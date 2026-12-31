@@ -3,14 +3,22 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Storage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Storage">MDN</see>).</summary>
 public sealed partial class Storage(IJsObject handle) : JsObject(handle), IJsWrapper<Storage>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static Storage Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>length</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Storage/length">MDN</see>).</summary>
     public double Length => Js.Number(Handle.Get("length"));
+    /// <summary><c>clear</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Storage/clear">MDN</see>).</summary>
     public void Clear() => Handle.Call("clear");
+    /// <summary><c>getItem</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Storage/getItem">MDN</see>).</summary>
     public string? GetItem(string key) => Js.NullableString(Handle.Call("getItem", key));
+    /// <summary><c>key</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Storage/key">MDN</see>).</summary>
     public string? Key(double index) => Js.NullableString(Handle.Call("key", index));
+    /// <summary><c>removeItem</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Storage/removeItem">MDN</see>).</summary>
     public void RemoveItem(string key) => Handle.Call("removeItem", key);
+    /// <summary><c>setItem</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Storage/setItem">MDN</see>).</summary>
     public void SetItem(string key, string value) => Handle.Call("setItem", key, value);
 }

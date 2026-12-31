@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Fibra;
 
+/// <summary>Changes a state and renders again. Update() works with the latest value.</summary>
 public delegate void Setter<T>(T value);
 
 /// <summary>
@@ -21,6 +22,7 @@ public sealed class StateCell<T> : IInspectable, ISettable
     /// <summary>The transitions that set the state and aren't on the page yet.</summary>
     private TransitionLane? _lane;
 
+    /// <summary>Keeps the first value.</summary>
     public StateCell(T initial, IComponentInstance component)
     {
         _component = component;
@@ -30,6 +32,7 @@ public sealed class StateCell<T> : IInspectable, ISettable
 
     /// <summary>What the current render has to show.</summary>
     public T Value => _lane is not null && Journal.Current is { } journal && journal.Lane == _lane.Actual ? _latest : _urgent;
+    /// <summary>What UseState returns. It's the same object in each render.</summary>
     public Setter<T> Setter => _setter ??= Set;
     /// <summary>The one from the latest render. Null for C# equality.</summary>
     internal IEqualityComparer<T>? Comparer
@@ -38,6 +41,7 @@ public sealed class StateCell<T> : IInspectable, ISettable
         set { if (value != Comparer) _comparer.Edit().Value = value; }
     }
 
+    /// <summary>Changes the value.</summary>
     public void Set(T value) => Update(_ => value);
 
     internal void Update(Func<T, T> updater)
@@ -120,6 +124,8 @@ public sealed class NullLiteral
 /// <summary>The hooks (spec 4.1).</summary>
 public static partial class State
 {
+    /// <summary>A value that the component keeps between renders, and a function that changes it and renders again.</summary>
+    /// <param name="initial">The value on the first render.</param>
     /// <param name="comparer">Decides whether a new value is a change, which renders the component. Without one, C# equality does.</param>
     public static (T value, Setter<T> set) UseState<T>(T initial, IEqualityComparer<T>? comparer = null) => UseState(() => initial, comparer);
 
@@ -136,6 +142,9 @@ public static partial class State
     [EditorBrowsable(EditorBrowsableState.Never), OverloadResolutionPriority(1)]
     public static (T value, Setter<T> set) UseState<T>(NullLiteral? initial, IEqualityComparer<T>? comparer = null) => UseState<T>(() => default!, comparer);
 
+    /// <summary>State that changes only through one function, the reducer, which gets the state and what happened.</summary>
+    /// <param name="reducer">Returns the next state. It must not change the old one.</param>
+    /// <param name="initial">The state on the first render.</param>
     /// <param name="comparer">Decides whether a new state is a change, which renders the component. Without one, C# equality does.</param>
     public static (TState state, Action<TAction> dispatch) UseReducer<TState, TAction>(
         Func<TState, TAction, TState> reducer, TState initial, IEqualityComparer<TState>? comparer = null)
@@ -147,6 +156,7 @@ public static partial class State
     }
 }
 
+/// <summary>What setters can do besides being called.</summary>
 public static class SetterExtensions
 {
     /// <summary>Sets the state from its latest value.</summary>

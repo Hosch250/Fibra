@@ -3,16 +3,26 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLVideoElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement">MDN</see>).</summary>
 public sealed partial class HtmlVideoElement(IJsObject handle) : HtmlMediaElement(handle), IJsWrapper<HtmlVideoElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlVideoElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>disablePictureInPicture</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/disablePictureInPicture">MDN</see>).</summary>
     public bool DisablePictureInPicture { get => Js.Bool(Handle.Get("disablePictureInPicture")); set => Handle.Set("disablePictureInPicture", value); }
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/height">MDN</see>).</summary>
     public double Height { get => Js.Number(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>playsInline</c> in JavaScript.</summary>
     public bool PlaysInline { get => Js.Bool(Handle.Get("playsInline")); set => Handle.Set("playsInline", value); }
+    /// <summary><c>poster</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/poster">MDN</see>).</summary>
     public string Poster { get => Js.String(Handle.Get("poster")); set => Handle.Set("poster", value); }
+    /// <summary><c>videoHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/videoHeight">MDN</see>).</summary>
     public double VideoHeight => Js.Number(Handle.Get("videoHeight"));
+    /// <summary><c>videoWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/videoWidth">MDN</see>).</summary>
     public double VideoWidth => Js.Number(Handle.Get("videoWidth"));
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/width">MDN</see>).</summary>
     public double Width { get => Js.Number(Handle.Get("width")); set => Handle.Set("width", value); }
+    /// <summary><c>cancelVideoFrameCallback</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLVideoElement/cancelVideoFrameCallback">MDN</see>).</summary>
     public void CancelVideoFrameCallback(double handle) => Handle.Call("cancelVideoFrameCallback", handle);
 }

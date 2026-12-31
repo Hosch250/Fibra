@@ -3,13 +3,20 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>History</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/History">MDN</see>).</summary>
 public sealed partial class History(IJsObject handle) : JsObject(handle), IJsWrapper<History>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static History Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>length</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/History/length">MDN</see>).</summary>
     public double Length => Js.Number(Handle.Get("length"));
+    /// <summary><c>scrollRestoration</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/History/scrollRestoration">MDN</see>).</summary>
     public string ScrollRestoration { get => Js.String(Handle.Get("scrollRestoration")); set => Handle.Set("scrollRestoration", value); }
+    /// <summary><c>back</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/History/back">MDN</see>).</summary>
     public void Back() => Handle.Call("back");
+    /// <summary><c>forward</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/History/forward">MDN</see>).</summary>
     public void Forward() => Handle.Call("forward");
+    /// <summary><c>go</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/History/go">MDN</see>).</summary>
     public void Go(double? delta = null) => Handle.Call("go", Js.Optional(delta));
 }

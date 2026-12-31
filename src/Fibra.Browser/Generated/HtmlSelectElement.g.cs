@@ -3,30 +3,54 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLSelectElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement">MDN</see>).</summary>
 public sealed partial class HtmlSelectElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlSelectElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlSelectElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>autocomplete</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/autocomplete">MDN</see>).</summary>
     public string Autocomplete { get => Js.String(Handle.Get("autocomplete")); set => Handle.Set("autocomplete", value); }
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
+    /// <summary><c>labels</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/labels">MDN</see>).</summary>
     public IReadOnlyList<HtmlLabelElement> Labels => Js.List<HtmlLabelElement>(Handle.Get("labels"));
+    /// <summary><c>length</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/length">MDN</see>).</summary>
     public double Length { get => Js.Number(Handle.Get("length")); set => Handle.Set("length", value); }
+    /// <summary><c>multiple</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/multiple">MDN</see>).</summary>
     public bool Multiple { get => Js.Bool(Handle.Get("multiple")); set => Handle.Set("multiple", value); }
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>required</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/required">MDN</see>).</summary>
     public bool Required { get => Js.Bool(Handle.Get("required")); set => Handle.Set("required", value); }
+    /// <summary><c>selectedIndex</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/selectedIndex">MDN</see>).</summary>
     public double SelectedIndex { get => Js.Number(Handle.Get("selectedIndex")); set => Handle.Set("selectedIndex", value); }
+    /// <summary><c>selectedOptions</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/selectedOptions">MDN</see>).</summary>
     public IReadOnlyList<HtmlOptionElement> SelectedOptions => Js.List<HtmlOptionElement>(Handle.Get("selectedOptions"));
+    /// <summary><c>size</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/size">MDN</see>).</summary>
     public double Size { get => Js.Number(Handle.Get("size")); set => Handle.Set("size", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/type">MDN</see>).</summary>
     public string Type => Js.String(Handle.Get("type"));
+    /// <summary><c>validationMessage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/validationMessage">MDN</see>).</summary>
     public string ValidationMessage => Js.String(Handle.Get("validationMessage"));
+    /// <summary><c>validity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/validity">MDN</see>).</summary>
     public ValidityState Validity => Js.Wrap<ValidityState>(Handle.Get("validity"));
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/value">MDN</see>).</summary>
     public string Value { get => Js.String(Handle.Get("value")); set => Handle.Set("value", value); }
+    /// <summary><c>willValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/willValidate">MDN</see>).</summary>
     public bool WillValidate => Js.Bool(Handle.Get("willValidate"));
+    /// <summary><c>checkValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/checkValidity">MDN</see>).</summary>
     public bool CheckValidity() => Js.Bool(Handle.Call("checkValidity"));
+    /// <summary><c>item</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/item">MDN</see>).</summary>
     public HtmlOptionElement? Item(double index) => Js.NullableWrap<HtmlOptionElement>(Handle.Call("item", index));
+    /// <summary><c>namedItem</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/namedItem">MDN</see>).</summary>
     public HtmlOptionElement? NamedItem(string name) => Js.NullableWrap<HtmlOptionElement>(Handle.Call("namedItem", name));
+    /// <summary><c>reportValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/reportValidity">MDN</see>).</summary>
     public bool ReportValidity() => Js.Bool(Handle.Call("reportValidity"));
+    /// <summary><c>setCustomValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/setCustomValidity">MDN</see>).</summary>
     public void SetCustomValidity(string error) => Handle.Call("setCustomValidity", error);
+    /// <summary><c>showPicker</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSelectElement/showPicker">MDN</see>).</summary>
     public void ShowPicker() => Handle.Call("showPicker");
 }

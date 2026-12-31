@@ -3,25 +3,44 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLFormElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement">MDN</see>).</summary>
 public sealed partial class HtmlFormElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlFormElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlFormElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>acceptCharset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/acceptCharset">MDN</see>).</summary>
     public string AcceptCharset { get => Js.String(Handle.Get("acceptCharset")); set => Handle.Set("acceptCharset", value); }
+    /// <summary><c>action</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/action">MDN</see>).</summary>
     public string Action { get => Js.String(Handle.Get("action")); set => Handle.Set("action", value); }
+    /// <summary><c>autocomplete</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/autocomplete">MDN</see>).</summary>
     public string Autocomplete { get => Js.String(Handle.Get("autocomplete")); set => Handle.Set("autocomplete", value); }
+    /// <summary><c>encoding</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/encoding">MDN</see>).</summary>
     public string Encoding { get => Js.String(Handle.Get("encoding")); set => Handle.Set("encoding", value); }
+    /// <summary><c>enctype</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/enctype">MDN</see>).</summary>
     public string Enctype { get => Js.String(Handle.Get("enctype")); set => Handle.Set("enctype", value); }
+    /// <summary><c>length</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/length">MDN</see>).</summary>
     public double Length => Js.Number(Handle.Get("length"));
+    /// <summary><c>method</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/method">MDN</see>).</summary>
     public string Method { get => Js.String(Handle.Get("method")); set => Handle.Set("method", value); }
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>noValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/noValidate">MDN</see>).</summary>
     public bool NoValidate { get => Js.Bool(Handle.Get("noValidate")); set => Handle.Set("noValidate", value); }
+    /// <summary><c>rel</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/rel">MDN</see>).</summary>
     public string Rel { get => Js.String(Handle.Get("rel")); set => Handle.Set("rel", value); }
+    /// <summary><c>relList</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/relList">MDN</see>).</summary>
     public DomTokenList RelList => Js.Wrap<DomTokenList>(Handle.Get("relList"));
+    /// <summary><c>target</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/target">MDN</see>).</summary>
     public string Target { get => Js.String(Handle.Get("target")); set => Handle.Set("target", value); }
+    /// <summary><c>checkValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/checkValidity">MDN</see>).</summary>
     public bool CheckValidity() => Js.Bool(Handle.Call("checkValidity"));
+    /// <summary><c>reportValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reportValidity">MDN</see>).</summary>
     public bool ReportValidity() => Js.Bool(Handle.Call("reportValidity"));
+    /// <summary><c>requestSubmit</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/requestSubmit">MDN</see>).</summary>
     public void RequestSubmit(HtmlElement? submitter = null) => Handle.Call("requestSubmit", Js.Optional(submitter));
+    /// <summary><c>reset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset">MDN</see>).</summary>
     public void Reset() => Handle.Call("reset");
+    /// <summary><c>submit</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/submit">MDN</see>).</summary>
     public void Submit() => Handle.Call("submit");
 }

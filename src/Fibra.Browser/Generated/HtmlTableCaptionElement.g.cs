@@ -3,8 +3,10 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTableCaptionElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableCaptionElement">MDN</see>).</summary>
 public sealed partial class HtmlTableCaptionElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTableCaptionElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTableCaptionElement Wrap(IJsObject handle) => new(handle);
 
 }

@@ -3,49 +3,92 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>ShadowRoot</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot">MDN</see>).</summary>
 public sealed partial class ShadowRoot(IJsObject handle) : JsObject(handle), IJsWrapper<ShadowRoot>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static ShadowRoot Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>clonable</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/clonable">MDN</see>).</summary>
     public bool Clonable => Js.Bool(Handle.Get("clonable"));
+    /// <summary><c>delegatesFocus</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/delegatesFocus">MDN</see>).</summary>
     public bool DelegatesFocus => Js.Bool(Handle.Get("delegatesFocus"));
+    /// <summary><c>host</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/host">MDN</see>).</summary>
     public DomElement Host => Js.Wrap<DomElement>(Handle.Get("host"));
+    /// <summary><c>innerHTML</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/innerHTML">MDN</see>).</summary>
     public string InnerHTML { get => Js.String(Handle.Get("innerHTML")); set => Handle.Set("innerHTML", value); }
+    /// <summary><c>mode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/mode">MDN</see>).</summary>
     public string Mode => Js.String(Handle.Get("mode"));
+    /// <summary><c>serializable</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/serializable">MDN</see>).</summary>
     public bool Serializable => Js.Bool(Handle.Get("serializable"));
+    /// <summary><c>slotAssignment</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/slotAssignment">MDN</see>).</summary>
     public string SlotAssignment => Js.String(Handle.Get("slotAssignment"));
+    /// <summary><c>getHTML</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/getHTML">MDN</see>).</summary>
     public string GetHTML() => Js.String(Handle.Call("getHTML"));
+    /// <summary><c>setHTMLUnsafe</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ShadowRoot/setHTMLUnsafe">MDN</see>).</summary>
     public void SetHTMLUnsafe(string html) => Handle.Call("setHTMLUnsafe", html);
+    /// <summary><c>getElementById</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Document/getElementById">MDN</see>).</summary>
     public HtmlElement? GetElementById(string elementId) => Js.NullableWrap<HtmlElement>(Handle.Call("getElementById", elementId));
+    /// <summary><c>textContent</c> in JavaScript (<see href="https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent">MDN</see>).</summary>
     public string TextContent { get => Js.String(Handle.Get("textContent")); set => Handle.Set("textContent", value); }
+    /// <summary><c>baseURI</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/baseURI">MDN</see>).</summary>
     public string BaseURI => Js.String(Handle.Get("baseURI"));
+    /// <summary><c>isConnected</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/isConnected">MDN</see>).</summary>
     public bool IsConnected => Js.Bool(Handle.Get("isConnected"));
+    /// <summary><c>nodeName</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/nodeName">MDN</see>).</summary>
     public string NodeName => Js.String(Handle.Get("nodeName"));
+    /// <summary><c>nodeType</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/nodeType">MDN</see>).</summary>
     public double NodeType => Js.Number(Handle.Get("nodeType"));
+    /// <summary><c>nodeValue</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/nodeValue">MDN</see>).</summary>
     public string? NodeValue { get => Js.NullableString(Handle.Get("nodeValue")); set => Handle.Set("nodeValue", value); }
+    /// <summary><c>parentElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/parentElement">MDN</see>).</summary>
     public HtmlElement? ParentElement => Js.NullableWrap<HtmlElement>(Handle.Get("parentElement"));
+    /// <summary><c>appendChild</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/appendChild">MDN</see>).</summary>
     public DomElement AppendChild(DomElement node) => Js.Wrap<DomElement>(Handle.Call("appendChild", node));
+    /// <summary><c>cloneNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/cloneNode">MDN</see>).</summary>
     public DomElement CloneNode(bool? subtree = null) => Js.Wrap<DomElement>(Handle.Call("cloneNode", Js.Optional(subtree)));
+    /// <summary><c>compareDocumentPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/compareDocumentPosition">MDN</see>).</summary>
     public double CompareDocumentPosition(DomElement other) => Js.Number(Handle.Call("compareDocumentPosition", other));
+    /// <summary><c>contains</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/contains">MDN</see>).</summary>
     public bool Contains(DomElement? other) => Js.Bool(Handle.Call("contains", other));
+    /// <summary><c>getRootNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/getRootNode">MDN</see>).</summary>
     public DomElement GetRootNode() => Js.Wrap<DomElement>(Handle.Call("getRootNode"));
+    /// <summary><c>hasChildNodes</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/hasChildNodes">MDN</see>).</summary>
     public bool HasChildNodes() => Js.Bool(Handle.Call("hasChildNodes"));
+    /// <summary><c>insertBefore</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/insertBefore">MDN</see>).</summary>
     public DomElement InsertBefore(DomElement node, DomElement? child) => Js.Wrap<DomElement>(Handle.Call("insertBefore", node, child));
+    /// <summary><c>isDefaultNamespace</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/isDefaultNamespace">MDN</see>).</summary>
     public bool IsDefaultNamespace(string? @namespace) => Js.Bool(Handle.Call("isDefaultNamespace", @namespace));
+    /// <summary><c>isEqualNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/isEqualNode">MDN</see>).</summary>
     public bool IsEqualNode(DomElement? otherNode) => Js.Bool(Handle.Call("isEqualNode", otherNode));
+    /// <summary><c>isSameNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/isSameNode">MDN</see>).</summary>
     public bool IsSameNode(DomElement? otherNode) => Js.Bool(Handle.Call("isSameNode", otherNode));
+    /// <summary><c>lookupNamespaceURI</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/lookupNamespaceURI">MDN</see>).</summary>
     public string? LookupNamespaceURI(string? prefix) => Js.NullableString(Handle.Call("lookupNamespaceURI", prefix));
+    /// <summary><c>lookupPrefix</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/lookupPrefix">MDN</see>).</summary>
     public string? LookupPrefix(string? @namespace) => Js.NullableString(Handle.Call("lookupPrefix", @namespace));
+    /// <summary><c>normalize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/normalize">MDN</see>).</summary>
     public void Normalize() => Handle.Call("normalize");
+    /// <summary><c>removeChild</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/removeChild">MDN</see>).</summary>
     public DomElement RemoveChild(DomElement child) => Js.Wrap<DomElement>(Handle.Call("removeChild", child));
+    /// <summary><c>replaceChild</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Node/replaceChild">MDN</see>).</summary>
     public DomElement ReplaceChild(DomElement node, DomElement child) => Js.Wrap<DomElement>(Handle.Call("replaceChild", node, child));
+    /// <summary><c>childElementCount</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Document/childElementCount">MDN</see>).</summary>
     public double ChildElementCount => Js.Number(Handle.Get("childElementCount"));
+    /// <summary><c>firstElementChild</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Document/firstElementChild">MDN</see>).</summary>
     public DomElement? FirstElementChild => Js.NullableWrap<DomElement>(Handle.Get("firstElementChild"));
+    /// <summary><c>lastElementChild</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Document/lastElementChild">MDN</see>).</summary>
     public DomElement? LastElementChild => Js.NullableWrap<DomElement>(Handle.Get("lastElementChild"));
+    /// <summary><c>activeElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Document/activeElement">MDN</see>).</summary>
     public DomElement? ActiveElement => Js.NullableWrap<DomElement>(Handle.Get("activeElement"));
+    /// <summary><c>fullscreenElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Document/fullscreenElement">MDN</see>).</summary>
     public DomElement? FullscreenElement => Js.NullableWrap<DomElement>(Handle.Get("fullscreenElement"));
+    /// <summary><c>pictureInPictureElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Document/pictureInPictureElement">MDN</see>).</summary>
     public DomElement? PictureInPictureElement => Js.NullableWrap<DomElement>(Handle.Get("pictureInPictureElement"));
+    /// <summary><c>pointerLockElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Document/pointerLockElement">MDN</see>).</summary>
     public DomElement? PointerLockElement => Js.NullableWrap<DomElement>(Handle.Get("pointerLockElement"));
+    /// <summary><c>elementFromPoint</c> in JavaScript.</summary>
     public DomElement? ElementFromPoint(double x, double y) => Js.NullableWrap<DomElement>(Handle.Call("elementFromPoint", x, y));
+    /// <summary><c>elementsFromPoint</c> in JavaScript.</summary>
     public IReadOnlyList<DomElement> ElementsFromPoint(double x, double y) => Js.List<DomElement>(Handle.Call("elementsFromPoint", x, y));
 }

@@ -3,11 +3,16 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>File</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/File">MDN</see>).</summary>
 public sealed partial class File(IJsObject handle) : Blob(handle), IJsWrapper<File>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new File Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>lastModified</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/File/lastModified">MDN</see>).</summary>
     public double LastModified => Js.Number(Handle.Get("lastModified"));
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/File/name">MDN</see>).</summary>
     public string Name => Js.String(Handle.Get("name"));
+    /// <summary><c>webkitRelativePath</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/File/webkitRelativePath">MDN</see>).</summary>
     public string WebkitRelativePath => Js.String(Handle.Get("webkitRelativePath"));
 }

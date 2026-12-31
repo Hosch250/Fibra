@@ -3,19 +3,32 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>ValidityState</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState">MDN</see>).</summary>
 public sealed partial class ValidityState(IJsObject handle) : JsObject(handle), IJsWrapper<ValidityState>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static ValidityState Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>badInput</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/badInput">MDN</see>).</summary>
     public bool BadInput => Js.Bool(Handle.Get("badInput"));
+    /// <summary><c>customError</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/customError">MDN</see>).</summary>
     public bool CustomError => Js.Bool(Handle.Get("customError"));
+    /// <summary><c>patternMismatch</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/patternMismatch">MDN</see>).</summary>
     public bool PatternMismatch => Js.Bool(Handle.Get("patternMismatch"));
+    /// <summary><c>rangeOverflow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/rangeOverflow">MDN</see>).</summary>
     public bool RangeOverflow => Js.Bool(Handle.Get("rangeOverflow"));
+    /// <summary><c>rangeUnderflow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/rangeUnderflow">MDN</see>).</summary>
     public bool RangeUnderflow => Js.Bool(Handle.Get("rangeUnderflow"));
+    /// <summary><c>stepMismatch</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/stepMismatch">MDN</see>).</summary>
     public bool StepMismatch => Js.Bool(Handle.Get("stepMismatch"));
+    /// <summary><c>tooLong</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/tooLong">MDN</see>).</summary>
     public bool TooLong => Js.Bool(Handle.Get("tooLong"));
+    /// <summary><c>tooShort</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/tooShort">MDN</see>).</summary>
     public bool TooShort => Js.Bool(Handle.Get("tooShort"));
+    /// <summary><c>typeMismatch</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/typeMismatch">MDN</see>).</summary>
     public bool TypeMismatch => Js.Bool(Handle.Get("typeMismatch"));
+    /// <summary><c>valid</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/valid">MDN</see>).</summary>
     public bool Valid => Js.Bool(Handle.Get("valid"));
+    /// <summary><c>valueMissing</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ValidityState/valueMissing">MDN</see>).</summary>
     public bool ValueMissing => Js.Bool(Handle.Get("valueMissing"));
 }

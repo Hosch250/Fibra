@@ -3,6 +3,7 @@ namespace Fibra.Browser;
 /// <summary>The browser's window. The rest is generated.</summary>
 public static partial class Window
 {
+    /// <summary>Shows a message, and blocks the page until the user closes it.</summary>
     public static void Alert(string message) => Handle.Call("alert", message);
 
     /// <summary>Runs an action later. Returns the action that cancels it: a cleanup to return from UseEffect.</summary>
@@ -43,13 +44,18 @@ public static partial class Document
     public static Action Listen<E>(string eventType, Action<E> listener, ListenOptions? options = null) where E : IEvent<E> =>
         Listen(eventType, native => listener(E.Read(native)), options);
 
+    /// <summary>The first element in the page that matches a CSS selector, or null.</summary>
     public static DomElement? QuerySelector(string selectors) => Js.NullableWrap<DomElement>(Handle.Call("querySelector", selectors));
+    /// <summary>All elements in the page that match a CSS selector.</summary>
     public static IReadOnlyList<DomElement> QuerySelectorAll(string selectors) => Js.List<DomElement>(Handle.Call("querySelectorAll", selectors));
 }
 
+/// <summary>An element of the page, whether HTML or SVG. The rest is generated.</summary>
 public partial class DomElement
 {
+    /// <summary>The first element inside this one that matches a CSS selector, or null.</summary>
     public DomElement? QuerySelector(string selectors) => Js.NullableWrap<DomElement>(Handle.Call("querySelector", selectors));
+    /// <summary>All elements inside this one that match a CSS selector.</summary>
     public IReadOnlyList<DomElement> QuerySelectorAll(string selectors) => Js.List<DomElement>(Handle.Call("querySelectorAll", selectors));
 
     /// <summary>Scrolls until the element is at a place in the visible part.</summary>
@@ -62,6 +68,8 @@ public partial class DomElement
 
 public sealed partial class DomTokenList
 {
+    /// <summary>Adds classes that aren't there yet.</summary>
     public void Add(params string[] tokens) => Handle.Call("add", tokens);
+    /// <summary>Removes classes.</summary>
     public void Remove(params string[] tokens) => Handle.Call("remove", tokens);
 }

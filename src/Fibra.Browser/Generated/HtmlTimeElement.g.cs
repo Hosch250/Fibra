@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTimeElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTimeElement">MDN</see>).</summary>
 public sealed partial class HtmlTimeElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTimeElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTimeElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>dateTime</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTimeElement/dateTime">MDN</see>).</summary>
     public string DateTime { get => Js.String(Handle.Get("dateTime")); set => Handle.Set("dateTime", value); }
 }

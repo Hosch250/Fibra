@@ -5,6 +5,7 @@ public partial class Blob
 {
     /// <param name="type">What the content is, such as "image/png".</param>
     public static Blob Create(byte[] content, string type) => new(Js.Runtime.CreateBlob(content, type));
+    /// <summary>Creates a Blob from text, encoded as UTF-8.</summary>
     public static Blob Create(string text, string type = "text/plain") => Create(System.Text.Encoding.UTF8.GetBytes(text), type);
 
     /// <summary>

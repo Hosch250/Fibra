@@ -3,11 +3,16 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLSlotElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSlotElement">MDN</see>).</summary>
 public sealed partial class HtmlSlotElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlSlotElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlSlotElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSlotElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>assignedElements</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSlotElement/assignedElements">MDN</see>).</summary>
     public IReadOnlyList<DomElement> AssignedElements() => Js.List<DomElement>(Handle.Call("assignedElements"));
+    /// <summary><c>assignedNodes</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSlotElement/assignedNodes">MDN</see>).</summary>
     public IReadOnlyList<DomElement> AssignedNodes() => Js.List<DomElement>(Handle.Call("assignedNodes"));
 }

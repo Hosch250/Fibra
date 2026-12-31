@@ -3,10 +3,14 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLBaseElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLBaseElement">MDN</see>).</summary>
 public sealed partial class HtmlBaseElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlBaseElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlBaseElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>href</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLBaseElement/href">MDN</see>).</summary>
     public string Href { get => Js.String(Handle.Get("href")); set => Handle.Set("href", value); }
+    /// <summary><c>target</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLBaseElement/target">MDN</see>).</summary>
     public string Target { get => Js.String(Handle.Get("target")); set => Handle.Set("target", value); }
 }

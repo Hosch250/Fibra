@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLDataListElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDataListElement">MDN</see>).</summary>
 public sealed partial class HtmlDataListElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlDataListElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlDataListElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>options</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDataListElement/options">MDN</see>).</summary>
     public IReadOnlyList<HtmlOptionElement> Options => Js.List<HtmlOptionElement>(Handle.Get("options"));
 }

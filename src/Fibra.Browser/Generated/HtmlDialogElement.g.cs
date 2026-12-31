@@ -3,14 +3,22 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLDialogElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement">MDN</see>).</summary>
 public sealed partial class HtmlDialogElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlDialogElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlDialogElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>open</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/open">MDN</see>).</summary>
     public bool Open { get => Js.Bool(Handle.Get("open")); set => Handle.Set("open", value); }
+    /// <summary><c>returnValue</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/returnValue">MDN</see>).</summary>
     public string ReturnValue { get => Js.String(Handle.Get("returnValue")); set => Handle.Set("returnValue", value); }
+    /// <summary><c>close</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/close">MDN</see>).</summary>
     public void Close(string? returnValue = null) => Handle.Call("close", Js.Optional(returnValue));
+    /// <summary><c>requestClose</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/requestClose">MDN</see>).</summary>
     public void RequestClose(string? returnValue = null) => Handle.Call("requestClose", Js.Optional(returnValue));
+    /// <summary><c>show</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/show">MDN</see>).</summary>
     public void Show() => Handle.Call("show");
+    /// <summary><c>showModal</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/showModal">MDN</see>).</summary>
     public void ShowModal() => Handle.Call("showModal");
 }

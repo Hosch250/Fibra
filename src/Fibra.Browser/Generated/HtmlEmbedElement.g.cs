@@ -3,12 +3,18 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLEmbedElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLEmbedElement">MDN</see>).</summary>
 public sealed partial class HtmlEmbedElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlEmbedElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlEmbedElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLEmbedElement/height">MDN</see>).</summary>
     public string Height { get => Js.String(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>src</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLEmbedElement/src">MDN</see>).</summary>
     public string Src { get => Js.String(Handle.Get("src")); set => Handle.Set("src", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLEmbedElement/type">MDN</see>).</summary>
     public string Type { get => Js.String(Handle.Get("type")); set => Handle.Set("type", value); }
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLEmbedElement/width">MDN</see>).</summary>
     public string Width { get => Js.String(Handle.Get("width")); set => Handle.Set("width", value); }
 }

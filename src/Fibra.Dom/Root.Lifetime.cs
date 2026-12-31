@@ -6,6 +6,7 @@ public sealed partial class Root
     private bool _isUnmounted;
     private bool _isReleased;
 
+    /// <summary>Shows a tree in the element, or updates what it shows. State stays where the tree is the same.</summary>
     public void Render(Node? tree)
     {
         if (_isUnmounted) throw new InvalidOperationException("This root was unmounted. Create a new one to render again.");

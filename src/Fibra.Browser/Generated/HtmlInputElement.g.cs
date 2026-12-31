@@ -3,63 +3,120 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLInputElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement">MDN</see>).</summary>
 public sealed partial class HtmlInputElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlInputElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlInputElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>accept</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/accept">MDN</see>).</summary>
     public string Accept { get => Js.String(Handle.Get("accept")); set => Handle.Set("accept", value); }
+    /// <summary><c>alt</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/alt">MDN</see>).</summary>
     public string Alt { get => Js.String(Handle.Get("alt")); set => Handle.Set("alt", value); }
+    /// <summary><c>autocomplete</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/autocomplete">MDN</see>).</summary>
     public string Autocomplete { get => Js.String(Handle.Get("autocomplete")); set => Handle.Set("autocomplete", value); }
+    /// <summary><c>capture</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/capture">MDN</see>).</summary>
     public string Capture { get => Js.String(Handle.Get("capture")); set => Handle.Set("capture", value); }
+    /// <summary><c>checked</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/checked">MDN</see>).</summary>
     public bool Checked { get => Js.Bool(Handle.Get("checked")); set => Handle.Set("checked", value); }
+    /// <summary><c>defaultChecked</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/defaultChecked">MDN</see>).</summary>
     public bool DefaultChecked { get => Js.Bool(Handle.Get("defaultChecked")); set => Handle.Set("defaultChecked", value); }
+    /// <summary><c>defaultValue</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/defaultValue">MDN</see>).</summary>
     public string DefaultValue { get => Js.String(Handle.Get("defaultValue")); set => Handle.Set("defaultValue", value); }
+    /// <summary><c>dirName</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/dirName">MDN</see>).</summary>
     public string DirName { get => Js.String(Handle.Get("dirName")); set => Handle.Set("dirName", value); }
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>files</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/files">MDN</see>).</summary>
     public IReadOnlyList<File>? Files => Js.List<File>(Handle.Get("files"));
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
+    /// <summary><c>formAction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/formAction">MDN</see>).</summary>
     public string FormAction { get => Js.String(Handle.Get("formAction")); set => Handle.Set("formAction", value); }
+    /// <summary><c>formEnctype</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/formEnctype">MDN</see>).</summary>
     public string FormEnctype { get => Js.String(Handle.Get("formEnctype")); set => Handle.Set("formEnctype", value); }
+    /// <summary><c>formMethod</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/formMethod">MDN</see>).</summary>
     public string FormMethod { get => Js.String(Handle.Get("formMethod")); set => Handle.Set("formMethod", value); }
+    /// <summary><c>formNoValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/formNoValidate">MDN</see>).</summary>
     public bool FormNoValidate { get => Js.Bool(Handle.Get("formNoValidate")); set => Handle.Set("formNoValidate", value); }
+    /// <summary><c>formTarget</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/formTarget">MDN</see>).</summary>
     public string FormTarget { get => Js.String(Handle.Get("formTarget")); set => Handle.Set("formTarget", value); }
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/height">MDN</see>).</summary>
     public double Height { get => Js.Number(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>indeterminate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/indeterminate">MDN</see>).</summary>
     public bool Indeterminate { get => Js.Bool(Handle.Get("indeterminate")); set => Handle.Set("indeterminate", value); }
+    /// <summary><c>labels</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/labels">MDN</see>).</summary>
     public IReadOnlyList<HtmlLabelElement>? Labels => Js.List<HtmlLabelElement>(Handle.Get("labels"));
+    /// <summary><c>list</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/list">MDN</see>).</summary>
     public HtmlDataListElement? List => Js.NullableWrap<HtmlDataListElement>(Handle.Get("list"));
+    /// <summary><c>max</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/max">MDN</see>).</summary>
     public string Max { get => Js.String(Handle.Get("max")); set => Handle.Set("max", value); }
+    /// <summary><c>maxLength</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/maxLength">MDN</see>).</summary>
     public double MaxLength { get => Js.Number(Handle.Get("maxLength")); set => Handle.Set("maxLength", value); }
+    /// <summary><c>min</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/min">MDN</see>).</summary>
     public string Min { get => Js.String(Handle.Get("min")); set => Handle.Set("min", value); }
+    /// <summary><c>minLength</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/minLength">MDN</see>).</summary>
     public double MinLength { get => Js.Number(Handle.Get("minLength")); set => Handle.Set("minLength", value); }
+    /// <summary><c>multiple</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/multiple">MDN</see>).</summary>
     public bool Multiple { get => Js.Bool(Handle.Get("multiple")); set => Handle.Set("multiple", value); }
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>pattern</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/pattern">MDN</see>).</summary>
     public string Pattern { get => Js.String(Handle.Get("pattern")); set => Handle.Set("pattern", value); }
+    /// <summary><c>placeholder</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/placeholder">MDN</see>).</summary>
     public string Placeholder { get => Js.String(Handle.Get("placeholder")); set => Handle.Set("placeholder", value); }
+    /// <summary><c>readOnly</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/readOnly">MDN</see>).</summary>
     public bool ReadOnly { get => Js.Bool(Handle.Get("readOnly")); set => Handle.Set("readOnly", value); }
+    /// <summary><c>required</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/required">MDN</see>).</summary>
     public bool Required { get => Js.Bool(Handle.Get("required")); set => Handle.Set("required", value); }
+    /// <summary><c>selectionDirection</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/selectionDirection">MDN</see>).</summary>
     public string? SelectionDirection { get => Js.NullableString(Handle.Get("selectionDirection")); set => Handle.Set("selectionDirection", value); }
+    /// <summary><c>selectionEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/selectionEnd">MDN</see>).</summary>
     public double? SelectionEnd { get => Js.NullableNumber(Handle.Get("selectionEnd")); set => Handle.Set("selectionEnd", value); }
+    /// <summary><c>selectionStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/selectionStart">MDN</see>).</summary>
     public double? SelectionStart { get => Js.NullableNumber(Handle.Get("selectionStart")); set => Handle.Set("selectionStart", value); }
+    /// <summary><c>size</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/size">MDN</see>).</summary>
     public double Size { get => Js.Number(Handle.Get("size")); set => Handle.Set("size", value); }
+    /// <summary><c>src</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/src">MDN</see>).</summary>
     public string Src { get => Js.String(Handle.Get("src")); set => Handle.Set("src", value); }
+    /// <summary><c>step</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/step">MDN</see>).</summary>
     public string Step { get => Js.String(Handle.Get("step")); set => Handle.Set("step", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/type">MDN</see>).</summary>
     public string Type { get => Js.String(Handle.Get("type")); set => Handle.Set("type", value); }
+    /// <summary><c>validationMessage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/validationMessage">MDN</see>).</summary>
     public string ValidationMessage => Js.String(Handle.Get("validationMessage"));
+    /// <summary><c>validity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/validity">MDN</see>).</summary>
     public ValidityState Validity => Js.Wrap<ValidityState>(Handle.Get("validity"));
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/value">MDN</see>).</summary>
     public string Value { get => Js.String(Handle.Get("value")); set => Handle.Set("value", value); }
+    /// <summary><c>valueAsNumber</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/valueAsNumber">MDN</see>).</summary>
     public double ValueAsNumber { get => Js.Number(Handle.Get("valueAsNumber")); set => Handle.Set("valueAsNumber", value); }
+    /// <summary><c>webkitdirectory</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/webkitdirectory">MDN</see>).</summary>
     public bool Webkitdirectory { get => Js.Bool(Handle.Get("webkitdirectory")); set => Handle.Set("webkitdirectory", value); }
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/width">MDN</see>).</summary>
     public double Width { get => Js.Number(Handle.Get("width")); set => Handle.Set("width", value); }
+    /// <summary><c>willValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/willValidate">MDN</see>).</summary>
     public bool WillValidate => Js.Bool(Handle.Get("willValidate"));
+    /// <summary><c>checkValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/checkValidity">MDN</see>).</summary>
     public bool CheckValidity() => Js.Bool(Handle.Call("checkValidity"));
+    /// <summary><c>reportValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/reportValidity">MDN</see>).</summary>
     public bool ReportValidity() => Js.Bool(Handle.Call("reportValidity"));
+    /// <summary><c>select</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/select">MDN</see>).</summary>
     public void Select() => Handle.Call("select");
+    /// <summary><c>setCustomValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/setCustomValidity">MDN</see>).</summary>
     public void SetCustomValidity(string error) => Handle.Call("setCustomValidity", error);
+    /// <summary><c>setRangeText</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/setRangeText">MDN</see>).</summary>
     public void SetRangeText(string replacement, double start, double end, string? selectionMode = null) => Handle.Call("setRangeText", replacement, start, end, Js.Optional(selectionMode));
+    /// <summary><c>setSelectionRange</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/setSelectionRange">MDN</see>).</summary>
     public void SetSelectionRange(double? start, double? end, string? direction = null) => Handle.Call("setSelectionRange", start, end, Js.Optional(direction));
+    /// <summary><c>showPicker</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/showPicker">MDN</see>).</summary>
     public void ShowPicker() => Handle.Call("showPicker");
+    /// <summary><c>stepDown</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/stepDown">MDN</see>).</summary>
     public void StepDown(double? n = null) => Handle.Call("stepDown", Js.Optional(n));
+    /// <summary><c>stepUp</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/stepUp">MDN</see>).</summary>
     public void StepUp(double? n = null) => Handle.Call("stepUp", Js.Optional(n));
+    /// <summary><c>popoverTargetAction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/popoverTargetAction">MDN</see>).</summary>
     public string PopoverTargetAction { get => Js.String(Handle.Get("popoverTargetAction")); set => Handle.Set("popoverTargetAction", value); }
+    /// <summary><c>popoverTargetElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/popoverTargetElement">MDN</see>).</summary>
     public DomElement? PopoverTargetElement => Js.NullableWrap<DomElement>(Handle.Get("popoverTargetElement"));
 }

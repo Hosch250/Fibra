@@ -12,11 +12,17 @@ public sealed class FormActionOverloads
 
     private FormActionOverloads() { }
 
+    /// <summary>A URL.</summary>
     public FormAction? Of(string? url) => url;
+    /// <summary>A function without the fields.</summary>
     public FormAction? Of(Action? action) => action;
+    /// <summary>A function that gets the fields.</summary>
     public FormAction? Of(Action<FormData>? action) => action;
+    /// <summary>An async function without the fields.</summary>
     public FormAction? Of(Func<Task>? action) => action;
+    /// <summary>An async function that gets the fields.</summary>
     public FormAction? Of(Func<FormData, Task>? action) => action;
+    /// <summary>An action that was converted before, such as a prop.</summary>
     public FormAction? Of(FormAction? action) => action;
 }
 
@@ -37,7 +43,9 @@ internal sealed record SubmitAction(Func<FormData, Task?> Invoke, bool IsAsync)
 public static partial class Html
 {
     // What the attributes lower to: action={x} becomes action = Html.action.Of(x).
+    /// <summary>What the attribute "action" lowers to.</summary>
     public static FormActionOverloads action => FormActionOverloads.Instance;
+    /// <summary>What the attribute "formAction" lowers to.</summary>
     public static FormActionOverloads formAction => FormActionOverloads.Instance;
 
     public abstract partial class ElementProps

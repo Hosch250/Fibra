@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLMapElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMapElement">MDN</see>).</summary>
 public sealed partial class HtmlMapElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlMapElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlMapElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMapElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
 }

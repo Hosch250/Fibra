@@ -5,269 +5,532 @@ namespace Fibra;
 
 public static partial class Html
 {
+    /// <summary>The attributes of SVG elements (<see href="https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute">MDN</see>).</summary>
     public sealed partial class SvgProps : ElementProps
     {
+        /// <summary>The attribute <c>class</c>.</summary>
         public string? className { init => Attribute("class", value); }
+        /// <summary>The attribute <c>color</c>.</summary>
         public string? color { init => Attribute("color", value); }
+        /// <summary>The attribute <c>height</c>.</summary>
         public StringOrNumber? height { init => Attribute("height", value); }
+        /// <summary>The attribute <c>id</c>.</summary>
         public string? id { init => Attribute("id", value); }
+        /// <summary>The attribute <c>lang</c>.</summary>
         public string? lang { init => Attribute("lang", value); }
+        /// <summary>The attribute <c>max</c>.</summary>
         public StringOrNumber? max { init => Attribute("max", value); }
+        /// <summary>The attribute <c>media</c>.</summary>
         public string? media { init => Attribute("media", value); }
+        /// <summary>The attribute <c>method</c>.</summary>
         public string? method { init => Attribute("method", value); }
+        /// <summary>The attribute <c>min</c>.</summary>
         public StringOrNumber? min { init => Attribute("min", value); }
+        /// <summary>The attribute <c>name</c>.</summary>
         public string? name { init => Attribute("name", value); }
+        /// <summary>The attribute <c>nonce</c>.</summary>
         public string? nonce { init => Attribute("nonce", value); }
+        /// <summary>The attribute <c>part</c>.</summary>
         public string? part { init => Attribute("part", value); }
+        /// <summary>The attribute <c>slot</c>.</summary>
         public string? slot { init => Attribute("slot", value); }
+        /// <summary>The attribute <c>target</c>.</summary>
         public string? target { init => Attribute("target", value); }
+        /// <summary>The attribute <c>type</c>.</summary>
         public string? type { init => Attribute("type", value); }
+        /// <summary>The attribute <c>width</c>.</summary>
         public StringOrNumber? width { init => Attribute("width", value); }
+        /// <summary>The attribute <c>role</c>.</summary>
         public string? role { init => Attribute("role", value); }
+        /// <summary>The attribute <c>tabindex</c>.</summary>
         public double? tabIndex { init => Attribute("tabindex", value); }
+        /// <summary>The attribute <c>crossorigin</c>.</summary>
         public string? crossOrigin { init => Attribute("crossorigin", value); }
+        /// <summary>The attribute <c>accent-height</c>.</summary>
         public StringOrNumber? accentHeight { init => Attribute("accent-height", value); }
+        /// <summary>The attribute <c>accumulate</c>.</summary>
         public string? accumulate { init => Attribute("accumulate", value); }
+        /// <summary>The attribute <c>additive</c>.</summary>
         public string? additive { init => Attribute("additive", value); }
+        /// <summary>The attribute <c>alignment-baseline</c>.</summary>
         public string? alignmentBaseline { init => Attribute("alignment-baseline", value); }
+        /// <summary>The attribute <c>allowReorder</c>.</summary>
         public string? allowReorder { init => Attribute("allowReorder", value); }
+        /// <summary>The attribute <c>alphabetic</c>.</summary>
         public StringOrNumber? alphabetic { init => Attribute("alphabetic", value); }
+        /// <summary>The attribute <c>amplitude</c>.</summary>
         public StringOrNumber? amplitude { init => Attribute("amplitude", value); }
+        /// <summary>The attribute <c>arabic-form</c>.</summary>
         public string? arabicForm { init => Attribute("arabic-form", value); }
+        /// <summary>The attribute <c>ascent</c>.</summary>
         public StringOrNumber? ascent { init => Attribute("ascent", value); }
+        /// <summary>The attribute <c>attributeName</c>.</summary>
         public string? attributeName { init => Attribute("attributeName", value); }
+        /// <summary>The attribute <c>attributeType</c>.</summary>
         public string? attributeType { init => Attribute("attributeType", value); }
+        /// <summary>The attribute <c>autoReverse</c>.</summary>
         public bool? autoReverse { init => Word("autoReverse", value); }
+        /// <summary>The attribute <c>azimuth</c>.</summary>
         public StringOrNumber? azimuth { init => Attribute("azimuth", value); }
+        /// <summary>The attribute <c>baseFrequency</c>.</summary>
         public StringOrNumber? baseFrequency { init => Attribute("baseFrequency", value); }
+        /// <summary>The attribute <c>baseline-shift</c>.</summary>
         public StringOrNumber? baselineShift { init => Attribute("baseline-shift", value); }
+        /// <summary>The attribute <c>baseProfile</c>.</summary>
         public StringOrNumber? baseProfile { init => Attribute("baseProfile", value); }
+        /// <summary>The attribute <c>bbox</c>.</summary>
         public StringOrNumber? bbox { init => Attribute("bbox", value); }
+        /// <summary>The attribute <c>begin</c>.</summary>
         public StringOrNumber? begin { init => Attribute("begin", value); }
+        /// <summary>The attribute <c>bias</c>.</summary>
         public StringOrNumber? bias { init => Attribute("bias", value); }
+        /// <summary>The attribute <c>by</c>.</summary>
         public StringOrNumber? by { init => Attribute("by", value); }
+        /// <summary>The attribute <c>calcMode</c>.</summary>
         public StringOrNumber? calcMode { init => Attribute("calcMode", value); }
+        /// <summary>The attribute <c>cap-height</c>.</summary>
         public StringOrNumber? capHeight { init => Attribute("cap-height", value); }
+        /// <summary>The attribute <c>clip</c>.</summary>
         public StringOrNumber? clip { init => Attribute("clip", value); }
+        /// <summary>The attribute <c>clip-path</c>.</summary>
         public string? clipPath { init => Attribute("clip-path", value); }
+        /// <summary>The attribute <c>clipPathUnits</c>.</summary>
         public StringOrNumber? clipPathUnits { init => Attribute("clipPathUnits", value); }
+        /// <summary>The attribute <c>clip-rule</c>.</summary>
         public StringOrNumber? clipRule { init => Attribute("clip-rule", value); }
+        /// <summary>The attribute <c>color-interpolation</c>.</summary>
         public StringOrNumber? colorInterpolation { init => Attribute("color-interpolation", value); }
+        /// <summary>The attribute <c>color-interpolation-filters</c>.</summary>
         public string? colorInterpolationFilters { init => Attribute("color-interpolation-filters", value); }
+        /// <summary>The attribute <c>color-profile</c>.</summary>
         public StringOrNumber? colorProfile { init => Attribute("color-profile", value); }
+        /// <summary>The attribute <c>color-rendering</c>.</summary>
         public StringOrNumber? colorRendering { init => Attribute("color-rendering", value); }
+        /// <summary>The attribute <c>contentScriptType</c>.</summary>
         public StringOrNumber? contentScriptType { init => Attribute("contentScriptType", value); }
+        /// <summary>The attribute <c>contentStyleType</c>.</summary>
         public StringOrNumber? contentStyleType { init => Attribute("contentStyleType", value); }
+        /// <summary>The attribute <c>cursor</c>.</summary>
         public StringOrNumber? cursor { init => Attribute("cursor", value); }
+        /// <summary>The attribute <c>cx</c>.</summary>
         public StringOrNumber? cx { init => Attribute("cx", value); }
+        /// <summary>The attribute <c>cy</c>.</summary>
         public StringOrNumber? cy { init => Attribute("cy", value); }
+        /// <summary>The attribute <c>d</c>.</summary>
         public string? d { init => Attribute("d", value); }
+        /// <summary>The attribute <c>decelerate</c>.</summary>
         public StringOrNumber? decelerate { init => Attribute("decelerate", value); }
+        /// <summary>The attribute <c>descent</c>.</summary>
         public StringOrNumber? descent { init => Attribute("descent", value); }
+        /// <summary>The attribute <c>diffuseConstant</c>.</summary>
         public StringOrNumber? diffuseConstant { init => Attribute("diffuseConstant", value); }
+        /// <summary>The attribute <c>direction</c>.</summary>
         public StringOrNumber? direction { init => Attribute("direction", value); }
+        /// <summary>The attribute <c>display</c>.</summary>
         public StringOrNumber? display { init => Attribute("display", value); }
+        /// <summary>The attribute <c>divisor</c>.</summary>
         public StringOrNumber? divisor { init => Attribute("divisor", value); }
+        /// <summary>The attribute <c>dominant-baseline</c>.</summary>
         public string? dominantBaseline { init => Attribute("dominant-baseline", value); }
+        /// <summary>The attribute <c>dur</c>.</summary>
         public StringOrNumber? dur { init => Attribute("dur", value); }
+        /// <summary>The attribute <c>dx</c>.</summary>
         public StringOrNumber? dx { init => Attribute("dx", value); }
+        /// <summary>The attribute <c>dy</c>.</summary>
         public StringOrNumber? dy { init => Attribute("dy", value); }
+        /// <summary>The attribute <c>edgeMode</c>.</summary>
         public StringOrNumber? edgeMode { init => Attribute("edgeMode", value); }
+        /// <summary>The attribute <c>elevation</c>.</summary>
         public StringOrNumber? elevation { init => Attribute("elevation", value); }
+        /// <summary>The attribute <c>enable-background</c>.</summary>
         public StringOrNumber? enableBackground { init => Attribute("enable-background", value); }
+        /// <summary>The attribute <c>end</c>.</summary>
         public StringOrNumber? end { init => Attribute("end", value); }
+        /// <summary>The attribute <c>exponent</c>.</summary>
         public StringOrNumber? exponent { init => Attribute("exponent", value); }
+        /// <summary>The attribute <c>externalResourcesRequired</c>.</summary>
         public bool? externalResourcesRequired { init => Word("externalResourcesRequired", value); }
+        /// <summary>The attribute <c>fill</c>.</summary>
         public string? fill { init => Attribute("fill", value); }
+        /// <summary>The attribute <c>fill-opacity</c>.</summary>
         public StringOrNumber? fillOpacity { init => Attribute("fill-opacity", value); }
+        /// <summary>The attribute <c>fill-rule</c>.</summary>
         public string? fillRule { init => Attribute("fill-rule", value); }
+        /// <summary>The attribute <c>filter</c>.</summary>
         public string? filter { init => Attribute("filter", value); }
+        /// <summary>The attribute <c>filterRes</c>.</summary>
         public StringOrNumber? filterRes { init => Attribute("filterRes", value); }
+        /// <summary>The attribute <c>filterUnits</c>.</summary>
         public StringOrNumber? filterUnits { init => Attribute("filterUnits", value); }
+        /// <summary>The attribute <c>flood-color</c>.</summary>
         public StringOrNumber? floodColor { init => Attribute("flood-color", value); }
+        /// <summary>The attribute <c>flood-opacity</c>.</summary>
         public StringOrNumber? floodOpacity { init => Attribute("flood-opacity", value); }
+        /// <summary>The attribute <c>focusable</c>.</summary>
         public BoolOrString? focusable { init => Word("focusable", value); }
+        /// <summary>The attribute <c>font-family</c>.</summary>
         public string? fontFamily { init => Attribute("font-family", value); }
+        /// <summary>The attribute <c>font-size</c>.</summary>
         public StringOrNumber? fontSize { init => Attribute("font-size", value); }
+        /// <summary>The attribute <c>font-size-adjust</c>.</summary>
         public StringOrNumber? fontSizeAdjust { init => Attribute("font-size-adjust", value); }
+        /// <summary>The attribute <c>font-stretch</c>.</summary>
         public StringOrNumber? fontStretch { init => Attribute("font-stretch", value); }
+        /// <summary>The attribute <c>font-style</c>.</summary>
         public StringOrNumber? fontStyle { init => Attribute("font-style", value); }
+        /// <summary>The attribute <c>font-variant</c>.</summary>
         public StringOrNumber? fontVariant { init => Attribute("font-variant", value); }
+        /// <summary>The attribute <c>font-weight</c>.</summary>
         public StringOrNumber? fontWeight { init => Attribute("font-weight", value); }
+        /// <summary>The attribute <c>format</c>.</summary>
         public StringOrNumber? format { init => Attribute("format", value); }
+        /// <summary>The attribute <c>fr</c>.</summary>
         public StringOrNumber? fr { init => Attribute("fr", value); }
+        /// <summary>The attribute <c>from</c>.</summary>
         public StringOrNumber? from { init => Attribute("from", value); }
+        /// <summary>The attribute <c>fx</c>.</summary>
         public StringOrNumber? fx { init => Attribute("fx", value); }
+        /// <summary>The attribute <c>fy</c>.</summary>
         public StringOrNumber? fy { init => Attribute("fy", value); }
+        /// <summary>The attribute <c>g1</c>.</summary>
         public StringOrNumber? g1 { init => Attribute("g1", value); }
+        /// <summary>The attribute <c>g2</c>.</summary>
         public StringOrNumber? g2 { init => Attribute("g2", value); }
+        /// <summary>The attribute <c>glyph-name</c>.</summary>
         public StringOrNumber? glyphName { init => Attribute("glyph-name", value); }
+        /// <summary>The attribute <c>glyph-orientation-horizontal</c>.</summary>
         public StringOrNumber? glyphOrientationHorizontal { init => Attribute("glyph-orientation-horizontal", value); }
+        /// <summary>The attribute <c>glyph-orientation-vertical</c>.</summary>
         public StringOrNumber? glyphOrientationVertical { init => Attribute("glyph-orientation-vertical", value); }
+        /// <summary>The attribute <c>glyphRef</c>.</summary>
         public StringOrNumber? glyphRef { init => Attribute("glyphRef", value); }
+        /// <summary>The attribute <c>gradientTransform</c>.</summary>
         public string? gradientTransform { init => Attribute("gradientTransform", value); }
+        /// <summary>The attribute <c>gradientUnits</c>.</summary>
         public string? gradientUnits { init => Attribute("gradientUnits", value); }
+        /// <summary>The attribute <c>hanging</c>.</summary>
         public StringOrNumber? hanging { init => Attribute("hanging", value); }
+        /// <summary>The attribute <c>horiz-adv-x</c>.</summary>
         public StringOrNumber? horizAdvX { init => Attribute("horiz-adv-x", value); }
+        /// <summary>The attribute <c>horiz-origin-x</c>.</summary>
         public StringOrNumber? horizOriginX { init => Attribute("horiz-origin-x", value); }
+        /// <summary>The attribute <c>href</c>.</summary>
         public string? href { init => Attribute("href", value); }
+        /// <summary>The attribute <c>ideographic</c>.</summary>
         public StringOrNumber? ideographic { init => Attribute("ideographic", value); }
+        /// <summary>The attribute <c>image-rendering</c>.</summary>
         public StringOrNumber? imageRendering { init => Attribute("image-rendering", value); }
+        /// <summary>The attribute <c>in2</c>.</summary>
         public StringOrNumber? in2 { init => Attribute("in2", value); }
+        /// <summary>The attribute <c>in</c>.</summary>
         public string? @in { init => Attribute("in", value); }
+        /// <summary>The attribute <c>intercept</c>.</summary>
         public StringOrNumber? intercept { init => Attribute("intercept", value); }
+        /// <summary>The attribute <c>k1</c>.</summary>
         public StringOrNumber? k1 { init => Attribute("k1", value); }
+        /// <summary>The attribute <c>k2</c>.</summary>
         public StringOrNumber? k2 { init => Attribute("k2", value); }
+        /// <summary>The attribute <c>k3</c>.</summary>
         public StringOrNumber? k3 { init => Attribute("k3", value); }
+        /// <summary>The attribute <c>k4</c>.</summary>
         public StringOrNumber? k4 { init => Attribute("k4", value); }
+        /// <summary>The attribute <c>k</c>.</summary>
         public StringOrNumber? k { init => Attribute("k", value); }
+        /// <summary>The attribute <c>kernelMatrix</c>.</summary>
         public StringOrNumber? kernelMatrix { init => Attribute("kernelMatrix", value); }
+        /// <summary>The attribute <c>kernelUnitLength</c>.</summary>
         public StringOrNumber? kernelUnitLength { init => Attribute("kernelUnitLength", value); }
+        /// <summary>The attribute <c>kerning</c>.</summary>
         public StringOrNumber? kerning { init => Attribute("kerning", value); }
+        /// <summary>The attribute <c>keyPoints</c>.</summary>
         public StringOrNumber? keyPoints { init => Attribute("keyPoints", value); }
+        /// <summary>The attribute <c>keySplines</c>.</summary>
         public StringOrNumber? keySplines { init => Attribute("keySplines", value); }
+        /// <summary>The attribute <c>keyTimes</c>.</summary>
         public StringOrNumber? keyTimes { init => Attribute("keyTimes", value); }
+        /// <summary>The attribute <c>lengthAdjust</c>.</summary>
         public StringOrNumber? lengthAdjust { init => Attribute("lengthAdjust", value); }
+        /// <summary>The attribute <c>letter-spacing</c>.</summary>
         public StringOrNumber? letterSpacing { init => Attribute("letter-spacing", value); }
+        /// <summary>The attribute <c>lighting-color</c>.</summary>
         public StringOrNumber? lightingColor { init => Attribute("lighting-color", value); }
+        /// <summary>The attribute <c>limitingConeAngle</c>.</summary>
         public StringOrNumber? limitingConeAngle { init => Attribute("limitingConeAngle", value); }
+        /// <summary>The attribute <c>local</c>.</summary>
         public StringOrNumber? local { init => Attribute("local", value); }
+        /// <summary>The attribute <c>marker-end</c>.</summary>
         public string? markerEnd { init => Attribute("marker-end", value); }
+        /// <summary>The attribute <c>markerHeight</c>.</summary>
         public StringOrNumber? markerHeight { init => Attribute("markerHeight", value); }
+        /// <summary>The attribute <c>marker-mid</c>.</summary>
         public string? markerMid { init => Attribute("marker-mid", value); }
+        /// <summary>The attribute <c>marker-start</c>.</summary>
         public string? markerStart { init => Attribute("marker-start", value); }
+        /// <summary>The attribute <c>markerUnits</c>.</summary>
         public StringOrNumber? markerUnits { init => Attribute("markerUnits", value); }
+        /// <summary>The attribute <c>markerWidth</c>.</summary>
         public StringOrNumber? markerWidth { init => Attribute("markerWidth", value); }
+        /// <summary>The attribute <c>mask</c>.</summary>
         public string? mask { init => Attribute("mask", value); }
+        /// <summary>The attribute <c>maskContentUnits</c>.</summary>
         public StringOrNumber? maskContentUnits { init => Attribute("maskContentUnits", value); }
+        /// <summary>The attribute <c>maskUnits</c>.</summary>
         public StringOrNumber? maskUnits { init => Attribute("maskUnits", value); }
+        /// <summary>The attribute <c>mathematical</c>.</summary>
         public StringOrNumber? mathematical { init => Attribute("mathematical", value); }
+        /// <summary>The attribute <c>mode</c>.</summary>
         public StringOrNumber? mode { init => Attribute("mode", value); }
+        /// <summary>The attribute <c>numOctaves</c>.</summary>
         public StringOrNumber? numOctaves { init => Attribute("numOctaves", value); }
+        /// <summary>The attribute <c>offset</c>.</summary>
         public StringOrNumber? offset { init => Attribute("offset", value); }
+        /// <summary>The attribute <c>opacity</c>.</summary>
         public StringOrNumber? opacity { init => Attribute("opacity", value); }
+        /// <summary>The attribute <c>operator</c>.</summary>
         public StringOrNumber? @operator { init => Attribute("operator", value); }
+        /// <summary>The attribute <c>order</c>.</summary>
         public StringOrNumber? order { init => Attribute("order", value); }
+        /// <summary>The attribute <c>orient</c>.</summary>
         public StringOrNumber? orient { init => Attribute("orient", value); }
+        /// <summary>The attribute <c>orientation</c>.</summary>
         public StringOrNumber? orientation { init => Attribute("orientation", value); }
+        /// <summary>The attribute <c>origin</c>.</summary>
         public StringOrNumber? origin { init => Attribute("origin", value); }
+        /// <summary>The attribute <c>overflow</c>.</summary>
         public StringOrNumber? overflow { init => Attribute("overflow", value); }
+        /// <summary>The attribute <c>overline-position</c>.</summary>
         public StringOrNumber? overlinePosition { init => Attribute("overline-position", value); }
+        /// <summary>The attribute <c>overline-thickness</c>.</summary>
         public StringOrNumber? overlineThickness { init => Attribute("overline-thickness", value); }
+        /// <summary>The attribute <c>paint-order</c>.</summary>
         public StringOrNumber? paintOrder { init => Attribute("paint-order", value); }
+        /// <summary>The attribute <c>panose1</c>.</summary>
         public StringOrNumber? panose1 { init => Attribute("panose1", value); }
+        /// <summary>The attribute <c>path</c>.</summary>
         public string? path { init => Attribute("path", value); }
+        /// <summary>The attribute <c>pathLength</c>.</summary>
         public StringOrNumber? pathLength { init => Attribute("pathLength", value); }
+        /// <summary>The attribute <c>patternContentUnits</c>.</summary>
         public string? patternContentUnits { init => Attribute("patternContentUnits", value); }
+        /// <summary>The attribute <c>patternTransform</c>.</summary>
         public StringOrNumber? patternTransform { init => Attribute("patternTransform", value); }
+        /// <summary>The attribute <c>patternUnits</c>.</summary>
         public string? patternUnits { init => Attribute("patternUnits", value); }
+        /// <summary>The attribute <c>pointer-events</c>.</summary>
         public StringOrNumber? pointerEvents { init => Attribute("pointer-events", value); }
+        /// <summary>The attribute <c>points</c>.</summary>
         public string? points { init => Attribute("points", value); }
+        /// <summary>The attribute <c>pointsAtX</c>.</summary>
         public StringOrNumber? pointsAtX { init => Attribute("pointsAtX", value); }
+        /// <summary>The attribute <c>pointsAtY</c>.</summary>
         public StringOrNumber? pointsAtY { init => Attribute("pointsAtY", value); }
+        /// <summary>The attribute <c>pointsAtZ</c>.</summary>
         public StringOrNumber? pointsAtZ { init => Attribute("pointsAtZ", value); }
+        /// <summary>The attribute <c>preserveAlpha</c>.</summary>
         public bool? preserveAlpha { init => Word("preserveAlpha", value); }
+        /// <summary>The attribute <c>preserveAspectRatio</c>.</summary>
         public string? preserveAspectRatio { init => Attribute("preserveAspectRatio", value); }
+        /// <summary>The attribute <c>primitiveUnits</c>.</summary>
         public StringOrNumber? primitiveUnits { init => Attribute("primitiveUnits", value); }
+        /// <summary>The attribute <c>r</c>.</summary>
         public StringOrNumber? r { init => Attribute("r", value); }
+        /// <summary>The attribute <c>radius</c>.</summary>
         public StringOrNumber? radius { init => Attribute("radius", value); }
+        /// <summary>The attribute <c>refX</c>.</summary>
         public StringOrNumber? refX { init => Attribute("refX", value); }
+        /// <summary>The attribute <c>refY</c>.</summary>
         public StringOrNumber? refY { init => Attribute("refY", value); }
+        /// <summary>The attribute <c>rendering-intent</c>.</summary>
         public StringOrNumber? renderingIntent { init => Attribute("rendering-intent", value); }
+        /// <summary>The attribute <c>repeatCount</c>.</summary>
         public StringOrNumber? repeatCount { init => Attribute("repeatCount", value); }
+        /// <summary>The attribute <c>repeatDur</c>.</summary>
         public StringOrNumber? repeatDur { init => Attribute("repeatDur", value); }
+        /// <summary>The attribute <c>requiredExtensions</c>.</summary>
         public StringOrNumber? requiredExtensions { init => Attribute("requiredExtensions", value); }
+        /// <summary>The attribute <c>requiredFeatures</c>.</summary>
         public StringOrNumber? requiredFeatures { init => Attribute("requiredFeatures", value); }
+        /// <summary>The attribute <c>restart</c>.</summary>
         public StringOrNumber? restart { init => Attribute("restart", value); }
+        /// <summary>The attribute <c>result</c>.</summary>
         public string? result { init => Attribute("result", value); }
+        /// <summary>The attribute <c>rotate</c>.</summary>
         public StringOrNumber? rotate { init => Attribute("rotate", value); }
+        /// <summary>The attribute <c>rx</c>.</summary>
         public StringOrNumber? rx { init => Attribute("rx", value); }
+        /// <summary>The attribute <c>ry</c>.</summary>
         public StringOrNumber? ry { init => Attribute("ry", value); }
+        /// <summary>The attribute <c>scale</c>.</summary>
         public StringOrNumber? scale { init => Attribute("scale", value); }
+        /// <summary>The attribute <c>seed</c>.</summary>
         public StringOrNumber? seed { init => Attribute("seed", value); }
+        /// <summary>The attribute <c>shape-rendering</c>.</summary>
         public StringOrNumber? shapeRendering { init => Attribute("shape-rendering", value); }
+        /// <summary>The attribute <c>slope</c>.</summary>
         public StringOrNumber? slope { init => Attribute("slope", value); }
+        /// <summary>The attribute <c>spacing</c>.</summary>
         public StringOrNumber? spacing { init => Attribute("spacing", value); }
+        /// <summary>The attribute <c>specularConstant</c>.</summary>
         public StringOrNumber? specularConstant { init => Attribute("specularConstant", value); }
+        /// <summary>The attribute <c>specularExponent</c>.</summary>
         public StringOrNumber? specularExponent { init => Attribute("specularExponent", value); }
+        /// <summary>The attribute <c>speed</c>.</summary>
         public StringOrNumber? speed { init => Attribute("speed", value); }
+        /// <summary>The attribute <c>spreadMethod</c>.</summary>
         public string? spreadMethod { init => Attribute("spreadMethod", value); }
+        /// <summary>The attribute <c>startOffset</c>.</summary>
         public StringOrNumber? startOffset { init => Attribute("startOffset", value); }
+        /// <summary>The attribute <c>stdDeviation</c>.</summary>
         public StringOrNumber? stdDeviation { init => Attribute("stdDeviation", value); }
+        /// <summary>The attribute <c>stemh</c>.</summary>
         public StringOrNumber? stemh { init => Attribute("stemh", value); }
+        /// <summary>The attribute <c>stemv</c>.</summary>
         public StringOrNumber? stemv { init => Attribute("stemv", value); }
+        /// <summary>The attribute <c>stitchTiles</c>.</summary>
         public StringOrNumber? stitchTiles { init => Attribute("stitchTiles", value); }
+        /// <summary>The attribute <c>stop-color</c>.</summary>
         public string? stopColor { init => Attribute("stop-color", value); }
+        /// <summary>The attribute <c>stop-opacity</c>.</summary>
         public StringOrNumber? stopOpacity { init => Attribute("stop-opacity", value); }
+        /// <summary>The attribute <c>strikethrough-position</c>.</summary>
         public StringOrNumber? strikethroughPosition { init => Attribute("strikethrough-position", value); }
+        /// <summary>The attribute <c>strikethrough-thickness</c>.</summary>
         public StringOrNumber? strikethroughThickness { init => Attribute("strikethrough-thickness", value); }
+        /// <summary>The attribute <c>string</c>.</summary>
         public StringOrNumber? @string { init => Attribute("string", value); }
+        /// <summary>The attribute <c>stroke</c>.</summary>
         public string? stroke { init => Attribute("stroke", value); }
+        /// <summary>The attribute <c>stroke-dasharray</c>.</summary>
         public StringOrNumber? strokeDasharray { init => Attribute("stroke-dasharray", value); }
+        /// <summary>The attribute <c>stroke-dashoffset</c>.</summary>
         public StringOrNumber? strokeDashoffset { init => Attribute("stroke-dashoffset", value); }
+        /// <summary>The attribute <c>stroke-linecap</c>.</summary>
         public string? strokeLinecap { init => Attribute("stroke-linecap", value); }
+        /// <summary>The attribute <c>stroke-linejoin</c>.</summary>
         public string? strokeLinejoin { init => Attribute("stroke-linejoin", value); }
+        /// <summary>The attribute <c>stroke-miterlimit</c>.</summary>
         public StringOrNumber? strokeMiterlimit { init => Attribute("stroke-miterlimit", value); }
+        /// <summary>The attribute <c>stroke-opacity</c>.</summary>
         public StringOrNumber? strokeOpacity { init => Attribute("stroke-opacity", value); }
+        /// <summary>The attribute <c>stroke-width</c>.</summary>
         public StringOrNumber? strokeWidth { init => Attribute("stroke-width", value); }
+        /// <summary>The attribute <c>surfaceScale</c>.</summary>
         public StringOrNumber? surfaceScale { init => Attribute("surfaceScale", value); }
+        /// <summary>The attribute <c>systemLanguage</c>.</summary>
         public StringOrNumber? systemLanguage { init => Attribute("systemLanguage", value); }
+        /// <summary>The attribute <c>tableValues</c>.</summary>
         public StringOrNumber? tableValues { init => Attribute("tableValues", value); }
+        /// <summary>The attribute <c>targetX</c>.</summary>
         public StringOrNumber? targetX { init => Attribute("targetX", value); }
+        /// <summary>The attribute <c>targetY</c>.</summary>
         public StringOrNumber? targetY { init => Attribute("targetY", value); }
+        /// <summary>The attribute <c>text-anchor</c>.</summary>
         public string? textAnchor { init => Attribute("text-anchor", value); }
+        /// <summary>The attribute <c>text-decoration</c>.</summary>
         public StringOrNumber? textDecoration { init => Attribute("text-decoration", value); }
+        /// <summary>The attribute <c>textLength</c>.</summary>
         public StringOrNumber? textLength { init => Attribute("textLength", value); }
+        /// <summary>The attribute <c>text-rendering</c>.</summary>
         public StringOrNumber? textRendering { init => Attribute("text-rendering", value); }
+        /// <summary>The attribute <c>to</c>.</summary>
         public StringOrNumber? to { init => Attribute("to", value); }
+        /// <summary>The attribute <c>transform</c>.</summary>
         public string? transform { init => Attribute("transform", value); }
+        /// <summary>The attribute <c>u1</c>.</summary>
         public StringOrNumber? u1 { init => Attribute("u1", value); }
+        /// <summary>The attribute <c>u2</c>.</summary>
         public StringOrNumber? u2 { init => Attribute("u2", value); }
+        /// <summary>The attribute <c>underline-position</c>.</summary>
         public StringOrNumber? underlinePosition { init => Attribute("underline-position", value); }
+        /// <summary>The attribute <c>underline-thickness</c>.</summary>
         public StringOrNumber? underlineThickness { init => Attribute("underline-thickness", value); }
+        /// <summary>The attribute <c>unicode</c>.</summary>
         public StringOrNumber? unicode { init => Attribute("unicode", value); }
+        /// <summary>The attribute <c>unicode-bidi</c>.</summary>
         public StringOrNumber? unicodeBidi { init => Attribute("unicode-bidi", value); }
+        /// <summary>The attribute <c>unicode-range</c>.</summary>
         public StringOrNumber? unicodeRange { init => Attribute("unicode-range", value); }
+        /// <summary>The attribute <c>units-per-em</c>.</summary>
         public StringOrNumber? unitsPerEm { init => Attribute("units-per-em", value); }
+        /// <summary>The attribute <c>v-alphabetic</c>.</summary>
         public StringOrNumber? vAlphabetic { init => Attribute("v-alphabetic", value); }
+        /// <summary>The attribute <c>values</c>.</summary>
         public string? values { init => Attribute("values", value); }
+        /// <summary>The attribute <c>vector-effect</c>.</summary>
         public StringOrNumber? vectorEffect { init => Attribute("vector-effect", value); }
+        /// <summary>The attribute <c>version</c>.</summary>
         public string? version { init => Attribute("version", value); }
+        /// <summary>The attribute <c>vert-adv-y</c>.</summary>
         public StringOrNumber? vertAdvY { init => Attribute("vert-adv-y", value); }
+        /// <summary>The attribute <c>vert-origin-x</c>.</summary>
         public StringOrNumber? vertOriginX { init => Attribute("vert-origin-x", value); }
+        /// <summary>The attribute <c>vert-origin-y</c>.</summary>
         public StringOrNumber? vertOriginY { init => Attribute("vert-origin-y", value); }
+        /// <summary>The attribute <c>v-hanging</c>.</summary>
         public StringOrNumber? vHanging { init => Attribute("v-hanging", value); }
+        /// <summary>The attribute <c>v-ideographic</c>.</summary>
         public StringOrNumber? vIdeographic { init => Attribute("v-ideographic", value); }
+        /// <summary>The attribute <c>viewBox</c>.</summary>
         public string? viewBox { init => Attribute("viewBox", value); }
+        /// <summary>The attribute <c>viewTarget</c>.</summary>
         public StringOrNumber? viewTarget { init => Attribute("viewTarget", value); }
+        /// <summary>The attribute <c>visibility</c>.</summary>
         public StringOrNumber? visibility { init => Attribute("visibility", value); }
+        /// <summary>The attribute <c>v-mathematical</c>.</summary>
         public StringOrNumber? vMathematical { init => Attribute("v-mathematical", value); }
+        /// <summary>The attribute <c>widths</c>.</summary>
         public StringOrNumber? widths { init => Attribute("widths", value); }
+        /// <summary>The attribute <c>word-spacing</c>.</summary>
         public StringOrNumber? wordSpacing { init => Attribute("word-spacing", value); }
+        /// <summary>The attribute <c>writing-mode</c>.</summary>
         public StringOrNumber? writingMode { init => Attribute("writing-mode", value); }
+        /// <summary>The attribute <c>x1</c>.</summary>
         public StringOrNumber? x1 { init => Attribute("x1", value); }
+        /// <summary>The attribute <c>x2</c>.</summary>
         public StringOrNumber? x2 { init => Attribute("x2", value); }
+        /// <summary>The attribute <c>x</c>.</summary>
         public StringOrNumber? x { init => Attribute("x", value); }
+        /// <summary>The attribute <c>xChannelSelector</c>.</summary>
         public string? xChannelSelector { init => Attribute("xChannelSelector", value); }
+        /// <summary>The attribute <c>x-height</c>.</summary>
         public StringOrNumber? xHeight { init => Attribute("x-height", value); }
+        /// <summary>The attribute <c>xlink:actuate</c>.</summary>
         public string? xlinkActuate { init => Attribute("xlink:actuate", value); }
+        /// <summary>The attribute <c>xlink:arcrole</c>.</summary>
         public string? xlinkArcrole { init => Attribute("xlink:arcrole", value); }
+        /// <summary>The attribute <c>xlink:href</c>.</summary>
         public string? xlinkHref { init => Attribute("xlink:href", value); }
+        /// <summary>The attribute <c>xlink:role</c>.</summary>
         public string? xlinkRole { init => Attribute("xlink:role", value); }
+        /// <summary>The attribute <c>xlink:show</c>.</summary>
         public string? xlinkShow { init => Attribute("xlink:show", value); }
+        /// <summary>The attribute <c>xlink:title</c>.</summary>
         public string? xlinkTitle { init => Attribute("xlink:title", value); }
+        /// <summary>The attribute <c>xlink:type</c>.</summary>
         public string? xlinkType { init => Attribute("xlink:type", value); }
+        /// <summary>The attribute <c>xml:base</c>.</summary>
         public string? xmlBase { init => Attribute("xml:base", value); }
+        /// <summary>The attribute <c>xml:lang</c>.</summary>
         public string? xmlLang { init => Attribute("xml:lang", value); }
+        /// <summary>The attribute <c>xmlns</c>.</summary>
         public string? xmlns { init => Attribute("xmlns", value); }
+        /// <summary>The attribute <c>xmlns:xlink</c>.</summary>
         public string? xmlnsXlink { init => Attribute("xmlns:xlink", value); }
+        /// <summary>The attribute <c>xml:space</c>.</summary>
         public string? xmlSpace { init => Attribute("xml:space", value); }
+        /// <summary>The attribute <c>y1</c>.</summary>
         public StringOrNumber? y1 { init => Attribute("y1", value); }
+        /// <summary>The attribute <c>y2</c>.</summary>
         public StringOrNumber? y2 { init => Attribute("y2", value); }
+        /// <summary>The attribute <c>y</c>.</summary>
         public StringOrNumber? y { init => Attribute("y", value); }
+        /// <summary>The attribute <c>yChannelSelector</c>.</summary>
         public string? yChannelSelector { init => Attribute("yChannelSelector", value); }
+        /// <summary>The attribute <c>z</c>.</summary>
         public StringOrNumber? z { init => Attribute("z", value); }
+        /// <summary>The attribute <c>zoomAndPan</c>.</summary>
         public string? zoomAndPan { init => Attribute("zoomAndPan", value); }
+        /// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>
         public IRefTarget<Browser.SvgElement>? @ref { init => Reference(value); }
         /// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.SvgProps.Ref.Of(x).</summary>
         public static RefOverloads<Browser.SvgElement> Ref => RefOverloads<Browser.SvgElement>.Instance;

@@ -3,8 +3,10 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLMenuElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMenuElement">MDN</see>).</summary>
 public sealed partial class HtmlMenuElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlMenuElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlMenuElement Wrap(IJsObject handle) => new(handle);
 
 }

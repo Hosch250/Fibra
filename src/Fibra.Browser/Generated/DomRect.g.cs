@@ -3,16 +3,26 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>DOMRect</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRect">MDN</see>).</summary>
 public sealed partial class DomRect(IJsObject handle) : JsObject(handle), IJsWrapper<DomRect>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static DomRect Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRect/height">MDN</see>).</summary>
     public double Height { get => Js.Number(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRect/width">MDN</see>).</summary>
     public double Width { get => Js.Number(Handle.Get("width")); set => Handle.Set("width", value); }
+    /// <summary><c>x</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRect/x">MDN</see>).</summary>
     public double X { get => Js.Number(Handle.Get("x")); set => Handle.Set("x", value); }
+    /// <summary><c>y</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRect/y">MDN</see>).</summary>
     public double Y { get => Js.Number(Handle.Get("y")); set => Handle.Set("y", value); }
+    /// <summary><c>bottom</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRectReadOnly/bottom">MDN</see>).</summary>
     public double Bottom => Js.Number(Handle.Get("bottom"));
+    /// <summary><c>left</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRectReadOnly/left">MDN</see>).</summary>
     public double Left => Js.Number(Handle.Get("left"));
+    /// <summary><c>right</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRectReadOnly/right">MDN</see>).</summary>
     public double Right => Js.Number(Handle.Get("right"));
+    /// <summary><c>top</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMRectReadOnly/top">MDN</see>).</summary>
     public double Top => Js.Number(Handle.Get("top"));
 }

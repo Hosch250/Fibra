@@ -3,12 +3,18 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLMetaElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMetaElement">MDN</see>).</summary>
 public sealed partial class HtmlMetaElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlMetaElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlMetaElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>content</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMetaElement/content">MDN</see>).</summary>
     public string Content { get => Js.String(Handle.Get("content")); set => Handle.Set("content", value); }
+    /// <summary><c>httpEquiv</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMetaElement/httpEquiv">MDN</see>).</summary>
     public string HttpEquiv { get => Js.String(Handle.Get("httpEquiv")); set => Handle.Set("httpEquiv", value); }
+    /// <summary><c>media</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMetaElement/media">MDN</see>).</summary>
     public string Media { get => Js.String(Handle.Get("media")); set => Handle.Set("media", value); }
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMetaElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
 }

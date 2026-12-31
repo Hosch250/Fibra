@@ -3,31 +3,56 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Selection</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection">MDN</see>).</summary>
 public sealed partial class Selection(IJsObject handle) : JsObject(handle), IJsWrapper<Selection>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static Selection Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>anchorNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/anchorNode">MDN</see>).</summary>
     public DomElement? AnchorNode => Js.NullableWrap<DomElement>(Handle.Get("anchorNode"));
+    /// <summary><c>anchorOffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/anchorOffset">MDN</see>).</summary>
     public double AnchorOffset => Js.Number(Handle.Get("anchorOffset"));
+    /// <summary><c>direction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/direction">MDN</see>).</summary>
     public string Direction => Js.String(Handle.Get("direction"));
+    /// <summary><c>focusNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/focusNode">MDN</see>).</summary>
     public DomElement? FocusNode => Js.NullableWrap<DomElement>(Handle.Get("focusNode"));
+    /// <summary><c>focusOffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/focusOffset">MDN</see>).</summary>
     public double FocusOffset => Js.Number(Handle.Get("focusOffset"));
+    /// <summary><c>isCollapsed</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/isCollapsed">MDN</see>).</summary>
     public bool IsCollapsed => Js.Bool(Handle.Get("isCollapsed"));
+    /// <summary><c>rangeCount</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/rangeCount">MDN</see>).</summary>
     public double RangeCount => Js.Number(Handle.Get("rangeCount"));
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/type">MDN</see>).</summary>
     public string Type => Js.String(Handle.Get("type"));
+    /// <summary><c>addRange</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/addRange">MDN</see>).</summary>
     public void AddRange(DomRange range) => Handle.Call("addRange", range);
+    /// <summary><c>collapse</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/collapse">MDN</see>).</summary>
     public void Collapse(DomElement? node, double? offset = null) => Handle.Call("collapse", node, Js.Optional(offset));
+    /// <summary><c>collapseToEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/collapseToEnd">MDN</see>).</summary>
     public void CollapseToEnd() => Handle.Call("collapseToEnd");
+    /// <summary><c>collapseToStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/collapseToStart">MDN</see>).</summary>
     public void CollapseToStart() => Handle.Call("collapseToStart");
+    /// <summary><c>containsNode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/containsNode">MDN</see>).</summary>
     public bool ContainsNode(DomElement node, bool? allowPartialContainment = null) => Js.Bool(Handle.Call("containsNode", node, Js.Optional(allowPartialContainment)));
+    /// <summary><c>deleteFromDocument</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/deleteFromDocument">MDN</see>).</summary>
     public void DeleteFromDocument() => Handle.Call("deleteFromDocument");
+    /// <summary><c>empty</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/empty">MDN</see>).</summary>
     public void Empty() => Handle.Call("empty");
+    /// <summary><c>extend</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/extend">MDN</see>).</summary>
     public void Extend(DomElement node, double? offset = null) => Handle.Call("extend", node, Js.Optional(offset));
+    /// <summary><c>getRangeAt</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/getRangeAt">MDN</see>).</summary>
     public DomRange GetRangeAt(double index) => Js.Wrap<DomRange>(Handle.Call("getRangeAt", index));
+    /// <summary><c>modify</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/modify">MDN</see>).</summary>
     public void Modify(string? alter = null, string? direction = null, string? granularity = null) => Handle.Call("modify", Js.Optional(alter), Js.Optional(direction), Js.Optional(granularity));
+    /// <summary><c>removeAllRanges</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/removeAllRanges">MDN</see>).</summary>
     public void RemoveAllRanges() => Handle.Call("removeAllRanges");
+    /// <summary><c>removeRange</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/removeRange">MDN</see>).</summary>
     public void RemoveRange(DomRange range) => Handle.Call("removeRange", range);
+    /// <summary><c>selectAllChildren</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/selectAllChildren">MDN</see>).</summary>
     public void SelectAllChildren(DomElement node) => Handle.Call("selectAllChildren", node);
+    /// <summary><c>setBaseAndExtent</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/setBaseAndExtent">MDN</see>).</summary>
     public void SetBaseAndExtent(DomElement anchorNode, double anchorOffset, DomElement focusNode, double focusOffset) => Handle.Call("setBaseAndExtent", anchorNode, anchorOffset, focusNode, focusOffset);
+    /// <summary><c>setPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Selection/setPosition">MDN</see>).</summary>
     public void SetPosition(DomElement? node, double? offset = null) => Handle.Call("setPosition", node, Js.Optional(offset));
 }

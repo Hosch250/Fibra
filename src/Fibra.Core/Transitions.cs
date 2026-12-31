@@ -114,11 +114,14 @@ public static partial class State
     /// </summary>
     public static T UseDeferredValue<T>(T value) => UseDeferredValue(value, value);
 
+    /// <summary>The same, with a value for the first render.</summary>
+    /// <param name="value">The latest value.</param>
     /// <param name="initial">For the first render, when there's no previous value.</param>
     public static T UseDeferredValue<T>(T value, T initial) =>
         Dispatcher.Required.UseCell(component => new DeferredCell<T>(initial, component)).Next(value);
 }
 
+/// <summary>What the function from UseTransition can do besides being called.</summary>
 public static class TransitionExtensions
 {
     /// <summary>A transition that waits for something. It's pending until the task is done. Exceptions go to the nearest ErrorBoundary.</summary>

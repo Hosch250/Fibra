@@ -11,9 +11,11 @@ public readonly union Node(
     char, int, uint, long, ulong, float, double, decimal)
 {
     // C#'s own conversion wraps a null in a Node. Then "badge != null" is true for a badge from "isNew ? <Star/> : null".
+    /// <summary>An element, or nothing.</summary>
     [return: NotNullIfNotNull(nameof(element))]
     public static implicit operator Node?(Element? element) => element is null ? default(Node?) : new Node(element);
 
+    /// <summary>Text, or nothing.</summary>
     [return: NotNullIfNotNull(nameof(text))]
     public static implicit operator Node?(string? text) => text is null ? default(Node?) : new Node(text);
 }

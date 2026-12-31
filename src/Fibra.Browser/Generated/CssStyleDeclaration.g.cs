@@ -3,446 +3,886 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>CSSStyleDeclaration</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration">MDN</see>).</summary>
 public sealed partial class CssStyleDeclaration(IJsObject handle) : JsObject(handle), IJsWrapper<CssStyleDeclaration>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static CssStyleDeclaration Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>accentColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/accent-color">MDN</see>).</summary>
     public string AccentColor { get => Js.String(Handle.Get("accentColor")); set => Handle.Set("accentColor", value); }
+    /// <summary><c>alignContent</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/align-content">MDN</see>).</summary>
     public string AlignContent { get => Js.String(Handle.Get("alignContent")); set => Handle.Set("alignContent", value); }
+    /// <summary><c>alignItems</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/align-items">MDN</see>).</summary>
     public string AlignItems { get => Js.String(Handle.Get("alignItems")); set => Handle.Set("alignItems", value); }
+    /// <summary><c>alignSelf</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/align-self">MDN</see>).</summary>
     public string AlignSelf { get => Js.String(Handle.Get("alignSelf")); set => Handle.Set("alignSelf", value); }
+    /// <summary><c>alignmentBaseline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/alignment-baseline">MDN</see>).</summary>
     public string AlignmentBaseline { get => Js.String(Handle.Get("alignmentBaseline")); set => Handle.Set("alignmentBaseline", value); }
+    /// <summary><c>all</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/all">MDN</see>).</summary>
     public string All { get => Js.String(Handle.Get("all")); set => Handle.Set("all", value); }
+    /// <summary><c>animation</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation">MDN</see>).</summary>
     public string Animation { get => Js.String(Handle.Get("animation")); set => Handle.Set("animation", value); }
+    /// <summary><c>animationComposition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-composition">MDN</see>).</summary>
     public string AnimationComposition { get => Js.String(Handle.Get("animationComposition")); set => Handle.Set("animationComposition", value); }
+    /// <summary><c>animationDelay</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-delay">MDN</see>).</summary>
     public string AnimationDelay { get => Js.String(Handle.Get("animationDelay")); set => Handle.Set("animationDelay", value); }
+    /// <summary><c>animationDirection</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-direction">MDN</see>).</summary>
     public string AnimationDirection { get => Js.String(Handle.Get("animationDirection")); set => Handle.Set("animationDirection", value); }
+    /// <summary><c>animationDuration</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-duration">MDN</see>).</summary>
     public string AnimationDuration { get => Js.String(Handle.Get("animationDuration")); set => Handle.Set("animationDuration", value); }
+    /// <summary><c>animationFillMode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-fill-mode">MDN</see>).</summary>
     public string AnimationFillMode { get => Js.String(Handle.Get("animationFillMode")); set => Handle.Set("animationFillMode", value); }
+    /// <summary><c>animationIterationCount</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-iteration-count">MDN</see>).</summary>
     public string AnimationIterationCount { get => Js.String(Handle.Get("animationIterationCount")); set => Handle.Set("animationIterationCount", value); }
+    /// <summary><c>animationName</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-name">MDN</see>).</summary>
     public string AnimationName { get => Js.String(Handle.Get("animationName")); set => Handle.Set("animationName", value); }
+    /// <summary><c>animationPlayState</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-play-state">MDN</see>).</summary>
     public string AnimationPlayState { get => Js.String(Handle.Get("animationPlayState")); set => Handle.Set("animationPlayState", value); }
+    /// <summary><c>animationTimingFunction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/animation-timing-function">MDN</see>).</summary>
     public string AnimationTimingFunction { get => Js.String(Handle.Get("animationTimingFunction")); set => Handle.Set("animationTimingFunction", value); }
+    /// <summary><c>appearance</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/appearance">MDN</see>).</summary>
     public string Appearance { get => Js.String(Handle.Get("appearance")); set => Handle.Set("appearance", value); }
+    /// <summary><c>aspectRatio</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/aspect-ratio">MDN</see>).</summary>
     public string AspectRatio { get => Js.String(Handle.Get("aspectRatio")); set => Handle.Set("aspectRatio", value); }
+    /// <summary><c>backdropFilter</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/backdrop-filter">MDN</see>).</summary>
     public string BackdropFilter { get => Js.String(Handle.Get("backdropFilter")); set => Handle.Set("backdropFilter", value); }
+    /// <summary><c>backfaceVisibility</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/backface-visibility">MDN</see>).</summary>
     public string BackfaceVisibility { get => Js.String(Handle.Get("backfaceVisibility")); set => Handle.Set("backfaceVisibility", value); }
+    /// <summary><c>background</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background">MDN</see>).</summary>
     public string Background { get => Js.String(Handle.Get("background")); set => Handle.Set("background", value); }
+    /// <summary><c>backgroundAttachment</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-attachment">MDN</see>).</summary>
     public string BackgroundAttachment { get => Js.String(Handle.Get("backgroundAttachment")); set => Handle.Set("backgroundAttachment", value); }
+    /// <summary><c>backgroundBlendMode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-blend-mode">MDN</see>).</summary>
     public string BackgroundBlendMode { get => Js.String(Handle.Get("backgroundBlendMode")); set => Handle.Set("backgroundBlendMode", value); }
+    /// <summary><c>backgroundClip</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-clip">MDN</see>).</summary>
     public string BackgroundClip { get => Js.String(Handle.Get("backgroundClip")); set => Handle.Set("backgroundClip", value); }
+    /// <summary><c>backgroundColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-color">MDN</see>).</summary>
     public string BackgroundColor { get => Js.String(Handle.Get("backgroundColor")); set => Handle.Set("backgroundColor", value); }
+    /// <summary><c>backgroundImage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-image">MDN</see>).</summary>
     public string BackgroundImage { get => Js.String(Handle.Get("backgroundImage")); set => Handle.Set("backgroundImage", value); }
+    /// <summary><c>backgroundOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-origin">MDN</see>).</summary>
     public string BackgroundOrigin { get => Js.String(Handle.Get("backgroundOrigin")); set => Handle.Set("backgroundOrigin", value); }
+    /// <summary><c>backgroundPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-position">MDN</see>).</summary>
     public string BackgroundPosition { get => Js.String(Handle.Get("backgroundPosition")); set => Handle.Set("backgroundPosition", value); }
+    /// <summary><c>backgroundPositionX</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-position-x">MDN</see>).</summary>
     public string BackgroundPositionX { get => Js.String(Handle.Get("backgroundPositionX")); set => Handle.Set("backgroundPositionX", value); }
+    /// <summary><c>backgroundPositionY</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-position-y">MDN</see>).</summary>
     public string BackgroundPositionY { get => Js.String(Handle.Get("backgroundPositionY")); set => Handle.Set("backgroundPositionY", value); }
+    /// <summary><c>backgroundRepeat</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-repeat">MDN</see>).</summary>
     public string BackgroundRepeat { get => Js.String(Handle.Get("backgroundRepeat")); set => Handle.Set("backgroundRepeat", value); }
+    /// <summary><c>backgroundSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/background-size">MDN</see>).</summary>
     public string BackgroundSize { get => Js.String(Handle.Get("backgroundSize")); set => Handle.Set("backgroundSize", value); }
+    /// <summary><c>baselineShift</c> in JavaScript.</summary>
     public string BaselineShift { get => Js.String(Handle.Get("baselineShift")); set => Handle.Set("baselineShift", value); }
+    /// <summary><c>baselineSource</c> in JavaScript.</summary>
     public string BaselineSource { get => Js.String(Handle.Get("baselineSource")); set => Handle.Set("baselineSource", value); }
+    /// <summary><c>blockSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/block-size">MDN</see>).</summary>
     public string BlockSize { get => Js.String(Handle.Get("blockSize")); set => Handle.Set("blockSize", value); }
+    /// <summary><c>border</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border">MDN</see>).</summary>
     public string Border { get => Js.String(Handle.Get("border")); set => Handle.Set("border", value); }
+    /// <summary><c>borderBlock</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block">MDN</see>).</summary>
     public string BorderBlock { get => Js.String(Handle.Get("borderBlock")); set => Handle.Set("borderBlock", value); }
+    /// <summary><c>borderBlockColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-color">MDN</see>).</summary>
     public string BorderBlockColor { get => Js.String(Handle.Get("borderBlockColor")); set => Handle.Set("borderBlockColor", value); }
+    /// <summary><c>borderBlockEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-end">MDN</see>).</summary>
     public string BorderBlockEnd { get => Js.String(Handle.Get("borderBlockEnd")); set => Handle.Set("borderBlockEnd", value); }
+    /// <summary><c>borderBlockEndColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-end-color">MDN</see>).</summary>
     public string BorderBlockEndColor { get => Js.String(Handle.Get("borderBlockEndColor")); set => Handle.Set("borderBlockEndColor", value); }
+    /// <summary><c>borderBlockEndStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-end-style">MDN</see>).</summary>
     public string BorderBlockEndStyle { get => Js.String(Handle.Get("borderBlockEndStyle")); set => Handle.Set("borderBlockEndStyle", value); }
+    /// <summary><c>borderBlockEndWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-end-width">MDN</see>).</summary>
     public string BorderBlockEndWidth { get => Js.String(Handle.Get("borderBlockEndWidth")); set => Handle.Set("borderBlockEndWidth", value); }
+    /// <summary><c>borderBlockStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-start">MDN</see>).</summary>
     public string BorderBlockStart { get => Js.String(Handle.Get("borderBlockStart")); set => Handle.Set("borderBlockStart", value); }
+    /// <summary><c>borderBlockStartColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-start-color">MDN</see>).</summary>
     public string BorderBlockStartColor { get => Js.String(Handle.Get("borderBlockStartColor")); set => Handle.Set("borderBlockStartColor", value); }
+    /// <summary><c>borderBlockStartStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-start-style">MDN</see>).</summary>
     public string BorderBlockStartStyle { get => Js.String(Handle.Get("borderBlockStartStyle")); set => Handle.Set("borderBlockStartStyle", value); }
+    /// <summary><c>borderBlockStartWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-start-width">MDN</see>).</summary>
     public string BorderBlockStartWidth { get => Js.String(Handle.Get("borderBlockStartWidth")); set => Handle.Set("borderBlockStartWidth", value); }
+    /// <summary><c>borderBlockStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-style">MDN</see>).</summary>
     public string BorderBlockStyle { get => Js.String(Handle.Get("borderBlockStyle")); set => Handle.Set("borderBlockStyle", value); }
+    /// <summary><c>borderBlockWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-block-width">MDN</see>).</summary>
     public string BorderBlockWidth { get => Js.String(Handle.Get("borderBlockWidth")); set => Handle.Set("borderBlockWidth", value); }
+    /// <summary><c>borderBottom</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom">MDN</see>).</summary>
     public string BorderBottom { get => Js.String(Handle.Get("borderBottom")); set => Handle.Set("borderBottom", value); }
+    /// <summary><c>borderBottomColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-color">MDN</see>).</summary>
     public string BorderBottomColor { get => Js.String(Handle.Get("borderBottomColor")); set => Handle.Set("borderBottomColor", value); }
+    /// <summary><c>borderBottomLeftRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-left-radius">MDN</see>).</summary>
     public string BorderBottomLeftRadius { get => Js.String(Handle.Get("borderBottomLeftRadius")); set => Handle.Set("borderBottomLeftRadius", value); }
+    /// <summary><c>borderBottomRightRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-right-radius">MDN</see>).</summary>
     public string BorderBottomRightRadius { get => Js.String(Handle.Get("borderBottomRightRadius")); set => Handle.Set("borderBottomRightRadius", value); }
+    /// <summary><c>borderBottomStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-style">MDN</see>).</summary>
     public string BorderBottomStyle { get => Js.String(Handle.Get("borderBottomStyle")); set => Handle.Set("borderBottomStyle", value); }
+    /// <summary><c>borderBottomWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-bottom-width">MDN</see>).</summary>
     public string BorderBottomWidth { get => Js.String(Handle.Get("borderBottomWidth")); set => Handle.Set("borderBottomWidth", value); }
+    /// <summary><c>borderCollapse</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-collapse">MDN</see>).</summary>
     public string BorderCollapse { get => Js.String(Handle.Get("borderCollapse")); set => Handle.Set("borderCollapse", value); }
+    /// <summary><c>borderColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-color">MDN</see>).</summary>
     public string BorderColor { get => Js.String(Handle.Get("borderColor")); set => Handle.Set("borderColor", value); }
+    /// <summary><c>borderEndEndRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-end-end-radius">MDN</see>).</summary>
     public string BorderEndEndRadius { get => Js.String(Handle.Get("borderEndEndRadius")); set => Handle.Set("borderEndEndRadius", value); }
+    /// <summary><c>borderEndStartRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-end-start-radius">MDN</see>).</summary>
     public string BorderEndStartRadius { get => Js.String(Handle.Get("borderEndStartRadius")); set => Handle.Set("borderEndStartRadius", value); }
+    /// <summary><c>borderImage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image">MDN</see>).</summary>
     public string BorderImage { get => Js.String(Handle.Get("borderImage")); set => Handle.Set("borderImage", value); }
+    /// <summary><c>borderImageOutset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-outset">MDN</see>).</summary>
     public string BorderImageOutset { get => Js.String(Handle.Get("borderImageOutset")); set => Handle.Set("borderImageOutset", value); }
+    /// <summary><c>borderImageRepeat</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-repeat">MDN</see>).</summary>
     public string BorderImageRepeat { get => Js.String(Handle.Get("borderImageRepeat")); set => Handle.Set("borderImageRepeat", value); }
+    /// <summary><c>borderImageSlice</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-slice">MDN</see>).</summary>
     public string BorderImageSlice { get => Js.String(Handle.Get("borderImageSlice")); set => Handle.Set("borderImageSlice", value); }
+    /// <summary><c>borderImageSource</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-source">MDN</see>).</summary>
     public string BorderImageSource { get => Js.String(Handle.Get("borderImageSource")); set => Handle.Set("borderImageSource", value); }
+    /// <summary><c>borderImageWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-image-width">MDN</see>).</summary>
     public string BorderImageWidth { get => Js.String(Handle.Get("borderImageWidth")); set => Handle.Set("borderImageWidth", value); }
+    /// <summary><c>borderInline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline">MDN</see>).</summary>
     public string BorderInline { get => Js.String(Handle.Get("borderInline")); set => Handle.Set("borderInline", value); }
+    /// <summary><c>borderInlineColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-color">MDN</see>).</summary>
     public string BorderInlineColor { get => Js.String(Handle.Get("borderInlineColor")); set => Handle.Set("borderInlineColor", value); }
+    /// <summary><c>borderInlineEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-end">MDN</see>).</summary>
     public string BorderInlineEnd { get => Js.String(Handle.Get("borderInlineEnd")); set => Handle.Set("borderInlineEnd", value); }
+    /// <summary><c>borderInlineEndColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-end-color">MDN</see>).</summary>
     public string BorderInlineEndColor { get => Js.String(Handle.Get("borderInlineEndColor")); set => Handle.Set("borderInlineEndColor", value); }
+    /// <summary><c>borderInlineEndStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-end-style">MDN</see>).</summary>
     public string BorderInlineEndStyle { get => Js.String(Handle.Get("borderInlineEndStyle")); set => Handle.Set("borderInlineEndStyle", value); }
+    /// <summary><c>borderInlineEndWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-end-width">MDN</see>).</summary>
     public string BorderInlineEndWidth { get => Js.String(Handle.Get("borderInlineEndWidth")); set => Handle.Set("borderInlineEndWidth", value); }
+    /// <summary><c>borderInlineStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-start">MDN</see>).</summary>
     public string BorderInlineStart { get => Js.String(Handle.Get("borderInlineStart")); set => Handle.Set("borderInlineStart", value); }
+    /// <summary><c>borderInlineStartColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-start-color">MDN</see>).</summary>
     public string BorderInlineStartColor { get => Js.String(Handle.Get("borderInlineStartColor")); set => Handle.Set("borderInlineStartColor", value); }
+    /// <summary><c>borderInlineStartStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-start-style">MDN</see>).</summary>
     public string BorderInlineStartStyle { get => Js.String(Handle.Get("borderInlineStartStyle")); set => Handle.Set("borderInlineStartStyle", value); }
+    /// <summary><c>borderInlineStartWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-start-width">MDN</see>).</summary>
     public string BorderInlineStartWidth { get => Js.String(Handle.Get("borderInlineStartWidth")); set => Handle.Set("borderInlineStartWidth", value); }
+    /// <summary><c>borderInlineStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-style">MDN</see>).</summary>
     public string BorderInlineStyle { get => Js.String(Handle.Get("borderInlineStyle")); set => Handle.Set("borderInlineStyle", value); }
+    /// <summary><c>borderInlineWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-inline-width">MDN</see>).</summary>
     public string BorderInlineWidth { get => Js.String(Handle.Get("borderInlineWidth")); set => Handle.Set("borderInlineWidth", value); }
+    /// <summary><c>borderLeft</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-left">MDN</see>).</summary>
     public string BorderLeft { get => Js.String(Handle.Get("borderLeft")); set => Handle.Set("borderLeft", value); }
+    /// <summary><c>borderLeftColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-left-color">MDN</see>).</summary>
     public string BorderLeftColor { get => Js.String(Handle.Get("borderLeftColor")); set => Handle.Set("borderLeftColor", value); }
+    /// <summary><c>borderLeftStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-left-style">MDN</see>).</summary>
     public string BorderLeftStyle { get => Js.String(Handle.Get("borderLeftStyle")); set => Handle.Set("borderLeftStyle", value); }
+    /// <summary><c>borderLeftWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-left-width">MDN</see>).</summary>
     public string BorderLeftWidth { get => Js.String(Handle.Get("borderLeftWidth")); set => Handle.Set("borderLeftWidth", value); }
+    /// <summary><c>borderRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-radius">MDN</see>).</summary>
     public string BorderRadius { get => Js.String(Handle.Get("borderRadius")); set => Handle.Set("borderRadius", value); }
+    /// <summary><c>borderRight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-right">MDN</see>).</summary>
     public string BorderRight { get => Js.String(Handle.Get("borderRight")); set => Handle.Set("borderRight", value); }
+    /// <summary><c>borderRightColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-right-color">MDN</see>).</summary>
     public string BorderRightColor { get => Js.String(Handle.Get("borderRightColor")); set => Handle.Set("borderRightColor", value); }
+    /// <summary><c>borderRightStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-right-style">MDN</see>).</summary>
     public string BorderRightStyle { get => Js.String(Handle.Get("borderRightStyle")); set => Handle.Set("borderRightStyle", value); }
+    /// <summary><c>borderRightWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-right-width">MDN</see>).</summary>
     public string BorderRightWidth { get => Js.String(Handle.Get("borderRightWidth")); set => Handle.Set("borderRightWidth", value); }
+    /// <summary><c>borderSpacing</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-spacing">MDN</see>).</summary>
     public string BorderSpacing { get => Js.String(Handle.Get("borderSpacing")); set => Handle.Set("borderSpacing", value); }
+    /// <summary><c>borderStartEndRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-start-end-radius">MDN</see>).</summary>
     public string BorderStartEndRadius { get => Js.String(Handle.Get("borderStartEndRadius")); set => Handle.Set("borderStartEndRadius", value); }
+    /// <summary><c>borderStartStartRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-start-start-radius">MDN</see>).</summary>
     public string BorderStartStartRadius { get => Js.String(Handle.Get("borderStartStartRadius")); set => Handle.Set("borderStartStartRadius", value); }
+    /// <summary><c>borderStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-style">MDN</see>).</summary>
     public string BorderStyle { get => Js.String(Handle.Get("borderStyle")); set => Handle.Set("borderStyle", value); }
+    /// <summary><c>borderTop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top">MDN</see>).</summary>
     public string BorderTop { get => Js.String(Handle.Get("borderTop")); set => Handle.Set("borderTop", value); }
+    /// <summary><c>borderTopColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-color">MDN</see>).</summary>
     public string BorderTopColor { get => Js.String(Handle.Get("borderTopColor")); set => Handle.Set("borderTopColor", value); }
+    /// <summary><c>borderTopLeftRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-left-radius">MDN</see>).</summary>
     public string BorderTopLeftRadius { get => Js.String(Handle.Get("borderTopLeftRadius")); set => Handle.Set("borderTopLeftRadius", value); }
+    /// <summary><c>borderTopRightRadius</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-right-radius">MDN</see>).</summary>
     public string BorderTopRightRadius { get => Js.String(Handle.Get("borderTopRightRadius")); set => Handle.Set("borderTopRightRadius", value); }
+    /// <summary><c>borderTopStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-style">MDN</see>).</summary>
     public string BorderTopStyle { get => Js.String(Handle.Get("borderTopStyle")); set => Handle.Set("borderTopStyle", value); }
+    /// <summary><c>borderTopWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-top-width">MDN</see>).</summary>
     public string BorderTopWidth { get => Js.String(Handle.Get("borderTopWidth")); set => Handle.Set("borderTopWidth", value); }
+    /// <summary><c>borderWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/border-width">MDN</see>).</summary>
     public string BorderWidth { get => Js.String(Handle.Get("borderWidth")); set => Handle.Set("borderWidth", value); }
+    /// <summary><c>bottom</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/bottom">MDN</see>).</summary>
     public string Bottom { get => Js.String(Handle.Get("bottom")); set => Handle.Set("bottom", value); }
+    /// <summary><c>boxDecorationBreak</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/box-decoration-break">MDN</see>).</summary>
     public string BoxDecorationBreak { get => Js.String(Handle.Get("boxDecorationBreak")); set => Handle.Set("boxDecorationBreak", value); }
+    /// <summary><c>boxShadow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/box-shadow">MDN</see>).</summary>
     public string BoxShadow { get => Js.String(Handle.Get("boxShadow")); set => Handle.Set("boxShadow", value); }
+    /// <summary><c>boxSizing</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/box-sizing">MDN</see>).</summary>
     public string BoxSizing { get => Js.String(Handle.Get("boxSizing")); set => Handle.Set("boxSizing", value); }
+    /// <summary><c>breakAfter</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/break-after">MDN</see>).</summary>
     public string BreakAfter { get => Js.String(Handle.Get("breakAfter")); set => Handle.Set("breakAfter", value); }
+    /// <summary><c>breakBefore</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/break-before">MDN</see>).</summary>
     public string BreakBefore { get => Js.String(Handle.Get("breakBefore")); set => Handle.Set("breakBefore", value); }
+    /// <summary><c>breakInside</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/break-inside">MDN</see>).</summary>
     public string BreakInside { get => Js.String(Handle.Get("breakInside")); set => Handle.Set("breakInside", value); }
+    /// <summary><c>captionSide</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/caption-side">MDN</see>).</summary>
     public string CaptionSide { get => Js.String(Handle.Get("captionSide")); set => Handle.Set("captionSide", value); }
+    /// <summary><c>caretColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/caret-color">MDN</see>).</summary>
     public string CaretColor { get => Js.String(Handle.Get("caretColor")); set => Handle.Set("caretColor", value); }
+    /// <summary><c>clear</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/clear">MDN</see>).</summary>
     public string Clear { get => Js.String(Handle.Get("clear")); set => Handle.Set("clear", value); }
+    /// <summary><c>clipPath</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/clip-path">MDN</see>).</summary>
     public string ClipPath { get => Js.String(Handle.Get("clipPath")); set => Handle.Set("clipPath", value); }
+    /// <summary><c>clipRule</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/clip-rule">MDN</see>).</summary>
     public string ClipRule { get => Js.String(Handle.Get("clipRule")); set => Handle.Set("clipRule", value); }
+    /// <summary><c>color</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/color">MDN</see>).</summary>
     public string Color { get => Js.String(Handle.Get("color")); set => Handle.Set("color", value); }
+    /// <summary><c>colorInterpolation</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/color-interpolation">MDN</see>).</summary>
     public string ColorInterpolation { get => Js.String(Handle.Get("colorInterpolation")); set => Handle.Set("colorInterpolation", value); }
+    /// <summary><c>colorInterpolationFilters</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/color-interpolation-filters">MDN</see>).</summary>
     public string ColorInterpolationFilters { get => Js.String(Handle.Get("colorInterpolationFilters")); set => Handle.Set("colorInterpolationFilters", value); }
+    /// <summary><c>colorScheme</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/color-scheme">MDN</see>).</summary>
     public string ColorScheme { get => Js.String(Handle.Get("colorScheme")); set => Handle.Set("colorScheme", value); }
+    /// <summary><c>columnCount</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-count">MDN</see>).</summary>
     public string ColumnCount { get => Js.String(Handle.Get("columnCount")); set => Handle.Set("columnCount", value); }
+    /// <summary><c>columnFill</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-fill">MDN</see>).</summary>
     public string ColumnFill { get => Js.String(Handle.Get("columnFill")); set => Handle.Set("columnFill", value); }
+    /// <summary><c>columnGap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-gap">MDN</see>).</summary>
     public string ColumnGap { get => Js.String(Handle.Get("columnGap")); set => Handle.Set("columnGap", value); }
+    /// <summary><c>columnRule</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-rule">MDN</see>).</summary>
     public string ColumnRule { get => Js.String(Handle.Get("columnRule")); set => Handle.Set("columnRule", value); }
+    /// <summary><c>columnRuleColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-rule-color">MDN</see>).</summary>
     public string ColumnRuleColor { get => Js.String(Handle.Get("columnRuleColor")); set => Handle.Set("columnRuleColor", value); }
+    /// <summary><c>columnRuleStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-rule-style">MDN</see>).</summary>
     public string ColumnRuleStyle { get => Js.String(Handle.Get("columnRuleStyle")); set => Handle.Set("columnRuleStyle", value); }
+    /// <summary><c>columnRuleWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-rule-width">MDN</see>).</summary>
     public string ColumnRuleWidth { get => Js.String(Handle.Get("columnRuleWidth")); set => Handle.Set("columnRuleWidth", value); }
+    /// <summary><c>columnSpan</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-span">MDN</see>).</summary>
     public string ColumnSpan { get => Js.String(Handle.Get("columnSpan")); set => Handle.Set("columnSpan", value); }
+    /// <summary><c>columnWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/column-width">MDN</see>).</summary>
     public string ColumnWidth { get => Js.String(Handle.Get("columnWidth")); set => Handle.Set("columnWidth", value); }
+    /// <summary><c>columns</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/columns">MDN</see>).</summary>
     public string Columns { get => Js.String(Handle.Get("columns")); set => Handle.Set("columns", value); }
+    /// <summary><c>contain</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/contain">MDN</see>).</summary>
     public string Contain { get => Js.String(Handle.Get("contain")); set => Handle.Set("contain", value); }
+    /// <summary><c>containIntrinsicBlockSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-block-size">MDN</see>).</summary>
     public string ContainIntrinsicBlockSize { get => Js.String(Handle.Get("containIntrinsicBlockSize")); set => Handle.Set("containIntrinsicBlockSize", value); }
+    /// <summary><c>containIntrinsicHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-height">MDN</see>).</summary>
     public string ContainIntrinsicHeight { get => Js.String(Handle.Get("containIntrinsicHeight")); set => Handle.Set("containIntrinsicHeight", value); }
+    /// <summary><c>containIntrinsicInlineSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-inline-size">MDN</see>).</summary>
     public string ContainIntrinsicInlineSize { get => Js.String(Handle.Get("containIntrinsicInlineSize")); set => Handle.Set("containIntrinsicInlineSize", value); }
+    /// <summary><c>containIntrinsicSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-size">MDN</see>).</summary>
     public string ContainIntrinsicSize { get => Js.String(Handle.Get("containIntrinsicSize")); set => Handle.Set("containIntrinsicSize", value); }
+    /// <summary><c>containIntrinsicWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/contain-intrinsic-width">MDN</see>).</summary>
     public string ContainIntrinsicWidth { get => Js.String(Handle.Get("containIntrinsicWidth")); set => Handle.Set("containIntrinsicWidth", value); }
+    /// <summary><c>container</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/container">MDN</see>).</summary>
     public string Container { get => Js.String(Handle.Get("container")); set => Handle.Set("container", value); }
+    /// <summary><c>containerName</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/container-name">MDN</see>).</summary>
     public string ContainerName { get => Js.String(Handle.Get("containerName")); set => Handle.Set("containerName", value); }
+    /// <summary><c>containerType</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/container-type">MDN</see>).</summary>
     public string ContainerType { get => Js.String(Handle.Get("containerType")); set => Handle.Set("containerType", value); }
+    /// <summary><c>content</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/content">MDN</see>).</summary>
     public string Content { get => Js.String(Handle.Get("content")); set => Handle.Set("content", value); }
+    /// <summary><c>contentVisibility</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/content-visibility">MDN</see>).</summary>
     public string ContentVisibility { get => Js.String(Handle.Get("contentVisibility")); set => Handle.Set("contentVisibility", value); }
+    /// <summary><c>counterIncrement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/counter-increment">MDN</see>).</summary>
     public string CounterIncrement { get => Js.String(Handle.Get("counterIncrement")); set => Handle.Set("counterIncrement", value); }
+    /// <summary><c>counterReset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/counter-reset">MDN</see>).</summary>
     public string CounterReset { get => Js.String(Handle.Get("counterReset")); set => Handle.Set("counterReset", value); }
+    /// <summary><c>counterSet</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/counter-set">MDN</see>).</summary>
     public string CounterSet { get => Js.String(Handle.Get("counterSet")); set => Handle.Set("counterSet", value); }
+    /// <summary><c>cssFloat</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/cssFloat">MDN</see>).</summary>
     public string CssFloat { get => Js.String(Handle.Get("cssFloat")); set => Handle.Set("cssFloat", value); }
+    /// <summary><c>cssText</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/cssText">MDN</see>).</summary>
     public string CssText { get => Js.String(Handle.Get("cssText")); set => Handle.Set("cssText", value); }
+    /// <summary><c>cursor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/cursor">MDN</see>).</summary>
     public string Cursor { get => Js.String(Handle.Get("cursor")); set => Handle.Set("cursor", value); }
+    /// <summary><c>cx</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/cx">MDN</see>).</summary>
     public string Cx { get => Js.String(Handle.Get("cx")); set => Handle.Set("cx", value); }
+    /// <summary><c>cy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/cy">MDN</see>).</summary>
     public string Cy { get => Js.String(Handle.Get("cy")); set => Handle.Set("cy", value); }
+    /// <summary><c>d</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/d">MDN</see>).</summary>
     public string D { get => Js.String(Handle.Get("d")); set => Handle.Set("d", value); }
+    /// <summary><c>direction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/direction">MDN</see>).</summary>
     public string Direction { get => Js.String(Handle.Get("direction")); set => Handle.Set("direction", value); }
+    /// <summary><c>display</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/display">MDN</see>).</summary>
     public string Display { get => Js.String(Handle.Get("display")); set => Handle.Set("display", value); }
+    /// <summary><c>dominantBaseline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/dominant-baseline">MDN</see>).</summary>
     public string DominantBaseline { get => Js.String(Handle.Get("dominantBaseline")); set => Handle.Set("dominantBaseline", value); }
+    /// <summary><c>emptyCells</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/empty-cells">MDN</see>).</summary>
     public string EmptyCells { get => Js.String(Handle.Get("emptyCells")); set => Handle.Set("emptyCells", value); }
+    /// <summary><c>fill</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/fill">MDN</see>).</summary>
     public string Fill { get => Js.String(Handle.Get("fill")); set => Handle.Set("fill", value); }
+    /// <summary><c>fillOpacity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/fill-opacity">MDN</see>).</summary>
     public string FillOpacity { get => Js.String(Handle.Get("fillOpacity")); set => Handle.Set("fillOpacity", value); }
+    /// <summary><c>fillRule</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/fill-rule">MDN</see>).</summary>
     public string FillRule { get => Js.String(Handle.Get("fillRule")); set => Handle.Set("fillRule", value); }
+    /// <summary><c>filter</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/filter">MDN</see>).</summary>
     public string Filter { get => Js.String(Handle.Get("filter")); set => Handle.Set("filter", value); }
+    /// <summary><c>flex</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flex">MDN</see>).</summary>
     public string Flex { get => Js.String(Handle.Get("flex")); set => Handle.Set("flex", value); }
+    /// <summary><c>flexBasis</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-basis">MDN</see>).</summary>
     public string FlexBasis { get => Js.String(Handle.Get("flexBasis")); set => Handle.Set("flexBasis", value); }
+    /// <summary><c>flexDirection</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-direction">MDN</see>).</summary>
     public string FlexDirection { get => Js.String(Handle.Get("flexDirection")); set => Handle.Set("flexDirection", value); }
+    /// <summary><c>flexFlow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-flow">MDN</see>).</summary>
     public string FlexFlow { get => Js.String(Handle.Get("flexFlow")); set => Handle.Set("flexFlow", value); }
+    /// <summary><c>flexGrow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-grow">MDN</see>).</summary>
     public string FlexGrow { get => Js.String(Handle.Get("flexGrow")); set => Handle.Set("flexGrow", value); }
+    /// <summary><c>flexShrink</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-shrink">MDN</see>).</summary>
     public string FlexShrink { get => Js.String(Handle.Get("flexShrink")); set => Handle.Set("flexShrink", value); }
+    /// <summary><c>flexWrap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flex-wrap">MDN</see>).</summary>
     public string FlexWrap { get => Js.String(Handle.Get("flexWrap")); set => Handle.Set("flexWrap", value); }
+    /// <summary><c>float</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/float">MDN</see>).</summary>
     public string Float { get => Js.String(Handle.Get("float")); set => Handle.Set("float", value); }
+    /// <summary><c>floodColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flood-color">MDN</see>).</summary>
     public string FloodColor { get => Js.String(Handle.Get("floodColor")); set => Handle.Set("floodColor", value); }
+    /// <summary><c>floodOpacity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/flood-opacity">MDN</see>).</summary>
     public string FloodOpacity { get => Js.String(Handle.Get("floodOpacity")); set => Handle.Set("floodOpacity", value); }
+    /// <summary><c>font</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font">MDN</see>).</summary>
     public string Font { get => Js.String(Handle.Get("font")); set => Handle.Set("font", value); }
+    /// <summary><c>fontFamily</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-family">MDN</see>).</summary>
     public string FontFamily { get => Js.String(Handle.Get("fontFamily")); set => Handle.Set("fontFamily", value); }
+    /// <summary><c>fontFeatureSettings</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-feature-settings">MDN</see>).</summary>
     public string FontFeatureSettings { get => Js.String(Handle.Get("fontFeatureSettings")); set => Handle.Set("fontFeatureSettings", value); }
+    /// <summary><c>fontKerning</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-kerning">MDN</see>).</summary>
     public string FontKerning { get => Js.String(Handle.Get("fontKerning")); set => Handle.Set("fontKerning", value); }
+    /// <summary><c>fontOpticalSizing</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-optical-sizing">MDN</see>).</summary>
     public string FontOpticalSizing { get => Js.String(Handle.Get("fontOpticalSizing")); set => Handle.Set("fontOpticalSizing", value); }
+    /// <summary><c>fontPalette</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-palette">MDN</see>).</summary>
     public string FontPalette { get => Js.String(Handle.Get("fontPalette")); set => Handle.Set("fontPalette", value); }
+    /// <summary><c>fontSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-size">MDN</see>).</summary>
     public string FontSize { get => Js.String(Handle.Get("fontSize")); set => Handle.Set("fontSize", value); }
+    /// <summary><c>fontSizeAdjust</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-size-adjust">MDN</see>).</summary>
     public string FontSizeAdjust { get => Js.String(Handle.Get("fontSizeAdjust")); set => Handle.Set("fontSizeAdjust", value); }
+    /// <summary><c>fontStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-style">MDN</see>).</summary>
     public string FontStyle { get => Js.String(Handle.Get("fontStyle")); set => Handle.Set("fontStyle", value); }
+    /// <summary><c>fontSynthesis</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-synthesis">MDN</see>).</summary>
     public string FontSynthesis { get => Js.String(Handle.Get("fontSynthesis")); set => Handle.Set("fontSynthesis", value); }
+    /// <summary><c>fontSynthesisSmallCaps</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-synthesis-small-caps">MDN</see>).</summary>
     public string FontSynthesisSmallCaps { get => Js.String(Handle.Get("fontSynthesisSmallCaps")); set => Handle.Set("fontSynthesisSmallCaps", value); }
+    /// <summary><c>fontSynthesisStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-synthesis-style">MDN</see>).</summary>
     public string FontSynthesisStyle { get => Js.String(Handle.Get("fontSynthesisStyle")); set => Handle.Set("fontSynthesisStyle", value); }
+    /// <summary><c>fontSynthesisWeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-synthesis-weight">MDN</see>).</summary>
     public string FontSynthesisWeight { get => Js.String(Handle.Get("fontSynthesisWeight")); set => Handle.Set("fontSynthesisWeight", value); }
+    /// <summary><c>fontVariant</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant">MDN</see>).</summary>
     public string FontVariant { get => Js.String(Handle.Get("fontVariant")); set => Handle.Set("fontVariant", value); }
+    /// <summary><c>fontVariantAlternates</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-alternates">MDN</see>).</summary>
     public string FontVariantAlternates { get => Js.String(Handle.Get("fontVariantAlternates")); set => Handle.Set("fontVariantAlternates", value); }
+    /// <summary><c>fontVariantCaps</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-caps">MDN</see>).</summary>
     public string FontVariantCaps { get => Js.String(Handle.Get("fontVariantCaps")); set => Handle.Set("fontVariantCaps", value); }
+    /// <summary><c>fontVariantEastAsian</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-east-asian">MDN</see>).</summary>
     public string FontVariantEastAsian { get => Js.String(Handle.Get("fontVariantEastAsian")); set => Handle.Set("fontVariantEastAsian", value); }
+    /// <summary><c>fontVariantLigatures</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-ligatures">MDN</see>).</summary>
     public string FontVariantLigatures { get => Js.String(Handle.Get("fontVariantLigatures")); set => Handle.Set("fontVariantLigatures", value); }
+    /// <summary><c>fontVariantNumeric</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-numeric">MDN</see>).</summary>
     public string FontVariantNumeric { get => Js.String(Handle.Get("fontVariantNumeric")); set => Handle.Set("fontVariantNumeric", value); }
+    /// <summary><c>fontVariantPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variant-position">MDN</see>).</summary>
     public string FontVariantPosition { get => Js.String(Handle.Get("fontVariantPosition")); set => Handle.Set("fontVariantPosition", value); }
+    /// <summary><c>fontVariationSettings</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-variation-settings">MDN</see>).</summary>
     public string FontVariationSettings { get => Js.String(Handle.Get("fontVariationSettings")); set => Handle.Set("fontVariationSettings", value); }
+    /// <summary><c>fontWeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/font-weight">MDN</see>).</summary>
     public string FontWeight { get => Js.String(Handle.Get("fontWeight")); set => Handle.Set("fontWeight", value); }
+    /// <summary><c>forcedColorAdjust</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/forced-color-adjust">MDN</see>).</summary>
     public string ForcedColorAdjust { get => Js.String(Handle.Get("forcedColorAdjust")); set => Handle.Set("forcedColorAdjust", value); }
+    /// <summary><c>gap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/gap">MDN</see>).</summary>
     public string Gap { get => Js.String(Handle.Get("gap")); set => Handle.Set("gap", value); }
+    /// <summary><c>grid</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid">MDN</see>).</summary>
     public string Grid { get => Js.String(Handle.Get("grid")); set => Handle.Set("grid", value); }
+    /// <summary><c>gridArea</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-area">MDN</see>).</summary>
     public string GridArea { get => Js.String(Handle.Get("gridArea")); set => Handle.Set("gridArea", value); }
+    /// <summary><c>gridAutoColumns</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-auto-columns">MDN</see>).</summary>
     public string GridAutoColumns { get => Js.String(Handle.Get("gridAutoColumns")); set => Handle.Set("gridAutoColumns", value); }
+    /// <summary><c>gridAutoFlow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-auto-flow">MDN</see>).</summary>
     public string GridAutoFlow { get => Js.String(Handle.Get("gridAutoFlow")); set => Handle.Set("gridAutoFlow", value); }
+    /// <summary><c>gridAutoRows</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-auto-rows">MDN</see>).</summary>
     public string GridAutoRows { get => Js.String(Handle.Get("gridAutoRows")); set => Handle.Set("gridAutoRows", value); }
+    /// <summary><c>gridColumn</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-column">MDN</see>).</summary>
     public string GridColumn { get => Js.String(Handle.Get("gridColumn")); set => Handle.Set("gridColumn", value); }
+    /// <summary><c>gridColumnEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-column-end">MDN</see>).</summary>
     public string GridColumnEnd { get => Js.String(Handle.Get("gridColumnEnd")); set => Handle.Set("gridColumnEnd", value); }
+    /// <summary><c>gridColumnStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-column-start">MDN</see>).</summary>
     public string GridColumnStart { get => Js.String(Handle.Get("gridColumnStart")); set => Handle.Set("gridColumnStart", value); }
+    /// <summary><c>gridRow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-row">MDN</see>).</summary>
     public string GridRow { get => Js.String(Handle.Get("gridRow")); set => Handle.Set("gridRow", value); }
+    /// <summary><c>gridRowEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-row-end">MDN</see>).</summary>
     public string GridRowEnd { get => Js.String(Handle.Get("gridRowEnd")); set => Handle.Set("gridRowEnd", value); }
+    /// <summary><c>gridRowStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-row-start">MDN</see>).</summary>
     public string GridRowStart { get => Js.String(Handle.Get("gridRowStart")); set => Handle.Set("gridRowStart", value); }
+    /// <summary><c>gridTemplate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-template">MDN</see>).</summary>
     public string GridTemplate { get => Js.String(Handle.Get("gridTemplate")); set => Handle.Set("gridTemplate", value); }
+    /// <summary><c>gridTemplateAreas</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-template-areas">MDN</see>).</summary>
     public string GridTemplateAreas { get => Js.String(Handle.Get("gridTemplateAreas")); set => Handle.Set("gridTemplateAreas", value); }
+    /// <summary><c>gridTemplateColumns</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-template-columns">MDN</see>).</summary>
     public string GridTemplateColumns { get => Js.String(Handle.Get("gridTemplateColumns")); set => Handle.Set("gridTemplateColumns", value); }
+    /// <summary><c>gridTemplateRows</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/grid-template-rows">MDN</see>).</summary>
     public string GridTemplateRows { get => Js.String(Handle.Get("gridTemplateRows")); set => Handle.Set("gridTemplateRows", value); }
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/height">MDN</see>).</summary>
     public string Height { get => Js.String(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>hyphenateCharacter</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/hyphenate-character">MDN</see>).</summary>
     public string HyphenateCharacter { get => Js.String(Handle.Get("hyphenateCharacter")); set => Handle.Set("hyphenateCharacter", value); }
+    /// <summary><c>hyphenateLimitChars</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/hyphenate-limit-chars">MDN</see>).</summary>
     public string HyphenateLimitChars { get => Js.String(Handle.Get("hyphenateLimitChars")); set => Handle.Set("hyphenateLimitChars", value); }
+    /// <summary><c>hyphens</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/hyphens">MDN</see>).</summary>
     public string Hyphens { get => Js.String(Handle.Get("hyphens")); set => Handle.Set("hyphens", value); }
+    /// <summary><c>imageRendering</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/image-rendering">MDN</see>).</summary>
     public string ImageRendering { get => Js.String(Handle.Get("imageRendering")); set => Handle.Set("imageRendering", value); }
+    /// <summary><c>inlineSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/inline-size">MDN</see>).</summary>
     public string InlineSize { get => Js.String(Handle.Get("inlineSize")); set => Handle.Set("inlineSize", value); }
+    /// <summary><c>inset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/inset">MDN</see>).</summary>
     public string Inset { get => Js.String(Handle.Get("inset")); set => Handle.Set("inset", value); }
+    /// <summary><c>insetBlock</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-block">MDN</see>).</summary>
     public string InsetBlock { get => Js.String(Handle.Get("insetBlock")); set => Handle.Set("insetBlock", value); }
+    /// <summary><c>insetBlockEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-block-end">MDN</see>).</summary>
     public string InsetBlockEnd { get => Js.String(Handle.Get("insetBlockEnd")); set => Handle.Set("insetBlockEnd", value); }
+    /// <summary><c>insetBlockStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-block-start">MDN</see>).</summary>
     public string InsetBlockStart { get => Js.String(Handle.Get("insetBlockStart")); set => Handle.Set("insetBlockStart", value); }
+    /// <summary><c>insetInline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-inline">MDN</see>).</summary>
     public string InsetInline { get => Js.String(Handle.Get("insetInline")); set => Handle.Set("insetInline", value); }
+    /// <summary><c>insetInlineEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-inline-end">MDN</see>).</summary>
     public string InsetInlineEnd { get => Js.String(Handle.Get("insetInlineEnd")); set => Handle.Set("insetInlineEnd", value); }
+    /// <summary><c>insetInlineStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/inset-inline-start">MDN</see>).</summary>
     public string InsetInlineStart { get => Js.String(Handle.Get("insetInlineStart")); set => Handle.Set("insetInlineStart", value); }
+    /// <summary><c>isolation</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/isolation">MDN</see>).</summary>
     public string Isolation { get => Js.String(Handle.Get("isolation")); set => Handle.Set("isolation", value); }
+    /// <summary><c>justifyContent</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/justify-content">MDN</see>).</summary>
     public string JustifyContent { get => Js.String(Handle.Get("justifyContent")); set => Handle.Set("justifyContent", value); }
+    /// <summary><c>justifyItems</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/justify-items">MDN</see>).</summary>
     public string JustifyItems { get => Js.String(Handle.Get("justifyItems")); set => Handle.Set("justifyItems", value); }
+    /// <summary><c>justifySelf</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/justify-self">MDN</see>).</summary>
     public string JustifySelf { get => Js.String(Handle.Get("justifySelf")); set => Handle.Set("justifySelf", value); }
+    /// <summary><c>left</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/left">MDN</see>).</summary>
     public string Left { get => Js.String(Handle.Get("left")); set => Handle.Set("left", value); }
+    /// <summary><c>length</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/length">MDN</see>).</summary>
     public double Length => Js.Number(Handle.Get("length"));
+    /// <summary><c>letterSpacing</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/letter-spacing">MDN</see>).</summary>
     public string LetterSpacing { get => Js.String(Handle.Get("letterSpacing")); set => Handle.Set("letterSpacing", value); }
+    /// <summary><c>lightingColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/lighting-color">MDN</see>).</summary>
     public string LightingColor { get => Js.String(Handle.Get("lightingColor")); set => Handle.Set("lightingColor", value); }
+    /// <summary><c>lineBreak</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/line-break">MDN</see>).</summary>
     public string LineBreak { get => Js.String(Handle.Get("lineBreak")); set => Handle.Set("lineBreak", value); }
+    /// <summary><c>lineHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/line-height">MDN</see>).</summary>
     public string LineHeight { get => Js.String(Handle.Get("lineHeight")); set => Handle.Set("lineHeight", value); }
+    /// <summary><c>listStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/list-style">MDN</see>).</summary>
     public string ListStyle { get => Js.String(Handle.Get("listStyle")); set => Handle.Set("listStyle", value); }
+    /// <summary><c>listStyleImage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/list-style-image">MDN</see>).</summary>
     public string ListStyleImage { get => Js.String(Handle.Get("listStyleImage")); set => Handle.Set("listStyleImage", value); }
+    /// <summary><c>listStylePosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/list-style-position">MDN</see>).</summary>
     public string ListStylePosition { get => Js.String(Handle.Get("listStylePosition")); set => Handle.Set("listStylePosition", value); }
+    /// <summary><c>listStyleType</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/list-style-type">MDN</see>).</summary>
     public string ListStyleType { get => Js.String(Handle.Get("listStyleType")); set => Handle.Set("listStyleType", value); }
+    /// <summary><c>margin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin">MDN</see>).</summary>
     public string Margin { get => Js.String(Handle.Get("margin")); set => Handle.Set("margin", value); }
+    /// <summary><c>marginBlock</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-block">MDN</see>).</summary>
     public string MarginBlock { get => Js.String(Handle.Get("marginBlock")); set => Handle.Set("marginBlock", value); }
+    /// <summary><c>marginBlockEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-block-end">MDN</see>).</summary>
     public string MarginBlockEnd { get => Js.String(Handle.Get("marginBlockEnd")); set => Handle.Set("marginBlockEnd", value); }
+    /// <summary><c>marginBlockStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-block-start">MDN</see>).</summary>
     public string MarginBlockStart { get => Js.String(Handle.Get("marginBlockStart")); set => Handle.Set("marginBlockStart", value); }
+    /// <summary><c>marginBottom</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-bottom">MDN</see>).</summary>
     public string MarginBottom { get => Js.String(Handle.Get("marginBottom")); set => Handle.Set("marginBottom", value); }
+    /// <summary><c>marginInline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-inline">MDN</see>).</summary>
     public string MarginInline { get => Js.String(Handle.Get("marginInline")); set => Handle.Set("marginInline", value); }
+    /// <summary><c>marginInlineEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-inline-end">MDN</see>).</summary>
     public string MarginInlineEnd { get => Js.String(Handle.Get("marginInlineEnd")); set => Handle.Set("marginInlineEnd", value); }
+    /// <summary><c>marginInlineStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-inline-start">MDN</see>).</summary>
     public string MarginInlineStart { get => Js.String(Handle.Get("marginInlineStart")); set => Handle.Set("marginInlineStart", value); }
+    /// <summary><c>marginLeft</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-left">MDN</see>).</summary>
     public string MarginLeft { get => Js.String(Handle.Get("marginLeft")); set => Handle.Set("marginLeft", value); }
+    /// <summary><c>marginRight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-right">MDN</see>).</summary>
     public string MarginRight { get => Js.String(Handle.Get("marginRight")); set => Handle.Set("marginRight", value); }
+    /// <summary><c>marginTop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/margin-top">MDN</see>).</summary>
     public string MarginTop { get => Js.String(Handle.Get("marginTop")); set => Handle.Set("marginTop", value); }
+    /// <summary><c>marker</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/marker">MDN</see>).</summary>
     public string Marker { get => Js.String(Handle.Get("marker")); set => Handle.Set("marker", value); }
+    /// <summary><c>markerEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/marker-end">MDN</see>).</summary>
     public string MarkerEnd { get => Js.String(Handle.Get("markerEnd")); set => Handle.Set("markerEnd", value); }
+    /// <summary><c>markerMid</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/marker-mid">MDN</see>).</summary>
     public string MarkerMid { get => Js.String(Handle.Get("markerMid")); set => Handle.Set("markerMid", value); }
+    /// <summary><c>markerStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/marker-start">MDN</see>).</summary>
     public string MarkerStart { get => Js.String(Handle.Get("markerStart")); set => Handle.Set("markerStart", value); }
+    /// <summary><c>mask</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask">MDN</see>).</summary>
     public string Mask { get => Js.String(Handle.Get("mask")); set => Handle.Set("mask", value); }
+    /// <summary><c>maskClip</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-clip">MDN</see>).</summary>
     public string MaskClip { get => Js.String(Handle.Get("maskClip")); set => Handle.Set("maskClip", value); }
+    /// <summary><c>maskComposite</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-composite">MDN</see>).</summary>
     public string MaskComposite { get => Js.String(Handle.Get("maskComposite")); set => Handle.Set("maskComposite", value); }
+    /// <summary><c>maskImage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-image">MDN</see>).</summary>
     public string MaskImage { get => Js.String(Handle.Get("maskImage")); set => Handle.Set("maskImage", value); }
+    /// <summary><c>maskMode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-mode">MDN</see>).</summary>
     public string MaskMode { get => Js.String(Handle.Get("maskMode")); set => Handle.Set("maskMode", value); }
+    /// <summary><c>maskOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-origin">MDN</see>).</summary>
     public string MaskOrigin { get => Js.String(Handle.Get("maskOrigin")); set => Handle.Set("maskOrigin", value); }
+    /// <summary><c>maskPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-position">MDN</see>).</summary>
     public string MaskPosition { get => Js.String(Handle.Get("maskPosition")); set => Handle.Set("maskPosition", value); }
+    /// <summary><c>maskRepeat</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-repeat">MDN</see>).</summary>
     public string MaskRepeat { get => Js.String(Handle.Get("maskRepeat")); set => Handle.Set("maskRepeat", value); }
+    /// <summary><c>maskSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-size">MDN</see>).</summary>
     public string MaskSize { get => Js.String(Handle.Get("maskSize")); set => Handle.Set("maskSize", value); }
+    /// <summary><c>maskType</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mask-type">MDN</see>).</summary>
     public string MaskType { get => Js.String(Handle.Get("maskType")); set => Handle.Set("maskType", value); }
+    /// <summary><c>mathDepth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/math-depth">MDN</see>).</summary>
     public string MathDepth { get => Js.String(Handle.Get("mathDepth")); set => Handle.Set("mathDepth", value); }
+    /// <summary><c>mathStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/math-style">MDN</see>).</summary>
     public string MathStyle { get => Js.String(Handle.Get("mathStyle")); set => Handle.Set("mathStyle", value); }
+    /// <summary><c>maxBlockSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/max-block-size">MDN</see>).</summary>
     public string MaxBlockSize { get => Js.String(Handle.Get("maxBlockSize")); set => Handle.Set("maxBlockSize", value); }
+    /// <summary><c>maxHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/max-height">MDN</see>).</summary>
     public string MaxHeight { get => Js.String(Handle.Get("maxHeight")); set => Handle.Set("maxHeight", value); }
+    /// <summary><c>maxInlineSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/max-inline-size">MDN</see>).</summary>
     public string MaxInlineSize { get => Js.String(Handle.Get("maxInlineSize")); set => Handle.Set("maxInlineSize", value); }
+    /// <summary><c>maxWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/max-width">MDN</see>).</summary>
     public string MaxWidth { get => Js.String(Handle.Get("maxWidth")); set => Handle.Set("maxWidth", value); }
+    /// <summary><c>minBlockSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/min-block-size">MDN</see>).</summary>
     public string MinBlockSize { get => Js.String(Handle.Get("minBlockSize")); set => Handle.Set("minBlockSize", value); }
+    /// <summary><c>minHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/min-height">MDN</see>).</summary>
     public string MinHeight { get => Js.String(Handle.Get("minHeight")); set => Handle.Set("minHeight", value); }
+    /// <summary><c>minInlineSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/min-inline-size">MDN</see>).</summary>
     public string MinInlineSize { get => Js.String(Handle.Get("minInlineSize")); set => Handle.Set("minInlineSize", value); }
+    /// <summary><c>minWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/min-width">MDN</see>).</summary>
     public string MinWidth { get => Js.String(Handle.Get("minWidth")); set => Handle.Set("minWidth", value); }
+    /// <summary><c>mixBlendMode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/mix-blend-mode">MDN</see>).</summary>
     public string MixBlendMode { get => Js.String(Handle.Get("mixBlendMode")); set => Handle.Set("mixBlendMode", value); }
+    /// <summary><c>objectFit</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/object-fit">MDN</see>).</summary>
     public string ObjectFit { get => Js.String(Handle.Get("objectFit")); set => Handle.Set("objectFit", value); }
+    /// <summary><c>objectPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/object-position">MDN</see>).</summary>
     public string ObjectPosition { get => Js.String(Handle.Get("objectPosition")); set => Handle.Set("objectPosition", value); }
+    /// <summary><c>offset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/offset">MDN</see>).</summary>
     public string Offset { get => Js.String(Handle.Get("offset")); set => Handle.Set("offset", value); }
+    /// <summary><c>offsetAnchor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-anchor">MDN</see>).</summary>
     public string OffsetAnchor { get => Js.String(Handle.Get("offsetAnchor")); set => Handle.Set("offsetAnchor", value); }
+    /// <summary><c>offsetDistance</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-distance">MDN</see>).</summary>
     public string OffsetDistance { get => Js.String(Handle.Get("offsetDistance")); set => Handle.Set("offsetDistance", value); }
+    /// <summary><c>offsetPath</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-path">MDN</see>).</summary>
     public string OffsetPath { get => Js.String(Handle.Get("offsetPath")); set => Handle.Set("offsetPath", value); }
+    /// <summary><c>offsetPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-position">MDN</see>).</summary>
     public string OffsetPosition { get => Js.String(Handle.Get("offsetPosition")); set => Handle.Set("offsetPosition", value); }
+    /// <summary><c>offsetRotate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/offset-rotate">MDN</see>).</summary>
     public string OffsetRotate { get => Js.String(Handle.Get("offsetRotate")); set => Handle.Set("offsetRotate", value); }
+    /// <summary><c>opacity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/opacity">MDN</see>).</summary>
     public string Opacity { get => Js.String(Handle.Get("opacity")); set => Handle.Set("opacity", value); }
+    /// <summary><c>order</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/order">MDN</see>).</summary>
     public string Order { get => Js.String(Handle.Get("order")); set => Handle.Set("order", value); }
+    /// <summary><c>orphans</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/orphans">MDN</see>).</summary>
     public string Orphans { get => Js.String(Handle.Get("orphans")); set => Handle.Set("orphans", value); }
+    /// <summary><c>outline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/outline">MDN</see>).</summary>
     public string Outline { get => Js.String(Handle.Get("outline")); set => Handle.Set("outline", value); }
+    /// <summary><c>outlineColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/outline-color">MDN</see>).</summary>
     public string OutlineColor { get => Js.String(Handle.Get("outlineColor")); set => Handle.Set("outlineColor", value); }
+    /// <summary><c>outlineOffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/outline-offset">MDN</see>).</summary>
     public string OutlineOffset { get => Js.String(Handle.Get("outlineOffset")); set => Handle.Set("outlineOffset", value); }
+    /// <summary><c>outlineStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/outline-style">MDN</see>).</summary>
     public string OutlineStyle { get => Js.String(Handle.Get("outlineStyle")); set => Handle.Set("outlineStyle", value); }
+    /// <summary><c>outlineWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/outline-width">MDN</see>).</summary>
     public string OutlineWidth { get => Js.String(Handle.Get("outlineWidth")); set => Handle.Set("outlineWidth", value); }
+    /// <summary><c>overflow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow">MDN</see>).</summary>
     public string Overflow { get => Js.String(Handle.Get("overflow")); set => Handle.Set("overflow", value); }
+    /// <summary><c>overflowAnchor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-anchor">MDN</see>).</summary>
     public string OverflowAnchor { get => Js.String(Handle.Get("overflowAnchor")); set => Handle.Set("overflowAnchor", value); }
+    /// <summary><c>overflowBlock</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-block">MDN</see>).</summary>
     public string OverflowBlock { get => Js.String(Handle.Get("overflowBlock")); set => Handle.Set("overflowBlock", value); }
+    /// <summary><c>overflowClipMargin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-clip-margin">MDN</see>).</summary>
     public string OverflowClipMargin { get => Js.String(Handle.Get("overflowClipMargin")); set => Handle.Set("overflowClipMargin", value); }
+    /// <summary><c>overflowInline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-inline">MDN</see>).</summary>
     public string OverflowInline { get => Js.String(Handle.Get("overflowInline")); set => Handle.Set("overflowInline", value); }
+    /// <summary><c>overflowWrap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-wrap">MDN</see>).</summary>
     public string OverflowWrap { get => Js.String(Handle.Get("overflowWrap")); set => Handle.Set("overflowWrap", value); }
+    /// <summary><c>overflowX</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-x">MDN</see>).</summary>
     public string OverflowX { get => Js.String(Handle.Get("overflowX")); set => Handle.Set("overflowX", value); }
+    /// <summary><c>overflowY</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overflow-y">MDN</see>).</summary>
     public string OverflowY { get => Js.String(Handle.Get("overflowY")); set => Handle.Set("overflowY", value); }
+    /// <summary><c>overscrollBehavior</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior">MDN</see>).</summary>
     public string OverscrollBehavior { get => Js.String(Handle.Get("overscrollBehavior")); set => Handle.Set("overscrollBehavior", value); }
+    /// <summary><c>overscrollBehaviorBlock</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior-block">MDN</see>).</summary>
     public string OverscrollBehaviorBlock { get => Js.String(Handle.Get("overscrollBehaviorBlock")); set => Handle.Set("overscrollBehaviorBlock", value); }
+    /// <summary><c>overscrollBehaviorInline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior-inline">MDN</see>).</summary>
     public string OverscrollBehaviorInline { get => Js.String(Handle.Get("overscrollBehaviorInline")); set => Handle.Set("overscrollBehaviorInline", value); }
+    /// <summary><c>overscrollBehaviorX</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior-x">MDN</see>).</summary>
     public string OverscrollBehaviorX { get => Js.String(Handle.Get("overscrollBehaviorX")); set => Handle.Set("overscrollBehaviorX", value); }
+    /// <summary><c>overscrollBehaviorY</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/overscroll-behavior-y">MDN</see>).</summary>
     public string OverscrollBehaviorY { get => Js.String(Handle.Get("overscrollBehaviorY")); set => Handle.Set("overscrollBehaviorY", value); }
+    /// <summary><c>padding</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding">MDN</see>).</summary>
     public string Padding { get => Js.String(Handle.Get("padding")); set => Handle.Set("padding", value); }
+    /// <summary><c>paddingBlock</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-block">MDN</see>).</summary>
     public string PaddingBlock { get => Js.String(Handle.Get("paddingBlock")); set => Handle.Set("paddingBlock", value); }
+    /// <summary><c>paddingBlockEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-block-end">MDN</see>).</summary>
     public string PaddingBlockEnd { get => Js.String(Handle.Get("paddingBlockEnd")); set => Handle.Set("paddingBlockEnd", value); }
+    /// <summary><c>paddingBlockStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-block-start">MDN</see>).</summary>
     public string PaddingBlockStart { get => Js.String(Handle.Get("paddingBlockStart")); set => Handle.Set("paddingBlockStart", value); }
+    /// <summary><c>paddingBottom</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-bottom">MDN</see>).</summary>
     public string PaddingBottom { get => Js.String(Handle.Get("paddingBottom")); set => Handle.Set("paddingBottom", value); }
+    /// <summary><c>paddingInline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-inline">MDN</see>).</summary>
     public string PaddingInline { get => Js.String(Handle.Get("paddingInline")); set => Handle.Set("paddingInline", value); }
+    /// <summary><c>paddingInlineEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-inline-end">MDN</see>).</summary>
     public string PaddingInlineEnd { get => Js.String(Handle.Get("paddingInlineEnd")); set => Handle.Set("paddingInlineEnd", value); }
+    /// <summary><c>paddingInlineStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-inline-start">MDN</see>).</summary>
     public string PaddingInlineStart { get => Js.String(Handle.Get("paddingInlineStart")); set => Handle.Set("paddingInlineStart", value); }
+    /// <summary><c>paddingLeft</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-left">MDN</see>).</summary>
     public string PaddingLeft { get => Js.String(Handle.Get("paddingLeft")); set => Handle.Set("paddingLeft", value); }
+    /// <summary><c>paddingRight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-right">MDN</see>).</summary>
     public string PaddingRight { get => Js.String(Handle.Get("paddingRight")); set => Handle.Set("paddingRight", value); }
+    /// <summary><c>paddingTop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/padding-top">MDN</see>).</summary>
     public string PaddingTop { get => Js.String(Handle.Get("paddingTop")); set => Handle.Set("paddingTop", value); }
+    /// <summary><c>page</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/page">MDN</see>).</summary>
     public string Page { get => Js.String(Handle.Get("page")); set => Handle.Set("page", value); }
+    /// <summary><c>paintOrder</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/paint-order">MDN</see>).</summary>
     public string PaintOrder { get => Js.String(Handle.Get("paintOrder")); set => Handle.Set("paintOrder", value); }
+    /// <summary><c>perspective</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/perspective">MDN</see>).</summary>
     public string Perspective { get => Js.String(Handle.Get("perspective")); set => Handle.Set("perspective", value); }
+    /// <summary><c>perspectiveOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/perspective-origin">MDN</see>).</summary>
     public string PerspectiveOrigin { get => Js.String(Handle.Get("perspectiveOrigin")); set => Handle.Set("perspectiveOrigin", value); }
+    /// <summary><c>placeContent</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/place-content">MDN</see>).</summary>
     public string PlaceContent { get => Js.String(Handle.Get("placeContent")); set => Handle.Set("placeContent", value); }
+    /// <summary><c>placeItems</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/place-items">MDN</see>).</summary>
     public string PlaceItems { get => Js.String(Handle.Get("placeItems")); set => Handle.Set("placeItems", value); }
+    /// <summary><c>placeSelf</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/place-self">MDN</see>).</summary>
     public string PlaceSelf { get => Js.String(Handle.Get("placeSelf")); set => Handle.Set("placeSelf", value); }
+    /// <summary><c>pointerEvents</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/pointer-events">MDN</see>).</summary>
     public string PointerEvents { get => Js.String(Handle.Get("pointerEvents")); set => Handle.Set("pointerEvents", value); }
+    /// <summary><c>position</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/position">MDN</see>).</summary>
     public string Position { get => Js.String(Handle.Get("position")); set => Handle.Set("position", value); }
+    /// <summary><c>printColorAdjust</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/print-color-adjust">MDN</see>).</summary>
     public string PrintColorAdjust { get => Js.String(Handle.Get("printColorAdjust")); set => Handle.Set("printColorAdjust", value); }
+    /// <summary><c>quotes</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/quotes">MDN</see>).</summary>
     public string Quotes { get => Js.String(Handle.Get("quotes")); set => Handle.Set("quotes", value); }
+    /// <summary><c>r</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/r">MDN</see>).</summary>
     public string R { get => Js.String(Handle.Get("r")); set => Handle.Set("r", value); }
+    /// <summary><c>resize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/resize">MDN</see>).</summary>
     public string Resize { get => Js.String(Handle.Get("resize")); set => Handle.Set("resize", value); }
+    /// <summary><c>right</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/right">MDN</see>).</summary>
     public string Right { get => Js.String(Handle.Get("right")); set => Handle.Set("right", value); }
+    /// <summary><c>rotate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/rotate">MDN</see>).</summary>
     public string Rotate { get => Js.String(Handle.Get("rotate")); set => Handle.Set("rotate", value); }
+    /// <summary><c>rowGap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/row-gap">MDN</see>).</summary>
     public string RowGap { get => Js.String(Handle.Get("rowGap")); set => Handle.Set("rowGap", value); }
+    /// <summary><c>rubyAlign</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/ruby-align">MDN</see>).</summary>
     public string RubyAlign { get => Js.String(Handle.Get("rubyAlign")); set => Handle.Set("rubyAlign", value); }
+    /// <summary><c>rubyPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/ruby-position">MDN</see>).</summary>
     public string RubyPosition { get => Js.String(Handle.Get("rubyPosition")); set => Handle.Set("rubyPosition", value); }
+    /// <summary><c>rx</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/rx">MDN</see>).</summary>
     public string Rx { get => Js.String(Handle.Get("rx")); set => Handle.Set("rx", value); }
+    /// <summary><c>ry</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/ry">MDN</see>).</summary>
     public string Ry { get => Js.String(Handle.Get("ry")); set => Handle.Set("ry", value); }
+    /// <summary><c>scale</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scale">MDN</see>).</summary>
     public string Scale { get => Js.String(Handle.Get("scale")); set => Handle.Set("scale", value); }
+    /// <summary><c>scrollBehavior</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-behavior">MDN</see>).</summary>
     public string ScrollBehavior { get => Js.String(Handle.Get("scrollBehavior")); set => Handle.Set("scrollBehavior", value); }
+    /// <summary><c>scrollMargin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin">MDN</see>).</summary>
     public string ScrollMargin { get => Js.String(Handle.Get("scrollMargin")); set => Handle.Set("scrollMargin", value); }
+    /// <summary><c>scrollMarginBlock</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-block">MDN</see>).</summary>
     public string ScrollMarginBlock { get => Js.String(Handle.Get("scrollMarginBlock")); set => Handle.Set("scrollMarginBlock", value); }
+    /// <summary><c>scrollMarginBlockEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-block-end">MDN</see>).</summary>
     public string ScrollMarginBlockEnd { get => Js.String(Handle.Get("scrollMarginBlockEnd")); set => Handle.Set("scrollMarginBlockEnd", value); }
+    /// <summary><c>scrollMarginBlockStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-block-start">MDN</see>).</summary>
     public string ScrollMarginBlockStart { get => Js.String(Handle.Get("scrollMarginBlockStart")); set => Handle.Set("scrollMarginBlockStart", value); }
+    /// <summary><c>scrollMarginBottom</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-bottom">MDN</see>).</summary>
     public string ScrollMarginBottom { get => Js.String(Handle.Get("scrollMarginBottom")); set => Handle.Set("scrollMarginBottom", value); }
+    /// <summary><c>scrollMarginInline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-inline">MDN</see>).</summary>
     public string ScrollMarginInline { get => Js.String(Handle.Get("scrollMarginInline")); set => Handle.Set("scrollMarginInline", value); }
+    /// <summary><c>scrollMarginInlineEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-inline-end">MDN</see>).</summary>
     public string ScrollMarginInlineEnd { get => Js.String(Handle.Get("scrollMarginInlineEnd")); set => Handle.Set("scrollMarginInlineEnd", value); }
+    /// <summary><c>scrollMarginInlineStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-inline-start">MDN</see>).</summary>
     public string ScrollMarginInlineStart { get => Js.String(Handle.Get("scrollMarginInlineStart")); set => Handle.Set("scrollMarginInlineStart", value); }
+    /// <summary><c>scrollMarginLeft</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-left">MDN</see>).</summary>
     public string ScrollMarginLeft { get => Js.String(Handle.Get("scrollMarginLeft")); set => Handle.Set("scrollMarginLeft", value); }
+    /// <summary><c>scrollMarginRight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-right">MDN</see>).</summary>
     public string ScrollMarginRight { get => Js.String(Handle.Get("scrollMarginRight")); set => Handle.Set("scrollMarginRight", value); }
+    /// <summary><c>scrollMarginTop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-margin-top">MDN</see>).</summary>
     public string ScrollMarginTop { get => Js.String(Handle.Get("scrollMarginTop")); set => Handle.Set("scrollMarginTop", value); }
+    /// <summary><c>scrollPadding</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding">MDN</see>).</summary>
     public string ScrollPadding { get => Js.String(Handle.Get("scrollPadding")); set => Handle.Set("scrollPadding", value); }
+    /// <summary><c>scrollPaddingBlock</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-block">MDN</see>).</summary>
     public string ScrollPaddingBlock { get => Js.String(Handle.Get("scrollPaddingBlock")); set => Handle.Set("scrollPaddingBlock", value); }
+    /// <summary><c>scrollPaddingBlockEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-block-end">MDN</see>).</summary>
     public string ScrollPaddingBlockEnd { get => Js.String(Handle.Get("scrollPaddingBlockEnd")); set => Handle.Set("scrollPaddingBlockEnd", value); }
+    /// <summary><c>scrollPaddingBlockStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-block-start">MDN</see>).</summary>
     public string ScrollPaddingBlockStart { get => Js.String(Handle.Get("scrollPaddingBlockStart")); set => Handle.Set("scrollPaddingBlockStart", value); }
+    /// <summary><c>scrollPaddingBottom</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-bottom">MDN</see>).</summary>
     public string ScrollPaddingBottom { get => Js.String(Handle.Get("scrollPaddingBottom")); set => Handle.Set("scrollPaddingBottom", value); }
+    /// <summary><c>scrollPaddingInline</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-inline">MDN</see>).</summary>
     public string ScrollPaddingInline { get => Js.String(Handle.Get("scrollPaddingInline")); set => Handle.Set("scrollPaddingInline", value); }
+    /// <summary><c>scrollPaddingInlineEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-inline-end">MDN</see>).</summary>
     public string ScrollPaddingInlineEnd { get => Js.String(Handle.Get("scrollPaddingInlineEnd")); set => Handle.Set("scrollPaddingInlineEnd", value); }
+    /// <summary><c>scrollPaddingInlineStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-inline-start">MDN</see>).</summary>
     public string ScrollPaddingInlineStart { get => Js.String(Handle.Get("scrollPaddingInlineStart")); set => Handle.Set("scrollPaddingInlineStart", value); }
+    /// <summary><c>scrollPaddingLeft</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-left">MDN</see>).</summary>
     public string ScrollPaddingLeft { get => Js.String(Handle.Get("scrollPaddingLeft")); set => Handle.Set("scrollPaddingLeft", value); }
+    /// <summary><c>scrollPaddingRight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-right">MDN</see>).</summary>
     public string ScrollPaddingRight { get => Js.String(Handle.Get("scrollPaddingRight")); set => Handle.Set("scrollPaddingRight", value); }
+    /// <summary><c>scrollPaddingTop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-padding-top">MDN</see>).</summary>
     public string ScrollPaddingTop { get => Js.String(Handle.Get("scrollPaddingTop")); set => Handle.Set("scrollPaddingTop", value); }
+    /// <summary><c>scrollSnapAlign</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-snap-align">MDN</see>).</summary>
     public string ScrollSnapAlign { get => Js.String(Handle.Get("scrollSnapAlign")); set => Handle.Set("scrollSnapAlign", value); }
+    /// <summary><c>scrollSnapStop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-snap-stop">MDN</see>).</summary>
     public string ScrollSnapStop { get => Js.String(Handle.Get("scrollSnapStop")); set => Handle.Set("scrollSnapStop", value); }
+    /// <summary><c>scrollSnapType</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scroll-snap-type">MDN</see>).</summary>
     public string ScrollSnapType { get => Js.String(Handle.Get("scrollSnapType")); set => Handle.Set("scrollSnapType", value); }
+    /// <summary><c>scrollbarColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scrollbar-color">MDN</see>).</summary>
     public string ScrollbarColor { get => Js.String(Handle.Get("scrollbarColor")); set => Handle.Set("scrollbarColor", value); }
+    /// <summary><c>scrollbarGutter</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scrollbar-gutter">MDN</see>).</summary>
     public string ScrollbarGutter { get => Js.String(Handle.Get("scrollbarGutter")); set => Handle.Set("scrollbarGutter", value); }
+    /// <summary><c>scrollbarWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/scrollbar-width">MDN</see>).</summary>
     public string ScrollbarWidth { get => Js.String(Handle.Get("scrollbarWidth")); set => Handle.Set("scrollbarWidth", value); }
+    /// <summary><c>shapeImageThreshold</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/shape-image-threshold">MDN</see>).</summary>
     public string ShapeImageThreshold { get => Js.String(Handle.Get("shapeImageThreshold")); set => Handle.Set("shapeImageThreshold", value); }
+    /// <summary><c>shapeMargin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/shape-margin">MDN</see>).</summary>
     public string ShapeMargin { get => Js.String(Handle.Get("shapeMargin")); set => Handle.Set("shapeMargin", value); }
+    /// <summary><c>shapeOutside</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/shape-outside">MDN</see>).</summary>
     public string ShapeOutside { get => Js.String(Handle.Get("shapeOutside")); set => Handle.Set("shapeOutside", value); }
+    /// <summary><c>shapeRendering</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/shape-rendering">MDN</see>).</summary>
     public string ShapeRendering { get => Js.String(Handle.Get("shapeRendering")); set => Handle.Set("shapeRendering", value); }
+    /// <summary><c>stopColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stop-color">MDN</see>).</summary>
     public string StopColor { get => Js.String(Handle.Get("stopColor")); set => Handle.Set("stopColor", value); }
+    /// <summary><c>stopOpacity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stop-opacity">MDN</see>).</summary>
     public string StopOpacity { get => Js.String(Handle.Get("stopOpacity")); set => Handle.Set("stopOpacity", value); }
+    /// <summary><c>stroke</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke">MDN</see>).</summary>
     public string Stroke { get => Js.String(Handle.Get("stroke")); set => Handle.Set("stroke", value); }
+    /// <summary><c>strokeDasharray</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-dasharray">MDN</see>).</summary>
     public string StrokeDasharray { get => Js.String(Handle.Get("strokeDasharray")); set => Handle.Set("strokeDasharray", value); }
+    /// <summary><c>strokeDashoffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-dashoffset">MDN</see>).</summary>
     public string StrokeDashoffset { get => Js.String(Handle.Get("strokeDashoffset")); set => Handle.Set("strokeDashoffset", value); }
+    /// <summary><c>strokeLinecap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-linecap">MDN</see>).</summary>
     public string StrokeLinecap { get => Js.String(Handle.Get("strokeLinecap")); set => Handle.Set("strokeLinecap", value); }
+    /// <summary><c>strokeLinejoin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-linejoin">MDN</see>).</summary>
     public string StrokeLinejoin { get => Js.String(Handle.Get("strokeLinejoin")); set => Handle.Set("strokeLinejoin", value); }
+    /// <summary><c>strokeMiterlimit</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-miterlimit">MDN</see>).</summary>
     public string StrokeMiterlimit { get => Js.String(Handle.Get("strokeMiterlimit")); set => Handle.Set("strokeMiterlimit", value); }
+    /// <summary><c>strokeOpacity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-opacity">MDN</see>).</summary>
     public string StrokeOpacity { get => Js.String(Handle.Get("strokeOpacity")); set => Handle.Set("strokeOpacity", value); }
+    /// <summary><c>strokeWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/stroke-width">MDN</see>).</summary>
     public string StrokeWidth { get => Js.String(Handle.Get("strokeWidth")); set => Handle.Set("strokeWidth", value); }
+    /// <summary><c>tabSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/tab-size">MDN</see>).</summary>
     public string TabSize { get => Js.String(Handle.Get("tabSize")); set => Handle.Set("tabSize", value); }
+    /// <summary><c>tableLayout</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/table-layout">MDN</see>).</summary>
     public string TableLayout { get => Js.String(Handle.Get("tableLayout")); set => Handle.Set("tableLayout", value); }
+    /// <summary><c>textAlign</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-align">MDN</see>).</summary>
     public string TextAlign { get => Js.String(Handle.Get("textAlign")); set => Handle.Set("textAlign", value); }
+    /// <summary><c>textAlignLast</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-align-last">MDN</see>).</summary>
     public string TextAlignLast { get => Js.String(Handle.Get("textAlignLast")); set => Handle.Set("textAlignLast", value); }
+    /// <summary><c>textAnchor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-anchor">MDN</see>).</summary>
     public string TextAnchor { get => Js.String(Handle.Get("textAnchor")); set => Handle.Set("textAnchor", value); }
+    /// <summary><c>textBox</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-box">MDN</see>).</summary>
     public string TextBox { get => Js.String(Handle.Get("textBox")); set => Handle.Set("textBox", value); }
+    /// <summary><c>textBoxEdge</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-box-edge">MDN</see>).</summary>
     public string TextBoxEdge { get => Js.String(Handle.Get("textBoxEdge")); set => Handle.Set("textBoxEdge", value); }
+    /// <summary><c>textBoxTrim</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-box-trim">MDN</see>).</summary>
     public string TextBoxTrim { get => Js.String(Handle.Get("textBoxTrim")); set => Handle.Set("textBoxTrim", value); }
+    /// <summary><c>textCombineUpright</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-combine-upright">MDN</see>).</summary>
     public string TextCombineUpright { get => Js.String(Handle.Get("textCombineUpright")); set => Handle.Set("textCombineUpright", value); }
+    /// <summary><c>textDecoration</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration">MDN</see>).</summary>
     public string TextDecoration { get => Js.String(Handle.Get("textDecoration")); set => Handle.Set("textDecoration", value); }
+    /// <summary><c>textDecorationColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-color">MDN</see>).</summary>
     public string TextDecorationColor { get => Js.String(Handle.Get("textDecorationColor")); set => Handle.Set("textDecorationColor", value); }
+    /// <summary><c>textDecorationLine</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-line">MDN</see>).</summary>
     public string TextDecorationLine { get => Js.String(Handle.Get("textDecorationLine")); set => Handle.Set("textDecorationLine", value); }
+    /// <summary><c>textDecorationSkipInk</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-skip-ink">MDN</see>).</summary>
     public string TextDecorationSkipInk { get => Js.String(Handle.Get("textDecorationSkipInk")); set => Handle.Set("textDecorationSkipInk", value); }
+    /// <summary><c>textDecorationStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-style">MDN</see>).</summary>
     public string TextDecorationStyle { get => Js.String(Handle.Get("textDecorationStyle")); set => Handle.Set("textDecorationStyle", value); }
+    /// <summary><c>textDecorationThickness</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-decoration-thickness">MDN</see>).</summary>
     public string TextDecorationThickness { get => Js.String(Handle.Get("textDecorationThickness")); set => Handle.Set("textDecorationThickness", value); }
+    /// <summary><c>textEmphasis</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-emphasis">MDN</see>).</summary>
     public string TextEmphasis { get => Js.String(Handle.Get("textEmphasis")); set => Handle.Set("textEmphasis", value); }
+    /// <summary><c>textEmphasisColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-emphasis-color">MDN</see>).</summary>
     public string TextEmphasisColor { get => Js.String(Handle.Get("textEmphasisColor")); set => Handle.Set("textEmphasisColor", value); }
+    /// <summary><c>textEmphasisPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-emphasis-position">MDN</see>).</summary>
     public string TextEmphasisPosition { get => Js.String(Handle.Get("textEmphasisPosition")); set => Handle.Set("textEmphasisPosition", value); }
+    /// <summary><c>textEmphasisStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-emphasis-style">MDN</see>).</summary>
     public string TextEmphasisStyle { get => Js.String(Handle.Get("textEmphasisStyle")); set => Handle.Set("textEmphasisStyle", value); }
+    /// <summary><c>textIndent</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-indent">MDN</see>).</summary>
     public string TextIndent { get => Js.String(Handle.Get("textIndent")); set => Handle.Set("textIndent", value); }
+    /// <summary><c>textOrientation</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-orientation">MDN</see>).</summary>
     public string TextOrientation { get => Js.String(Handle.Get("textOrientation")); set => Handle.Set("textOrientation", value); }
+    /// <summary><c>textOverflow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-overflow">MDN</see>).</summary>
     public string TextOverflow { get => Js.String(Handle.Get("textOverflow")); set => Handle.Set("textOverflow", value); }
+    /// <summary><c>textRendering</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-rendering">MDN</see>).</summary>
     public string TextRendering { get => Js.String(Handle.Get("textRendering")); set => Handle.Set("textRendering", value); }
+    /// <summary><c>textShadow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-shadow">MDN</see>).</summary>
     public string TextShadow { get => Js.String(Handle.Get("textShadow")); set => Handle.Set("textShadow", value); }
+    /// <summary><c>textTransform</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-transform">MDN</see>).</summary>
     public string TextTransform { get => Js.String(Handle.Get("textTransform")); set => Handle.Set("textTransform", value); }
+    /// <summary><c>textUnderlineOffset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-underline-offset">MDN</see>).</summary>
     public string TextUnderlineOffset { get => Js.String(Handle.Get("textUnderlineOffset")); set => Handle.Set("textUnderlineOffset", value); }
+    /// <summary><c>textUnderlinePosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-underline-position">MDN</see>).</summary>
     public string TextUnderlinePosition { get => Js.String(Handle.Get("textUnderlinePosition")); set => Handle.Set("textUnderlinePosition", value); }
+    /// <summary><c>textWrap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-wrap">MDN</see>).</summary>
     public string TextWrap { get => Js.String(Handle.Get("textWrap")); set => Handle.Set("textWrap", value); }
+    /// <summary><c>textWrapMode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-wrap-mode">MDN</see>).</summary>
     public string TextWrapMode { get => Js.String(Handle.Get("textWrapMode")); set => Handle.Set("textWrapMode", value); }
+    /// <summary><c>textWrapStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/text-wrap-style">MDN</see>).</summary>
     public string TextWrapStyle { get => Js.String(Handle.Get("textWrapStyle")); set => Handle.Set("textWrapStyle", value); }
+    /// <summary><c>top</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/top">MDN</see>).</summary>
     public string Top { get => Js.String(Handle.Get("top")); set => Handle.Set("top", value); }
+    /// <summary><c>touchAction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/touch-action">MDN</see>).</summary>
     public string TouchAction { get => Js.String(Handle.Get("touchAction")); set => Handle.Set("touchAction", value); }
+    /// <summary><c>transform</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transform">MDN</see>).</summary>
     public string Transform { get => Js.String(Handle.Get("transform")); set => Handle.Set("transform", value); }
+    /// <summary><c>transformBox</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transform-box">MDN</see>).</summary>
     public string TransformBox { get => Js.String(Handle.Get("transformBox")); set => Handle.Set("transformBox", value); }
+    /// <summary><c>transformOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transform-origin">MDN</see>).</summary>
     public string TransformOrigin { get => Js.String(Handle.Get("transformOrigin")); set => Handle.Set("transformOrigin", value); }
+    /// <summary><c>transformStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transform-style">MDN</see>).</summary>
     public string TransformStyle { get => Js.String(Handle.Get("transformStyle")); set => Handle.Set("transformStyle", value); }
+    /// <summary><c>transition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transition">MDN</see>).</summary>
     public string Transition { get => Js.String(Handle.Get("transition")); set => Handle.Set("transition", value); }
+    /// <summary><c>transitionBehavior</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-behavior">MDN</see>).</summary>
     public string TransitionBehavior { get => Js.String(Handle.Get("transitionBehavior")); set => Handle.Set("transitionBehavior", value); }
+    /// <summary><c>transitionDelay</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-delay">MDN</see>).</summary>
     public string TransitionDelay { get => Js.String(Handle.Get("transitionDelay")); set => Handle.Set("transitionDelay", value); }
+    /// <summary><c>transitionDuration</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-duration">MDN</see>).</summary>
     public string TransitionDuration { get => Js.String(Handle.Get("transitionDuration")); set => Handle.Set("transitionDuration", value); }
+    /// <summary><c>transitionProperty</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-property">MDN</see>).</summary>
     public string TransitionProperty { get => Js.String(Handle.Get("transitionProperty")); set => Handle.Set("transitionProperty", value); }
+    /// <summary><c>transitionTimingFunction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/transition-timing-function">MDN</see>).</summary>
     public string TransitionTimingFunction { get => Js.String(Handle.Get("transitionTimingFunction")); set => Handle.Set("transitionTimingFunction", value); }
+    /// <summary><c>translate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/translate">MDN</see>).</summary>
     public string Translate { get => Js.String(Handle.Get("translate")); set => Handle.Set("translate", value); }
+    /// <summary><c>unicodeBidi</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/unicode-bidi">MDN</see>).</summary>
     public string UnicodeBidi { get => Js.String(Handle.Get("unicodeBidi")); set => Handle.Set("unicodeBidi", value); }
+    /// <summary><c>userSelect</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/user-select">MDN</see>).</summary>
     public string UserSelect { get => Js.String(Handle.Get("userSelect")); set => Handle.Set("userSelect", value); }
+    /// <summary><c>vectorEffect</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/vector-effect">MDN</see>).</summary>
     public string VectorEffect { get => Js.String(Handle.Get("vectorEffect")); set => Handle.Set("vectorEffect", value); }
+    /// <summary><c>verticalAlign</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/vertical-align">MDN</see>).</summary>
     public string VerticalAlign { get => Js.String(Handle.Get("verticalAlign")); set => Handle.Set("verticalAlign", value); }
+    /// <summary><c>viewTransitionClass</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/view-transition-class">MDN</see>).</summary>
     public string ViewTransitionClass { get => Js.String(Handle.Get("viewTransitionClass")); set => Handle.Set("viewTransitionClass", value); }
+    /// <summary><c>viewTransitionName</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/view-transition-name">MDN</see>).</summary>
     public string ViewTransitionName { get => Js.String(Handle.Get("viewTransitionName")); set => Handle.Set("viewTransitionName", value); }
+    /// <summary><c>visibility</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/visibility">MDN</see>).</summary>
     public string Visibility { get => Js.String(Handle.Get("visibility")); set => Handle.Set("visibility", value); }
+    /// <summary><c>webkitLineClamp</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/line-clamp">MDN</see>).</summary>
     public string WebkitLineClamp { get => Js.String(Handle.Get("webkitLineClamp")); set => Handle.Set("webkitLineClamp", value); }
+    /// <summary><c>webkitTextFillColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/-webkit-text-fill-color">MDN</see>).</summary>
     public string WebkitTextFillColor { get => Js.String(Handle.Get("webkitTextFillColor")); set => Handle.Set("webkitTextFillColor", value); }
+    /// <summary><c>webkitTextStroke</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/-webkit-text-stroke">MDN</see>).</summary>
     public string WebkitTextStroke { get => Js.String(Handle.Get("webkitTextStroke")); set => Handle.Set("webkitTextStroke", value); }
+    /// <summary><c>webkitTextStrokeColor</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/-webkit-text-stroke-color">MDN</see>).</summary>
     public string WebkitTextStrokeColor { get => Js.String(Handle.Get("webkitTextStrokeColor")); set => Handle.Set("webkitTextStrokeColor", value); }
+    /// <summary><c>webkitTextStrokeWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/-webkit-text-stroke-width">MDN</see>).</summary>
     public string WebkitTextStrokeWidth { get => Js.String(Handle.Get("webkitTextStrokeWidth")); set => Handle.Set("webkitTextStrokeWidth", value); }
+    /// <summary><c>whiteSpace</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/white-space">MDN</see>).</summary>
     public string WhiteSpace { get => Js.String(Handle.Get("whiteSpace")); set => Handle.Set("whiteSpace", value); }
+    /// <summary><c>whiteSpaceCollapse</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/white-space-collapse">MDN</see>).</summary>
     public string WhiteSpaceCollapse { get => Js.String(Handle.Get("whiteSpaceCollapse")); set => Handle.Set("whiteSpaceCollapse", value); }
+    /// <summary><c>widows</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/widows">MDN</see>).</summary>
     public string Widows { get => Js.String(Handle.Get("widows")); set => Handle.Set("widows", value); }
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/width">MDN</see>).</summary>
     public string Width { get => Js.String(Handle.Get("width")); set => Handle.Set("width", value); }
+    /// <summary><c>willChange</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/will-change">MDN</see>).</summary>
     public string WillChange { get => Js.String(Handle.Get("willChange")); set => Handle.Set("willChange", value); }
+    /// <summary><c>wordBreak</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/word-break">MDN</see>).</summary>
     public string WordBreak { get => Js.String(Handle.Get("wordBreak")); set => Handle.Set("wordBreak", value); }
+    /// <summary><c>wordSpacing</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/word-spacing">MDN</see>).</summary>
     public string WordSpacing { get => Js.String(Handle.Get("wordSpacing")); set => Handle.Set("wordSpacing", value); }
+    /// <summary><c>writingMode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/writing-mode">MDN</see>).</summary>
     public string WritingMode { get => Js.String(Handle.Get("writingMode")); set => Handle.Set("writingMode", value); }
+    /// <summary><c>x</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/x">MDN</see>).</summary>
     public string X { get => Js.String(Handle.Get("x")); set => Handle.Set("x", value); }
+    /// <summary><c>y</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/y">MDN</see>).</summary>
     public string Y { get => Js.String(Handle.Get("y")); set => Handle.Set("y", value); }
+    /// <summary><c>zIndex</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/z-index">MDN</see>).</summary>
     public string ZIndex { get => Js.String(Handle.Get("zIndex")); set => Handle.Set("zIndex", value); }
+    /// <summary><c>zoom</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/CSS/zoom">MDN</see>).</summary>
     public string Zoom { get => Js.String(Handle.Get("zoom")); set => Handle.Set("zoom", value); }
+    /// <summary><c>getPropertyPriority</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/getPropertyPriority">MDN</see>).</summary>
     public string GetPropertyPriority(string property) => Js.String(Handle.Call("getPropertyPriority", property));
+    /// <summary><c>getPropertyValue</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/getPropertyValue">MDN</see>).</summary>
     public string GetPropertyValue(string property) => Js.String(Handle.Call("getPropertyValue", property));
+    /// <summary><c>item</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/item">MDN</see>).</summary>
     public string Item(double index) => Js.String(Handle.Call("item", index));
+    /// <summary><c>removeProperty</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/removeProperty">MDN</see>).</summary>
     public string RemoveProperty(string property) => Js.String(Handle.Call("removeProperty", property));
+    /// <summary><c>setProperty</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/setProperty">MDN</see>).</summary>
     public void SetProperty(string property, string? value, string? priority = null) => Handle.Call("setProperty", property, value, Js.Optional(priority));
 }

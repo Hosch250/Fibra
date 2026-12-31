@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLQuoteElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLQuoteElement">MDN</see>).</summary>
 public sealed partial class HtmlQuoteElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlQuoteElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlQuoteElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>cite</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLQuoteElement/cite">MDN</see>).</summary>
     public string Cite { get => Js.String(Handle.Get("cite")); set => Handle.Set("cite", value); }
 }

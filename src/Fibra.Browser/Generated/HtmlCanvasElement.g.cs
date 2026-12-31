@@ -3,11 +3,16 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLCanvasElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLCanvasElement">MDN</see>).</summary>
 public sealed partial class HtmlCanvasElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlCanvasElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlCanvasElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLCanvasElement/height">MDN</see>).</summary>
     public double Height { get => Js.Number(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLCanvasElement/width">MDN</see>).</summary>
     public double Width { get => Js.Number(Handle.Get("width")); set => Handle.Set("width", value); }
+    /// <summary><c>toDataURL</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLCanvasElement/toDataURL">MDN</see>).</summary>
     public string ToDataURL(string? type = null, double? quality = null) => Js.String(Handle.Call("toDataURL", Js.Optional(type), Js.Optional(quality)));
 }

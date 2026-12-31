@@ -14,6 +14,7 @@ public static class Culture
     /// <summary>Changes the culture, by a name such as "de-DE", and re-renders.</summary>
     public static void Set(string name) => Set(CultureInfo.GetCultureInfo(name));
 
+    /// <summary>Changes the culture, and re-renders.</summary>
     public static void Set(CultureInfo culture)
     {
         Current = culture;

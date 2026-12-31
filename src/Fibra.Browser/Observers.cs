@@ -6,8 +6,11 @@ public sealed class ResizeObserver(Action<IReadOnlyList<ResizeObserverEntry>> ca
     private readonly IJsObject _handle =
         Js.Runtime.CreateObserver("ResizeObserver", entries => callback(Js.List<ResizeObserverEntry>(entries)), 0);
 
+    /// <summary>Starts to watch an element. The callback also gets its size right away.</summary>
     public void Observe(DomElement target) => _handle.Call("observe", target);
+    /// <summary>Stops watching an element.</summary>
     public void Unobserve(DomElement target) => _handle.Call("unobserve", target);
+    /// <summary>Stops watching all elements.</summary>
     public void Dispose() => _handle.Call("disconnect");
 }
 
@@ -18,7 +21,10 @@ public sealed class IntersectionObserver(Action<IReadOnlyList<IntersectionObserv
     private readonly IJsObject _handle = Js.Runtime.CreateObserver(
         "IntersectionObserver", entries => callback(Js.List<IntersectionObserverEntry>(entries)), threshold);
 
+    /// <summary>Starts to watch an element. The callback also gets its state right away.</summary>
     public void Observe(DomElement target) => _handle.Call("observe", target);
+    /// <summary>Stops watching an element.</summary>
     public void Unobserve(DomElement target) => _handle.Call("unobserve", target);
+    /// <summary>Stops watching all elements.</summary>
     public void Dispose() => _handle.Call("disconnect");
 }

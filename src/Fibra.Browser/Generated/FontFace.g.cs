@@ -3,21 +3,36 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>FontFace</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace">MDN</see>).</summary>
 public sealed partial class FontFace(IJsObject handle) : JsObject(handle), IJsWrapper<FontFace>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static FontFace Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>ascentOverride</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/ascentOverride">MDN</see>).</summary>
     public string AscentOverride { get => Js.String(Handle.Get("ascentOverride")); set => Handle.Set("ascentOverride", value); }
+    /// <summary><c>descentOverride</c> in JavaScript.</summary>
     public string DescentOverride { get => Js.String(Handle.Get("descentOverride")); set => Handle.Set("descentOverride", value); }
+    /// <summary><c>display</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/display">MDN</see>).</summary>
     public string Display { get => Js.String(Handle.Get("display")); set => Handle.Set("display", value); }
+    /// <summary><c>family</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/family">MDN</see>).</summary>
     public string Family { get => Js.String(Handle.Get("family")); set => Handle.Set("family", value); }
+    /// <summary><c>featureSettings</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/featureSettings">MDN</see>).</summary>
     public string FeatureSettings { get => Js.String(Handle.Get("featureSettings")); set => Handle.Set("featureSettings", value); }
+    /// <summary><c>lineGapOverride</c> in JavaScript.</summary>
     public string LineGapOverride { get => Js.String(Handle.Get("lineGapOverride")); set => Handle.Set("lineGapOverride", value); }
+    /// <summary><c>loaded</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/loaded">MDN</see>).</summary>
     public Task<FontFace> Loaded => Js.Then(Handle.GetAsync("loaded"), result => Js.Wrap<FontFace>(result));
+    /// <summary><c>status</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/status">MDN</see>).</summary>
     public string Status => Js.String(Handle.Get("status"));
+    /// <summary><c>stretch</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/stretch">MDN</see>).</summary>
     public string Stretch { get => Js.String(Handle.Get("stretch")); set => Handle.Set("stretch", value); }
+    /// <summary><c>style</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/style">MDN</see>).</summary>
     public string Style { get => Js.String(Handle.Get("style")); set => Handle.Set("style", value); }
+    /// <summary><c>unicodeRange</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/unicodeRange">MDN</see>).</summary>
     public string UnicodeRange { get => Js.String(Handle.Get("unicodeRange")); set => Handle.Set("unicodeRange", value); }
+    /// <summary><c>weight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/weight">MDN</see>).</summary>
     public string Weight { get => Js.String(Handle.Get("weight")); set => Handle.Set("weight", value); }
+    /// <summary><c>load</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/FontFace/load">MDN</see>).</summary>
     public Task<FontFace> Load() => Js.Then(Handle.CallAsync("load"), result => Js.Wrap<FontFace>(result));
 }

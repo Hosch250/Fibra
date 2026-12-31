@@ -3,10 +3,14 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>ClipboardItem</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ClipboardItem">MDN</see>).</summary>
 public sealed partial class ClipboardItem(IJsObject handle) : JsObject(handle), IJsWrapper<ClipboardItem>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static ClipboardItem Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>presentationStyle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ClipboardItem/presentationStyle">MDN</see>).</summary>
     public string PresentationStyle => Js.String(Handle.Get("presentationStyle"));
+    /// <summary><c>types</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ClipboardItem/types">MDN</see>).</summary>
     public IReadOnlyList<string> Types => Js.Strings(Handle.Get("types"));
 }

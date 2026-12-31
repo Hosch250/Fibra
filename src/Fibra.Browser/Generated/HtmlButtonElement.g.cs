@@ -3,27 +3,48 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLButtonElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement">MDN</see>).</summary>
 public sealed partial class HtmlButtonElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlButtonElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlButtonElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
+    /// <summary><c>formAction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/formAction">MDN</see>).</summary>
     public string FormAction { get => Js.String(Handle.Get("formAction")); set => Handle.Set("formAction", value); }
+    /// <summary><c>formEnctype</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/formEnctype">MDN</see>).</summary>
     public string FormEnctype { get => Js.String(Handle.Get("formEnctype")); set => Handle.Set("formEnctype", value); }
+    /// <summary><c>formMethod</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/formMethod">MDN</see>).</summary>
     public string FormMethod { get => Js.String(Handle.Get("formMethod")); set => Handle.Set("formMethod", value); }
+    /// <summary><c>formNoValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/formNoValidate">MDN</see>).</summary>
     public bool FormNoValidate { get => Js.Bool(Handle.Get("formNoValidate")); set => Handle.Set("formNoValidate", value); }
+    /// <summary><c>formTarget</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/formTarget">MDN</see>).</summary>
     public string FormTarget { get => Js.String(Handle.Get("formTarget")); set => Handle.Set("formTarget", value); }
+    /// <summary><c>labels</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/labels">MDN</see>).</summary>
     public IReadOnlyList<HtmlLabelElement> Labels => Js.List<HtmlLabelElement>(Handle.Get("labels"));
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/type">MDN</see>).</summary>
     public string Type { get => Js.String(Handle.Get("type")); set => Handle.Set("type", value); }
+    /// <summary><c>validationMessage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/validationMessage">MDN</see>).</summary>
     public string ValidationMessage => Js.String(Handle.Get("validationMessage"));
+    /// <summary><c>validity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/validity">MDN</see>).</summary>
     public ValidityState Validity => Js.Wrap<ValidityState>(Handle.Get("validity"));
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/value">MDN</see>).</summary>
     public string Value { get => Js.String(Handle.Get("value")); set => Handle.Set("value", value); }
+    /// <summary><c>willValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/willValidate">MDN</see>).</summary>
     public bool WillValidate => Js.Bool(Handle.Get("willValidate"));
+    /// <summary><c>checkValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/checkValidity">MDN</see>).</summary>
     public bool CheckValidity() => Js.Bool(Handle.Call("checkValidity"));
+    /// <summary><c>reportValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/reportValidity">MDN</see>).</summary>
     public bool ReportValidity() => Js.Bool(Handle.Call("reportValidity"));
+    /// <summary><c>setCustomValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/setCustomValidity">MDN</see>).</summary>
     public void SetCustomValidity(string error) => Handle.Call("setCustomValidity", error);
+    /// <summary><c>popoverTargetAction</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/popoverTargetAction">MDN</see>).</summary>
     public string PopoverTargetAction { get => Js.String(Handle.Get("popoverTargetAction")); set => Handle.Set("popoverTargetAction", value); }
+    /// <summary><c>popoverTargetElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLButtonElement/popoverTargetElement">MDN</see>).</summary>
     public DomElement? PopoverTargetElement => Js.NullableWrap<DomElement>(Handle.Get("popoverTargetElement"));
 }

@@ -3,15 +3,24 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLSourceElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSourceElement">MDN</see>).</summary>
 public sealed partial class HtmlSourceElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlSourceElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlSourceElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSourceElement/height">MDN</see>).</summary>
     public double Height { get => Js.Number(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>media</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSourceElement/media">MDN</see>).</summary>
     public string Media { get => Js.String(Handle.Get("media")); set => Handle.Set("media", value); }
+    /// <summary><c>sizes</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSourceElement/sizes">MDN</see>).</summary>
     public string Sizes { get => Js.String(Handle.Get("sizes")); set => Handle.Set("sizes", value); }
+    /// <summary><c>src</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSourceElement/src">MDN</see>).</summary>
     public string Src { get => Js.String(Handle.Get("src")); set => Handle.Set("src", value); }
+    /// <summary><c>srcset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSourceElement/srcset">MDN</see>).</summary>
     public string Srcset { get => Js.String(Handle.Get("srcset")); set => Handle.Set("srcset", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSourceElement/type">MDN</see>).</summary>
     public string Type { get => Js.String(Handle.Get("type")); set => Handle.Set("type", value); }
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSourceElement/width">MDN</see>).</summary>
     public double Width { get => Js.Number(Handle.Get("width")); set => Handle.Set("width", value); }
 }

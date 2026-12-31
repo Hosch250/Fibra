@@ -29,9 +29,12 @@ public sealed class Portal : Element
 {
     private Portal(object? key) : base(key) { }
 
+    /// <summary>The element that gets the children.</summary>
     public required Browser.DomElement Target { get; init; }
+    /// <summary>What to render there.</summary>
     public required Children Children { get; init; }
 
+    /// <summary>What &lt;Portal&gt; lowers to.</summary>
     public static Element Create(Browser.DomElement target, Children children = default, object? key = null) =>
         new Portal(key) { Target = target, Children = children };
 }

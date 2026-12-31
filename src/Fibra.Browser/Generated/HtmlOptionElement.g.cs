@@ -3,16 +3,26 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLOptionElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement">MDN</see>).</summary>
 public sealed partial class HtmlOptionElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlOptionElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlOptionElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>defaultSelected</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement/defaultSelected">MDN</see>).</summary>
     public bool DefaultSelected { get => Js.Bool(Handle.Get("defaultSelected")); set => Handle.Set("defaultSelected", value); }
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
+    /// <summary><c>index</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement/index">MDN</see>).</summary>
     public double Index => Js.Number(Handle.Get("index"));
+    /// <summary><c>label</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement/label">MDN</see>).</summary>
     public string Label { get => Js.String(Handle.Get("label")); set => Handle.Set("label", value); }
+    /// <summary><c>selected</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement/selected">MDN</see>).</summary>
     public bool Selected { get => Js.Bool(Handle.Get("selected")); set => Handle.Set("selected", value); }
+    /// <summary><c>text</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement/text">MDN</see>).</summary>
     public string Text { get => Js.String(Handle.Get("text")); set => Handle.Set("text", value); }
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptionElement/value">MDN</see>).</summary>
     public string Value { get => Js.String(Handle.Get("value")); set => Handle.Set("value", value); }
 }

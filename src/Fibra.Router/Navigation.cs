@@ -25,6 +25,7 @@ public sealed class Navigation
 
     /// <summary>Like the browser's button, so it can also leave the app. CanGoBack says whether it would.</summary>
     public void Back() => Window.History.Back();
+    /// <summary>Like the browser's button. Does nothing when there's no page to go forward to.</summary>
     public void Forward() => Window.History.Forward();
 
     internal Action Block(Blocker blocker) => _history.Block(blocker);

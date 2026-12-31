@@ -3,8 +3,10 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLPictureElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLPictureElement">MDN</see>).</summary>
 public sealed partial class HtmlPictureElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlPictureElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlPictureElement Wrap(IJsObject handle) => new(handle);
 
 }

@@ -11,13 +11,20 @@ namespace Fibra;
 [Component]
 public sealed class JsComponent : IComponent<JsComponent.Props>
 {
+    /// <summary>The props of a JsComponent. "Create" describes them.</summary>
     public sealed record Props : PropsBase
     {
+        /// <summary>The module's address, relative to the page's base address.</summary>
         public required string module { get; init; }
+        /// <summary>What the module gets.</summary>
         public object? props { get; init; }
+        /// <summary>What the module can send.</summary>
         public IReadOnlyList<JsEvent>? events { get; init; }
+        /// <summary>Knows the types of the props, the events and the commands.</summary>
         public JsonSerializerContext? json { get; init; }
+        /// <summary>Gets what runs the module's commands.</summary>
         public IRefTarget<JsCommands>? @ref { get; init; }
+        /// <summary>Attributes of the element that the module fills.</summary>
         public Html.DivProps? rest { get; init; }
 
         /// <summary>What an attribute before a spread lowers to (spec 3.3). The compiler generates these two for .csxm files.</summary>
@@ -38,8 +45,10 @@ public sealed class JsComponent : IComponent<JsComponent.Props>
         public Props __Over(Props __other) => __Under(__other.module, __other.props, __other.events, __other.json, __other.@ref, __other.rest);
     }
 
+    /// <summary>The component as a value (spec 2.4).</summary>
     public static Component<Props> Component { get; } = new(typeof(JsComponent), ComponentFactory<JsComponent, Props>.Create);
 
+    /// <summary>What &lt;JsComponent&gt; lowers to.</summary>
     /// <param name="module">The module's address, relative to the page's base address: "./editor.js" is wwwroot/editor.js.</param>
     /// <param name="props">What the module gets. When it's not equal to the last one, the module's "update" gets it.</param>
     /// <param name="events">What the module can send: [JsEvent.On("change", (EditorChange change) => …)].</param>
@@ -50,8 +59,10 @@ public sealed class JsComponent : IComponent<JsComponent.Props>
         IRefTarget<JsCommands>? @ref = null, [Rest] Html.DivProps? rest = null, object? key = null) =>
         CreateFrom(new() { module = module, props = props, events = events, json = json, @ref = @ref, rest = rest }, key);
 
+    /// <summary>Creates an element from props.</summary>
     public static Element CreateFrom(Props props, object? key = null) => new ComponentElement<JsComponent, Props>(props, key);
 
+    /// <summary>Shows the element, and lets the module fill it.</summary>
     public static Node? Render(Props props)
     {
         var (module, target) = (props.module, props.@ref);

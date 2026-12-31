@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTitleElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTitleElement">MDN</see>).</summary>
 public sealed partial class HtmlTitleElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTitleElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTitleElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>text</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTitleElement/text">MDN</see>).</summary>
     public string Text { get => Js.String(Handle.Get("text")); set => Handle.Set("text", value); }
 }

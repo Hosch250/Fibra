@@ -3,12 +3,18 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Blob</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Blob">MDN</see>).</summary>
 public partial class Blob(IJsObject handle) : JsObject(handle), IJsWrapper<Blob>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static Blob Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>size</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Blob/size">MDN</see>).</summary>
     public double Size => Js.Number(Handle.Get("size"));
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Blob/type">MDN</see>).</summary>
     public string Type => Js.String(Handle.Get("type"));
+    /// <summary><c>slice</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Blob/slice">MDN</see>).</summary>
     public Blob Slice(double? start = null, double? end = null, string? contentType = null) => Js.Wrap<Blob>(Handle.Call("slice", Js.Optional(start), Js.Optional(end), Js.Optional(contentType)));
+    /// <summary><c>text</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Blob/text">MDN</see>).</summary>
     public Task<string> Text() => Js.Then(Handle.CallAsync("text"), result => Js.String(result));
 }

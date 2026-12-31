@@ -3,12 +3,18 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>IntersectionObserverEntry</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/IntersectionObserverEntry">MDN</see>).</summary>
 public sealed partial class IntersectionObserverEntry(IJsObject handle) : JsObject(handle), IJsWrapper<IntersectionObserverEntry>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static IntersectionObserverEntry Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>intersectionRatio</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/IntersectionObserverEntry/intersectionRatio">MDN</see>).</summary>
     public double IntersectionRatio => Js.Number(Handle.Get("intersectionRatio"));
+    /// <summary><c>isIntersecting</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/IntersectionObserverEntry/isIntersecting">MDN</see>).</summary>
     public bool IsIntersecting => Js.Bool(Handle.Get("isIntersecting"));
+    /// <summary><c>target</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/IntersectionObserverEntry/target">MDN</see>).</summary>
     public DomElement Target => Js.Wrap<DomElement>(Handle.Get("target"));
+    /// <summary><c>time</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/IntersectionObserverEntry/time">MDN</see>).</summary>
     public double Time => Js.Number(Handle.Get("time"));
 }

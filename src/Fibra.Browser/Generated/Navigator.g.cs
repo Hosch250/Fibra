@@ -3,26 +3,46 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Navigator</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator">MDN</see>).</summary>
 public sealed partial class Navigator(IJsObject handle) : JsObject(handle), IJsWrapper<Navigator>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static Navigator Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>clipboard</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/clipboard">MDN</see>).</summary>
     public Clipboard Clipboard => Js.Wrap<Clipboard>(Handle.Get("clipboard"));
+    /// <summary><c>doNotTrack</c> in JavaScript.</summary>
     public string? DoNotTrack => Js.NullableString(Handle.Get("doNotTrack"));
+    /// <summary><c>maxTouchPoints</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/maxTouchPoints">MDN</see>).</summary>
     public double MaxTouchPoints => Js.Number(Handle.Get("maxTouchPoints"));
+    /// <summary><c>canShare</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/canShare">MDN</see>).</summary>
     public bool CanShare() => Js.Bool(Handle.Call("canShare"));
+    /// <summary><c>sendBeacon</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/sendBeacon">MDN</see>).</summary>
     public bool SendBeacon(string url) => Js.Bool(Handle.Call("sendBeacon", url));
+    /// <summary><c>share</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/share">MDN</see>).</summary>
     public Task Share() => Handle.CallAsync("share");
+    /// <summary><c>vibrate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/vibrate">MDN</see>).</summary>
     public bool Vibrate(double pattern) => Js.Bool(Handle.Call("vibrate", pattern));
+    /// <summary><c>webdriver</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/webdriver">MDN</see>).</summary>
     public bool Webdriver => Js.Bool(Handle.Get("webdriver"));
+    /// <summary><c>clearAppBadge</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/clearAppBadge">MDN</see>).</summary>
     public Task ClearAppBadge() => Handle.CallAsync("clearAppBadge");
+    /// <summary><c>setAppBadge</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/setAppBadge">MDN</see>).</summary>
     public Task SetAppBadge(double? contents = null) => Handle.CallAsync("setAppBadge", Js.Optional(contents));
+    /// <summary><c>hardwareConcurrency</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/hardwareConcurrency">MDN</see>).</summary>
     public double HardwareConcurrency => Js.Number(Handle.Get("hardwareConcurrency"));
+    /// <summary><c>registerProtocolHandler</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/registerProtocolHandler">MDN</see>).</summary>
     public void RegisterProtocolHandler(string scheme, string url) => Handle.Call("registerProtocolHandler", scheme, url);
+    /// <summary><c>cookieEnabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/cookieEnabled">MDN</see>).</summary>
     public bool CookieEnabled => Js.Bool(Handle.Get("cookieEnabled"));
+    /// <summary><c>userAgent</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/userAgent">MDN</see>).</summary>
     public string UserAgent => Js.String(Handle.Get("userAgent"));
+    /// <summary><c>language</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/language">MDN</see>).</summary>
     public string Language => Js.String(Handle.Get("language"));
+    /// <summary><c>languages</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/languages">MDN</see>).</summary>
     public IReadOnlyList<string> Languages => Js.Strings(Handle.Get("languages"));
+    /// <summary><c>onLine</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/onLine">MDN</see>).</summary>
     public bool OnLine => Js.Bool(Handle.Get("onLine"));
+    /// <summary><c>pdfViewerEnabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Navigator/pdfViewerEnabled">MDN</see>).</summary>
     public bool PdfViewerEnabled => Js.Bool(Handle.Get("pdfViewerEnabled"));
 }

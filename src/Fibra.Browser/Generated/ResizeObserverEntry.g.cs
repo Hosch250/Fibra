@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>ResizeObserverEntry</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ResizeObserverEntry">MDN</see>).</summary>
 public sealed partial class ResizeObserverEntry(IJsObject handle) : JsObject(handle), IJsWrapper<ResizeObserverEntry>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static ResizeObserverEntry Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>target</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/ResizeObserverEntry/target">MDN</see>).</summary>
     public DomElement Target => Js.Wrap<DomElement>(Handle.Get("target"));
 }

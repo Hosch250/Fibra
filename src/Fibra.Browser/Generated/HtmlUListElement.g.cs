@@ -3,8 +3,10 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLUListElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLUListElement">MDN</see>).</summary>
 public sealed partial class HtmlUListElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlUListElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlUListElement Wrap(IJsObject handle) => new(handle);
 
 }

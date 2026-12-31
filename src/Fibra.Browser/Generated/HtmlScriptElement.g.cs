@@ -3,19 +3,32 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLScriptElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement">MDN</see>).</summary>
 public sealed partial class HtmlScriptElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlScriptElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlScriptElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>async</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/async">MDN</see>).</summary>
     public bool Async { get => Js.Bool(Handle.Get("async")); set => Handle.Set("async", value); }
+    /// <summary><c>blocking</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/blocking">MDN</see>).</summary>
     public DomTokenList Blocking => Js.Wrap<DomTokenList>(Handle.Get("blocking"));
+    /// <summary><c>crossOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/crossOrigin">MDN</see>).</summary>
     public string? CrossOrigin { get => Js.NullableString(Handle.Get("crossOrigin")); set => Handle.Set("crossOrigin", value); }
+    /// <summary><c>defer</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/defer">MDN</see>).</summary>
     public bool Defer { get => Js.Bool(Handle.Get("defer")); set => Handle.Set("defer", value); }
+    /// <summary><c>fetchPriority</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/fetchPriority">MDN</see>).</summary>
     public string FetchPriority { get => Js.String(Handle.Get("fetchPriority")); set => Handle.Set("fetchPriority", value); }
+    /// <summary><c>integrity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/integrity">MDN</see>).</summary>
     public string Integrity { get => Js.String(Handle.Get("integrity")); set => Handle.Set("integrity", value); }
+    /// <summary><c>noModule</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/noModule">MDN</see>).</summary>
     public bool NoModule { get => Js.Bool(Handle.Get("noModule")); set => Handle.Set("noModule", value); }
+    /// <summary><c>referrerPolicy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/referrerPolicy">MDN</see>).</summary>
     public string ReferrerPolicy { get => Js.String(Handle.Get("referrerPolicy")); set => Handle.Set("referrerPolicy", value); }
+    /// <summary><c>src</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/src">MDN</see>).</summary>
     public string Src { get => Js.String(Handle.Get("src")); set => Handle.Set("src", value); }
+    /// <summary><c>text</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/text">MDN</see>).</summary>
     public string Text { get => Js.String(Handle.Get("text")); set => Handle.Set("text", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLScriptElement/type">MDN</see>).</summary>
     public string Type { get => Js.String(Handle.Get("type")); set => Handle.Set("type", value); }
 }

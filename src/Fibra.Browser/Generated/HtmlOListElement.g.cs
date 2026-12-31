@@ -3,11 +3,16 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLOListElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOListElement">MDN</see>).</summary>
 public sealed partial class HtmlOListElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlOListElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlOListElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>reversed</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOListElement/reversed">MDN</see>).</summary>
     public bool Reversed { get => Js.Bool(Handle.Get("reversed")); set => Handle.Set("reversed", value); }
+    /// <summary><c>start</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOListElement/start">MDN</see>).</summary>
     public double Start { get => Js.Number(Handle.Get("start")); set => Handle.Set("start", value); }
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOListElement/type">MDN</see>).</summary>
     public string Type { get => Js.String(Handle.Get("type")); set => Handle.Set("type", value); }
 }

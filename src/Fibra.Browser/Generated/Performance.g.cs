@@ -3,14 +3,22 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Performance</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Performance">MDN</see>).</summary>
 public sealed partial class Performance(IJsObject handle) : JsObject(handle), IJsWrapper<Performance>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static Performance Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>timeOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Performance/timeOrigin">MDN</see>).</summary>
     public double TimeOrigin => Js.Number(Handle.Get("timeOrigin"));
+    /// <summary><c>clearMarks</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Performance/clearMarks">MDN</see>).</summary>
     public void ClearMarks(string? markName = null) => Handle.Call("clearMarks", Js.Optional(markName));
+    /// <summary><c>clearMeasures</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Performance/clearMeasures">MDN</see>).</summary>
     public void ClearMeasures(string? measureName = null) => Handle.Call("clearMeasures", Js.Optional(measureName));
+    /// <summary><c>clearResourceTimings</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Performance/clearResourceTimings">MDN</see>).</summary>
     public void ClearResourceTimings() => Handle.Call("clearResourceTimings");
+    /// <summary><c>now</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Performance/now">MDN</see>).</summary>
     public double Now() => Js.Number(Handle.Call("now"));
+    /// <summary><c>setResourceTimingBufferSize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Performance/setResourceTimingBufferSize">MDN</see>).</summary>
     public void SetResourceTimingBufferSize(double maxSize) => Handle.Call("setResourceTimingBufferSize", maxSize);
 }

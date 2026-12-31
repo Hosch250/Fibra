@@ -3,10 +3,14 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLOptGroupElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptGroupElement">MDN</see>).</summary>
 public sealed partial class HtmlOptGroupElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlOptGroupElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlOptGroupElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptGroupElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>label</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLOptGroupElement/label">MDN</see>).</summary>
     public string Label { get => Js.String(Handle.Get("label")); set => Handle.Set("label", value); }
 }

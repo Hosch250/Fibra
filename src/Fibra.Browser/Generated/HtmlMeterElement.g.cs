@@ -3,15 +3,24 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLMeterElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMeterElement">MDN</see>).</summary>
 public sealed partial class HtmlMeterElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlMeterElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlMeterElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>high</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMeterElement/high">MDN</see>).</summary>
     public double High { get => Js.Number(Handle.Get("high")); set => Handle.Set("high", value); }
+    /// <summary><c>labels</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMeterElement/labels">MDN</see>).</summary>
     public IReadOnlyList<HtmlLabelElement> Labels => Js.List<HtmlLabelElement>(Handle.Get("labels"));
+    /// <summary><c>low</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMeterElement/low">MDN</see>).</summary>
     public double Low { get => Js.Number(Handle.Get("low")); set => Handle.Set("low", value); }
+    /// <summary><c>max</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMeterElement/max">MDN</see>).</summary>
     public double Max { get => Js.Number(Handle.Get("max")); set => Handle.Set("max", value); }
+    /// <summary><c>min</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMeterElement/min">MDN</see>).</summary>
     public double Min { get => Js.Number(Handle.Get("min")); set => Handle.Set("min", value); }
+    /// <summary><c>optimum</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMeterElement/optimum">MDN</see>).</summary>
     public double Optimum { get => Js.Number(Handle.Get("optimum")); set => Handle.Set("optimum", value); }
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMeterElement/value">MDN</see>).</summary>
     public double Value { get => Js.Number(Handle.Get("value")); set => Handle.Set("value", value); }
 }

@@ -14,6 +14,7 @@ public interface IRefTarget<in T>
 /// <summary>A box that keeps its value between renders. Changing it doesn't render anything.</summary>
 public sealed class Ref<T>(T? initial = default) : IRefTarget<T>, IInspectable
 {
+    /// <summary>The value. For a "ref" attribute, it's the element while it's on the page, and null otherwise.</summary>
     public T? Current { get; set; } = initial;
 
     Action? IRefTarget<T>.Attach(T value)
@@ -61,6 +62,7 @@ public static partial class State
     public static TDelegate UseCallback<TDelegate>(TDelegate callback, Deps deps) where TDelegate : Delegate =>
         UseMemo(() => callback, deps);
 
+    /// <summary>Keeps a value between renders without rendering when it changes. Also gets an element, from a "ref" attribute.</summary>
     public static Ref<T> UseRef<T>(T? initial = default) => Dispatcher.Required.UseCell(_ => new Ref<T>(initial));
 
     /// <summary>An id that stays the same between renders, for attributes such as htmlFor.</summary>

@@ -6,177 +6,349 @@ namespace Fibra;
 public static partial class Html
 {
     // An event attribute lowers to a call on one of these: onClick={x} becomes onClick = Html.onClick.Of(x).
+    /// <summary>What the attribute <c>onCopy</c> lowers to.</summary>
     public static HandlerOverloads<ClipboardEvent> onCopy => HandlerOverloads<ClipboardEvent>.Instance;
+    /// <summary>What the attribute <c>onCopyCapture</c> lowers to.</summary>
     public static HandlerOverloads<ClipboardEvent> onCopyCapture => HandlerOverloads<ClipboardEvent>.Instance;
+    /// <summary>What the attribute <c>onCut</c> lowers to.</summary>
     public static HandlerOverloads<ClipboardEvent> onCut => HandlerOverloads<ClipboardEvent>.Instance;
+    /// <summary>What the attribute <c>onCutCapture</c> lowers to.</summary>
     public static HandlerOverloads<ClipboardEvent> onCutCapture => HandlerOverloads<ClipboardEvent>.Instance;
+    /// <summary>What the attribute <c>onPaste</c> lowers to.</summary>
     public static HandlerOverloads<ClipboardEvent> onPaste => HandlerOverloads<ClipboardEvent>.Instance;
+    /// <summary>What the attribute <c>onPasteCapture</c> lowers to.</summary>
     public static HandlerOverloads<ClipboardEvent> onPasteCapture => HandlerOverloads<ClipboardEvent>.Instance;
+    /// <summary>What the attribute <c>onCompositionEnd</c> lowers to.</summary>
     public static HandlerOverloads<CompositionEvent> onCompositionEnd => HandlerOverloads<CompositionEvent>.Instance;
+    /// <summary>What the attribute <c>onCompositionEndCapture</c> lowers to.</summary>
     public static HandlerOverloads<CompositionEvent> onCompositionEndCapture => HandlerOverloads<CompositionEvent>.Instance;
+    /// <summary>What the attribute <c>onCompositionStart</c> lowers to.</summary>
     public static HandlerOverloads<CompositionEvent> onCompositionStart => HandlerOverloads<CompositionEvent>.Instance;
+    /// <summary>What the attribute <c>onCompositionStartCapture</c> lowers to.</summary>
     public static HandlerOverloads<CompositionEvent> onCompositionStartCapture => HandlerOverloads<CompositionEvent>.Instance;
+    /// <summary>What the attribute <c>onCompositionUpdate</c> lowers to.</summary>
     public static HandlerOverloads<CompositionEvent> onCompositionUpdate => HandlerOverloads<CompositionEvent>.Instance;
+    /// <summary>What the attribute <c>onCompositionUpdateCapture</c> lowers to.</summary>
     public static HandlerOverloads<CompositionEvent> onCompositionUpdateCapture => HandlerOverloads<CompositionEvent>.Instance;
+    /// <summary>What the attribute <c>onFocus</c> lowers to.</summary>
     public static HandlerOverloads<FocusEvent> onFocus => HandlerOverloads<FocusEvent>.Instance;
+    /// <summary>What the attribute <c>onFocusCapture</c> lowers to.</summary>
     public static HandlerOverloads<FocusEvent> onFocusCapture => HandlerOverloads<FocusEvent>.Instance;
+    /// <summary>What the attribute <c>onBlur</c> lowers to.</summary>
     public static HandlerOverloads<FocusEvent> onBlur => HandlerOverloads<FocusEvent>.Instance;
+    /// <summary>What the attribute <c>onBlurCapture</c> lowers to.</summary>
     public static HandlerOverloads<FocusEvent> onBlurCapture => HandlerOverloads<FocusEvent>.Instance;
+    /// <summary>What the attribute <c>onChange</c> lowers to.</summary>
     public static HandlerOverloads<ChangeEvent<Browser.HtmlElement>> onChange => HandlerOverloads<ChangeEvent<Browser.HtmlElement>>.Instance;
+    /// <summary>What the attribute <c>onChangeCapture</c> lowers to.</summary>
     public static HandlerOverloads<ChangeEvent<Browser.HtmlElement>> onChangeCapture => HandlerOverloads<ChangeEvent<Browser.HtmlElement>>.Instance;
+    /// <summary>What the attribute <c>onBeforeInput</c> lowers to.</summary>
     public static HandlerOverloads<InputEvent> onBeforeInput => HandlerOverloads<InputEvent>.Instance;
+    /// <summary>What the attribute <c>onBeforeInputCapture</c> lowers to.</summary>
     public static HandlerOverloads<InputEvent> onBeforeInputCapture => HandlerOverloads<InputEvent>.Instance;
+    /// <summary>What the attribute <c>onInput</c> lowers to.</summary>
     public static HandlerOverloads<InputEvent> onInput => HandlerOverloads<InputEvent>.Instance;
+    /// <summary>What the attribute <c>onInputCapture</c> lowers to.</summary>
     public static HandlerOverloads<InputEvent> onInputCapture => HandlerOverloads<InputEvent>.Instance;
+    /// <summary>What the attribute <c>onReset</c> lowers to.</summary>
     public static HandlerOverloads<Event> onReset => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onResetCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onResetCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onSubmit</c> lowers to.</summary>
     public static HandlerOverloads<SubmitEvent> onSubmit => HandlerOverloads<SubmitEvent>.Instance;
+    /// <summary>What the attribute <c>onSubmitCapture</c> lowers to.</summary>
     public static HandlerOverloads<SubmitEvent> onSubmitCapture => HandlerOverloads<SubmitEvent>.Instance;
+    /// <summary>What the attribute <c>onInvalid</c> lowers to.</summary>
     public static HandlerOverloads<Event> onInvalid => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onInvalidCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onInvalidCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onLoad</c> lowers to.</summary>
     public static HandlerOverloads<Event> onLoad => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onLoadCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onLoadCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onError</c> lowers to.</summary>
     public static HandlerOverloads<Event> onError => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onErrorCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onErrorCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onKeyDown</c> lowers to.</summary>
     public static HandlerOverloads<KeyboardEvent> onKeyDown => HandlerOverloads<KeyboardEvent>.Instance;
+    /// <summary>What the attribute <c>onKeyDownCapture</c> lowers to.</summary>
     public static HandlerOverloads<KeyboardEvent> onKeyDownCapture => HandlerOverloads<KeyboardEvent>.Instance;
+    /// <summary>What the attribute <c>onKeyPress</c> lowers to.</summary>
     public static HandlerOverloads<KeyboardEvent> onKeyPress => HandlerOverloads<KeyboardEvent>.Instance;
+    /// <summary>What the attribute <c>onKeyPressCapture</c> lowers to.</summary>
     public static HandlerOverloads<KeyboardEvent> onKeyPressCapture => HandlerOverloads<KeyboardEvent>.Instance;
+    /// <summary>What the attribute <c>onKeyUp</c> lowers to.</summary>
     public static HandlerOverloads<KeyboardEvent> onKeyUp => HandlerOverloads<KeyboardEvent>.Instance;
+    /// <summary>What the attribute <c>onKeyUpCapture</c> lowers to.</summary>
     public static HandlerOverloads<KeyboardEvent> onKeyUpCapture => HandlerOverloads<KeyboardEvent>.Instance;
+    /// <summary>What the attribute <c>onAbort</c> lowers to.</summary>
     public static HandlerOverloads<Event> onAbort => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onAbortCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onAbortCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onCanPlay</c> lowers to.</summary>
     public static HandlerOverloads<Event> onCanPlay => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onCanPlayCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onCanPlayCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onCanPlayThrough</c> lowers to.</summary>
     public static HandlerOverloads<Event> onCanPlayThrough => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onCanPlayThroughCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onCanPlayThroughCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onDurationChange</c> lowers to.</summary>
     public static HandlerOverloads<Event> onDurationChange => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onDurationChangeCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onDurationChangeCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onEmptied</c> lowers to.</summary>
     public static HandlerOverloads<Event> onEmptied => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onEmptiedCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onEmptiedCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onEncrypted</c> lowers to.</summary>
     public static HandlerOverloads<Event> onEncrypted => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onEncryptedCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onEncryptedCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onEnded</c> lowers to.</summary>
     public static HandlerOverloads<Event> onEnded => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onEndedCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onEndedCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onLoadedData</c> lowers to.</summary>
     public static HandlerOverloads<Event> onLoadedData => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onLoadedDataCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onLoadedDataCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onLoadedMetadata</c> lowers to.</summary>
     public static HandlerOverloads<Event> onLoadedMetadata => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onLoadedMetadataCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onLoadedMetadataCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onLoadStart</c> lowers to.</summary>
     public static HandlerOverloads<Event> onLoadStart => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onLoadStartCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onLoadStartCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onPause</c> lowers to.</summary>
     public static HandlerOverloads<Event> onPause => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onPauseCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onPauseCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onPlay</c> lowers to.</summary>
     public static HandlerOverloads<Event> onPlay => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onPlayCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onPlayCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onPlaying</c> lowers to.</summary>
     public static HandlerOverloads<Event> onPlaying => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onPlayingCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onPlayingCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onProgress</c> lowers to.</summary>
     public static HandlerOverloads<Event> onProgress => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onProgressCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onProgressCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onRateChange</c> lowers to.</summary>
     public static HandlerOverloads<Event> onRateChange => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onRateChangeCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onRateChangeCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onSeeked</c> lowers to.</summary>
     public static HandlerOverloads<Event> onSeeked => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onSeekedCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onSeekedCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onSeeking</c> lowers to.</summary>
     public static HandlerOverloads<Event> onSeeking => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onSeekingCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onSeekingCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onStalled</c> lowers to.</summary>
     public static HandlerOverloads<Event> onStalled => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onStalledCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onStalledCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onSuspend</c> lowers to.</summary>
     public static HandlerOverloads<Event> onSuspend => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onSuspendCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onSuspendCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onTimeUpdate</c> lowers to.</summary>
     public static HandlerOverloads<Event> onTimeUpdate => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onTimeUpdateCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onTimeUpdateCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onVolumeChange</c> lowers to.</summary>
     public static HandlerOverloads<Event> onVolumeChange => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onVolumeChangeCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onVolumeChangeCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onWaiting</c> lowers to.</summary>
     public static HandlerOverloads<Event> onWaiting => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onWaitingCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onWaitingCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onAuxClick</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onAuxClick => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onAuxClickCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onAuxClickCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onClick</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onClick => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onClickCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onClickCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onContextMenu</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onContextMenu => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onContextMenuCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onContextMenuCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onDoubleClick</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onDoubleClick => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onDoubleClickCapture</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onDoubleClickCapture => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onDrag</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDrag => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragCapture</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragCapture => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragEnd</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragEnd => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragEndCapture</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragEndCapture => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragEnter</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragEnter => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragEnterCapture</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragEnterCapture => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragExit</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragExit => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragExitCapture</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragExitCapture => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragLeave</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragLeave => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragLeaveCapture</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragLeaveCapture => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragOver</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragOver => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragOverCapture</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragOverCapture => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragStart</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragStart => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDragStartCapture</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDragStartCapture => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDrop</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDrop => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onDropCapture</c> lowers to.</summary>
     public static HandlerOverloads<DragEvent> onDropCapture => HandlerOverloads<DragEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseDown</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseDown => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseDownCapture</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseDownCapture => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseEnter</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseEnter => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseLeave</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseLeave => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseMove</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseMove => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseMoveCapture</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseMoveCapture => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseOut</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseOut => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseOutCapture</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseOutCapture => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseOver</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseOver => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseOverCapture</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseOverCapture => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseUp</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseUp => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onMouseUpCapture</c> lowers to.</summary>
     public static HandlerOverloads<MouseEvent> onMouseUpCapture => HandlerOverloads<MouseEvent>.Instance;
+    /// <summary>What the attribute <c>onSelect</c> lowers to.</summary>
     public static HandlerOverloads<Event> onSelect => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onSelectCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onSelectCapture => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onTouchCancel</c> lowers to.</summary>
     public static HandlerOverloads<TouchEvent> onTouchCancel => HandlerOverloads<TouchEvent>.Instance;
+    /// <summary>What the attribute <c>onTouchCancelCapture</c> lowers to.</summary>
     public static HandlerOverloads<TouchEvent> onTouchCancelCapture => HandlerOverloads<TouchEvent>.Instance;
+    /// <summary>What the attribute <c>onTouchEnd</c> lowers to.</summary>
     public static HandlerOverloads<TouchEvent> onTouchEnd => HandlerOverloads<TouchEvent>.Instance;
+    /// <summary>What the attribute <c>onTouchEndCapture</c> lowers to.</summary>
     public static HandlerOverloads<TouchEvent> onTouchEndCapture => HandlerOverloads<TouchEvent>.Instance;
+    /// <summary>What the attribute <c>onTouchMove</c> lowers to.</summary>
     public static HandlerOverloads<TouchEvent> onTouchMove => HandlerOverloads<TouchEvent>.Instance;
+    /// <summary>What the attribute <c>onTouchMoveCapture</c> lowers to.</summary>
     public static HandlerOverloads<TouchEvent> onTouchMoveCapture => HandlerOverloads<TouchEvent>.Instance;
+    /// <summary>What the attribute <c>onTouchStart</c> lowers to.</summary>
     public static HandlerOverloads<TouchEvent> onTouchStart => HandlerOverloads<TouchEvent>.Instance;
+    /// <summary>What the attribute <c>onTouchStartCapture</c> lowers to.</summary>
     public static HandlerOverloads<TouchEvent> onTouchStartCapture => HandlerOverloads<TouchEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerDown</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerDown => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerDownCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerDownCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerMove</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerMove => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerMoveCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerMoveCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerUp</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerUp => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerUpCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerUpCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerCancel</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerCancel => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerCancelCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerCancelCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerEnter</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerEnter => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerLeave</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerLeave => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerOver</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerOver => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerOverCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerOverCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerOut</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerOut => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onPointerOutCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onPointerOutCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onGotPointerCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onGotPointerCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onGotPointerCaptureCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onGotPointerCaptureCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onLostPointerCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onLostPointerCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onLostPointerCaptureCapture</c> lowers to.</summary>
     public static HandlerOverloads<PointerEvent> onLostPointerCaptureCapture => HandlerOverloads<PointerEvent>.Instance;
+    /// <summary>What the attribute <c>onScroll</c> lowers to.</summary>
     public static HandlerOverloads<UIEvent> onScroll => HandlerOverloads<UIEvent>.Instance;
+    /// <summary>What the attribute <c>onScrollCapture</c> lowers to.</summary>
     public static HandlerOverloads<UIEvent> onScrollCapture => HandlerOverloads<UIEvent>.Instance;
+    /// <summary>What the attribute <c>onScrollEnd</c> lowers to.</summary>
     public static HandlerOverloads<UIEvent> onScrollEnd => HandlerOverloads<UIEvent>.Instance;
+    /// <summary>What the attribute <c>onScrollEndCapture</c> lowers to.</summary>
     public static HandlerOverloads<UIEvent> onScrollEndCapture => HandlerOverloads<UIEvent>.Instance;
+    /// <summary>What the attribute <c>onWheel</c> lowers to.</summary>
     public static HandlerOverloads<WheelEvent> onWheel => HandlerOverloads<WheelEvent>.Instance;
+    /// <summary>What the attribute <c>onWheelCapture</c> lowers to.</summary>
     public static HandlerOverloads<WheelEvent> onWheelCapture => HandlerOverloads<WheelEvent>.Instance;
+    /// <summary>What the attribute <c>onAnimationStart</c> lowers to.</summary>
     public static HandlerOverloads<AnimationEvent> onAnimationStart => HandlerOverloads<AnimationEvent>.Instance;
+    /// <summary>What the attribute <c>onAnimationStartCapture</c> lowers to.</summary>
     public static HandlerOverloads<AnimationEvent> onAnimationStartCapture => HandlerOverloads<AnimationEvent>.Instance;
+    /// <summary>What the attribute <c>onAnimationEnd</c> lowers to.</summary>
     public static HandlerOverloads<AnimationEvent> onAnimationEnd => HandlerOverloads<AnimationEvent>.Instance;
+    /// <summary>What the attribute <c>onAnimationEndCapture</c> lowers to.</summary>
     public static HandlerOverloads<AnimationEvent> onAnimationEndCapture => HandlerOverloads<AnimationEvent>.Instance;
+    /// <summary>What the attribute <c>onAnimationIteration</c> lowers to.</summary>
     public static HandlerOverloads<AnimationEvent> onAnimationIteration => HandlerOverloads<AnimationEvent>.Instance;
+    /// <summary>What the attribute <c>onAnimationIterationCapture</c> lowers to.</summary>
     public static HandlerOverloads<AnimationEvent> onAnimationIterationCapture => HandlerOverloads<AnimationEvent>.Instance;
+    /// <summary>What the attribute <c>onToggle</c> lowers to.</summary>
     public static HandlerOverloads<ToggleEvent> onToggle => HandlerOverloads<ToggleEvent>.Instance;
+    /// <summary>What the attribute <c>onBeforeToggle</c> lowers to.</summary>
     public static HandlerOverloads<ToggleEvent> onBeforeToggle => HandlerOverloads<ToggleEvent>.Instance;
+    /// <summary>What the attribute <c>onTransitionCancel</c> lowers to.</summary>
     public static HandlerOverloads<TransitionEvent> onTransitionCancel => HandlerOverloads<TransitionEvent>.Instance;
+    /// <summary>What the attribute <c>onTransitionCancelCapture</c> lowers to.</summary>
     public static HandlerOverloads<TransitionEvent> onTransitionCancelCapture => HandlerOverloads<TransitionEvent>.Instance;
+    /// <summary>What the attribute <c>onTransitionEnd</c> lowers to.</summary>
     public static HandlerOverloads<TransitionEvent> onTransitionEnd => HandlerOverloads<TransitionEvent>.Instance;
+    /// <summary>What the attribute <c>onTransitionEndCapture</c> lowers to.</summary>
     public static HandlerOverloads<TransitionEvent> onTransitionEndCapture => HandlerOverloads<TransitionEvent>.Instance;
+    /// <summary>What the attribute <c>onTransitionRun</c> lowers to.</summary>
     public static HandlerOverloads<TransitionEvent> onTransitionRun => HandlerOverloads<TransitionEvent>.Instance;
+    /// <summary>What the attribute <c>onTransitionRunCapture</c> lowers to.</summary>
     public static HandlerOverloads<TransitionEvent> onTransitionRunCapture => HandlerOverloads<TransitionEvent>.Instance;
+    /// <summary>What the attribute <c>onTransitionStart</c> lowers to.</summary>
     public static HandlerOverloads<TransitionEvent> onTransitionStart => HandlerOverloads<TransitionEvent>.Instance;
+    /// <summary>What the attribute <c>onTransitionStartCapture</c> lowers to.</summary>
     public static HandlerOverloads<TransitionEvent> onTransitionStartCapture => HandlerOverloads<TransitionEvent>.Instance;
+    /// <summary>What the attribute <c>onCancel</c> lowers to.</summary>
     public static HandlerOverloads<Event> onCancel => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onClose</c> lowers to.</summary>
     public static HandlerOverloads<Event> onClose => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onResize</c> lowers to.</summary>
     public static HandlerOverloads<Event> onResize => HandlerOverloads<Event>.Instance;
+    /// <summary>What the attribute <c>onResizeCapture</c> lowers to.</summary>
     public static HandlerOverloads<Event> onResizeCapture => HandlerOverloads<Event>.Instance;
     /// <summary>What onChange lowers to on an input element.</summary>
     public static HandlerOverloads<ChangeEvent<Browser.HtmlInputElement>> inputOnChange => HandlerOverloads<ChangeEvent<Browser.HtmlInputElement>>.Instance;
@@ -187,173 +359,341 @@ public static partial class Html
 
     public abstract partial class ElementProps
     {
+        /// <summary>The event <c>copy</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/copy_event">MDN</see>).</summary>
         public Handler<ClipboardEvent>? onCopy { init => Listen("copy", value); }
+        /// <summary>The event <c>copy</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/copy_event">MDN</see>).</summary>
         public Handler<ClipboardEvent>? onCopyCapture { init => Listen("copy", value, capture: true); }
+        /// <summary>The event <c>cut</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/cut_event">MDN</see>).</summary>
         public Handler<ClipboardEvent>? onCut { init => Listen("cut", value); }
+        /// <summary>The event <c>cut</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/cut_event">MDN</see>).</summary>
         public Handler<ClipboardEvent>? onCutCapture { init => Listen("cut", value, capture: true); }
+        /// <summary>The event <c>paste</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/paste_event">MDN</see>).</summary>
         public Handler<ClipboardEvent>? onPaste { init => Listen("paste", value); }
+        /// <summary>The event <c>paste</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/paste_event">MDN</see>).</summary>
         public Handler<ClipboardEvent>? onPasteCapture { init => Listen("paste", value, capture: true); }
+        /// <summary>The event <c>compositionend</c>.</summary>
         public Handler<CompositionEvent>? onCompositionEnd { init => Listen("compositionend", value); }
+        /// <summary>The event <c>compositionend</c>, before the elements inside get it.</summary>
         public Handler<CompositionEvent>? onCompositionEndCapture { init => Listen("compositionend", value, capture: true); }
+        /// <summary>The event <c>compositionstart</c>.</summary>
         public Handler<CompositionEvent>? onCompositionStart { init => Listen("compositionstart", value); }
+        /// <summary>The event <c>compositionstart</c>, before the elements inside get it.</summary>
         public Handler<CompositionEvent>? onCompositionStartCapture { init => Listen("compositionstart", value, capture: true); }
+        /// <summary>The event <c>compositionupdate</c>.</summary>
         public Handler<CompositionEvent>? onCompositionUpdate { init => Listen("compositionupdate", value); }
+        /// <summary>The event <c>compositionupdate</c>, before the elements inside get it.</summary>
         public Handler<CompositionEvent>? onCompositionUpdateCapture { init => Listen("compositionupdate", value, capture: true); }
+        /// <summary>The event <c>focusin</c>.</summary>
         public Handler<FocusEvent>? onFocus { init => Listen("focusin", value); }
+        /// <summary>The event <c>focusin</c>, before the elements inside get it.</summary>
         public Handler<FocusEvent>? onFocusCapture { init => Listen("focusin", value, capture: true); }
+        /// <summary>The event <c>focusout</c>.</summary>
         public Handler<FocusEvent>? onBlur { init => Listen("focusout", value); }
+        /// <summary>The event <c>focusout</c>, before the elements inside get it.</summary>
         public Handler<FocusEvent>? onBlurCapture { init => Listen("focusout", value, capture: true); }
+        /// <summary>The event <c>change</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/change_event">MDN</see>).</summary>
         public Handler<ChangeEvent<Browser.HtmlElement>>? onChange { init => Listen("change", value); }
+        /// <summary>The event <c>change</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/change_event">MDN</see>).</summary>
         public Handler<ChangeEvent<Browser.HtmlElement>>? onChangeCapture { init => Listen("change", value, capture: true); }
+        /// <summary>The event <c>beforeinput</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/beforeinput_event">MDN</see>).</summary>
         public Handler<InputEvent>? onBeforeInput { init => Listen("beforeinput", value); }
+        /// <summary>The event <c>beforeinput</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/beforeinput_event">MDN</see>).</summary>
         public Handler<InputEvent>? onBeforeInputCapture { init => Listen("beforeinput", value, capture: true); }
+        /// <summary>The event <c>input</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/input_event">MDN</see>).</summary>
         public Handler<InputEvent>? onInput { init => Listen("input", value); }
+        /// <summary>The event <c>input</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/input_event">MDN</see>).</summary>
         public Handler<InputEvent>? onInputCapture { init => Listen("input", value, capture: true); }
+        /// <summary>The event <c>reset</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event">MDN</see>).</summary>
         public Handler<Event>? onReset { init => Listen("reset", value); }
+        /// <summary>The event <c>reset</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset_event">MDN</see>).</summary>
         public Handler<Event>? onResetCapture { init => Listen("reset", value, capture: true); }
+        /// <summary>The event <c>submit</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/submit_event">MDN</see>).</summary>
         public Handler<SubmitEvent>? onSubmit { init => Listen("submit", value); }
+        /// <summary>The event <c>submit</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLFormElement/submit_event">MDN</see>).</summary>
         public Handler<SubmitEvent>? onSubmitCapture { init => Listen("submit", value, capture: true); }
+        /// <summary>The event <c>invalid</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/invalid_event">MDN</see>).</summary>
         public Handler<Event>? onInvalid { init => Listen("invalid", value); }
+        /// <summary>The event <c>invalid</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/invalid_event">MDN</see>).</summary>
         public Handler<Event>? onInvalidCapture { init => Listen("invalid", value, capture: true); }
+        /// <summary>The event <c>load</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/load_event">MDN</see>).</summary>
         public Handler<Event>? onLoad { init => Listen("load", value); }
+        /// <summary>The event <c>load</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/load_event">MDN</see>).</summary>
         public Handler<Event>? onLoadCapture { init => Listen("load", value, capture: true); }
+        /// <summary>The event <c>error</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/error_event">MDN</see>).</summary>
         public Handler<Event>? onError { init => Listen("error", value); }
+        /// <summary>The event <c>error</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/error_event">MDN</see>).</summary>
         public Handler<Event>? onErrorCapture { init => Listen("error", value, capture: true); }
+        /// <summary>The event <c>keydown</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/keydown_event">MDN</see>).</summary>
         public Handler<KeyboardEvent>? onKeyDown { init => Listen("keydown", value); }
+        /// <summary>The event <c>keydown</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/keydown_event">MDN</see>).</summary>
         public Handler<KeyboardEvent>? onKeyDownCapture { init => Listen("keydown", value, capture: true); }
+        /// <summary>The event <c>keypress</c>.</summary>
         public Handler<KeyboardEvent>? onKeyPress { init => Listen("keypress", value); }
+        /// <summary>The event <c>keypress</c>, before the elements inside get it.</summary>
         public Handler<KeyboardEvent>? onKeyPressCapture { init => Listen("keypress", value, capture: true); }
+        /// <summary>The event <c>keyup</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/keyup_event">MDN</see>).</summary>
         public Handler<KeyboardEvent>? onKeyUp { init => Listen("keyup", value); }
+        /// <summary>The event <c>keyup</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/keyup_event">MDN</see>).</summary>
         public Handler<KeyboardEvent>? onKeyUpCapture { init => Listen("keyup", value, capture: true); }
+        /// <summary>The event <c>abort</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/abort_event">MDN</see>).</summary>
         public Handler<Event>? onAbort { init => Listen("abort", value); }
+        /// <summary>The event <c>abort</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/abort_event">MDN</see>).</summary>
         public Handler<Event>? onAbortCapture { init => Listen("abort", value, capture: true); }
+        /// <summary>The event <c>canplay</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/canplay_event">MDN</see>).</summary>
         public Handler<Event>? onCanPlay { init => Listen("canplay", value); }
+        /// <summary>The event <c>canplay</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/canplay_event">MDN</see>).</summary>
         public Handler<Event>? onCanPlayCapture { init => Listen("canplay", value, capture: true); }
+        /// <summary>The event <c>canplaythrough</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/canplaythrough_event">MDN</see>).</summary>
         public Handler<Event>? onCanPlayThrough { init => Listen("canplaythrough", value); }
+        /// <summary>The event <c>canplaythrough</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/canplaythrough_event">MDN</see>).</summary>
         public Handler<Event>? onCanPlayThroughCapture { init => Listen("canplaythrough", value, capture: true); }
+        /// <summary>The event <c>durationchange</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/durationchange_event">MDN</see>).</summary>
         public Handler<Event>? onDurationChange { init => Listen("durationchange", value); }
+        /// <summary>The event <c>durationchange</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/durationchange_event">MDN</see>).</summary>
         public Handler<Event>? onDurationChangeCapture { init => Listen("durationchange", value, capture: true); }
+        /// <summary>The event <c>emptied</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/emptied_event">MDN</see>).</summary>
         public Handler<Event>? onEmptied { init => Listen("emptied", value); }
+        /// <summary>The event <c>emptied</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/emptied_event">MDN</see>).</summary>
         public Handler<Event>? onEmptiedCapture { init => Listen("emptied", value, capture: true); }
+        /// <summary>The event <c>encrypted</c>.</summary>
         public Handler<Event>? onEncrypted { init => Listen("encrypted", value); }
+        /// <summary>The event <c>encrypted</c>, before the elements inside get it.</summary>
         public Handler<Event>? onEncryptedCapture { init => Listen("encrypted", value, capture: true); }
+        /// <summary>The event <c>ended</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/ended_event">MDN</see>).</summary>
         public Handler<Event>? onEnded { init => Listen("ended", value); }
+        /// <summary>The event <c>ended</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/ended_event">MDN</see>).</summary>
         public Handler<Event>? onEndedCapture { init => Listen("ended", value, capture: true); }
+        /// <summary>The event <c>loadeddata</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/loadeddata_event">MDN</see>).</summary>
         public Handler<Event>? onLoadedData { init => Listen("loadeddata", value); }
+        /// <summary>The event <c>loadeddata</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/loadeddata_event">MDN</see>).</summary>
         public Handler<Event>? onLoadedDataCapture { init => Listen("loadeddata", value, capture: true); }
+        /// <summary>The event <c>loadedmetadata</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/loadedmetadata_event">MDN</see>).</summary>
         public Handler<Event>? onLoadedMetadata { init => Listen("loadedmetadata", value); }
+        /// <summary>The event <c>loadedmetadata</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/loadedmetadata_event">MDN</see>).</summary>
         public Handler<Event>? onLoadedMetadataCapture { init => Listen("loadedmetadata", value, capture: true); }
+        /// <summary>The event <c>loadstart</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/loadstart_event">MDN</see>).</summary>
         public Handler<Event>? onLoadStart { init => Listen("loadstart", value); }
+        /// <summary>The event <c>loadstart</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/loadstart_event">MDN</see>).</summary>
         public Handler<Event>? onLoadStartCapture { init => Listen("loadstart", value, capture: true); }
+        /// <summary>The event <c>pause</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/pause_event">MDN</see>).</summary>
         public Handler<Event>? onPause { init => Listen("pause", value); }
+        /// <summary>The event <c>pause</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/pause_event">MDN</see>).</summary>
         public Handler<Event>? onPauseCapture { init => Listen("pause", value, capture: true); }
+        /// <summary>The event <c>play</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/play_event">MDN</see>).</summary>
         public Handler<Event>? onPlay { init => Listen("play", value); }
+        /// <summary>The event <c>play</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/play_event">MDN</see>).</summary>
         public Handler<Event>? onPlayCapture { init => Listen("play", value, capture: true); }
+        /// <summary>The event <c>playing</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/playing_event">MDN</see>).</summary>
         public Handler<Event>? onPlaying { init => Listen("playing", value); }
+        /// <summary>The event <c>playing</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/playing_event">MDN</see>).</summary>
         public Handler<Event>? onPlayingCapture { init => Listen("playing", value, capture: true); }
+        /// <summary>The event <c>progress</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/progress_event">MDN</see>).</summary>
         public Handler<Event>? onProgress { init => Listen("progress", value); }
+        /// <summary>The event <c>progress</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/progress_event">MDN</see>).</summary>
         public Handler<Event>? onProgressCapture { init => Listen("progress", value, capture: true); }
+        /// <summary>The event <c>ratechange</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/ratechange_event">MDN</see>).</summary>
         public Handler<Event>? onRateChange { init => Listen("ratechange", value); }
+        /// <summary>The event <c>ratechange</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/ratechange_event">MDN</see>).</summary>
         public Handler<Event>? onRateChangeCapture { init => Listen("ratechange", value, capture: true); }
+        /// <summary>The event <c>seeked</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/seeked_event">MDN</see>).</summary>
         public Handler<Event>? onSeeked { init => Listen("seeked", value); }
+        /// <summary>The event <c>seeked</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/seeked_event">MDN</see>).</summary>
         public Handler<Event>? onSeekedCapture { init => Listen("seeked", value, capture: true); }
+        /// <summary>The event <c>seeking</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/seeking_event">MDN</see>).</summary>
         public Handler<Event>? onSeeking { init => Listen("seeking", value); }
+        /// <summary>The event <c>seeking</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/seeking_event">MDN</see>).</summary>
         public Handler<Event>? onSeekingCapture { init => Listen("seeking", value, capture: true); }
+        /// <summary>The event <c>stalled</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/stalled_event">MDN</see>).</summary>
         public Handler<Event>? onStalled { init => Listen("stalled", value); }
+        /// <summary>The event <c>stalled</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/stalled_event">MDN</see>).</summary>
         public Handler<Event>? onStalledCapture { init => Listen("stalled", value, capture: true); }
+        /// <summary>The event <c>suspend</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/suspend_event">MDN</see>).</summary>
         public Handler<Event>? onSuspend { init => Listen("suspend", value); }
+        /// <summary>The event <c>suspend</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/suspend_event">MDN</see>).</summary>
         public Handler<Event>? onSuspendCapture { init => Listen("suspend", value, capture: true); }
+        /// <summary>The event <c>timeupdate</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/timeupdate_event">MDN</see>).</summary>
         public Handler<Event>? onTimeUpdate { init => Listen("timeupdate", value); }
+        /// <summary>The event <c>timeupdate</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/timeupdate_event">MDN</see>).</summary>
         public Handler<Event>? onTimeUpdateCapture { init => Listen("timeupdate", value, capture: true); }
+        /// <summary>The event <c>volumechange</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/volumechange_event">MDN</see>).</summary>
         public Handler<Event>? onVolumeChange { init => Listen("volumechange", value); }
+        /// <summary>The event <c>volumechange</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/volumechange_event">MDN</see>).</summary>
         public Handler<Event>? onVolumeChangeCapture { init => Listen("volumechange", value, capture: true); }
+        /// <summary>The event <c>waiting</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/waiting_event">MDN</see>).</summary>
         public Handler<Event>? onWaiting { init => Listen("waiting", value); }
+        /// <summary>The event <c>waiting</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLMediaElement/waiting_event">MDN</see>).</summary>
         public Handler<Event>? onWaitingCapture { init => Listen("waiting", value, capture: true); }
+        /// <summary>The event <c>auxclick</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/auxclick_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onAuxClick { init => Listen("auxclick", value); }
+        /// <summary>The event <c>auxclick</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/auxclick_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onAuxClickCapture { init => Listen("auxclick", value, capture: true); }
+        /// <summary>The event <c>click</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/click_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onClick { init => Listen("click", value); }
+        /// <summary>The event <c>click</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/click_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onClickCapture { init => Listen("click", value, capture: true); }
+        /// <summary>The event <c>contextmenu</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/contextmenu_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onContextMenu { init => Listen("contextmenu", value); }
+        /// <summary>The event <c>contextmenu</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/contextmenu_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onContextMenuCapture { init => Listen("contextmenu", value, capture: true); }
+        /// <summary>The event <c>dblclick</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/dblclick_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onDoubleClick { init => Listen("dblclick", value); }
+        /// <summary>The event <c>dblclick</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/dblclick_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onDoubleClickCapture { init => Listen("dblclick", value, capture: true); }
+        /// <summary>The event <c>drag</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/drag_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDrag { init => Listen("drag", value); }
+        /// <summary>The event <c>drag</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/drag_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragCapture { init => Listen("drag", value, capture: true); }
+        /// <summary>The event <c>dragend</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragend_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragEnd { init => Listen("dragend", value); }
+        /// <summary>The event <c>dragend</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragend_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragEndCapture { init => Listen("dragend", value, capture: true); }
+        /// <summary>The event <c>dragenter</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragenter_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragEnter { init => Listen("dragenter", value); }
+        /// <summary>The event <c>dragenter</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragenter_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragEnterCapture { init => Listen("dragenter", value, capture: true); }
+        /// <summary>The event <c>dragexit</c>.</summary>
         public Handler<DragEvent>? onDragExit { init => Listen("dragexit", value); }
+        /// <summary>The event <c>dragexit</c>, before the elements inside get it.</summary>
         public Handler<DragEvent>? onDragExitCapture { init => Listen("dragexit", value, capture: true); }
+        /// <summary>The event <c>dragleave</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragleave_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragLeave { init => Listen("dragleave", value); }
+        /// <summary>The event <c>dragleave</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragleave_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragLeaveCapture { init => Listen("dragleave", value, capture: true); }
+        /// <summary>The event <c>dragover</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragover_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragOver { init => Listen("dragover", value); }
+        /// <summary>The event <c>dragover</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragover_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragOverCapture { init => Listen("dragover", value, capture: true); }
+        /// <summary>The event <c>dragstart</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragstart_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragStart { init => Listen("dragstart", value); }
+        /// <summary>The event <c>dragstart</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dragstart_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDragStartCapture { init => Listen("dragstart", value, capture: true); }
+        /// <summary>The event <c>drop</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/drop_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDrop { init => Listen("drop", value); }
+        /// <summary>The event <c>drop</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/drop_event">MDN</see>).</summary>
         public Handler<DragEvent>? onDropCapture { init => Listen("drop", value, capture: true); }
+        /// <summary>The event <c>mousedown</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/mousedown_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseDown { init => Listen("mousedown", value); }
+        /// <summary>The event <c>mousedown</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/mousedown_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseDownCapture { init => Listen("mousedown", value, capture: true); }
+        /// <summary>The event <c>mouseenter</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/mouseenter_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseEnter { init => Listen("mouseenter", value); }
+        /// <summary>The event <c>mouseleave</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/mouseleave_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseLeave { init => Listen("mouseleave", value); }
+        /// <summary>The event <c>mousemove</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/mousemove_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseMove { init => Listen("mousemove", value); }
+        /// <summary>The event <c>mousemove</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/mousemove_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseMoveCapture { init => Listen("mousemove", value, capture: true); }
+        /// <summary>The event <c>mouseout</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/mouseout_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseOut { init => Listen("mouseout", value); }
+        /// <summary>The event <c>mouseout</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/mouseout_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseOutCapture { init => Listen("mouseout", value, capture: true); }
+        /// <summary>The event <c>mouseover</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/mouseover_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseOver { init => Listen("mouseover", value); }
+        /// <summary>The event <c>mouseover</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/mouseover_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseOverCapture { init => Listen("mouseover", value, capture: true); }
+        /// <summary>The event <c>mouseup</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/mouseup_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseUp { init => Listen("mouseup", value); }
+        /// <summary>The event <c>mouseup</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/mouseup_event">MDN</see>).</summary>
         public Handler<MouseEvent>? onMouseUpCapture { init => Listen("mouseup", value, capture: true); }
+        /// <summary>The event <c>select</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/select_event">MDN</see>).</summary>
         public Handler<Event>? onSelect { init => Listen("select", value); }
+        /// <summary>The event <c>select</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/HTMLInputElement/select_event">MDN</see>).</summary>
         public Handler<Event>? onSelectCapture { init => Listen("select", value, capture: true); }
+        /// <summary>The event <c>touchcancel</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/touchcancel_event">MDN</see>).</summary>
         public Handler<TouchEvent>? onTouchCancel { init => Listen("touchcancel", value); }
+        /// <summary>The event <c>touchcancel</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/touchcancel_event">MDN</see>).</summary>
         public Handler<TouchEvent>? onTouchCancelCapture { init => Listen("touchcancel", value, capture: true); }
+        /// <summary>The event <c>touchend</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/touchend_event">MDN</see>).</summary>
         public Handler<TouchEvent>? onTouchEnd { init => Listen("touchend", value); }
+        /// <summary>The event <c>touchend</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/touchend_event">MDN</see>).</summary>
         public Handler<TouchEvent>? onTouchEndCapture { init => Listen("touchend", value, capture: true); }
+        /// <summary>The event <c>touchmove</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/touchmove_event">MDN</see>).</summary>
         public Handler<TouchEvent>? onTouchMove { init => Listen("touchmove", value); }
+        /// <summary>The event <c>touchmove</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/touchmove_event">MDN</see>).</summary>
         public Handler<TouchEvent>? onTouchMoveCapture { init => Listen("touchmove", value, capture: true); }
+        /// <summary>The event <c>touchstart</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/touchstart_event">MDN</see>).</summary>
         public Handler<TouchEvent>? onTouchStart { init => Listen("touchstart", value); }
+        /// <summary>The event <c>touchstart</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/touchstart_event">MDN</see>).</summary>
         public Handler<TouchEvent>? onTouchStartCapture { init => Listen("touchstart", value, capture: true); }
+        /// <summary>The event <c>pointerdown</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerdown_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerDown { init => Listen("pointerdown", value); }
+        /// <summary>The event <c>pointerdown</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerdown_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerDownCapture { init => Listen("pointerdown", value, capture: true); }
+        /// <summary>The event <c>pointermove</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointermove_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerMove { init => Listen("pointermove", value); }
+        /// <summary>The event <c>pointermove</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointermove_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerMoveCapture { init => Listen("pointermove", value, capture: true); }
+        /// <summary>The event <c>pointerup</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerup_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerUp { init => Listen("pointerup", value); }
+        /// <summary>The event <c>pointerup</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerup_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerUpCapture { init => Listen("pointerup", value, capture: true); }
+        /// <summary>The event <c>pointercancel</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointercancel_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerCancel { init => Listen("pointercancel", value); }
+        /// <summary>The event <c>pointercancel</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointercancel_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerCancelCapture { init => Listen("pointercancel", value, capture: true); }
+        /// <summary>The event <c>pointerenter</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerenter_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerEnter { init => Listen("pointerenter", value); }
+        /// <summary>The event <c>pointerleave</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerleave_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerLeave { init => Listen("pointerleave", value); }
+        /// <summary>The event <c>pointerover</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerover_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerOver { init => Listen("pointerover", value); }
+        /// <summary>The event <c>pointerover</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerover_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerOverCapture { init => Listen("pointerover", value, capture: true); }
+        /// <summary>The event <c>pointerout</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerout_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerOut { init => Listen("pointerout", value); }
+        /// <summary>The event <c>pointerout</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/pointerout_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onPointerOutCapture { init => Listen("pointerout", value, capture: true); }
+        /// <summary>The event <c>gotpointercapture</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/gotpointercapture_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onGotPointerCapture { init => Listen("gotpointercapture", value); }
+        /// <summary>The event <c>gotpointercapture</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/gotpointercapture_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onGotPointerCaptureCapture { init => Listen("gotpointercapture", value, capture: true); }
+        /// <summary>The event <c>lostpointercapture</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/lostpointercapture_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onLostPointerCapture { init => Listen("lostpointercapture", value); }
+        /// <summary>The event <c>lostpointercapture</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/lostpointercapture_event">MDN</see>).</summary>
         public Handler<PointerEvent>? onLostPointerCaptureCapture { init => Listen("lostpointercapture", value, capture: true); }
+        /// <summary>The event <c>scroll</c> (<see href="https://developer.mozilla.org/docs/Web/API/Document/scroll_event">MDN</see>).</summary>
         public Handler<UIEvent>? onScroll { init => Listen("scroll", value); }
+        /// <summary>The event <c>scroll</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Document/scroll_event">MDN</see>).</summary>
         public Handler<UIEvent>? onScrollCapture { init => Listen("scroll", value, capture: true); }
+        /// <summary>The event <c>scrollend</c> (<see href="https://developer.mozilla.org/docs/Web/API/Document/scrollend_event">MDN</see>).</summary>
         public Handler<UIEvent>? onScrollEnd { init => Listen("scrollend", value); }
+        /// <summary>The event <c>scrollend</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Document/scrollend_event">MDN</see>).</summary>
         public Handler<UIEvent>? onScrollEndCapture { init => Listen("scrollend", value, capture: true); }
+        /// <summary>The event <c>wheel</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/wheel_event">MDN</see>).</summary>
         public Handler<WheelEvent>? onWheel { init => Listen("wheel", value); }
+        /// <summary>The event <c>wheel</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/wheel_event">MDN</see>).</summary>
         public Handler<WheelEvent>? onWheelCapture { init => Listen("wheel", value, capture: true); }
+        /// <summary>The event <c>animationstart</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/animationstart_event">MDN</see>).</summary>
         public Handler<AnimationEvent>? onAnimationStart { init => Listen("animationstart", value); }
+        /// <summary>The event <c>animationstart</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/animationstart_event">MDN</see>).</summary>
         public Handler<AnimationEvent>? onAnimationStartCapture { init => Listen("animationstart", value, capture: true); }
+        /// <summary>The event <c>animationend</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/animationend_event">MDN</see>).</summary>
         public Handler<AnimationEvent>? onAnimationEnd { init => Listen("animationend", value); }
+        /// <summary>The event <c>animationend</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/animationend_event">MDN</see>).</summary>
         public Handler<AnimationEvent>? onAnimationEndCapture { init => Listen("animationend", value, capture: true); }
+        /// <summary>The event <c>animationiteration</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/animationiteration_event">MDN</see>).</summary>
         public Handler<AnimationEvent>? onAnimationIteration { init => Listen("animationiteration", value); }
+        /// <summary>The event <c>animationiteration</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/animationiteration_event">MDN</see>).</summary>
         public Handler<AnimationEvent>? onAnimationIterationCapture { init => Listen("animationiteration", value, capture: true); }
+        /// <summary>The event <c>toggle</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/toggle_event">MDN</see>).</summary>
         public Handler<ToggleEvent>? onToggle { init => Listen("toggle", value); }
+        /// <summary>The event <c>beforetoggle</c> (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/beforetoggle_event">MDN</see>).</summary>
         public Handler<ToggleEvent>? onBeforeToggle { init => Listen("beforetoggle", value); }
+        /// <summary>The event <c>transitioncancel</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/transitioncancel_event">MDN</see>).</summary>
         public Handler<TransitionEvent>? onTransitionCancel { init => Listen("transitioncancel", value); }
+        /// <summary>The event <c>transitioncancel</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/transitioncancel_event">MDN</see>).</summary>
         public Handler<TransitionEvent>? onTransitionCancelCapture { init => Listen("transitioncancel", value, capture: true); }
+        /// <summary>The event <c>transitionend</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/transitionend_event">MDN</see>).</summary>
         public Handler<TransitionEvent>? onTransitionEnd { init => Listen("transitionend", value); }
+        /// <summary>The event <c>transitionend</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/transitionend_event">MDN</see>).</summary>
         public Handler<TransitionEvent>? onTransitionEndCapture { init => Listen("transitionend", value, capture: true); }
+        /// <summary>The event <c>transitionrun</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/transitionrun_event">MDN</see>).</summary>
         public Handler<TransitionEvent>? onTransitionRun { init => Listen("transitionrun", value); }
+        /// <summary>The event <c>transitionrun</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/transitionrun_event">MDN</see>).</summary>
         public Handler<TransitionEvent>? onTransitionRunCapture { init => Listen("transitionrun", value, capture: true); }
+        /// <summary>The event <c>transitionstart</c> (<see href="https://developer.mozilla.org/docs/Web/API/Element/transitionstart_event">MDN</see>).</summary>
         public Handler<TransitionEvent>? onTransitionStart { init => Listen("transitionstart", value); }
+        /// <summary>The event <c>transitionstart</c>, before the elements inside get it (<see href="https://developer.mozilla.org/docs/Web/API/Element/transitionstart_event">MDN</see>).</summary>
         public Handler<TransitionEvent>? onTransitionStartCapture { init => Listen("transitionstart", value, capture: true); }
     }
 }

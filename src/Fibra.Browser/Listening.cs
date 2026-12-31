@@ -19,5 +19,6 @@ public sealed record ListenOptions
 /// <summary>Lets an event type create itself from the browser's event. MouseEvent and the others in Fibra.Html implement it.</summary>
 public interface IEvent<TSelf> where TSelf : IEvent<TSelf>
 {
+    /// <summary>Reads the browser's event.</summary>
     static abstract TSelf Read(IJsObject native);
 }

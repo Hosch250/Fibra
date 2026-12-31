@@ -3,38 +3,70 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTextAreaElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement">MDN</see>).</summary>
 public sealed partial class HtmlTextAreaElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTextAreaElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTextAreaElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>autocomplete</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/autocomplete">MDN</see>).</summary>
     public string Autocomplete { get => Js.String(Handle.Get("autocomplete")); set => Handle.Set("autocomplete", value); }
+    /// <summary><c>cols</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/cols">MDN</see>).</summary>
     public double Cols { get => Js.Number(Handle.Get("cols")); set => Handle.Set("cols", value); }
+    /// <summary><c>defaultValue</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/defaultValue">MDN</see>).</summary>
     public string DefaultValue { get => Js.String(Handle.Get("defaultValue")); set => Handle.Set("defaultValue", value); }
+    /// <summary><c>dirName</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/dirName">MDN</see>).</summary>
     public string DirName { get => Js.String(Handle.Get("dirName")); set => Handle.Set("dirName", value); }
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>form</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/form">MDN</see>).</summary>
     public HtmlFormElement? Form => Js.NullableWrap<HtmlFormElement>(Handle.Get("form"));
+    /// <summary><c>labels</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/labels">MDN</see>).</summary>
     public IReadOnlyList<HtmlLabelElement> Labels => Js.List<HtmlLabelElement>(Handle.Get("labels"));
+    /// <summary><c>maxLength</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/maxLength">MDN</see>).</summary>
     public double MaxLength { get => Js.Number(Handle.Get("maxLength")); set => Handle.Set("maxLength", value); }
+    /// <summary><c>minLength</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/minLength">MDN</see>).</summary>
     public double MinLength { get => Js.Number(Handle.Get("minLength")); set => Handle.Set("minLength", value); }
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>placeholder</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/placeholder">MDN</see>).</summary>
     public string Placeholder { get => Js.String(Handle.Get("placeholder")); set => Handle.Set("placeholder", value); }
+    /// <summary><c>readOnly</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/readOnly">MDN</see>).</summary>
     public bool ReadOnly { get => Js.Bool(Handle.Get("readOnly")); set => Handle.Set("readOnly", value); }
+    /// <summary><c>required</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/required">MDN</see>).</summary>
     public bool Required { get => Js.Bool(Handle.Get("required")); set => Handle.Set("required", value); }
+    /// <summary><c>rows</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/rows">MDN</see>).</summary>
     public double Rows { get => Js.Number(Handle.Get("rows")); set => Handle.Set("rows", value); }
+    /// <summary><c>selectionDirection</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/selectionDirection">MDN</see>).</summary>
     public string SelectionDirection { get => Js.String(Handle.Get("selectionDirection")); set => Handle.Set("selectionDirection", value); }
+    /// <summary><c>selectionEnd</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/selectionEnd">MDN</see>).</summary>
     public double SelectionEnd { get => Js.Number(Handle.Get("selectionEnd")); set => Handle.Set("selectionEnd", value); }
+    /// <summary><c>selectionStart</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/selectionStart">MDN</see>).</summary>
     public double SelectionStart { get => Js.Number(Handle.Get("selectionStart")); set => Handle.Set("selectionStart", value); }
+    /// <summary><c>textLength</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/textLength">MDN</see>).</summary>
     public double TextLength => Js.Number(Handle.Get("textLength"));
+    /// <summary><c>type</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/type">MDN</see>).</summary>
     public string Type => Js.String(Handle.Get("type"));
+    /// <summary><c>validationMessage</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/validationMessage">MDN</see>).</summary>
     public string ValidationMessage => Js.String(Handle.Get("validationMessage"));
+    /// <summary><c>validity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/validity">MDN</see>).</summary>
     public ValidityState Validity => Js.Wrap<ValidityState>(Handle.Get("validity"));
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/value">MDN</see>).</summary>
     public string Value { get => Js.String(Handle.Get("value")); set => Handle.Set("value", value); }
+    /// <summary><c>willValidate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/willValidate">MDN</see>).</summary>
     public bool WillValidate => Js.Bool(Handle.Get("willValidate"));
+    /// <summary><c>wrap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/wrap">MDN</see>).</summary>
     public string WrapValue { get => Js.String(Handle.Get("wrap")); set => Handle.Set("wrap", value); }
+    /// <summary><c>checkValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/checkValidity">MDN</see>).</summary>
     public bool CheckValidity() => Js.Bool(Handle.Call("checkValidity"));
+    /// <summary><c>reportValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/reportValidity">MDN</see>).</summary>
     public bool ReportValidity() => Js.Bool(Handle.Call("reportValidity"));
+    /// <summary><c>select</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/select">MDN</see>).</summary>
     public void Select() => Handle.Call("select");
+    /// <summary><c>setCustomValidity</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/setCustomValidity">MDN</see>).</summary>
     public void SetCustomValidity(string error) => Handle.Call("setCustomValidity", error);
+    /// <summary><c>setRangeText</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/setRangeText">MDN</see>).</summary>
     public void SetRangeText(string replacement, double start, double end, string? selectionMode = null) => Handle.Call("setRangeText", replacement, start, end, Js.Optional(selectionMode));
+    /// <summary><c>setSelectionRange</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTextAreaElement/setSelectionRange">MDN</see>).</summary>
     public void SetSelectionRange(double? start, double? end, string? direction = null) => Handle.Call("setSelectionRange", start, end, Js.Optional(direction));
 }

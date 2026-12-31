@@ -6,7 +6,8 @@ import { generateStyle } from "./style.mjs";
 import { cssTypings, domTypings, reactDomTables, reactTypings } from "./typings.mjs";
 
 const tables = reactDomTables();
+const dom = domTypings();
 const html = new Output("../../src/Fibra.Html/Generated");
-generateHtml(reactTypings(), tables, html);
-generateStyle(cssTypings(), tables, html);
-generateBrowser(domTypings(), new Output("../../src/Fibra.Browser/Generated"));
+generateHtml(reactTypings(), tables, dom, html);
+generateStyle(cssTypings(), tables, dom, html);
+generateBrowser(dom, new Output("../../src/Fibra.Browser/Generated"));

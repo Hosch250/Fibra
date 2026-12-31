@@ -1,6 +1,7 @@
 // The intrinsic elements: Html.div(…), Html.DivProps and so on, from React's own typings.
 import ts from "typescript";
 import { className, escape, pascal } from "./csharp.mjs";
+import { code, elementLink, linksIn, mdn, summary } from "./docs.mjs";
 
 // Written by hand in Fibra.Html, or meaningless outside React.
 const handWritten = new Set(["children", "dangerouslySetInnerHTML", "suppressContentEditableWarning", "suppressHydrationWarning",
@@ -13,22 +14,23 @@ const pointerEvents = new Set(["onClick", "onAuxClick", "onContextMenu"]);
 // Which controls have a typed e.Target in onChange.
 const controls = { input: "InputProps", select: "SelectProps", textarea: "TextareaProps" };
 
-export function generateHtml({ checker, find }, { aliases }, output) {
+export function generateHtml({ checker, find }, { aliases }, dom, output) {
   const members = name => find(name).declarations.find(ts.isInterfaceDeclaration).members
     .map(m => ({ name: m.name.text, type: m.type?.getText().replace(/\s+/g, " ") ?? "any" }));
 
+  const eventLink = linksIn(dom, "GlobalEventHandlers");
   const events = eventsOf(members("DOMAttributes"));
   const { elements, classes } = elementsOf(checker, find);
   // Such as onClose, which only <dialog> has.
   const ownEvents = c => (c.interface && !["HtmlProps", "SvgProps"].includes(c.name) ? eventsOf(members(c.interface)) : [])
     .filter(own => !events.some(e => e.name === own.name));
-  output.write("Events", "Fibra", eventLines(events, [...classes.values()].flatMap(ownEvents)));
+  output.write("Events", "Fibra", eventLines(events, [...classes.values()].flatMap(ownEvents), eventLink));
 
-  output.write("Elements", "Fibra", wrap("public static partial class Html", elements.map(elementLine)));
+  output.write("Elements", "Fibra", wrap("public static partial class Html", elements.flatMap(elementLines)));
   const inherited = { HtmlProps: members("HTMLAttributes"), MediaProps: [...members("HTMLAttributes"), ...members("MediaHTMLAttributes")] };
   const ownMembers = c => (c.interface ? members(c.interface) : []).filter(m => !inherited[c.base]?.some(i => i.name === m.name));
   output.write("HtmlProps", "Fibra", wrap("public static partial class Html", [...classes.values()].filter(c => c.name !== "SvgProps")
-    .flatMap(c => propsClass(c, ownMembers(c), aliases, ownEvents(c)))));
+    .flatMap(c => propsClass(c, ownMembers(c), aliases, ownEvents(c), eventLink))));
   output.write("SvgProps", "Fibra", wrap("public static partial class Html",
     propsClass(classes.get("SvgProps"), members("SVGAttributes"), aliases)));
 }
@@ -48,12 +50,14 @@ function eventsOf(attributes) {
   });
 }
 
-const eventProperty = e =>
-  `public Handler<${e.event}>? ${e.name} { init => Listen("${e.domName}", value${e.isCapture ? ", capture: true" : ""}); }`;
+const eventProperty = (e, linkOf) => [
+  summary(`The event ${code(e.domName)}${e.isCapture ? ", before the elements inside get it" : ""}`, linkOf("on" + e.domName)),
+  `public Handler<${e.event}>? ${e.name} { init => Listen("${e.domName}", value${e.isCapture ? ", capture: true" : ""}); }`];
 
-function eventLines(events, ownEvents) {
-  const holders = [...events, ...new Map(ownEvents.map(e => [e.name, e])).values()].map(e => `public static HandlerOverloads<${e.event}> ${e.name} => HandlerOverloads<${e.event}>.Instance;`);
-  const properties = events.map(e => "    " + eventProperty(e));
+function eventLines(events, ownEvents, linkOf) {
+  const holders = [...events, ...new Map(ownEvents.map(e => [e.name, e])).values()].flatMap(e => [
+    summary(`What the attribute ${code(e.name)} lowers to`), `public static HandlerOverloads<${e.event}> ${e.name} => HandlerOverloads<${e.event}>.Instance;`]);
+  const properties = events.flatMap(e => eventProperty(e, linkOf)).map(l => "    " + l);
   for (const [tag, props] of Object.entries(controls)) {
     const event = `ChangeEvent<Browser.${controlElement(props)}>`;
     holders.push(`/// <summary>What onChange lowers to on an ${tag} element.</summary>`,
@@ -80,7 +84,8 @@ function elementsOf(checker, find) {
     if (added.base === "MediaProps")
       classes.set("MediaProps", { name: "MediaProps", base: "HtmlProps", interface: "MediaHTMLAttributes", isAbstract: true });
     if (!classes.has(added.name)) classes.set(added.name, added);
-    elements.push({ tag: property.name, props: added.name });
+    elements.push({ tag: property.name, props: added.name, isSvg: added.name === "SvgProps" });
+    (classes.get(added.name).tags ??= []).push(property.name);
   }
   return { elements, classes };
 }
@@ -97,34 +102,46 @@ function htmlClass(attributes, dom, find) {
   return { name, base, interface: attributes, dom: domClass };
 }
 
-const elementLine = ({ tag, props }) =>
-  `public static Element ${escape(tag)}(${props}? props, params Node?[] children) => Create("${tag}", props, children);`;
+const elementLines = ({ tag, props, isSvg }) => [
+  summary(`The element ${code(`<${tag}>`)}`, elementLink(tag, isSvg)),
+  `public static Element ${escape(tag)}(${props}? props, params Node?[] children) => Create("${tag}", props, children);`];
 
-function propsClass({ name, base, dom, isAbstract }, members, aliases, events = []) {
+/** What a class of props is for. */
+function propsSummary({ name, tags }) {
+  if (name === "HtmlProps") return summary("The attributes that every HTML element has", mdn + "HTML/Reference/Global_attributes");
+  if (name === "SvgProps") return summary("The attributes of SVG elements", mdn + "SVG/Reference/Attribute");
+  if (name === "MediaProps") return summary("The attributes that audio and video share");
+  return summary(`The attributes of ${tags.map(t => code(`<${t}>`)).join(", ")}`, tags.length === 1 ? elementLink(tags[0]) : undefined);
+}
+
+function propsClass(props, members, aliases, events = [], eventLink) {
+  const { name, base, dom, isAbstract } = props;
   const kind = isAbstract ? "abstract " : name === "HtmlProps" ? "" : "sealed ";
   const isSvg = name === "SvgProps";
   const isControl = Object.values(controls).includes(name);
   const lines = members.filter(m => !handWritten.has(m.name) && !(isControl && handWrittenOnControls.has(m.name)) && !m.name.startsWith("on")
-    && !m.name.startsWith("aria-")).map(m => attributeLine(m, isSvg, aliases));
-  lines.push(...events.map(eventProperty));
+    && !m.name.startsWith("aria-")).flatMap(m => attributeLines(m, isSvg, aliases));
+  lines.push(...events.flatMap(e => eventProperty(e, eventLink)));
   if (dom) {
     const isNew = base === "ElementProps" ? "" : "new ";
-    lines.push(`public ${isNew}IRefTarget<Browser.${dom}>? @ref { init => Reference(value); }`,
+    lines.push("/// <summary>A <c>UseRef</c> that gets the element, or a function that is called with it.</summary>",
+      `public ${isNew}IRefTarget<Browser.${dom}>? @ref { init => Reference(value); }`,
       `/// <summary>What the attribute lowers to: ref={x} becomes @ref = Html.${name}.Ref.Of(x).</summary>`,
       `public ${isNew}static RefOverloads<Browser.${dom}> Ref => RefOverloads<Browser.${dom}>.Instance;`);
   }
   if (isControl)
-    lines.push(`public new Handler<ChangeEvent<Browser.${controlElement(name)}>>? onChange { init => Listen("change", value); }`);
-  return [`public ${kind}partial class ${name} : ${base}`, "{", ...lines.map(l => "    " + l), "}", ""];
+    lines.push("/// <summary>Runs on each edit, as in React, and not only when the control loses focus.</summary>",
+      `public new Handler<ChangeEvent<Browser.${controlElement(name)}>>? onChange { init => Listen("change", value); }`);
+  return [propsSummary(props), `public ${kind}partial class ${name} : ${base}`, "{", ...lines.map(l => "    " + l), "}", ""];
 }
 
 /** "xlink:href" for "xlinkHref". React knows these by themselves, so they aren't among its aliases. */
 const withNamespace = name => /^(xlink|xml)[A-Z]/.test(name) ? name.replace(/^(xlink|xml)/, "$1:").toLowerCase() : undefined;
 
-function attributeLine({ name, type }, isSvg, aliases) {
+function attributeLines({ name, type }, isSvg, aliases) {
   const domName = aliases.get(name) ?? withNamespace(name) ?? (name === "className" ? "class" : isSvg && name !== "tabIndex" ? name : name.toLowerCase());
   const [csharp, method] = attributeType(type);
-  return `public ${csharp}? ${escape(name)} { init => ${method}("${domName}", value); }`;
+  return [summary(`The attribute ${code(domName)}`), `public ${csharp}? ${escape(name)} { init => ${method}("${domName}", value); }`];
 }
 
 /** The C# type of an attribute, and the ElementProps method that records it. */

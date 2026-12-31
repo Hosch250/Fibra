@@ -3,14 +3,22 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTrackElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTrackElement">MDN</see>).</summary>
 public sealed partial class HtmlTrackElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTrackElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTrackElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>default</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTrackElement/default">MDN</see>).</summary>
     public bool Default { get => Js.Bool(Handle.Get("default")); set => Handle.Set("default", value); }
+    /// <summary><c>kind</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTrackElement/kind">MDN</see>).</summary>
     public string Kind { get => Js.String(Handle.Get("kind")); set => Handle.Set("kind", value); }
+    /// <summary><c>label</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTrackElement/label">MDN</see>).</summary>
     public string Label { get => Js.String(Handle.Get("label")); set => Handle.Set("label", value); }
+    /// <summary><c>readyState</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTrackElement/readyState">MDN</see>).</summary>
     public double ReadyState => Js.Number(Handle.Get("readyState"));
+    /// <summary><c>src</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTrackElement/src">MDN</see>).</summary>
     public string Src { get => Js.String(Handle.Get("src")); set => Handle.Set("src", value); }
+    /// <summary><c>srclang</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTrackElement/srclang">MDN</see>).</summary>
     public string Srclang { get => Js.String(Handle.Get("srclang")); set => Handle.Set("srclang", value); }
 }

@@ -3,22 +3,38 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTableElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement">MDN</see>).</summary>
 public sealed partial class HtmlTableElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTableElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTableElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>caption</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/caption">MDN</see>).</summary>
     public HtmlTableCaptionElement? Caption => Js.NullableWrap<HtmlTableCaptionElement>(Handle.Get("caption"));
+    /// <summary><c>rows</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/rows">MDN</see>).</summary>
     public IReadOnlyList<HtmlTableRowElement> Rows => Js.List<HtmlTableRowElement>(Handle.Get("rows"));
+    /// <summary><c>tBodies</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/tBodies">MDN</see>).</summary>
     public IReadOnlyList<HtmlTableSectionElement> TBodies => Js.List<HtmlTableSectionElement>(Handle.Get("tBodies"));
+    /// <summary><c>tFoot</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/tFoot">MDN</see>).</summary>
     public HtmlTableSectionElement? TFoot => Js.NullableWrap<HtmlTableSectionElement>(Handle.Get("tFoot"));
+    /// <summary><c>tHead</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/tHead">MDN</see>).</summary>
     public HtmlTableSectionElement? THead => Js.NullableWrap<HtmlTableSectionElement>(Handle.Get("tHead"));
+    /// <summary><c>createCaption</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/createCaption">MDN</see>).</summary>
     public HtmlTableCaptionElement CreateCaption() => Js.Wrap<HtmlTableCaptionElement>(Handle.Call("createCaption"));
+    /// <summary><c>createTBody</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/createTBody">MDN</see>).</summary>
     public HtmlTableSectionElement CreateTBody() => Js.Wrap<HtmlTableSectionElement>(Handle.Call("createTBody"));
+    /// <summary><c>createTFoot</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/createTFoot">MDN</see>).</summary>
     public HtmlTableSectionElement CreateTFoot() => Js.Wrap<HtmlTableSectionElement>(Handle.Call("createTFoot"));
+    /// <summary><c>createTHead</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/createTHead">MDN</see>).</summary>
     public HtmlTableSectionElement CreateTHead() => Js.Wrap<HtmlTableSectionElement>(Handle.Call("createTHead"));
+    /// <summary><c>deleteCaption</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/deleteCaption">MDN</see>).</summary>
     public void DeleteCaption() => Handle.Call("deleteCaption");
+    /// <summary><c>deleteRow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/deleteRow">MDN</see>).</summary>
     public void DeleteRow(double index) => Handle.Call("deleteRow", index);
+    /// <summary><c>deleteTFoot</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/deleteTFoot">MDN</see>).</summary>
     public void DeleteTFoot() => Handle.Call("deleteTFoot");
+    /// <summary><c>deleteTHead</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/deleteTHead">MDN</see>).</summary>
     public void DeleteTHead() => Handle.Call("deleteTHead");
+    /// <summary><c>insertRow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableElement/insertRow">MDN</see>).</summary>
     public HtmlTableRowElement InsertRow(double? index = null) => Js.Wrap<HtmlTableRowElement>(Handle.Call("insertRow", Js.Optional(index)));
 }

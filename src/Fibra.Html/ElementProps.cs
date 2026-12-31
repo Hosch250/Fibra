@@ -20,8 +20,11 @@ public static partial class Html
         internal RefBinding? RefValue { get; private set; }
         internal ControlState Control { get; private protected set; } = ControlState.None;
 
+        /// <summary>Tells the elements of a list apart, so that each keeps its state when the list changes.</summary>
         public object? key { get; init; }
+        /// <summary>Inline CSS: style={new() { color = "red", marginTop = 8 }}. Plain numbers are pixels.</summary>
         public Style? style { init => StyleValue = value ?? StyleValue; }
+        /// <summary>Focuses the element when it appears.</summary>
         public bool? autoFocus { init => HasAutoFocus = value ?? HasAutoFocus; }
         /// <summary>HTML that isn't escaped. Never pass it text from a user (spec 5.5).</summary>
         public InnerHtml? dangerouslySetInnerHTML { init => InnerHtmlValue = value?.__html ?? InnerHtmlValue; }
@@ -95,6 +98,7 @@ public static partial class Html
         public bool? @checked { init => Control = Control with { Checked = value ?? Control.Checked }; }
         /// <summary>The first value of an input that keeps its own state.</summary>
         public StringOrNumber? defaultValue { init => Control = Control with { DefaultValue = AttributeText.Of(value?.Value) ?? Control.DefaultValue }; }
+        /// <summary>Whether a checkbox or radio button that keeps its own state is on at first.</summary>
         public bool? defaultChecked { init => Control = Control with { DefaultChecked = value ?? Control.DefaultChecked }; }
     }
 
@@ -110,6 +114,7 @@ public static partial class Html
     {
         /// <summary>The selected option's value, or a list of them with "multiple". It makes the select controlled.</summary>
         public SelectValue? value { init => Control = Control with { Selected = ToList(value) ?? Control.Selected }; }
+        /// <summary>The first value of a select that keeps its own state.</summary>
         public SelectValue? defaultValue { init => Control = Control with { DefaultSelected = ToList(value) ?? Control.DefaultSelected }; }
 
         private static string[]? ToList(SelectValue? value) => value?.Value switch

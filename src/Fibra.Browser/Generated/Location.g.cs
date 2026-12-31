@@ -3,20 +3,34 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Location</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location">MDN</see>).</summary>
 public sealed partial class Location(IJsObject handle) : JsObject(handle), IJsWrapper<Location>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static Location Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>hash</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/hash">MDN</see>).</summary>
     public string Hash { get => Js.String(Handle.Get("hash")); set => Handle.Set("hash", value); }
+    /// <summary><c>host</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/host">MDN</see>).</summary>
     public string Host { get => Js.String(Handle.Get("host")); set => Handle.Set("host", value); }
+    /// <summary><c>hostname</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/hostname">MDN</see>).</summary>
     public string Hostname { get => Js.String(Handle.Get("hostname")); set => Handle.Set("hostname", value); }
+    /// <summary><c>href</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/href">MDN</see>).</summary>
     public string Href { get => Js.String(Handle.Get("href")); set => Handle.Set("href", value); }
+    /// <summary><c>origin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/origin">MDN</see>).</summary>
     public string Origin => Js.String(Handle.Get("origin"));
+    /// <summary><c>pathname</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/pathname">MDN</see>).</summary>
     public string Pathname { get => Js.String(Handle.Get("pathname")); set => Handle.Set("pathname", value); }
+    /// <summary><c>port</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/port">MDN</see>).</summary>
     public string Port { get => Js.String(Handle.Get("port")); set => Handle.Set("port", value); }
+    /// <summary><c>protocol</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/protocol">MDN</see>).</summary>
     public string Protocol { get => Js.String(Handle.Get("protocol")); set => Handle.Set("protocol", value); }
+    /// <summary><c>search</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/search">MDN</see>).</summary>
     public string Search { get => Js.String(Handle.Get("search")); set => Handle.Set("search", value); }
+    /// <summary><c>assign</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/assign">MDN</see>).</summary>
     public void Assign(string url) => Handle.Call("assign", url);
+    /// <summary><c>reload</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/reload">MDN</see>).</summary>
     public void Reload() => Handle.Call("reload");
+    /// <summary><c>replace</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Location/replace">MDN</see>).</summary>
     public void Replace(string url) => Handle.Call("replace", url);
 }

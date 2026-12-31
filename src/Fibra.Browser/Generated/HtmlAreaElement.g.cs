@@ -3,28 +3,50 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLAreaElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement">MDN</see>).</summary>
 public sealed partial class HtmlAreaElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlAreaElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlAreaElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>alt</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/alt">MDN</see>).</summary>
     public string Alt { get => Js.String(Handle.Get("alt")); set => Handle.Set("alt", value); }
+    /// <summary><c>coords</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/coords">MDN</see>).</summary>
     public string Coords { get => Js.String(Handle.Get("coords")); set => Handle.Set("coords", value); }
+    /// <summary><c>download</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/download">MDN</see>).</summary>
     public string Download { get => Js.String(Handle.Get("download")); set => Handle.Set("download", value); }
+    /// <summary><c>ping</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/ping">MDN</see>).</summary>
     public string Ping { get => Js.String(Handle.Get("ping")); set => Handle.Set("ping", value); }
+    /// <summary><c>referrerPolicy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/referrerPolicy">MDN</see>).</summary>
     public string ReferrerPolicy { get => Js.String(Handle.Get("referrerPolicy")); set => Handle.Set("referrerPolicy", value); }
+    /// <summary><c>rel</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/rel">MDN</see>).</summary>
     public string Rel { get => Js.String(Handle.Get("rel")); set => Handle.Set("rel", value); }
+    /// <summary><c>relList</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/relList">MDN</see>).</summary>
     public DomTokenList RelList => Js.Wrap<DomTokenList>(Handle.Get("relList"));
+    /// <summary><c>shape</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/shape">MDN</see>).</summary>
     public string Shape { get => Js.String(Handle.Get("shape")); set => Handle.Set("shape", value); }
+    /// <summary><c>target</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAreaElement/target">MDN</see>).</summary>
     public string Target { get => Js.String(Handle.Get("target")); set => Handle.Set("target", value); }
+    /// <summary><c>hash</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/hash">MDN</see>).</summary>
     public string Hash { get => Js.String(Handle.Get("hash")); set => Handle.Set("hash", value); }
+    /// <summary><c>host</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/host">MDN</see>).</summary>
     public string Host { get => Js.String(Handle.Get("host")); set => Handle.Set("host", value); }
+    /// <summary><c>hostname</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/hostname">MDN</see>).</summary>
     public string Hostname { get => Js.String(Handle.Get("hostname")); set => Handle.Set("hostname", value); }
+    /// <summary><c>href</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/href">MDN</see>).</summary>
     public string Href { get => Js.String(Handle.Get("href")); set => Handle.Set("href", value); }
+    /// <summary><c>origin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/origin">MDN</see>).</summary>
     public string Origin => Js.String(Handle.Get("origin"));
+    /// <summary><c>password</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/password">MDN</see>).</summary>
     public string Password { get => Js.String(Handle.Get("password")); set => Handle.Set("password", value); }
+    /// <summary><c>pathname</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/pathname">MDN</see>).</summary>
     public string Pathname { get => Js.String(Handle.Get("pathname")); set => Handle.Set("pathname", value); }
+    /// <summary><c>port</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/port">MDN</see>).</summary>
     public string Port { get => Js.String(Handle.Get("port")); set => Handle.Set("port", value); }
+    /// <summary><c>protocol</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/protocol">MDN</see>).</summary>
     public string Protocol { get => Js.String(Handle.Get("protocol")); set => Handle.Set("protocol", value); }
+    /// <summary><c>search</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/search">MDN</see>).</summary>
     public string Search { get => Js.String(Handle.Get("search")); set => Handle.Set("search", value); }
+    /// <summary><c>username</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLAnchorElement/username">MDN</see>).</summary>
     public string Username { get => Js.String(Handle.Get("username")); set => Handle.Set("username", value); }
 }

@@ -16,12 +16,14 @@ public readonly struct Deps : IEnumerable<object?>
     /// <summary>Never changes, like React's [].</summary>
     public static Deps Once { get; } = new([]);
 
+    /// <summary>What a list such as [id, name] lowers to.</summary>
     public static Deps Create(ReadOnlySpan<object?> values) => new(values.ToArray());
 
     internal bool IsNone => _values is null;
     internal bool IsSameAs(Deps other) =>
         _values is not null && other._values is not null && _values.SequenceEqual(other._values);
 
+    /// <summary>Goes through the values.</summary>
     public IEnumerator<object?> GetEnumerator() => ((IEnumerable<object?>)(_values ?? [])).GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
@@ -41,6 +43,7 @@ public sealed class EffectCell(IComponentInstance component) : IHasDeps
 
     /// <summary>Layout effects run before the browser paints, the others after.</summary>
     public bool IsLayout { get; init; }
+    /// <summary>Whether the effect has to run after this render.</summary>
     public bool IsPending => _state.State.Next is not null;
     internal IComponentInstance Component => component;
 
@@ -53,6 +56,7 @@ public sealed class EffectCell(IComponentInstance component) : IHasDeps
 
     void IHasDeps.ForgetDeps() => _state.Edit().Deps = Deps.None;
 
+    /// <summary>Runs the effect, and keeps its cleanup.</summary>
     public void Run()
     {
         var effect = _state.State.Next;
@@ -60,6 +64,7 @@ public sealed class EffectCell(IComponentInstance component) : IHasDeps
         _cleanup = effect?.Invoke();
     }
 
+    /// <summary>Runs the cleanup of the last run, if there is one.</summary>
     public void CleanUp()
     {
         var cleanup = _cleanup;

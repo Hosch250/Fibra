@@ -3,18 +3,30 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLIFrameElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement">MDN</see>).</summary>
 public sealed partial class HtmlIFrameElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlIFrameElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlIFrameElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>allow</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/allow">MDN</see>).</summary>
     public string Allow { get => Js.String(Handle.Get("allow")); set => Handle.Set("allow", value); }
+    /// <summary><c>allowFullscreen</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/allowFullscreen">MDN</see>).</summary>
     public bool AllowFullscreen { get => Js.Bool(Handle.Get("allowFullscreen")); set => Handle.Set("allowFullscreen", value); }
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/height">MDN</see>).</summary>
     public string Height { get => Js.String(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>loading</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/loading">MDN</see>).</summary>
     public string Loading { get => Js.String(Handle.Get("loading")); set => Handle.Set("loading", value); }
+    /// <summary><c>name</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/name">MDN</see>).</summary>
     public string Name { get => Js.String(Handle.Get("name")); set => Handle.Set("name", value); }
+    /// <summary><c>referrerPolicy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/referrerPolicy">MDN</see>).</summary>
     public string ReferrerPolicy { get => Js.String(Handle.Get("referrerPolicy")); set => Handle.Set("referrerPolicy", value); }
+    /// <summary><c>sandbox</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/sandbox">MDN</see>).</summary>
     public DomTokenList Sandbox => Js.Wrap<DomTokenList>(Handle.Get("sandbox"));
+    /// <summary><c>src</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/src">MDN</see>).</summary>
     public string Src { get => Js.String(Handle.Get("src")); set => Handle.Set("src", value); }
+    /// <summary><c>srcdoc</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/srcdoc">MDN</see>).</summary>
     public string Srcdoc { get => Js.String(Handle.Get("srcdoc")); set => Handle.Set("srcdoc", value); }
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLIFrameElement/width">MDN</see>).</summary>
     public string Width { get => Js.String(Handle.Get("width")); set => Handle.Set("width", value); }
 }

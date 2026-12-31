@@ -3,15 +3,24 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>DOMTokenList</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMTokenList">MDN</see>).</summary>
 public sealed partial class DomTokenList(IJsObject handle) : JsObject(handle), IJsWrapper<DomTokenList>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static DomTokenList Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>length</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMTokenList/length">MDN</see>).</summary>
     public double Length => Js.Number(Handle.Get("length"));
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMTokenList/value">MDN</see>).</summary>
     public string Value { get => Js.String(Handle.Get("value")); set => Handle.Set("value", value); }
+    /// <summary><c>contains</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMTokenList/contains">MDN</see>).</summary>
     public bool Contains(string token) => Js.Bool(Handle.Call("contains", token));
+    /// <summary><c>item</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMTokenList/item">MDN</see>).</summary>
     public string? Item(double index) => Js.NullableString(Handle.Call("item", index));
+    /// <summary><c>replace</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMTokenList/replace">MDN</see>).</summary>
     public bool Replace(string token, string newToken) => Js.Bool(Handle.Call("replace", token, newToken));
+    /// <summary><c>supports</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMTokenList/supports">MDN</see>).</summary>
     public bool Supports(string token) => Js.Bool(Handle.Call("supports", token));
+    /// <summary><c>toggle</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/DOMTokenList/toggle">MDN</see>).</summary>
     public bool Toggle(string token, bool? force = null) => Js.Bool(Handle.Call("toggle", token, Js.Optional(force)));
 }

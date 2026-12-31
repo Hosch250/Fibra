@@ -24,5 +24,6 @@ public sealed class Dataset
 
 public partial class DomElement
 {
+    /// <summary>The data-* attributes: element.Dataset["userId"].</summary>
     public Dataset Dataset => new(this);
 }

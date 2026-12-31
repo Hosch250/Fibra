@@ -3,15 +3,24 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>SVGTextContentElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGTextContentElement">MDN</see>).</summary>
 public sealed partial class SvgTextContentElement(IJsObject handle) : SvgElement(handle), IJsWrapper<SvgTextContentElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new SvgTextContentElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>getCharNumAtPosition</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGTextContentElement/getCharNumAtPosition">MDN</see>).</summary>
     public double GetCharNumAtPosition() => Js.Number(Handle.Call("getCharNumAtPosition"));
+    /// <summary><c>getComputedTextLength</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGTextContentElement/getComputedTextLength">MDN</see>).</summary>
     public double GetComputedTextLength() => Js.Number(Handle.Call("getComputedTextLength"));
+    /// <summary><c>getExtentOfChar</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGTextContentElement/getExtentOfChar">MDN</see>).</summary>
     public DomRect GetExtentOfChar(double charnum) => Js.Wrap<DomRect>(Handle.Call("getExtentOfChar", charnum));
+    /// <summary><c>getNumberOfChars</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGTextContentElement/getNumberOfChars">MDN</see>).</summary>
     public double GetNumberOfChars() => Js.Number(Handle.Call("getNumberOfChars"));
+    /// <summary><c>getRotationOfChar</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGTextContentElement/getRotationOfChar">MDN</see>).</summary>
     public double GetRotationOfChar(double charnum) => Js.Number(Handle.Call("getRotationOfChar", charnum));
+    /// <summary><c>getSubStringLength</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGTextContentElement/getSubStringLength">MDN</see>).</summary>
     public double GetSubStringLength(double charnum, double nchars) => Js.Number(Handle.Call("getSubStringLength", charnum, nchars));
+    /// <summary><c>getBBox</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/SVGGraphicsElement/getBBox">MDN</see>).</summary>
     public DomRect GetBBox() => Js.Wrap<DomRect>(Handle.Call("getBBox"));
 }

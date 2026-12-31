@@ -3,8 +3,10 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLSpanElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLSpanElement">MDN</see>).</summary>
 public sealed partial class HtmlSpanElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlSpanElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlSpanElement Wrap(IJsObject handle) => new(handle);
 
 }

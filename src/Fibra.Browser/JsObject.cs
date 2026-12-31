@@ -6,11 +6,15 @@ namespace Fibra.Browser;
 /// </summary>
 public interface IJsObject
 {
+    /// <summary>Reads a property.</summary>
     object? Get(string property);
+    /// <summary>Sets a property.</summary>
     void Set(string property, object? value);
     /// <summary>The result of a promise in a property.</summary>
     Task<object?> GetAsync(string property);
+    /// <summary>Calls a method, and returns its result.</summary>
     object? Call(string method, params object?[] arguments);
+    /// <summary>Calls a method that returns a promise, and waits for its result.</summary>
     Task<object?> CallAsync(string method, params object?[] arguments);
 }
 
@@ -54,6 +58,7 @@ public interface IJsRuntime
 /// <summary>Lets generic code create a wrapper without reflection.</summary>
 public interface IJsWrapper<TSelf> where TSelf : IJsWrapper<TSelf>
 {
+    /// <summary>Makes a wrapper for the JavaScript object.</summary>
     static abstract TSelf Wrap(IJsObject handle);
 }
 
@@ -75,7 +80,9 @@ public abstract class JsObject(IJsObject handle)
     /// <summary>The same object with another type, such as element.As&lt;HtmlInputElement&gt;(). It isn't checked.</summary>
     public T As<T>() where T : IJsWrapper<T> => T.Wrap(Handle);
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is JsObject other && Handle.Equals(other.Handle);
+    /// <inheritdoc/>
     public override int GetHashCode() => Handle.GetHashCode();
 }
 

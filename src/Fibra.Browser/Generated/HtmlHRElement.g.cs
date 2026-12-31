@@ -3,8 +3,10 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLHRElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLHRElement">MDN</see>).</summary>
 public sealed partial class HtmlHRElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlHRElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlHRElement Wrap(IJsObject handle) => new(handle);
 
 }

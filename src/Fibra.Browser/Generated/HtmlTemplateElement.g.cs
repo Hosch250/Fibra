@@ -3,12 +3,18 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTemplateElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTemplateElement">MDN</see>).</summary>
 public sealed partial class HtmlTemplateElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTemplateElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTemplateElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>shadowRootClonable</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTemplateElement/shadowRootClonable">MDN</see>).</summary>
     public bool ShadowRootClonable { get => Js.Bool(Handle.Get("shadowRootClonable")); set => Handle.Set("shadowRootClonable", value); }
+    /// <summary><c>shadowRootDelegatesFocus</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTemplateElement/shadowRootDelegatesFocus">MDN</see>).</summary>
     public bool ShadowRootDelegatesFocus { get => Js.Bool(Handle.Get("shadowRootDelegatesFocus")); set => Handle.Set("shadowRootDelegatesFocus", value); }
+    /// <summary><c>shadowRootMode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTemplateElement/shadowRootMode">MDN</see>).</summary>
     public string ShadowRootMode { get => Js.String(Handle.Get("shadowRootMode")); set => Handle.Set("shadowRootMode", value); }
+    /// <summary><c>shadowRootSerializable</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTemplateElement/shadowRootSerializable">MDN</see>).</summary>
     public bool ShadowRootSerializable { get => Js.Bool(Handle.Get("shadowRootSerializable")); set => Handle.Set("shadowRootSerializable", value); }
 }

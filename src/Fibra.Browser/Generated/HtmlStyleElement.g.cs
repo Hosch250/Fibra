@@ -3,11 +3,16 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLStyleElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLStyleElement">MDN</see>).</summary>
 public sealed partial class HtmlStyleElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlStyleElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlStyleElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>blocking</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLStyleElement/blocking">MDN</see>).</summary>
     public DomTokenList Blocking => Js.Wrap<DomTokenList>(Handle.Get("blocking"));
+    /// <summary><c>disabled</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLStyleElement/disabled">MDN</see>).</summary>
     public bool Disabled { get => Js.Bool(Handle.Get("disabled")); set => Handle.Set("disabled", value); }
+    /// <summary><c>media</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLStyleElement/media">MDN</see>).</summary>
     public string Media { get => Js.String(Handle.Get("media")); set => Handle.Set("media", value); }
 }

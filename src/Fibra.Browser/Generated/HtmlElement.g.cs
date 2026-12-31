@@ -3,43 +3,80 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement">MDN</see>).</summary>
 public partial class HtmlElement(IJsObject handle) : DomElement(handle), IJsWrapper<HtmlElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>accessKey</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/accessKey">MDN</see>).</summary>
     public string AccessKey { get => Js.String(Handle.Get("accessKey")); set => Handle.Set("accessKey", value); }
+    /// <summary><c>accessKeyLabel</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/accessKeyLabel">MDN</see>).</summary>
     public string AccessKeyLabel => Js.String(Handle.Get("accessKeyLabel"));
+    /// <summary><c>autocapitalize</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/autocapitalize">MDN</see>).</summary>
     public string Autocapitalize { get => Js.String(Handle.Get("autocapitalize")); set => Handle.Set("autocapitalize", value); }
+    /// <summary><c>autocorrect</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/autocorrect">MDN</see>).</summary>
     public bool Autocorrect { get => Js.Bool(Handle.Get("autocorrect")); set => Handle.Set("autocorrect", value); }
+    /// <summary><c>dir</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/dir">MDN</see>).</summary>
     public string Dir { get => Js.String(Handle.Get("dir")); set => Handle.Set("dir", value); }
+    /// <summary><c>draggable</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/draggable">MDN</see>).</summary>
     public bool Draggable { get => Js.Bool(Handle.Get("draggable")); set => Handle.Set("draggable", value); }
+    /// <summary><c>hidden</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/hidden">MDN</see>).</summary>
     public bool Hidden { get => Js.Bool(Handle.Get("hidden")); set => Handle.Set("hidden", value); }
+    /// <summary><c>inert</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/inert">MDN</see>).</summary>
     public bool Inert { get => Js.Bool(Handle.Get("inert")); set => Handle.Set("inert", value); }
+    /// <summary><c>innerText</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/innerText">MDN</see>).</summary>
     public string InnerText { get => Js.String(Handle.Get("innerText")); set => Handle.Set("innerText", value); }
+    /// <summary><c>lang</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/lang">MDN</see>).</summary>
     public string Lang { get => Js.String(Handle.Get("lang")); set => Handle.Set("lang", value); }
+    /// <summary><c>offsetHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/offsetHeight">MDN</see>).</summary>
     public double OffsetHeight => Js.Number(Handle.Get("offsetHeight"));
+    /// <summary><c>offsetLeft</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/offsetLeft">MDN</see>).</summary>
     public double OffsetLeft => Js.Number(Handle.Get("offsetLeft"));
+    /// <summary><c>offsetParent</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/offsetParent">MDN</see>).</summary>
     public DomElement? OffsetParent => Js.NullableWrap<DomElement>(Handle.Get("offsetParent"));
+    /// <summary><c>offsetTop</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/offsetTop">MDN</see>).</summary>
     public double OffsetTop => Js.Number(Handle.Get("offsetTop"));
+    /// <summary><c>offsetWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/offsetWidth">MDN</see>).</summary>
     public double OffsetWidth => Js.Number(Handle.Get("offsetWidth"));
+    /// <summary><c>outerText</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/outerText">MDN</see>).</summary>
     public string OuterText { get => Js.String(Handle.Get("outerText")); set => Handle.Set("outerText", value); }
+    /// <summary><c>popover</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/popover">MDN</see>).</summary>
     public string? Popover { get => Js.NullableString(Handle.Get("popover")); set => Handle.Set("popover", value); }
+    /// <summary><c>spellcheck</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/spellcheck">MDN</see>).</summary>
     public bool Spellcheck { get => Js.Bool(Handle.Get("spellcheck")); set => Handle.Set("spellcheck", value); }
+    /// <summary><c>title</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/title">MDN</see>).</summary>
     public string Title { get => Js.String(Handle.Get("title")); set => Handle.Set("title", value); }
+    /// <summary><c>translate</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/translate">MDN</see>).</summary>
     public bool Translate { get => Js.Bool(Handle.Get("translate")); set => Handle.Set("translate", value); }
+    /// <summary><c>writingSuggestions</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/writingSuggestions">MDN</see>).</summary>
     public string WritingSuggestions { get => Js.String(Handle.Get("writingSuggestions")); set => Handle.Set("writingSuggestions", value); }
+    /// <summary><c>click</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/click">MDN</see>).</summary>
     public void Click() => Handle.Call("click");
+    /// <summary><c>hidePopover</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/hidePopover">MDN</see>).</summary>
     public void HidePopover() => Handle.Call("hidePopover");
+    /// <summary><c>showPopover</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/showPopover">MDN</see>).</summary>
     public void ShowPopover() => Handle.Call("showPopover");
+    /// <summary><c>togglePopover</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/togglePopover">MDN</see>).</summary>
     public bool TogglePopover(bool? options = null) => Js.Bool(Handle.Call("togglePopover", Js.Optional(options)));
+    /// <summary><c>style</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/style">MDN</see>).</summary>
     public CssStyleDeclaration Style => Js.Wrap<CssStyleDeclaration>(Handle.Get("style"));
+    /// <summary><c>contentEditable</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/contentEditable">MDN</see>).</summary>
     public string ContentEditable { get => Js.String(Handle.Get("contentEditable")); set => Handle.Set("contentEditable", value); }
+    /// <summary><c>enterKeyHint</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/enterKeyHint">MDN</see>).</summary>
     public string EnterKeyHint { get => Js.String(Handle.Get("enterKeyHint")); set => Handle.Set("enterKeyHint", value); }
+    /// <summary><c>inputMode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/inputMode">MDN</see>).</summary>
     public string InputMode { get => Js.String(Handle.Get("inputMode")); set => Handle.Set("inputMode", value); }
+    /// <summary><c>isContentEditable</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/isContentEditable">MDN</see>).</summary>
     public bool IsContentEditable => Js.Bool(Handle.Get("isContentEditable"));
+    /// <summary><c>autofocus</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/autofocus">MDN</see>).</summary>
     public bool Autofocus { get => Js.Bool(Handle.Get("autofocus")); set => Handle.Set("autofocus", value); }
+    /// <summary><c>nonce</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/nonce">MDN</see>).</summary>
     public string? Nonce { get => Js.NullableString(Handle.Get("nonce")); set => Handle.Set("nonce", value); }
+    /// <summary><c>tabIndex</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/tabIndex">MDN</see>).</summary>
     public double TabIndex { get => Js.Number(Handle.Get("tabIndex")); set => Handle.Set("tabIndex", value); }
+    /// <summary><c>blur</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/blur">MDN</see>).</summary>
     public void Blur() => Handle.Call("blur");
+    /// <summary><c>focus</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLElement/focus">MDN</see>).</summary>
     public void Focus() => Handle.Call("focus");
 }

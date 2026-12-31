@@ -23,7 +23,9 @@ public class Event : IEvent<Event>
     public DomElement? Target => field ??= Js.NullableWrap<DomElement>(_native?.Get("target"));
     /// <summary>The element whose handler is running. It's only set while the handler runs, up to the first await.</summary>
     public DomElement? CurrentTarget { get; internal set; }
+    /// <summary>Whether a handler has called PreventDefault.</summary>
     public bool IsDefaultPrevented { get; private set; }
+    /// <summary>Whether a handler has called StopPropagation.</summary>
     public bool IsPropagationStopped { get; private set; }
 
     /// <summary>The browser's own event, for what the bindings don't cover.</summary>
@@ -58,10 +60,15 @@ public sealed class HandlerOverloads<E> where E : Event
 
     private HandlerOverloads() { }
 
+    /// <summary>A handler without the event.</summary>
     public Handler<E>? Of(Action? handler) => handler;
+    /// <summary>A handler that gets the event.</summary>
     public Handler<E>? Of(Action<E>? handler) => handler;
+    /// <summary>An async handler without the event.</summary>
     public Handler<E>? Of(Func<Task?>? handler) => handler!;
+    /// <summary>An async handler that gets the event.</summary>
     public Handler<E>? Of(Func<E, Task?>? handler) => handler!;
+    /// <summary>A handler that was converted before, such as a prop.</summary>
     public Handler<E>? Of(Handler<E>? handler) => handler;
 }
 

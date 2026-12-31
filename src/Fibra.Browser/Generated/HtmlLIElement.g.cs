@@ -3,9 +3,12 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLLIElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLIElement">MDN</see>).</summary>
 public sealed partial class HtmlLIElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlLIElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlLIElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>value</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLLIElement/value">MDN</see>).</summary>
     public double Value { get => Js.Number(Handle.Get("value")); set => Handle.Set("value", value); }
 }

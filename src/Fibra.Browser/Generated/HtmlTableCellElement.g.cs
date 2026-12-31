@@ -3,14 +3,22 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLTableCellElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableCellElement">MDN</see>).</summary>
 public sealed partial class HtmlTableCellElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlTableCellElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlTableCellElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>abbr</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableCellElement/abbr">MDN</see>).</summary>
     public string Abbr { get => Js.String(Handle.Get("abbr")); set => Handle.Set("abbr", value); }
+    /// <summary><c>cellIndex</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableCellElement/cellIndex">MDN</see>).</summary>
     public double CellIndex => Js.Number(Handle.Get("cellIndex"));
+    /// <summary><c>colSpan</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableCellElement/colSpan">MDN</see>).</summary>
     public double ColSpan { get => Js.Number(Handle.Get("colSpan")); set => Handle.Set("colSpan", value); }
+    /// <summary><c>headers</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableCellElement/headers">MDN</see>).</summary>
     public string Headers { get => Js.String(Handle.Get("headers")); set => Handle.Set("headers", value); }
+    /// <summary><c>rowSpan</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableCellElement/rowSpan">MDN</see>).</summary>
     public double RowSpan { get => Js.Number(Handle.Get("rowSpan")); set => Handle.Set("rowSpan", value); }
+    /// <summary><c>scope</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLTableCellElement/scope">MDN</see>).</summary>
     public string Scope { get => Js.String(Handle.Get("scope")); set => Handle.Set("scope", value); }
 }

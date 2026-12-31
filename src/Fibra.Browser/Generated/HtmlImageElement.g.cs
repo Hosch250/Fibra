@@ -3,28 +3,50 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>HTMLImageElement</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement">MDN</see>).</summary>
 public sealed partial class HtmlImageElement(IJsObject handle) : HtmlElement(handle), IJsWrapper<HtmlImageElement>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static new HtmlImageElement Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>alt</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/alt">MDN</see>).</summary>
     public string Alt { get => Js.String(Handle.Get("alt")); set => Handle.Set("alt", value); }
+    /// <summary><c>complete</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/complete">MDN</see>).</summary>
     public bool Complete => Js.Bool(Handle.Get("complete"));
+    /// <summary><c>crossOrigin</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/crossOrigin">MDN</see>).</summary>
     public string? CrossOrigin { get => Js.NullableString(Handle.Get("crossOrigin")); set => Handle.Set("crossOrigin", value); }
+    /// <summary><c>currentSrc</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/currentSrc">MDN</see>).</summary>
     public string CurrentSrc => Js.String(Handle.Get("currentSrc"));
+    /// <summary><c>decoding</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/decoding">MDN</see>).</summary>
     public string Decoding { get => Js.String(Handle.Get("decoding")); set => Handle.Set("decoding", value); }
+    /// <summary><c>fetchPriority</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/fetchPriority">MDN</see>).</summary>
     public string FetchPriority { get => Js.String(Handle.Get("fetchPriority")); set => Handle.Set("fetchPriority", value); }
+    /// <summary><c>height</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/height">MDN</see>).</summary>
     public double Height { get => Js.Number(Handle.Get("height")); set => Handle.Set("height", value); }
+    /// <summary><c>isMap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/isMap">MDN</see>).</summary>
     public bool IsMap { get => Js.Bool(Handle.Get("isMap")); set => Handle.Set("isMap", value); }
+    /// <summary><c>loading</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/loading">MDN</see>).</summary>
     public string Loading { get => Js.String(Handle.Get("loading")); set => Handle.Set("loading", value); }
+    /// <summary><c>naturalHeight</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/naturalHeight">MDN</see>).</summary>
     public double NaturalHeight => Js.Number(Handle.Get("naturalHeight"));
+    /// <summary><c>naturalWidth</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/naturalWidth">MDN</see>).</summary>
     public double NaturalWidth => Js.Number(Handle.Get("naturalWidth"));
+    /// <summary><c>referrerPolicy</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/referrerPolicy">MDN</see>).</summary>
     public string ReferrerPolicy { get => Js.String(Handle.Get("referrerPolicy")); set => Handle.Set("referrerPolicy", value); }
+    /// <summary><c>sizes</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/sizes">MDN</see>).</summary>
     public string Sizes { get => Js.String(Handle.Get("sizes")); set => Handle.Set("sizes", value); }
+    /// <summary><c>src</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/src">MDN</see>).</summary>
     public string Src { get => Js.String(Handle.Get("src")); set => Handle.Set("src", value); }
+    /// <summary><c>srcset</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/srcset">MDN</see>).</summary>
     public string Srcset { get => Js.String(Handle.Get("srcset")); set => Handle.Set("srcset", value); }
+    /// <summary><c>useMap</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/useMap">MDN</see>).</summary>
     public string UseMap { get => Js.String(Handle.Get("useMap")); set => Handle.Set("useMap", value); }
+    /// <summary><c>width</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/width">MDN</see>).</summary>
     public double Width { get => Js.Number(Handle.Get("width")); set => Handle.Set("width", value); }
+    /// <summary><c>x</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/x">MDN</see>).</summary>
     public double X => Js.Number(Handle.Get("x"));
+    /// <summary><c>y</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/y">MDN</see>).</summary>
     public double Y => Js.Number(Handle.Get("y"));
+    /// <summary><c>decode</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/HTMLImageElement/decode">MDN</see>).</summary>
     public Task Decode() => Handle.CallAsync("decode");
 }

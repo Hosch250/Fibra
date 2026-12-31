@@ -3,11 +3,16 @@
 
 namespace Fibra.Browser;
 
+/// <summary><c>Clipboard</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Clipboard">MDN</see>).</summary>
 public sealed partial class Clipboard(IJsObject handle) : JsObject(handle), IJsWrapper<Clipboard>
 {
+    /// <summary>Makes one from the JavaScript object. For Fibra itself and for converters.</summary>
     public static Clipboard Wrap(IJsObject handle) => new(handle);
 
+    /// <summary><c>read</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Clipboard/read">MDN</see>).</summary>
     public Task<IReadOnlyList<ClipboardItem>> Read() => Js.Then(Handle.CallAsync("read"), result => Js.List<ClipboardItem>(result));
+    /// <summary><c>readText</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Clipboard/readText">MDN</see>).</summary>
     public Task<string> ReadText() => Js.Then(Handle.CallAsync("readText"), result => Js.String(result));
+    /// <summary><c>writeText</c> in JavaScript (<see href="https://developer.mozilla.org/docs/Web/API/Clipboard/writeText">MDN</see>).</summary>
     public Task WriteText(string data) => Handle.CallAsync("writeText", data);
 }
