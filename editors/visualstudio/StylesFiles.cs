@@ -35,17 +35,26 @@ internal sealed class StylesFiles : IWpfTextViewCreationListener
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         var buffer = textView.TextDataModel.DocumentBuffer;
-        if (PathOf(buffer) is not { } path || !SolutionFiles.HasCsxm()) return;
-        _client.LoadAsync().FileAndForget("fibra/load");
+        if (!_documents.TryGetTextDocument(buffer, out var document) || !SolutionFiles.HasCsxm()) return;
         if (!_open.TryGetValue(buffer, out var file))
         {
-            _open[buffer] = file = new(FibraLanguageClient.UriOf(path));
+            _open[buffer] = file = new();
             buffer.Changed += TellChange;
-            TellOpen(buffer, file);
+            document.FileActionOccurred += TellRename;
+            Open(buffer, file);
         }
         // A file can have several views, such as those of a split window.
         file.Views++;
-        textView.Closed += (_, _) => { if (--file.Views == 0) Close(buffer, file); };
+        textView.Closed += (_, _) => { if (--file.Views == 0) Forget(buffer, document, file); };
+    }
+
+    /// <summary>Also for other CSS files, because a new name can make one of them a .module.css file.</summary>
+    private void Open(ITextBuffer buffer, OpenFile file)
+    {
+        file.Uri = PathOf(buffer) is { } path ? FibraLanguageClient.UriOf(path) : null;
+        if (file.Uri is null) return;
+        _client.LoadAsync().FileAndForget("fibra/load");
+        TellOpen(buffer, file);
     }
 
     private async System.Threading.Tasks.Task TellAllAsync()
@@ -54,23 +63,44 @@ internal sealed class StylesFiles : IWpfTextViewCreationListener
         foreach (var file in _open) TellOpen(file.Key, file.Value);
     }
 
-    private void TellOpen(ITextBuffer buffer, OpenFile file) =>
-        _client.Notify("textDocument/didOpen", new { textDocument = new { uri = file.Uri, languageId = "css", version = 0, text = buffer.CurrentSnapshot.GetText() } });
-
-    /// <summary>These files are small, so all of the text can go along.</summary>
-    private void TellChange(object sender, TextContentChangedEventArgs e) =>
-        _client.Notify("textDocument/didChange", new { textDocument = new { uri = _open[(ITextBuffer)sender].Uri }, contentChanges = new[] { new { text = e.After.GetText() } } });
-
-    private void Close(ITextBuffer buffer, OpenFile file)
+    private void TellOpen(ITextBuffer buffer, OpenFile file)
     {
-        buffer.Changed -= TellChange;
-        _open.Remove(buffer);
-        _client.Notify("textDocument/didClose", new { textDocument = new { uri = file.Uri } });
+        if (file.Uri is not null) _client.Notify("textDocument/didOpen", new { textDocument = new { uri = file.Uri, languageId = "css", version = 0, text = buffer.CurrentSnapshot.GetText() } });
     }
 
-    private sealed class OpenFile(string uri)
+    /// <summary>These files are small, so all of the text can go along.</summary>
+    private void TellChange(object sender, TextContentChangedEventArgs e)
     {
-        public string Uri => uri;
+        if (_open[(ITextBuffer)sender].Uri is { } uri)
+            _client.Notify("textDocument/didChange", new { textDocument = new { uri }, contentChanges = new[] { new { text = e.After.GetText() } } });
+    }
+
+    /// <summary>To the server, a file with a new name is another file.</summary>
+    private void TellRename(object sender, TextDocumentFileActionEventArgs e)
+    {
+        if (!e.FileActionType.HasFlag(FileActionTypes.DocumentRenamed)) return;
+        var buffer = ((ITextDocument)sender).TextBuffer;
+        TellClose(_open[buffer]);
+        Open(buffer, _open[buffer]);
+    }
+
+    private void TellClose(OpenFile file)
+    {
+        if (file.Uri is { } uri) _client.Notify("textDocument/didClose", new { textDocument = new { uri } });
+    }
+
+    private void Forget(ITextBuffer buffer, ITextDocument document, OpenFile file)
+    {
+        buffer.Changed -= TellChange;
+        document.FileActionOccurred -= TellRename;
+        _open.Remove(buffer);
+        TellClose(file);
+    }
+
+    private sealed class OpenFile
+    {
+        /// <summary>Null for a file that isn't a .module.css file.</summary>
+        public string? Uri { get; set; }
         public int Views { get; set; }
     }
 }
