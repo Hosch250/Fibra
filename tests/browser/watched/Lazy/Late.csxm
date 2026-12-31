@@ -1,2 +1,2 @@
 [Lazy]
-public Node Late() => <i id="late" className={LateStyles.Late}>late</i>;
+public Node Late() => <i id="late" className={LateStyles.Late}>{new LateText().Value}</i>;

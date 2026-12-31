@@ -16,9 +16,18 @@ internal static class HotReload
 
     private static bool _hasUpdates;
 
+    /// <summary>Loaded while <see cref="LoadAsync"/> runs, and their styles aren't shown yet.</summary>
+    private static readonly List<Assembly> Unread = [];
+    private static int _loads;
+
     /// <summary>Called before the app starts.</summary>
     [SupportedOSPlatform("browser")]
-    public static void Start() => AppDomain.CurrentDomain.AssemblyLoad += (_, load) => ShowStyles(load.LoadedAssembly);
+    public static void Start()
+    {
+        AppDomain.CurrentDomain.AssemblyLoad += (_, load) => OnLoad(load.LoadedAssembly);
+        var loader = LazyAssembly.Loader;
+        LazyAssembly.Loader = name => LoadAsync(loader(name));
+    }
 
     /// <summary>Found by its name.</summary>
     /// <param name="types">Those with changed code. Null when that isn't known.</param>
@@ -36,13 +45,40 @@ internal static class HotReload
     /// doesn't call <see cref="UpdateApplication"/> for that.
     /// </summary>
     [SupportedOSPlatform("browser")]
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Publishing removes it.")]
-    private static async void ShowStyles(Assembly assembly)
+    private static async void OnLoad(Assembly assembly)
     {
         // .NET's own handler of the event can come after this one.
         await Task.Yield();
         if (!_hasUpdates || assembly.IsDynamic) return;
-        foreach (var type in assembly.GetTypes()) IsStylesheet(type);
+        if (_loads > 0) Unread.Add(assembly);
+        else ShowStyles(assembly);
+    }
+
+    /// <summary>
+    /// A [Lazy] component's assemblies arrive in any order. .NET can never use a type again that was read before the assembly of
+    /// its base type was there, so this waits for all of them.
+    /// </summary>
+    [SupportedOSPlatform("browser")]
+    private static async Task LoadAsync(Task load)
+    {
+        _loads++;
+        try { await load; }
+        finally { _loads--; }
+        if (_loads > 0) return;
+        Unread.ForEach(ShowStyles);
+        Unread.Clear();
+    }
+
+    [SupportedOSPlatform("browser")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Publishing removes it.")]
+    private static void ShowStyles(Assembly assembly)
+    {
+        try
+        {
+            foreach (var type in assembly.GetTypes()) IsStylesheet(type);
+        }
+        // It needs an assembly that isn't there, such as one that couldn't be downloaded. Without this, the app would end.
+        catch (Exception error) when (error is IOException or TypeLoadException or ReflectionTypeLoadException) { }
     }
 
     /// <summary>Shows the styles if the type has the text of a CSS file.</summary>

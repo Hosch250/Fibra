@@ -27,7 +27,7 @@ const watched = test.extend({
     let log = "", watch;
     try {
       // So "dotnet watch" doesn't build the app's libraries either.
-      for (const library of ["Library", "Lazy"]) {
+      for (const library of ["Library", "Base", "Lazy"]) {
         const build = spawnSync("dotnet", ["build", library, "--property:BuildProjectReferences=false"], { cwd: folder, env, encoding: "utf8" });
         expect(build.status, build.stdout).toBe(0);
       }
@@ -155,7 +155,11 @@ watched("Edits to the CSS of libraries show, also after a reload", async ({ page
   }
   await has(badge, "margin-left", "11px"); // the other files are still there
 
-  // It wasn't loaded during the edits.
+  // It wasn't loaded during the edits. What it needs can also arrive after it.
+  await page.route(/WatchedBase/, async route => {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    await route.continue();
+  });
   await page.locator("#count").click();
   await has(late, "color", `rgb(${red}, 0, 0)`);
 
