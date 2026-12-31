@@ -1,0 +1,14 @@
+using Bench;
+
+/// <summary>One component with many fields, so each key renders all of them again.</summary>
+Node FormPage() {
+  var (fields, setFields) = UseState(Fields.Create);
+  return (
+    <form>
+      <output>{Fields.CountLetters(fields)}</output>
+      {fields.Select((field, i) => (
+        <label key={i}>Field {i + 1} <input value={field} onChange={e => setFields(fields.SetItem(i, e.Target.Value))}/></label>
+      ))}
+    </form>
+  );
+}

@@ -1,0 +1,13 @@
+@* One component with many fields, so each key renders all of them again. *@
+<form>
+    <output>@Fields.CountLetters(fields)</output>
+    @for (var i = 0; i < fields.Length; i++)
+    {
+        var index = i;
+        <label @key="index">Field @(index + 1) <input value="@fields[index]" @oninput="e => fields = fields.SetItem(index, (string)e.Value!)" /></label>
+    }
+</form>
+
+@code {
+    private ImmutableArray<string> fields = Fields.Create();
+}

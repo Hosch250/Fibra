@@ -1,0 +1,13 @@
+@if (Depth == 0)
+{
+    <Leaf Version="Version" />
+}
+else
+{
+    <div><Branch Depth="Depth - 1" Version="Version" /><Branch Depth="Depth - 1" Version="Version" /></div>
+}
+
+@code {
+    [Parameter] public int Depth { get; set; }
+    [Parameter] public int Version { get; set; }
+}

@@ -1,0 +1,15 @@
+@* ShouldRender does what [Memo] does in Fibra. Without it, Blazor renders each row again, because Row is a class.
+   All in one line, because Blazor makes text of the space between elements, and Fibra doesn't. *@
+<tr class="@(IsSelected ? "selected" : null)"><td>@Row.Id</td><td><a @onclick="() => OnSelect.InvokeAsync(Row.Id)">@Row.Label</a></td><td><button @onclick="() => OnRemove.InvokeAsync(Row.Id)">Remove</button></td></tr>
+
+@code {
+    [Parameter, EditorRequired] public required Row Row { get; set; }
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public EventCallback<int> OnSelect { get; set; }
+    [Parameter] public EventCallback<int> OnRemove { get; set; }
+
+    private (Row, bool) rendered;
+
+    protected override bool ShouldRender() => rendered != (Row, IsSelected);
+    protected override void OnAfterRender(bool firstRender) => rendered = (Row, IsSelected);
+}

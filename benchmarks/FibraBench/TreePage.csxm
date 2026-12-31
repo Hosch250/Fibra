@@ -1,0 +1,21 @@
+using Bench;
+
+/// <summary>A deep tree, where one leaf changes, or all of them.</summary>
+Node TreePage() {
+  var (version, setVersion) = UseState(0);
+  return (
+    <>
+      <button id="change-all" onClick={() => setVersion(version + 1)}>Change all</button>
+      <Branch depth={Tree.Depth} version={version}/>
+    </>
+  );
+}
+
+Node Branch(int depth, int version) => depth == 0
+  ? <Leaf version={version}/>
+  : <div><Branch depth={depth - 1} version={version}/><Branch depth={depth - 1} version={version}/></div>;
+
+Node Leaf(int version) {
+  var (count, setCount) = UseState(0);
+  return <button className="leaf" onClick={() => setCount(count + 1)}>{count} {version}</button>;
+}

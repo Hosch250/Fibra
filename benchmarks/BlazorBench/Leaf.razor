@@ -1,0 +1,6 @@
+<button class="leaf" @onclick="() => count++">@count @Version</button>
+
+@code {
+    [Parameter] public int Version { get; set; }
+    private int count;
+}

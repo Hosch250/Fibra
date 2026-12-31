@@ -1,0 +1,7 @@
+@* A deep tree, where one leaf changes, or all of them. *@
+<button id="change-all" @onclick="() => version++">Change all</button>
+<Branch Depth="Tree.Depth" Version="version" />
+
+@code {
+    private int version;
+}

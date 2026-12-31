@@ -1,0 +1,33 @@
+using System.Collections.Immutable;
+using Bench;
+
+/// <summary>A long table whose rows are created, changed, moved and removed.</summary>
+Node RowsPage() {
+  var (rows, setRows) = UseState<ImmutableArray<Row>>([]);
+  var (selected, setSelected) = UseState(0);
+  var select = UseCallback((int id) => setSelected(id), Deps.Once);
+  var remove = UseCallback((int id) => setRows(rows => Rows.Remove(rows, id)), Deps.Once);
+
+  return (
+    <>
+      <button id="create" onClick={() => setRows(Rows.Create(1_000))}>Create 1,000</button>
+      <button id="create-many" onClick={() => setRows(Rows.Create(10_000))}>Create 10,000</button>
+      <button id="append" onClick={() => setRows([.. rows, .. Rows.Create(1_000)])}>Append 1,000</button>
+      <button id="change" onClick={() => setRows(Rows.ChangeEveryTenth(rows))}>Change every tenth</button>
+      <button id="swap" onClick={() => setRows(Rows.Swap(rows))}>Swap two</button>
+      <button id="clear" onClick={() => setRows([])}>Clear</button>
+      <table>
+        <tbody>{rows.Select(row => <RowView key={row.Id} row={row} isSelected={row.Id == selected} onSelect={select} onRemove={remove}/>)}</tbody>
+      </table>
+    </>
+  );
+}
+
+[Memo]
+Node RowView(Row row, bool isSelected, Action<int> onSelect, Action<int> onRemove) => (
+  <tr className={isSelected ? "selected" : null}>
+    <td>{row.Id}</td>
+    <td><a onClick={() => onSelect(row.Id)}>{row.Label}</a></td>
+    <td><button onClick={() => onRemove(row.Id)}>Remove</button></td>
+  </tr>
+);

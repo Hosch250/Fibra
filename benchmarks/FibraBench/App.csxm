@@ -1,0 +1,6 @@
+/// <summary>The part of the address after "#" chooses what is measured.</summary>
+Node App() => Window.Location.Hash switch {
+  "#form" => <FormPage/>,
+  "#tree" => <TreePage/>,
+  _ => <RowsPage/>,
+};

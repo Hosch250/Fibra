@@ -1,0 +1,9 @@
+@* The part of the address after "#" chooses what is measured. *@
+@inject NavigationManager Navigation
+
+@switch (new Uri(Navigation.Uri).Fragment)
+{
+    case "#form": <FormPage /> break;
+    case "#tree": <TreePage /> break;
+    default: <RowsPage /> break;
+}

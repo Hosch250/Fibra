@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" />
+  </ItemGroup>
+  <Import Project="../../src/Fibra.Sdk/FromSource.targets" />
+</Project>

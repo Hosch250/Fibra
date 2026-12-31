@@ -19,6 +19,7 @@ To write or change `.csxm` files, use the `fibra` skill in `.claude/skills/fibra
 | `src/Fibra.Testing` | renders into a page in memory, for tests of components |
 | `src/Fibra.Sdk`, `src/Fibra.Build` | MSBuild targets and tasks |
 | `src/Fibra.Logger`, `src/Fibra.Templates` | the error wording for `dotnet build`, and `dotnet new` templates. Read `NOTES.md` in `Fibra.Templates` before changing either |
+| `benchmarks` | the same app in Fibra and Blazor, and a script that compares them. Not in `Fibra.slnx`. Its readme says how to run it |
 | `src/Fibra.LanguageServer`, `editors/vscode`, `editors/visualstudio`, `editors/rider` | the editor support. The other two use the grammar in `editors/vscode` too |
 
 Samples, tests and the examples on the site get the SDK from source, through `src/Fibra.Sdk/FromSource.targets`.
