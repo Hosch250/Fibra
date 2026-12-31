@@ -20,7 +20,7 @@ public sealed record InitializeParams(WorkspaceFolder[]? WorkspaceFolders, strin
 public sealed record ClientCapabilities(
     WorkspaceCapabilities? Workspace = null, TextDocumentCapabilities? TextDocument = null, [property: JsonPropertyName("_vs_supportsVisualStudioExtensions")] bool IsVisualStudio = false);
 public sealed record WorkspaceCapabilities(DynamicCapability? DidChangeWatchedFiles);
-public sealed record TextDocumentCapabilities(DynamicCapability? Synchronization, DynamicCapability? Rename, DynamicCapability? References);
+public sealed record TextDocumentCapabilities(DynamicCapability? Synchronization, DynamicCapability? Rename, DynamicCapability? References, DynamicCapability? Definition);
 public sealed record DynamicCapability(bool DynamicRegistration);
 public sealed record DidOpenParams(DocumentItem TextDocument);
 public sealed record DidChangeParams(DocumentId TextDocument, ContentChange[] ContentChanges);

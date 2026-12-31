@@ -1,0 +1,2 @@
+.base { color: rgb(1, 2, 3); margin-left: 1px; }
+.big { composes: base; composes: box from "./Boxes.module.css"; composes: page from global; margin-left: 7px; }

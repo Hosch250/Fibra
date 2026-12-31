@@ -52,6 +52,7 @@ public sealed partial class CssModule
         var nameEnd = CssTokens.EndOfName(_css, start);
         var colon = CssTokens.SkipSpace(_css, nameEnd);
         if (colon >= end || _css[colon] != ':') return;
+        if (_css[start..nameEnd].Equals("composes", StringComparison.OrdinalIgnoreCase)) ReadComposes(start, colon + 1, end);
         var property = WithoutPrefix(_css[start..nameEnd]);
         if (property is "animation" or "animation-name") _animations.Add((colon + 1, end, property == "animation"));
     }

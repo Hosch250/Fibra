@@ -113,7 +113,7 @@ function styles() {
     modules && `- ${modules} \`.module.css\`: move them next to the component, with its name`,
     plain && `- ${plain} other \`.css\`: copy them`,
     other && `- ${other} in Sass, Less or Stylus: convert them to CSS`,
-    composing.length && `- \`composes\` doesn't exist. Use both classes in the markup: ${composing.map(file => file.name).join(", ")}`,
+    composing.length && `- \`composes\` works, but files are in alphabetical order. Check what overrides a class from another file: ${composing.map(file => file.name).join(", ")}`,
   ]);
 }
 

@@ -28,6 +28,7 @@ internal static class OtherFiles
             // Without prepareProvider: VS Code would take its "no" for an answer, and not ask its own CSS support anymore.
             // Not for C#: that only works before the editor's C# support is asked, which the VS Code extension takes care of.
             if (document.Rename is { DynamicRegistration: true }) Add("rename", new { documentSelector = Files(Styles) });
+            if (document.Definition is { DynamicRegistration: true }) Add("definition", new { documentSelector = Files(Styles) });
             if (document.References is { DynamicRegistration: true }) Add("references", new { documentSelector = Files(Styles, CSharp) });
         }
         return registrations;
@@ -42,14 +43,18 @@ internal static class OtherFiles
     public static async Task<List<SourceSpan>> ReferencesAsync(Snapshot snapshot, string path, Position position, bool withDeclaration, CancellationToken cancel)
     {
         if (CSharpFiles.IsCSharp(path)) return await CSharpFiles.ReferencesAsync(snapshot, path, position, withDeclaration, cancel);
-        return await StylesFile.FindAsync(snapshot, path, cancel) is { } file ? await StylesFeatures.UsesInCodeAsync(snapshot, file, file.Text.ToOffset(position), cancel) : [];
+        return await StylesFile.FindAsync(snapshot, path, cancel) is { } file ? await StylesFeatures.UsesElsewhereAsync(snapshot, file, file.Text.ToOffset(position), cancel) : [];
     }
+
+    /// <summary>Only in CSS, for "composes".</summary>
+    public static async Task<SourceSpan?> DefinitionAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel) =>
+        CssFiles.IsModule(path) && await StylesFile.FindAsync(snapshot, path, cancel) is { } file ? await StylesFeatures.ComposedAsync(snapshot, file, file.Text.ToOffset(position), cancel) : null;
 
     /// <summary>Null when there's nothing to rename, or the editor's own support for the language can do it.</summary>
     public static async Task<PrepareRename?> PrepareRenameAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel)
     {
         if (CSharpFiles.IsCSharp(path)) return await CSharpFiles.PrepareRenameAsync(snapshot, path, position, cancel);
-        return await StylesFile.FindAsync(snapshot, path, cancel) is { } file ? StylesRename.Prepare(file, file.Text.ToOffset(position)) : null;
+        return await StylesFile.FindAsync(snapshot, path, cancel) is { } file ? await StylesRename.PrepareAsync(snapshot, file, file.Text.ToOffset(position), cancel) : null;
     }
 
     /// <exception cref="ArgumentException">The new name can't be used. The message is for the user.</exception>

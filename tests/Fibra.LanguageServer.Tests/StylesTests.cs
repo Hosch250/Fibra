@@ -188,7 +188,7 @@ public class StylesTests
     {
         var workspace = await TestWorkspace.CreateAsync(
             ("Card.csxm", "Node Card() => <p className={CardStyles.Spin} title={CardStyles.Keyframes.[|Sp$$in|]}/>;"), ("Card.module.css", Spinner));
-        workspace.ExpectMarked((await StylesFeatures.UsesInCodeAsync(workspace.Snapshot, await CssAsync(workspace), Spinner.IndexOf("spin 1s"), default)).Select(d => (d.Path, d.Span)));
+        workspace.ExpectMarked((await StylesFeatures.UsesElsewhereAsync(workspace.Snapshot, await CssAsync(workspace), Spinner.IndexOf("spin 1s"), default)).Select(d => (d.Path, d.Span)));
         var constant = await SymbolFinding.FindAsync(workspace.Snapshot, workspace.File, workspace.Caret, default);
         Assert.Equal(["19-23", "29-33", "51-55"], (await StylesFeatures.UsesInCssAsync(workspace.Snapshot, constant!, default)).Select(use => $"{use.Span.Start}-{use.Span.End}").Order());
     }
@@ -197,8 +197,8 @@ public class StylesTests
     [InlineData("{}", "")]
     [InlineData("""{"workspace":{"didChangeWatchedFiles":{"dynamicRegistration":true}}}""", "workspace/didChangeWatchedFiles")]
     [InlineData("""{"textDocument":{"rename":{"dynamicRegistration":true}}}""", "")]
-    [InlineData("""{"textDocument":{"synchronization":{"dynamicRegistration":true},"rename":{"dynamicRegistration":true},"references":{}}}""",
-        "textDocument/didOpen textDocument/didChange textDocument/didClose textDocument/rename")]
+    [InlineData("""{"textDocument":{"synchronization":{"dynamicRegistration":true},"rename":{"dynamicRegistration":true},"references":{},"definition":{"dynamicRegistration":true}}}""",
+        "textDocument/didOpen textDocument/didChange textDocument/didClose textDocument/rename textDocument/definition")]
     public void The_server_asks_for_css_files_only_if_the_editor_can_do_that(string capabilities, string methods)
     {
         var registrations = OtherFiles.Registrations(JsonSerializer.Deserialize<ClientCapabilities>(capabilities, JsonSerializerOptions.Web));
@@ -220,7 +220,7 @@ public class StylesTests
         var workspace = await TestWorkspace.CreateAsync(
             ("Card.csxm", "Node Card() => <p className={CardStyles.[|IsO$$pen|]}/>;"), ("Page.csxm", "Node Page() => <b className={CardStyles.[|IsOpen|]}/>;"),
             ("Card.module.css", ".Card { &.is-open {} } .is-open {}"));
-        workspace.ExpectMarked((await StylesFeatures.UsesInCodeAsync(workspace.Snapshot, await CssAsync(workspace), 12, default)).Select(d => (d.Path, d.Span)));
+        workspace.ExpectMarked((await StylesFeatures.UsesElsewhereAsync(workspace.Snapshot, await CssAsync(workspace), 12, default)).Select(d => (d.Path, d.Span)));
 
         var constant = await SymbolFinding.FindAsync(workspace.Snapshot, workspace.File, workspace.Caret, default);
         Assert.Equal(["10-17", "24-31"], (await StylesFeatures.UsesInCssAsync(workspace.Snapshot, constant!, default)).Select(use => $"{use.Span.Start}-{use.Span.End}"));
@@ -230,19 +230,63 @@ public class StylesTests
     public async Task Errors_in_a_css_file_are_found()
     {
         var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p/>;"), ("Card.module.css", ".Card {}\n.is-open {}\n:global .x, .isOpen {}"));
-        Assert.Equal(["CSX0402 2:0-2:7", "CSX0401 2:13-2:19"], Diagnosed(await CssAsync(workspace)));
+        Assert.Equal(["CSX0402 2:0-2:7", "CSX0401 2:13-2:19"], await DiagnosedAsync(workspace));
         await workspace.ChangeAsync("Card.module.css", ".Card {}");
-        Assert.Empty(Diagnosed(await CssAsync(workspace)));
+        Assert.Empty(await DiagnosedAsync(workspace));
     }
 
     [Fact]
     public async Task Missing_files_in_urls_are_found()
     {
         var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p/>;"), ("Card.module.css", ".Card { background: url(#a) url(/b.png) }\n.x { mask: url( \"none.png\" ) }"));
-        Assert.Equal(["CSX0403 1:11-1:28"], Diagnosed(await CssAsync(workspace)));
+        Assert.Equal(["CSX0403 1:11-1:28"], await DiagnosedAsync(workspace));
     }
 
-    private static IEnumerable<string> Diagnosed(StylesFile file) => StylesFeatures.Diagnose(file)
+    private const string Composing = ".big { composes: base wide from './Ui/Base.module.css' } .huge { composes: big }", Base = ".wide {} .base { composes: wide }";
+
+    private static Task<TestWorkspace> ComposeAsync() => TestWorkspace.CreateAsync(
+        ("Card.csxm", "using App.Ui;\nNode Card() => <p className={BaseStyles.Wi$$de} title={CardStyles.Big}/>;"), ("Card.module.css", Composing), ("Ui/Base.module.css", Base));
+
+    [Fact]
+    public async Task Composed_classes_are_renamed_everywhere()
+    {
+        var workspace = await ComposeAsync();
+        Assert.Empty(await workspace.DiagnosticsAsync());
+        Assert.Empty(await DiagnosedAsync(workspace));
+        var fromCss = await StylesRename.FromCssAsync(workspace.Snapshot, await CssAsync(workspace), Composing.IndexOf("wide"), "full", default);
+        foreach (var files in new[] { await workspace.RenameAsync("Full"), await workspace.ApplyAsync(fromCss!) })
+        {
+            Assert.Equal(3, files.Count);
+            Assert.Equal(Composing.Replace("wide", "full"), files["Card.module.css"]);
+            Assert.Equal(".full {} .base { composes: full }", files["Base.module.css"]);
+            Assert.Contains("BaseStyles.Full}", files["Card.csxm"]);
+        }
+    }
+
+    [Theory]
+    [InlineData("wide", "Base.module.css 1-5, Base.module.css 27-31, Card.csxm 54-58, Card.module.css 22-26", "Base.module.css 1")]
+    [InlineData("big }", "Card.csxm 78-81, Card.module.css 1-4, Card.module.css 75-78", "Card.module.css 1")]
+    [InlineData("./Ui", "", "Base.module.css 0")]
+    [InlineData("huge", "", "")]
+    public async Task What_is_composed_can_be_found(string at, string uses, string definition)
+    {
+        var workspace = await ComposeAsync();
+        var (file, position) = (await CssAsync(workspace), Composing.IndexOf(at));
+        var found = await StylesFeatures.UsesElsewhereAsync(workspace.Snapshot, file, position, default);
+        Assert.Equal(uses, string.Join(", ", found.Select(use => $"{Path.GetFileName(use.Path)} {use.Span.Start}-{use.Span.End}").Order(StringComparer.Ordinal)));
+        var composed = await StylesFeatures.ComposedAsync(workspace.Snapshot, file, position, default);
+        Assert.Equal(definition, composed is null ? "" : $"{Path.GetFileName(composed.Path)} {composed.Span.Start}");
+    }
+
+    [Fact]
+    public async Task Errors_in_composes_follow_edits_of_the_other_file()
+    {
+        var workspace = await ComposeAsync();
+        await workspace.ChangeAsync("Ui/Base.module.css", ".base {}");
+        Assert.Equal(["CSX0404 0:22-0:26"], await DiagnosedAsync(workspace));
+    }
+
+    private static async Task<IEnumerable<string>> DiagnosedAsync(TestWorkspace workspace) => (await StylesFeatures.DiagnoseAsync(workspace.Snapshot, await CssAsync(workspace), default))
         .Select(d => $"{d.Code} {d.Range.Start.Line}:{d.Range.Start.Character}-{d.Range.End.Line}:{d.Range.End.Character}");
 
     private static async Task<StylesFile> CssAsync(TestWorkspace workspace)

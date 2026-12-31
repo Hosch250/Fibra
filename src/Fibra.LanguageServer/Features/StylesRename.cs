@@ -10,13 +10,13 @@ namespace Fibra.LanguageServer.Features;
 internal static partial class StylesRename
 {
     /// <summary>The class or animation at a position in the CSS file.</summary>
-    public static PrepareRename? Prepare(StylesFile file, int position) =>
-        file.NameAt(position) is { } use ? new(file.Text.ToRange(new(use.Start, use.Length)), use.Name) : null;
+    public static async Task<PrepareRename?> PrepareAsync(Snapshot snapshot, StylesFile file, int position, CancellationToken cancel) =>
+        await file.NameAtAsync(snapshot, position, cancel) is { At: var use } ? new(file.Text.ToRange(new(use.Start, use.Length)), use.Name) : null;
 
     /// <summary>From the CSS file, where the new name is one of CSS. VS Code offers a class with the dot. Null for anything else.</summary>
     /// <exception cref="ArgumentException">The new name can't be used. The message is for the user.</exception>
     public static async Task<WorkspaceEdit?> FromCssAsync(Snapshot snapshot, StylesFile file, int position, string newName, CancellationToken cancel) =>
-        file.NameAt(position) is { } use ? await GetEditAsync(snapshot, file, use, newName.TrimStart('.'), cancel) : null;
+        await file.NameAtAsync(snapshot, position, cancel) is { } use ? await GetEditAsync(snapshot, use.File, use.Name, newName.TrimStart('.'), cancel) : null;
 
     /// <summary>From C#, where the new name is that of the constant. A name as in CSS, such as "is-open", works too.</summary>
     /// <exception cref="ArgumentException">The new name can't be used. The message is for the user.</exception>
@@ -27,7 +27,7 @@ internal static partial class StylesRename
     {
         var constant = StylesWriter.ConstantName(newName);
         Check(file, old, newName, constant);
-        var edits = file.UsesOf(old).Select(span => (span, newName)).ToList();
+        var edits = file.UsesOf(old).Concat(await file.CompositionsOfAsync(snapshot, old, cancel)).Select(span => (span, newName)).ToList();
         if (StylesWriter.ConstantName(old.Name) != constant)
             edits.AddRange((await SymbolFinding.ReferencesAsync(snapshot, await file.ConstantsOfAsync(snapshot, old, cancel), cancel)).Select(span => (span, constant)));
         return Rename.ToEdit(edits);

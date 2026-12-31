@@ -40,6 +40,10 @@ public static class DiagnosticIds
 
     public const string CssNameClash = "CSX0401";
     public const string BareCssGlobal = "CSX0402";
+    // CSX0403 is in CssUrl.
+    public const string MissingComposed = "CSX0404";
+    public const string WrongComposes = "CSX0405";
+    public const string CircleOfComposes = "CSX0406";
 
     public const string ContextWithoutDefault = "CSX1401";
 }

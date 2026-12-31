@@ -148,6 +148,16 @@ In C#, that animation is `SpinnerStyles.Keyframes.Spin`:
 
 To share an animation between components, put its `@keyframes` in an ordinary `.css` file, where names stay as they are. A name in a custom property, such as `--enter: spin 1s`, isn't changed either, so it doesn't find the animation of a `.module.css` file.
 
+**`composes`** makes a class of others, so that the markup only needs one:
+
+```css
+/* Button.module.css */
+.button { padding: 8px; }
+.primary { composes: button; composes: shadow from "./Effects.module.css"; background: navy; }
+```
+
+`className={ButtonStyles.Primary}` now sets all three classes. `from global` takes a class of an ordinary `.css` file. The rule has to be for a class and nothing else, so `.primary:hover` can't have it. If two of the classes set the same property, the rule that comes later wins. In one file, that's the order you see. Files are in alphabetical order, so with `from`, don't count on it.
+
 **Images and fonts** go into `wwwroot`, and `url(…)` counts from there, not from the CSS file. This is `wwwroot/img/paper.png`, in an app and in a library:
 
 ```css
@@ -545,7 +555,6 @@ code --install-extension fibra.fibra-vscode
 ## What's missing
 
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
-- **Styles:** `composes`.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Editors:** the number of references that Visual Studio and Rider show above C# members also counts generated code. Find references has the real uses.
 

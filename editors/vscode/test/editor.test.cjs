@@ -99,7 +99,7 @@ const tests = {
     const editor = await open("TodoItem.module.css");
     const { document } = editor;
     // Not saved, so positions are only right if the server has the editor's text.
-    await editor.edit(edit => edit.insert(new vscode.Position(0, 0), "/* new */\n@keyframes spin {} .spin { animation: spin 1s }\n"));
+    await editor.edit(edit => edit.insert(new vscode.Position(0, 0), "/* new */\n@keyframes spin {} .spin { animation: spin 1s }\n.both { composes: is-done }\n"));
     const renamed = async (from, marked, newName) => {
       const edit = await until("the rename", async () => { try { return await ask("vscode.executeDocumentRenameProvider", from, marked, newName); } catch { return undefined; } }, 30);
       return Object.fromEntries(edit.entries().map(([uri, edits]) => [nameOf(uri), edits]));
@@ -116,6 +116,9 @@ const tests = {
     assert.deepEqual(animation.map(edit => [document.getText(edit.range), edit.range.start.character]).sort((a, b) => a[1] - b[1]), [["spin", 11], ["spin", 38]]);
     const uses = await ask("vscode.executeReferenceProvider", document, ".is-|done");
     assert.ok(uses.some(use => nameOf(use.uri) === "TodoItem.csxm"));
+    const composed = await ask("vscode.executeDefinitionProvider", document, "composes: is-|done");
+    assert.ok(composed.some(place => document.getText(place.range ?? place.targetSelectionRange) === "is-done"
+      && (place.range ?? place.targetSelectionRange).start.line !== 3));
     // What Fibra doesn't rename is still left to VS Code.
     assert.deepEqual(Object.keys(await renamed(document, "sp|an {", "b")), ["TodoItem.module.css"]);
     // A name that can't be used changes nothing, rather than only the CSS.

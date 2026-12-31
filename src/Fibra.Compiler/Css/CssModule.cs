@@ -18,13 +18,13 @@ public sealed partial class CssModule
     private readonly List<CssName> _classes = [];
     private readonly List<int> _bareGlobals = [];
 
-    /// <summary>What ":global(…)" leaves out: its start and its closing parenthesis. </summary>
+    /// <summary>What the bundle doesn't have: the start of a ":global(…)", its closing parenthesis, and "composes".</summary>
     private readonly List<(int Start, int Length)> _removed = [];
 
     /// <summary>In the order of the file. A name is there as often as it's used.</summary>
     public IReadOnlyList<CssName> Classes => _classes;
 
-    /// <summary>All names that get the suffix.</summary>
+    /// <summary>All names that get the suffix. Those after "composes" aren't here, because the bundle doesn't have them.</summary>
     public IEnumerable<CssName> Names => _classes.Concat(_keyframes);
 
     /// <summary>Where a ":global" has no parentheses. Browsers would drop the whole rule.</summary>
@@ -36,9 +36,13 @@ public sealed partial class CssModule
         for (var start = 0; start < css.Length;)
         {
             var end = EndOfPrelude(start);
-            if (end == css.Length || css[end] != '{') ReadDeclaration(start, end);
+            var isBlock = end < css.Length && css[end] == '{';
+            var firstClass = _classes.Count;
+            if (!isBlock) ReadDeclaration(start, end);
             else if (HasSelectors(start)) ReadSelectors(start, end);
             else ReadAtRule(start, end);
+            if (isBlock) OpenBlock(start, end, firstClass);
+            else if (end < css.Length && css[end] == '}' && _blocks.Count > 0) _blocks.Pop();
             start = end + 1;
         }
         ReadAnimations();

@@ -21,15 +21,28 @@ internal static class StylesFeatures
     /// <summary>Where the CSS file has the name of a constant. Nothing for other symbols.</summary>
     public static async Task<List<SourceSpan>> UsesInCssAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel) =>
         symbol is IFieldSymbol && await StylesFile.OfAsync(snapshot, symbol, cancel) is { } file && file.OwnerOf(symbol) is { } owner
-            ? [.. file.UsesOf(owner)] : [];
+            ? [.. file.UsesOf(owner), .. await file.CompositionsOfAsync(snapshot, owner, cancel)] : [];
 
-    /// <summary>Where C# uses the name at a position. The editor finds those in the CSS file itself.</summary>
-    public static async Task<List<SourceSpan>> UsesInCodeAsync(Snapshot snapshot, StylesFile file, int position, CancellationToken cancel) =>
-        file.NameAt(position) is { } use ? await SymbolFinding.ReferencesAsync(snapshot, await file.ConstantsOfAsync(snapshot, use, cancel), cancel) : [];
+    /// <summary>Where C# and "composes" use the name at a position. The editor finds the rest of the CSS file itself, but it doesn't know what's composed.</summary>
+    public static async Task<List<SourceSpan>> UsesElsewhereAsync(Snapshot snapshot, StylesFile file, int position, CancellationToken cancel)
+    {
+        if (await file.NameAtAsync(snapshot, position, cancel) is not var (owner, name, _, isComposition)) return [];
+        return [
+            .. isComposition ? owner.UsesOf(name) : [],
+            .. await owner.CompositionsOfAsync(snapshot, name, cancel),
+            .. await SymbolFinding.ReferencesAsync(snapshot, await owner.ConstantsOfAsync(snapshot, name, cancel), cancel)];
+    }
+
+    /// <summary>What "composes" refers to at a position. The rest of CSS has no definitions elsewhere.</summary>
+    public static async Task<SourceSpan?> ComposedAsync(Snapshot snapshot, StylesFile file, int position, CancellationToken cancel)
+    {
+        if (await file.SourceAtAsync(snapshot, position, cancel) is { } source) return new(source.Path, source.Text, default);
+        return await file.NameAtAsync(snapshot, position, cancel) is { IsComposition: true } composed ? composed.File.SpanOf(composed.Name) : null;
+    }
 
     /// <summary>What a build reports.</summary>
-    public static List<Diagnostic> Diagnose(StylesFile file) =>
-        [.. StylesWriter.Write(file.Path, file.Text.ToString(), file.Project.Settings).Diagnostics
+    public static async Task<List<Diagnostic>> DiagnoseAsync(Snapshot snapshot, StylesFile file, CancellationToken cancel) =>
+        [.. StylesWriter.Write(file.Path, file.Text.ToString(), file.Project.Settings, file.Css.Compositions.Count == 0 ? [] : await file.ClassesOfProjectAsync(snapshot, cancel)).Diagnostics
             .Select(d => new Diagnostic(file.Text.ToRange(d.Span), DiagnosticSeverity.Error, d.Id, "csx", d.Message)), .. MissingFiles(file)];
 
     /// <summary>What CheckCssUrls in Fibra.Build reports.</summary>

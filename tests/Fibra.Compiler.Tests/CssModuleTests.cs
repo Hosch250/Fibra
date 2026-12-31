@@ -76,12 +76,44 @@ public class CssModuleTests
     [InlineData(":global-ish(.a) {}", ":global-ish(.a+) {}")]
     public void Global_names_stay(string css, string expected) => Expect(css, expected);
 
+    [Theory]
+    [InlineData(".a { composes: b; color: red }", ".a+ {  color: red }")]
+    [InlineData(".a { color: red; COMPOSES: b c from './x.module.css' }", ".a+ { color: red; }")]
+    [InlineData(".a { --composes: b; composes-x: b }", ".a+ { --composes: b; composes-x: b }")]
+    public void Composes_is_not_for_browsers(string css, string expected) => Expect(css, expected);
+
+    [Theory]
+    [InlineData(".a { composes: b c }", "a: b c")]
+    [InlineData(".a, .b { composes: c /* x */ d ; }", "a: c d; b: c d")]
+    [InlineData(".a { composes: b from \"./x.module.css\", c from global, d }", "a: b(./x.module.css) c(global) d")]
+    [InlineData(".a { composes: from from global }", "a: from(global)")]
+    [InlineData(".a { composes: b } .a { composes: c }", "a: b c")]
+    [InlineData("@layer x { .a { @layer y { composes: b } } }", "a: b")]
+    [InlineData(".a.b { composes: c }", "error 7")]
+    [InlineData(".a, p { composes: c }", "error 8")]
+    [InlineData(".a { &:hover { composes: c } }", "error 15")]
+    [InlineData(".a { @media print { composes: c } }", "error 20")]
+    [InlineData(":global(.a) { composes: c }", "error 14")]
+    [InlineData("p { } composes: c;", "error 6")]
+    [InlineData(".a { composes: }", "error 5")]
+    [InlineData(".a { composes: 1b }", "error 5")]
+    [InlineData(".a { composes: b from }", "error 5")]
+    [InlineData(".a { composes: b from x }", "error 5")]
+    [InlineData(".a { composes: b from global c }", "error 5")]
+    [InlineData(".a { composes: b,, c }", "a: b c; error 5")]
+    public void Compositions(string css, string expected)
+    {
+        var module = new CssModule(css);
+        var found = module.Compositions.Select(c => $"{c.Key}: {string.Join(" ", c.Value.Select(part => part.Name.Name + (part.Source is null ? "" : $"({part.Source.Path ?? "global"})")))}");
+        Assert.Equal(expected, string.Join("; ", found.Concat(module.WrongCompositions.Select(wrong => $"error {wrong.Start}"))));
+    }
+
     /// <summary>As while typing. It mustn't throw or loop.</summary>
     [Fact]
     public void Every_beginning_of_a_file_is_accepted()
     {
         const string css = "@scope (.a) { .b\\31 :global(.c, 'd\\'') { x: url( \"e\" ) url(f\\)g); --h: {i} } } /* j */ .k"
-            + " { -webkit-animation: 'l' 1s, var(--m, l) steps(2), :global(n) \\6c, if(style(--x: (l)): l; else: 'l') !important } @-webkit-keyframes 'l' {} @keyframes :global(n) {} @keyframes l";
+            + " { -webkit-animation: 'l' 1s, var(--m, l) steps(2), :global(n) \\6c, if(style(--x: (l)): l; else: 'l') !important } @-webkit-keyframes 'l' {} @keyframes :global(n) {} .o, .p { composes: q r from \"s\\75\", t from global } @keyframes l";
         for (var length = 0; length <= css.Length; length++) Assert.StartsWith(css[..Math.Min(length, 9)], new CssModule(css[..length]).AddSuffix(""));
     }
 

@@ -48,6 +48,40 @@ public class StylesTests
     }
 
     [Fact]
+    public async Task A_composed_class_has_the_names_of_all_its_parts()
+    {
+        var result = await CompileValid(new()
+        {
+            ["Pages/A.module.css"] = """
+                .base {}
+                .button { composes: base; composes: big from "../Shared/B.module.css", shadow from global }
+                .primary { composes: button base }
+                """,
+            ["Shared/B.module.css"] = """.big { composes: text } .text { composes: base from "../pages/a.module.css" }""",
+        });
+        string A(string name) => name + CssFiles.Suffix("App", "Pages/A.module.css");
+        string B(string name) => name + CssFiles.Suffix("App", "Shared/B.module.css");
+        var button = $"{A("button")} {A("base")} {B("big")} {B("text")} shadow";
+        Assert.Equal(new() { ["Base"] = A("base"), ["Button"] = button, ["Primary"] = $"{A("primary")} {button}" }, Constants(result, "App.Pages.AStyles"));
+    }
+
+    [Theory]
+    [InlineData(".a { composes: b }", "CSX0404", 15, 16)]
+    [InlineData(".a { composes: x from './None.module.css' }", "CSX0404", 22, 41)]
+    [InlineData(".a { composes: x from './Site.css' }", "CSX0404", 22, 34)]
+    [InlineData(".a { composes: x from './Other.module.css' }", "CSX0404", 15, 16)]
+    [InlineData(".a.b { composes: a }", "CSX0405", 7, 15)]
+    [InlineData(".a { composes: a }", "CSX0406", 15, 16)]
+    [InlineData(".a { composes: b } .b { composes: other from './Other.module.css' }", "CSX0406", 15, 16)]
+    public async Task Mistakes_in_composes_are_reported(string css, string id, int start, int end)
+    {
+        var result = await Harness.Compile(new() { ["A.module.css"] = css, ["Site.css"] = ".x {}", ["Other.module.css"] = ".other { composes: a from './A.module.css' }" });
+        var error = result.Diagnostics.First(d => d.Location.GetLineSpan().Path == "/app/A.module.css");
+        var span = error.Location.GetLineSpan();
+        Assert.Equal((id, start, end), (error.Id, span.StartLinePosition.Character, span.EndLinePosition.Character));
+    }
+
+    [Fact]
     public async Task Without_keyframes_a_class_can_have_that_name()
     {
         var result = await CompileValid(new() { ["A.module.css"] = ".keyframes { animation: page 1s }" });

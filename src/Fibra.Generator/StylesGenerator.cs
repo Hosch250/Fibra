@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 using Fibra.Compiler;
 using Fibra.Compiler.Css;
@@ -15,13 +16,24 @@ public sealed class StylesGenerator : IIncrementalGenerator
         var files = context.AdditionalTextsProvider.Where(file => CssFiles.IsModule(file.Path));
         var settings = context.AnalyzerConfigOptionsProvider.Select((options, _) => ProjectSettings.Read(options.GlobalOptions));
 
-        context.RegisterSourceOutput(files.Combine(settings), (output, input) =>
+        // For "composes". Most edits don't change these, and then the other files aren't written again.
+        var classes = files.Select((file, cancel) => new CssClasses(file.Path, new(file.GetText(cancel)?.ToString() ?? ""))).Collect()
+            .WithComparer(SameItems.Instance);
+
+        context.RegisterSourceOutput(files.Combine(settings).Combine(classes), (output, input) =>
         {
-            var (file, project) = input;
+            var ((file, project), classes) = input;
             var source = file.GetText(output.CancellationToken) ?? SourceText.From("");
-            var (code, diagnostics) = StylesWriter.Write(file.Path, source.ToString(), project);
+            var (code, diagnostics) = StylesWriter.Write(file.Path, source.ToString(), project, classes);
             output.Report(diagnostics, file.Path, source);
             output.AddSource(project.HintName(file.Path), SourceText.From(code, Encoding.UTF8));
         });
+    }
+
+    private sealed class SameItems : IEqualityComparer<ImmutableArray<CssClasses>>
+    {
+        public static SameItems Instance { get; } = new();
+        public bool Equals(ImmutableArray<CssClasses> first, ImmutableArray<CssClasses> second) => first.SequenceEqual(second);
+        public int GetHashCode(ImmutableArray<CssClasses> classes) => classes.Length;
     }
 }

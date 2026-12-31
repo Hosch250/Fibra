@@ -1,0 +1,2 @@
+/// <summary>A class that is made of others.</summary>
+Node Composed() => <p id="composed" className={ComposedStyles.Big}>composed</p>;

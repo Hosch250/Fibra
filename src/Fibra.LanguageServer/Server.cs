@@ -151,7 +151,8 @@ internal sealed class Server
 
     private async Task PublishStylesAsync(Snapshot snapshot, CancellationToken cancel)
     {
-        var errors = (await StylesFile.AllAsync(snapshot, cancel)).ToDictionary(file => file.Path, StylesFeatures.Diagnose, Snapshot.PathComparer);
+        var errors = new Dictionary<string, List<Diagnostic>>(Snapshot.PathComparer);
+        foreach (var file in await StylesFile.AllAsync(snapshot, cancel)) errors.Add(file.Path, await StylesFeatures.DiagnoseAsync(snapshot, file, cancel));
         var withErrors = errors.Where(file => file.Value.Count > 0).Select(file => file.Key).ToList();
         // At once, because the next check can start before this one is done.
         var before = Interlocked.Exchange(ref _stylesWithErrors, withErrors);
@@ -196,7 +197,7 @@ internal sealed class Server
     {
         var symbol = await SymbolFinding.FindAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel);
         return symbol is null ? null : [.. (await SymbolFinding.DefinitionsAsync(snapshot, symbol, cancel)).Select(d => d.ToLocation())];
-    }, cancel);
+    }, async (snapshot, path) => await OtherFiles.DefinitionAsync(snapshot, path, parameters.Position, cancel) is { } found ? [found.ToLocation()] : null, cancel);
 
     [JsonRpcMethod("textDocument/references", UseSingleObjectParameterDeserialization = true)]
     public Task<List<Location>?> References(ReferenceParams parameters, CancellationToken cancel) => OnFile<List<Location>>(parameters.TextDocument, async (snapshot, file) =>

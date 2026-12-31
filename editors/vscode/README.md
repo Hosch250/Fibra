@@ -6,7 +6,7 @@ Support for `.csxm` files: [Fibra](https://github.com/Hosch250/Fibra), React-sty
 - Emmet abbreviations: `ul.list>li*3` expands to CSX, with constants for the classes in the component's CSS file. `input:email` and `lorem10` work too
 - The errors and warnings of a build, as you type, with quick fixes for many: a missing key or dependency, a misspelled attribute, state that is out of date, and others
 - Hover, go to definition, find references and rename, across files and projects. Go to definition also opens the source of packages. Find references and rename in a `.cs` file reach the `.csxm` files too
-- In `.module.css` files, renaming a class also renames its constant in C#, and the other way round. Errors in these files are shown too
+- In `.module.css` files, renaming a class also renames its constant in C#, and the other way round. Go to definition works on the names and files after `composes`. Errors in these files are shown too
 - The parameters of a call as you type it, an outline, folding, and a search for symbols (Ctrl+T) in all `.csxm` files
 - Formatting of the file or the selection. It keeps your line breaks, and follows `.editorconfig`: the C# settings, and the indentation for `.csxm` files
 - F5 runs the app in Edge or Chrome, with breakpoints in `.csxm` and `.cs` files, and shows each change that you save without losing the state of the page
