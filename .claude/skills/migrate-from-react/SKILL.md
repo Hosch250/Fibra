@@ -79,7 +79,7 @@ public static class ButtonVariants {
 
 A `switch` over an enum needs the `_`, even when it names every member. Ids, codes and keys into data stay strings.
 
-**`use(promise)`, `useQuery` and `useSWR`** become `UseTask` inside a `<Suspense>` and an `<ErrorBoundary>` (since 0.3, in the `fibra` skill). For `queryKey`, `invalidateQueries` and `prefetchQuery` (after 0.3), use a `Query` in a static field, with `UseTask(query, key)`, `Invalidate(key)` and `Preload(key)`. It has no polling, no loading again on focus and no retries. A mutation is a form action or `startTransition.Async`, with `Invalidate` at its end.
+**`use(promise)`, `useQuery` and `useSWR`** become `UseTask` inside a `<Suspense>` and an `<ErrorBoundary>` (since 0.3, in the `fibra` skill). For `queryKey`, `invalidateQueries`, `prefetchQuery` and `queryClient.clear` (after 0.3), use a `Query` in a static field, with `UseTask(query, key)`, `Invalidate(key)`, `Preload(key)` and `Query.Clear()`. It has no polling, no loading again on focus and no retries. A mutation is a form action or `startTransition.Async`, with `Invalidate` at its end.
 
 **If the old page has its own loading states, unions work for them**, and make the page a `switch`:
 

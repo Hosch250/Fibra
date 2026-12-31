@@ -28,12 +28,29 @@ internal sealed class QueryCache(TimeProvider time)
     public IQueryEntry GetOrAdd(object query, object key, Func<IQueryEntry> create)
     {
         if (_entries.TryGetValue((query, key), out var known) && !known.IsExpired(Now)) return known;
+        known?.Forget();
         RemoveExpired();
         return _entries[(query, key)] = create();
     }
 
-    /// <summary>For an entry that expired while a transition had it, and that is on the page now.</summary>
-    public void Restore((object Query, object Key) id, IQueryEntry entry) => _entries.TryAdd(id, entry);
+    /// <summary>Also goes on when the app's code throws for one of them, which it can do when its load is cancelled.</summary>
+    public static void ForEach(IEnumerable<IQueryEntry> entries, Action<IQueryEntry> action)
+    {
+        List<Exception> errors = [];
+        foreach (var entry in entries)
+        {
+            try { action(entry); }
+            catch (Exception error) { errors.Add(error); }
+        }
+        if (errors.Count > 0) throw new AggregateException(errors).Flatten();
+    }
+
+    public void Clear()
+    {
+        IQueryEntry[] all = [.. _entries.Values];
+        _entries.Clear();
+        ForEach(all, entry => entry.Forget());
+    }
 
     /// <summary>Not with a timer, because old data does no harm until there's more of it. Not each time, because there can be many keys.</summary>
     private void RemoveExpired()
@@ -42,7 +59,12 @@ internal sealed class QueryCache(TimeProvider time)
         if (now - _cleanedUpAt < CleanupInterval) return;
         _cleanedUpAt = now;
         foreach (var (id, entry) in _entries)
-            if (entry.IsExpired(now)) _entries.Remove(id);
+        {
+            if (!entry.IsExpired(now)) continue;
+            _entries.Remove(id);
+            // A transition may still have it.
+            entry.Forget();
+        }
     }
 }
 
@@ -50,4 +72,7 @@ internal interface IQueryEntry
 {
     bool IsExpired(TimeSpan now);
     void Invalidate();
+
+    /// <summary>For an entry that the cache doesn't have anymore. Components that have it get another one.</summary>
+    void Forget();
 }

@@ -601,14 +601,16 @@ public static readonly Query<int, Order[]> Orders = new((customerId, cancel) => 
 var orders = UseTask(Data.Orders, customerId);   // in any component
 Data.Orders.Invalidate(customerId);              // after a save. Without a key, for all keys
 Data.Orders.Preload(customerId);                 // before a component needs it
+Query.Clear();                                   // after logging out
 ```
 
 - **The key** is the function's argument, compared with `Equals`, so the compiler checks its type. There are no string keys as in TanStack Query. `Query<T>` is for data without a key.
 - **It suspends like the other `UseTask`,** and works the same way in transitions and with error boundaries. A load is cancelled when the last component that waits for it goes away, unless it was preloaded.
-- **`Invalidate`** loads again what the page shows, and what is loading now, because that may have been read before the change. The old data stays on the page meanwhile, without `isPending`. Data that no component shows is never shown again: the next component that needs it waits for new data.
+- **`Invalidate`** loads again what the page shows. The old data stays on the page meanwhile, without `isPending`. What is loading now may have been read before the change. A first load is cancelled and starts over. A later one goes on, its answer is shown, and then the data loads once more, so that the page also follows data that changes faster than the server answers. Data that no component shows is never shown again: the next component that needs it waits for new data.
 - **Data that comes back to the page** shows at once, and loads again if it's older than ten seconds. That limit is there for data that was just preloaded, or that moved from one page to another.
 - **Data that nothing shows** is kept for `KeepFor`, five minutes by default. There's no timer: it goes the next time that another key is needed.
-- **Errors:** without any data, all components that wait throw, and the first `reset` loads again for all of them. When loading again fails, the old data stays, and the error is reported as unhandled.
+- **`Query.Clear()`** forgets the data of all queries. Components that show some don't keep it, but show the fallback until the new data is there.
+- **Errors:** without any data, all components that wait throw, and the first `reset` loads again for all of them. `Invalidate` doesn't, because a boundary only goes on after its `reset`. When loading again fails, the old data stays, and the error is reported as unhandled.
 - **Where the data is:** not in the query, which is a static field, but with the running app. In `Fibra.Testing`, each screen has its own.
 - **Left out** until someone needs them: polling, loading again when the window gets the focus, paging, and trying again after an error.
 

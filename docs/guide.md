@@ -184,6 +184,8 @@ var user = UseTask(Data.CurrentUser);
 - **Load early** with `Data.Orders.Preload(customerId)`, such as when the pointer moves over a link: `<Link to={address} onMouseEnter={() => Data.Orders.Preload(id)}>`.
 - **Going back to a page** shows its data at once, and loads it again in the background if it's older than ten seconds. Data that nothing shows is kept for five minutes. Change that with `new(…) { KeepFor = TimeSpan.FromMinutes(1) }`.
 - **For several values,** use a tuple or a record as the key: `Query<(int Customer, int Page), Order[]>`, and `UseTask(Data.Orders, (customerId, page))`.
+- **After logging out,** call `Query.Clear()`. It forgets the data of all queries, so that the next user doesn't see it.
+- **If the first load fails,** the `<ErrorBoundary>` shows its fallback, and only its `reset` loads again. `Invalidate` doesn't.
 - **If loading again fails,** the old data stays, and the error goes to the console.
 - **In tests,** each `TestScreen` has its own data. Call `Invalidate` and `Preload` inside `screen.Act(…)`.
 

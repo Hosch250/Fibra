@@ -1,47 +1,8 @@
 namespace Fibra.Tests;
 
 /// <summary>Data that components share, through UseTask with a Query.</summary>
-public class QueryTests
+public class QueryTests : QueryTestBase
 {
-    private static readonly AsyncLocal<QueryCache?> Cache = new();
-    static QueryTests() => QueryCache.Finder = () => Cache.Value;
-
-    private readonly FakeHost _host = new() { Tick = TimeSpan.FromMilliseconds(5) };
-    private readonly FakeServer _server = new();
-    private readonly Clock _clock = new();
-    private readonly Query<string, string> _query;
-    private readonly QueryCache _cache;
-
-    private sealed class Clock : TimeProvider
-    {
-        public TimeSpan Now { get; set; } = TimeSpan.FromHours(1);
-        public override long GetTimestamp() => Now.Ticks;
-        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
-    }
-
-    public QueryTests()
-    {
-        OneThread.Use();
-        Cache.Value = _cache = new(_clock);
-        _query = new(_server.Get);
-    }
-
-    private Element Data(string key) => Probe.Create(() => Html.b(null, UseTask(_query, key)));
-    private static Element Loading(params Node?[] children) => Suspense.Create(fallback: "loading ", children: [.. children]);
-
-    private string Answer(string key, string? value = null)
-    {
-        _server.Answer(key, value);
-        return _host.Settle();
-    }
-
-    /// <summary>Shows the data for these keys, each in a Suspense of its own.</summary>
-    private string Show(params string[] keys)
-    {
-        _host.Render(Fragment.Create([.. keys.Select((key, i) => Fragment.Create([Loading(Data(key))], key: i))]));
-        return _host.Settle();
-    }
-
     [Fact]
     public void Components_with_the_same_key_share_one_request()
     {
@@ -79,10 +40,128 @@ public class QueryTests
         Assert.Equal(["a"], _server.Cancelled);
         Assert.Equal("loading ", Answer("a", "old"));
         Assert.Equal("<b>new</b>", Answer("a", "new"));
+    }
+
+    [Fact]
+    public void Frequent_changes_still_reach_the_page()
+    {
+        Show("a");
+        Answer("a", "0");
+        for (var i = 1; i < 5; i++)
+        {
+            _query.Invalidate("a");
+            _query.Invalidate("a");
+            Assert.Equal($"<b>{i}</b>", Answer("a", $"{i}"));
+        }
+        // The last answer may be from before the last change.
+        Assert.Equal(["a"], _server.Open);
+        Assert.Equal("<b>last</b>", Answer("a", "last"));
+        Assert.Empty(_server.Open);
+        Assert.Empty(_server.Cancelled);
+    }
+
+    [Fact]
+    public void An_answer_from_before_a_change_is_not_for_a_component_that_comes_later()
+    {
+        Show("a");
+        Answer("a");
         _query.Invalidate("a");
         _query.Invalidate("a");
-        Assert.Equal("<b>new</b>", Answer("a", "older"));
-        Assert.Equal("<b>newest</b>", Answer("a", "newest"));
+        Show();
+        Assert.Equal("loading ", Show("a"));
+        Assert.Equal(["a"], _server.Cancelled);
+        Answer("a", "old");
+        Assert.Equal("<b>new</b>", Answer("a", "new"));
+        Assert.Empty(_server.Open);
+    }
+
+    [Fact]
+    public void A_change_during_a_reload_that_fails_loads_again()
+    {
+        Show("a");
+        Answer("a");
+        _query.Invalidate("a");
+        _query.Invalidate("a");
+        _server.Fail("a");
+        Assert.Equal("<b><a></b>", _host.Settle());
+        Assert.Equal("<b>new</b>", Answer("a", "new"));
+        Assert.Single(_host.Errors);
+    }
+
+    [Fact]
+    public void Invalidating_goes_on_when_cancelling_throws()
+    {
+        var query = new Query<string, string>((key, cancel) =>
+        {
+            cancel.Register(() => throw new IOException(key));
+            return _server.Get(key, cancel);
+        });
+        _host.Render(Fragment.Create([Loading(Probe.Create(() => UseTask(query, "a"))), Loading(Probe.Create(() => UseTask(query, "b")))]));
+        var error = Assert.Throws<AggregateException>(query.Invalidate);
+        Assert.Equal(["a", "b"], error.InnerExceptions.Select(e => e.Message).Order());
+        Answer("a", "old");
+        Answer("b", "old");
+        Answer("a");
+        Assert.Equal("<a><b>", Answer("b"));
+    }
+
+    [Fact]
+    public void Clearing_forgets_what_the_page_shows_and_what_it_does_not()
+    {
+        Show("a", "b");
+        Answer("a");
+        Answer("b");
+        Show("a", "a");
+        Query.Clear();
+        Assert.Equal(0, _cache.Count);
+        Assert.Equal("loading loading ", _host.Settle());
+        Assert.Equal(["a", "b", "a"], _server.Asked);
+        Assert.Equal("<b>new</b><b>new</b>", Answer("a", "new"));
+        Assert.Equal("<b>new</b>loading ", Show("a", "b"));
+        Answer("b");
+        _query.Invalidate("a");
+        Assert.Equal("<b>newer</b><b><b></b>", Answer("a", "newer"));
+        Assert.Empty(_host.Errors);
+    }
+
+    [Fact]
+    public void Clearing_starts_over_for_components_that_wait()
+    {
+        Show("a");
+        _query.Preload("b");
+        Query.Clear();
+        Assert.Equal("loading ", _host.Settle());
+        Assert.Equal(["a", "b"], _server.Cancelled.Order());
+        Assert.Equal(["a", "b", "a"], _server.Asked);
+        Assert.Equal("loading ", Answer("a", "old"));
+        Assert.Equal("<b>new</b>", Answer("a", "new"));
+        _server.Close();
+    }
+
+    [Fact]
+    public void Clearing_while_a_transition_renders_shows_no_old_data()
+    {
+        for (var slices = 1; slices < 12; slices++)
+        {
+            _host.Render(null);
+            _query.Preload("a");
+            _server.Answer("a", "old");
+            Setter<bool> setIsOpen = null!;
+            _host.Render(Probe.Create(() =>
+            {
+                (var isOpen, setIsOpen) = UseState(false);
+                return isOpen ? Loading(Data("a")) : null;
+            }));
+            _host.Settle();
+            StartTransition(() => setIsOpen(true));
+            for (var i = 0; i < slices; i++) _host.ContinueTransition();
+            Query.Clear();
+            Assert.DoesNotContain("old", _host.Settle());
+            Assert.Equal("<b>new</b>", Answer("a", "new"));
+            Query.Clear();
+            _host.Settle();
+            _server.Close();
+        }
     }
 
     [Fact]
@@ -273,7 +352,7 @@ public class QueryTests
     }
 
     [Fact]
-    public void Data_that_expires_while_a_transition_renders_with_it_can_still_be_invalidated()
+    public void Data_that_expires_while_a_transition_renders_with_it_loads_again()
     {
         _query.Preload("a");
         _server.Answer("a");
@@ -288,8 +367,7 @@ public class QueryTests
         while (!hasRendered) _host.ContinueTransition();
         _clock.Now += TimeSpan.FromHours(1);
         _query.Preload("b");
-        Assert.Equal("<b><a></b>", _host.Settle());
-        // It's old, so it loads again by itself.
+        Assert.Equal("loading ", _host.Settle());
         Assert.Equal("<b>newer</b>", Answer("a", "newer"));
         _query.Invalidate("a");
         Assert.Equal("<b>new</b>", Answer("a", "new"));
@@ -364,6 +442,7 @@ public class QueryTests
                     break;
                 case 2: latest[key] = $"{key}{++version}"; query.Invalidate(key); break;
                 case 3: query.Preload(key); break;
+                case 4 when random.Next(4) == 0: Query.Clear(); break;
                 case 4: clock.Now += TimeSpan.FromSeconds(random.Next(200)); break;
                 default: server.AnswerAny(random); break;
             }

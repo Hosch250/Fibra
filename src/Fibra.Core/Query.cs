@@ -1,5 +1,15 @@
 namespace Fibra;
 
+/// <summary>What concerns the data of all queries.</summary>
+public static class Query
+{
+    /// <summary>
+    /// Forgets all data, such as after logging out. Components that still show some load it again, and don't keep the old
+    /// data meanwhile.
+    /// </summary>
+    public static void Clear() => QueryCache.Current.Clear();
+}
+
 /// <summary>
 /// Data that components share: those that use the same key get it from one request. Keep it in a static field, and read
 /// it with <c>UseTask(query, key)</c>.
@@ -27,15 +37,12 @@ public sealed class Query<TKey, T>(Func<TKey, CancellationToken, Task<T>> load) 
 
     /// <summary>Says that the data for all keys has changed.</summary>
     /// <inheritdoc cref="Invalidate(TKey)"/>
-    public void Invalidate()
-    {
-        foreach (var entry in QueryCache.Current.AllOf(this)) entry.Invalidate();
-    }
+    public void Invalidate() => QueryCache.ForEach(QueryCache.Current.AllOf(this), entry => entry.Invalidate());
 
     internal QueryEntry<T> EntryOf(TKey key)
     {
         var cache = QueryCache.Current;
-        return (QueryEntry<T>)cache.GetOrAdd(this, key, () => new QueryEntry<T>(cache, (this, key), cancel => load(key, cancel), KeepFor));
+        return (QueryEntry<T>)cache.GetOrAdd(this, key, () => new QueryEntry<T>(cache, cancel => load(key, cancel), KeepFor));
     }
 }
 
@@ -76,10 +83,10 @@ public static partial class State
     public static T UseTask<TKey, T>(Query<TKey, T> query, TKey key) where TKey : notnull
     {
         var entry = query.EntryOf(key);
-        UseTask(entry.WaitAsync, [entry]);
+        UseTask(async cancel => { await entry.WaitAsync(cancel); return true; }, [entry]);
         var component = Dispatcher.Required.UseCell(component => new QueryUser(component)).Component;
         var subscribe = UseMemo<Func<Action, Action>>(() => onChange => entry.Use(component, onChange), [entry]);
-        return UseSyncExternalStore(subscribe, () => entry.Value);
+        return UseSyncExternalStore(subscribe, () => (entry.Value, entry.IsForgotten)).Value;
     }
 
     /// <summary>For data that depends on nothing.</summary>
