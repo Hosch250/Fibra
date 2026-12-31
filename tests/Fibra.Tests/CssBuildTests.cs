@@ -33,8 +33,10 @@ public sealed class CssBuildTests : IDisposable
         _project.Write("Pages/b.png", "");
         _project.Write("Pages/Home.module.css", ".home { background: url(img/a.png), url('dist/late.png');\n  mask: url(b.png) }");
         _project.Write("Global.css", ".global { background: url(img/none.png) }");
+        _project.Write("Counter.razor.css", ".blazor { background: url(img/none.png) }");
         // Another tool writes this one during the build.
         _project.Write("Directory.Build.targets", File.ReadAllText(Path.Combine(_project.Folder, "Directory.Build.targets")).Replace("</Project>", """
+            <ItemGroup><ScopedCssInput Include="Counter.razor.css" /></ItemGroup>
             <Target Name="Late" AfterTargets="CoreCompile"><WriteLinesToFile File="wwwroot/dist/late.png" Lines="x" /></Target></Project>
             """));
         var (succeeded, output) = await _project.BuildAsync();

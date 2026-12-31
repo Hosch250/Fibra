@@ -40,10 +40,7 @@
   <!-- At the end, because npm and other tools can write files to wwwroot during the build. -->
   <UsingTask TaskName="Fibra.Build.CheckCssUrls" AssemblyFile="$(FibraBuildTasks)" TaskFactory="TaskHostFactory" />
   <Target Name="CheckFibraCssUrls" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(DesignTimeBuild)' != 'true' and '@(ScopedCssInput)' != ''">
-    <ItemGroup>
-      <_FibraCssToCheck Include="@(ScopedCssInput)" Exclude="**/*.razor.css;**/*.cshtml.css" />
-    </ItemGroup>
-    <CheckCssUrls Files="@(_FibraCssToCheck)" ProjectDirectory="$(MSBuildProjectDirectory)" />
+    <CheckCssUrls Files="@(ScopedCssInput)" ProjectDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 
   <!-- NuGet collects the package's files before the static web assets are among them, because these targets are imported

@@ -11,9 +11,13 @@ public sealed class CheckCssUrls : Microsoft.Build.Utilities.Task
 
     public override bool Execute()
     {
-        foreach (var file in Files) Check(file.GetMetadata("FullPath"));
+        foreach (var path in Files.Select(file => file.GetMetadata("FullPath")).Where(path => !IsBlazors(path))) Check(path);
         return !Log.HasLoggedErrors;
     }
+
+    /// <summary>Not an Exclude in the target: for a pattern there, MSBuild goes through all folders of the project.</summary>
+    private static bool IsBlazors(string path) =>
+        path.EndsWith(".razor.css", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".cshtml.css", StringComparison.OrdinalIgnoreCase);
 
     private void Check(string path)
     {
