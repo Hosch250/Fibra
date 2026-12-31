@@ -13,6 +13,7 @@ public class DepsTests
     [InlineData("UseEffect(async token => { await Task.Delay(id, token); }, [|[]|]);")]
     [InlineData("UseEffect(() => Show(x: id), [|[]|]);")]
     [InlineData("var x = UseTask(async cancel => { await Task.Delay(id, cancel); return id; }, [|Deps.Once|]); Show(x);")]
+    [InlineData("var query = UseRef<Query<int, int>>(); var x = UseTask((data, _) => data.Get(query.Current!, id), [|Deps.Once|]); Show(x);")]
     [InlineData("var (last, run, isRunning) = UseActionState<int, int>((n, i) => Task.FromResult(n + i), 0); UseEffect(() => Show(isRunning), [|[]|]);")]
     [InlineData("var (shown, show) = UseOptimistic(id); UseEffect(() => Show(shown), [|[]|]);")]
     [InlineData("UseEffect(() => Helpers.Rename(id: id, name: \"a\"), [|[]|]);")]

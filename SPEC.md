@@ -249,6 +249,7 @@ Style uses target-typed `new` instead of a JavaScript object literal:
 | `UseMemo` | `T UseMemo<T>(Func<T>, Deps)` | |
 | `UseTask` | `T UseTask<T>(Func<CancellationToken, Task<T>>, Deps)`, or a function without the token | loads data, 5.9 |
 | `UseTask` | `T UseTask<TKey, T>(Query<TKey, T>, TKey)`, or only a `Query<T>` | data that components share, 5.9 |
+| `UseTask` | `T UseTask<T>(Func<QueryReader, CancellationToken, Task<T>>, Deps)` | several of these at once, 5.9 |
 | `UseCallback` | `TDelegate UseCallback<TDelegate>(TDelegate, Deps)` | |
 | `UseRef` | `Ref<T> UseRef<T>(T initial = default)` | `.Current` |
 | `XContext.Use()` | `T Use()`, on each context class | reads the nearest provided value (4.5) |
@@ -602,6 +603,12 @@ var orders = UseTask(Data.Orders, customerId);   // in any component
 Data.Orders.Invalidate(customerId);              // after a save. Without a key, for all keys
 Data.Orders.Preload(customerId);                 // before a component needs it
 Query.Clear();                                   // after logging out
+
+var (orders, user) = UseTask(async (data, cancel) => {   // several at once
+  var orders = data.Get(Data.Orders, customerId);
+  var user = data.Get(Data.CurrentUser);
+  return (await orders, await user);
+}, [customerId]);
 ```
 
 - **The key** is the function's argument, compared with `Equals`, so the compiler checks its type. There are no string keys as in TanStack Query. `Query<T>` is for data without a key.
@@ -609,12 +616,13 @@ Query.Clear();                                   // after logging out
 - **`Invalidate`** loads again what the page shows. The old data stays on the page meanwhile, without `isPending`. What is loading now may have been read before the change. A first load is cancelled and starts over. A later one goes on, its answer is shown, and then the data loads once more, so that the page also follows data that changes faster than the server answers. Data that no component shows is never shown again: the next component that needs it waits for new data.
 - **Data that comes back to the page** shows at once, and loads again if it's older than ten seconds. That limit is there for data that was just preloaded, or that moved from one page to another.
 - **Data that nothing shows** is kept for `KeepFor`, five minutes by default. There's no timer: it goes the next time that another key is needed.
+- **Several queries in one component:** two hooks load one after the other, as above. A function with a `QueryReader`, the `data` above, starts them together, and can also use the data of one as the key of another, or load something else. When the data of a query that it has read changes, it runs again. The old result stays until the new one is there, and also when the function fails, which is reported as unhandled.
 - **`Query.Clear()`** forgets the data of all queries. Components that show some don't keep it, but show the fallback until the new data is there.
 - **Errors:** without any data, all components that wait throw, and the first `reset` loads again for all of them. `Invalidate` doesn't, because a boundary only goes on after its `reset`. When loading again fails, the old data stays, and the error is reported as unhandled.
 - **Where the data is:** not in the query, which is a static field, but with the running app. In `Fibra.Testing`, each screen has its own.
 - **Left out** until someone needs them: polling, loading again when the window gets the focus, paging, and trying again after an error.
 
-**How it works.** `UseTask(query, key)` is made of the other `UseTask`, which waits for the first data of a key, and `UseSyncExternalStore`, which follows what comes later.
+**How it works.** `UseTask(query, key)` is made of the other `UseTask`, which waits for the first data of a key, and `UseSyncExternalStore`, which follows what comes later. So is the one with a `QueryReader`, which remembers what the function has read.
 
 #### Why not async components
 

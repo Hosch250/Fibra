@@ -27,7 +27,7 @@ public sealed class Query<TKey, T>(Func<TKey, CancellationToken, Task<T>> load) 
     public TimeSpan KeepFor { get; init; } = TimeSpan.FromMinutes(5);
 
     /// <summary>Loads data that a component will probably need soon. Does nothing when it's there already.</summary>
-    public void Preload(TKey key) => EntryOf(key).Preload();
+    public void Preload(TKey key) => EntryOf(key, QueryCache.Current).Preload();
 
     /// <summary>
     /// Says that the data for a key has changed, such as after saving. Components that show it load it again, and keep
@@ -39,11 +39,8 @@ public sealed class Query<TKey, T>(Func<TKey, CancellationToken, Task<T>> load) 
     /// <inheritdoc cref="Invalidate(TKey)"/>
     public void Invalidate() => QueryCache.ForEach(QueryCache.Current.AllOf(this), entry => entry.Invalidate());
 
-    internal QueryEntry<T> EntryOf(TKey key)
-    {
-        var cache = QueryCache.Current;
-        return (QueryEntry<T>)cache.GetOrAdd(this, key, () => new QueryEntry<T>(cache, cancel => load(key, cancel), KeepFor));
-    }
+    internal QueryEntry<T> EntryOf(TKey key, QueryCache cache) =>
+        (QueryEntry<T>)cache.GetOrAdd(this, key, () => new QueryEntry<T>(cache, cancel => load(key, cancel), KeepFor));
 }
 
 /// <summary>Data that components share and that depends on nothing, such as the current user. Read it with <c>UseTask(query)</c>.</summary>
@@ -71,27 +68,4 @@ public sealed class Query<T>(Func<CancellationToken, Task<T>> load)
     /// until the new is there.
     /// </summary>
     public void Invalidate() => Inner.Invalidate();
-}
-
-public static partial class State
-{
-    /// <summary>
-    /// Returns data that components share, once it's there. Until then, the nearest Suspense above the component shows its
-    /// fallback, or, in a transition, the page stays as it was. Exceptions go to the nearest ErrorBoundary. When the data
-    /// changes later, the component renders again.
-    /// </summary>
-    public static T UseTask<TKey, T>(Query<TKey, T> query, TKey key) where TKey : notnull
-    {
-        var entry = query.EntryOf(key);
-        UseTask(async cancel => { await entry.WaitAsync(cancel); return true; }, [entry]);
-        var component = Dispatcher.Required.UseCell(component => new QueryUser(component)).Component;
-        var subscribe = UseMemo<Func<Action, Action>>(() => onChange => entry.Use(component, onChange), [entry]);
-        return UseSyncExternalStore(subscribe, () => (entry.Value, entry.IsForgotten)).Value;
-    }
-
-    /// <summary>For data that depends on nothing.</summary>
-    /// <inheritdoc cref="UseTask{TKey, T}(Query{TKey, T}, TKey)"/>
-    public static T UseTask<T>(Query<T> query) => UseTask(query.Inner, default);
-
-    private sealed record QueryUser(IComponentInstance Component);
 }

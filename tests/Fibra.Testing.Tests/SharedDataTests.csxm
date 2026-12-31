@@ -24,7 +24,26 @@ public class SharedDataTests {
     var screen = Render(<Suspense fallback={<p>Loading</p>}><SharedUser query={User}/></Suspense>);
     Assert.Equal("Ana", (await screen.FindByRole("heading")).Text);
   }
+
+  [Fact]
+  public async Task FindsDataFromSeveralQueries() {
+    var loads = 0;
+    var names = new Query<int, string>(id => Task.FromResult($"Name {id}, load {++loads}"));
+    var screen = Render(<Suspense fallback={<p>Loading</p>}><SharedBoth id={2} names={names} user={User}/></Suspense>);
+    Assert.Equal("Ana, Name 2, load 1", (await screen.FindByRole("heading")).Text);
+    screen.Act(() => names.Invalidate(2));
+    Assert.Equal("Ana, Name 2, load 2", screen.GetByRole("heading").Text);
+  }
 }
 
 Node SharedName(Query<int, string> query) => <b>{UseTask(query, 1)}</b>;
 Node SharedUser(Query<string> query) => <h1>{UseTask(query)}</h1>;
+
+Node SharedBoth(int id, Query<int, string> names, Query<string> user) {
+  var (first, second) = UseTask(async (data, _) => {
+    var first = data.Get(user);
+    var second = data.Get(names, id);
+    return (await first, await second);
+  }, [id, names, user]);
+  return <h1>{first}, {second}</h1>;
+}

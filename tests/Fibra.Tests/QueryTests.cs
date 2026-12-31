@@ -424,7 +424,12 @@ public class QueryTests : QueryTestBase
         host.Render(Fragment.Create([.. Enumerable.Range(0, 4).Select(i => Probe.Create(() =>
         {
             (var key, set[i]) = UseState(shown[i]);
-            var data = key == "" ? null : Probe.Create(() => UseTask(query, key));
+            // The second one reads two at once.
+            var data = key == "" ? null : i != 1 ? Probe.Create(() => UseTask(query, key)) : Probe.Create(() => UseTask(async (data, _) =>
+            {
+                var (one, a) = (data.Get(query, key), data.Get(query, "a"));
+                return await one + await a;
+            }, [key]));
             return Html.p(null, i % 2 == 0 ? Loading(data) : Loading(Html.i(null, data)));
         }, key: i))]));
 
@@ -455,13 +460,13 @@ public class QueryTests : QueryTestBase
             Assert.True(i < 30, $"Seed {seed} loads forever.");
             host.Settle();
         }
-        var expected = string.Concat(shown.Select((key, i) => (key == "" ? "" : latest[key]) is var data && i % 2 == 0 ? $"<p>{data}</p>" : $"<p><i>{data}</i></p>"));
+        var expected = string.Concat(shown.Select((key, i) => (key == "" ? "" : i == 1 ? latest[key] + latest["a"] : latest[key]) is var data && i % 2 == 0 ? $"<p>{data}</p>" : $"<p><i>{data}</i></p>"));
         Assert.True(expected == host.Settle(), $"Seed {seed}:\n{expected}\n{host.Html}");
         host.Root.Unmount();
         server.Close();
         Assert.Empty(host.Errors);
         clock.Now += TimeSpan.FromHours(1);
-        _ = query.EntryOf("other");
+        _ = query.EntryOf("other", cache);
         Assert.Equal(1, cache.Count);
         server.Close();
     }

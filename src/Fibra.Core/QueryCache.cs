@@ -18,6 +18,9 @@ internal sealed class QueryCache(TimeProvider time)
     /// <summary>How many keys it has data for, or loads it.</summary>
     public int Count => _entries.Count;
 
+    /// <summary>How often all data was cleared.</summary>
+    public int Generation { get; private set; }
+
     /// <summary>The time since some fixed moment.</summary>
     public TimeSpan Now => time.GetElapsedTime(0);
 
@@ -49,6 +52,7 @@ internal sealed class QueryCache(TimeProvider time)
     {
         IQueryEntry[] all = [.. _entries.Values];
         _entries.Clear();
+        Generation++;
         ForEach(all, entry => entry.Forget());
     }
 

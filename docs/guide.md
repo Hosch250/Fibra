@@ -175,9 +175,24 @@ public static class Data
 Components read it with `UseTask`, also inside a `<Suspense>` and an `<ErrorBoundary>`:
 
 ```csharp
-var orders = UseTask(Data.Orders, customerId);
-var user = UseTask(Data.CurrentUser);
+var orders = UseTask(Data.Orders, customerId); // without a key: UseTask(Data.CurrentUser)
 ```
+
+Two of these in one component load one after the other. To load several at once, read them in one function:
+
+```csharp
+var (orders, user) = UseTask(async (data, cancel) => {
+  var orders = data.Get(Data.Orders, customerId);
+  var user = data.Get(Data.CurrentUser);
+  return (await orders, await user);
+}, [customerId]);
+```
+
+- **Call `Get` for all of them before the first `await`.** `return (await data.Get(…), await data.Get(…))` loads one after the other.
+- **When one of them changes,** the function runs again. What hasn't changed isn't loaded again, but other requests in the function are.
+- **The key of one can come from another:** `await` the first, and pass what you need from it to the next `Get`.
+
+This applies to all queries:
 
 - **One request for all:** components with the same key share the data.
 - **After a save,** call `Data.Orders.Invalidate(customerId)`, or `Data.Orders.Invalidate()` for all customers. Components that show the data load it again, and keep the old data until the new is there.
