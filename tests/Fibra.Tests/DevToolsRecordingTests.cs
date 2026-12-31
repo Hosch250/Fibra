@@ -50,18 +50,18 @@ public class DevToolsRecordingTests
     {
         Setter<int> set = null!;
         var effect = false;
-        var app = () => Probe.Create(() =>
+        Element App() => Probe.Create(() =>
         {
             (var count, set) = UseState(0);
             UseEffect(() => { if (effect) set(10); }, [count]);
             return null;
         });
-        _host.Render(app());
+        _host.Render(App());
         _host.Settle();
         effect = true;
         set(1);
         _host.Settle();
-        _host.Render(app());
+        _host.Render(App());
         Assert.Equal(["1 First render (1)", "2 State of <Probe> was set (1)", "3 An effect set state of <Probe> (1)", "4 The app called Render (1)"], Updates());
     }
 
