@@ -17,13 +17,9 @@ import com.intellij.platform.ide.progress.runWithModalProgressBlocking
 import com.intellij.platform.lsp.api.LspClient
 import com.intellij.platform.lsp.util.applyTextEdits
 import com.intellij.platform.lsp.util.getRangeInDocument
-import org.eclipse.lsp4j.DidChangeWatchedFilesParams
-import org.eclipse.lsp4j.FileChangeType
-import org.eclipse.lsp4j.FileEvent
 import org.eclipse.lsp4j.PrepareRenameParams
 import org.eclipse.lsp4j.RenameParams
 import org.eclipse.lsp4j.WorkspaceEdit
-import org.eclipse.lsp4j.jsonrpc.ResponseErrorException
 
 /**
  * Renames that start in a .cs file, and change .csxm files too. The language server is asked first, and says no when no .csxm
@@ -46,17 +42,9 @@ internal class CSharpRename private constructor(rider: AnAction) : AnActionWrapp
 
     /** Null when it's Rider's to rename. */
     private fun findName(project: Project, editor: Editor): Name? {
-        if (!FibraFiles.isCSharp(FileDocumentManager.getInstance().getFile(editor.document))) return null
         val client = runningClient(project) ?: return null
-        val at = client.paramsAt(editor.document, editor.caretModel.offset) ?: return null
-        val params = PrepareRenameParams(at.textDocument, at.position)
-        client.save(FileDocumentManager.getInstance().unsavedDocuments.toList())
-        val found = try {
-            runWithModalProgressBlocking(project, "Looking for uses in .csxm files") { client.sendRequest { it.textDocumentService.prepareRename(params) } }
-        } catch (_: ResponseErrorException) {
-            // A problem in the server shouldn't keep the user from renaming.
-            null
-        }
+        val params = client.paramsAt(editor.document, editor.caretModel.offset)?.let { PrepareRenameParams(it.textDocument, it.position) } ?: return null
+        val found = askAboutCSharp(project, editor) { server, _ -> server.textDocumentService.prepareRename(params) }
         return found?.second?.range?.let { getRangeInDocument(editor.document, it) }?.let { Name(client, editor.document, it, params) }
     }
 
@@ -76,17 +64,6 @@ internal class CSharpRename private constructor(rider: AnAction) : AnActionWrapp
             for ((document, edits) in documents) applyTextEdits(document, edits)
         }
         save(documents.map { it.first })
-    }
-
-    /** The server reads .cs and CSS files from the disk. Rider would tell it later. */
-    private fun LspClient.save(documents: List<Document>) {
-        val files = FileDocumentManager.getInstance()
-        val changed = documents.mapNotNull { document ->
-            files.getFile(document)?.takeUnless(FibraFiles::isCsxm)?.also { files.saveDocument(document) }
-        }
-        if (changed.isEmpty()) return
-        val events = changed.map { FileEvent(getDocumentIdentifier(it).uri, FileChangeType.Changed) }
-        sendNotification { it.workspaceService.didChangeWatchedFiles(DidChangeWatchedFilesParams(events)) }
     }
 
     companion object {

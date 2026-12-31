@@ -72,4 +72,4 @@ private fun answer(act: (DialogWrapper) -> Unit): Timer = Timer(100) { event ->
 /** Both have the same title. */
 private fun DialogWrapper.isOurs() = contentPane.all().any { it is JTextComponent && ".csxm" in it.text || it is JLabel && ".csxm" in it.text.orEmpty() }
 
-private fun Container.all(): Sequence<Component> = sequenceOf<Component>(this) + components.asSequence().flatMap { if (it is Container) it.all() else sequenceOf(it) }
+internal fun Container.all(): Sequence<Component> = sequenceOf<Component>(this) + components.asSequence().flatMap { if (it is Container) it.all() else sequenceOf(it) }

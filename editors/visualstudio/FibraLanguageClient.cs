@@ -57,28 +57,45 @@ internal sealed class FibraLanguageClient(ILanguageClientBroker broker) : ILangu
         return Task.FromResult<InitializationFailureContext?>(new() { FailureMessage = message });
     }
 
-    // The user can cancel the wait, also when Visual Studio starts the server on the thread that is waiting.
+    // The user can cancel each wait, and the server doesn't need the thread that waits, once it's ready.
 #pragma warning disable VSTHRD003
     /// <summary>Tells the server about a rename in .cs files. Returns whether it has changes for other files.</summary>
     public Task<bool> RenamingAsync(string rqName, string newName, string project, CancellationToken cancel) =>
-        AskAsync("fibra/renaming", new { rqName, newName, project }, cancel);
+        AskAsync<bool>("fibra/renaming", new { rqName, newName, project }, cancel);
 
     /// <summary>The same for a rename that starts at a position. False when Visual Studio is going to tell which symbol it is.</summary>
     public Task<bool> RenamingAtAsync(string path, SnapshotPoint at, CancellationToken cancel)
     {
-        var line = at.GetContainingLine();
-        var textDocument = new { uri = new Uri(path).AbsoluteUri, text = at.Snapshot.GetText() };
-        return AskAsync("fibra/renamingAt", new { textDocument, position = new { line = line.LineNumber, character = at - line.Start } }, cancel);
+        var textDocument = new { uri = UriOf(path), text = at.Snapshot.GetText() };
+        return AskAsync<bool>("fibra/renamingAt", new { textDocument, position = PositionOf(at) }, cancel);
+    }
+
+    /// <summary>All uses of a symbol in a .cs file. Null when only .cs files have them.</summary>
+    public Task<AllReferences?> ReferencesAsync(string path, SnapshotPoint at, IEnumerable<(string Path, string Text)> unsavedFiles, CancellationToken cancel)
+    {
+        var unsaved = unsavedFiles.Select(file => new { uri = UriOf(file.Path), text = file.Text });
+        return AskAsync<AllReferences?>("fibra/references", new { textDocument = new { uri = UriOf(path) }, position = PositionOf(at), unsaved }, cancel);
+    }
+
+    private static string UriOf(string path) => new Uri(path).AbsoluteUri;
+
+    private static object PositionOf(SnapshotPoint point)
+    {
+        var line = point.GetContainingLine();
+        return new { line = line.LineNumber, character = point - line.Start };
     }
 
     /// <summary>Visual Studio itself starts the server when a .csxm file is opened.</summary>
     public Task LoadAsync() => _starting is not null ? Task.CompletedTask : _loading ??= broker.LoadAsync(new Metadata(), this);
 
-    private async Task<bool> AskAsync(string method, object parameters, CancellationToken cancel)
+    /// <summary>The server can't start while the UI thread waits for it. Don't block that before this is true.</summary>
+    public bool IsReady => _server.Task.Status == TaskStatus.RanToCompletion;
+
+    private async Task<T> AskAsync<T>(string method, object parameters, CancellationToken cancel)
     {
         await LoadAsync();
         var server = await _server.Task.WithCancellation(cancel);
-        return await server.InvokeWithParameterObjectAsync<bool>(method, parameters, cancel);
+        return await server.InvokeWithParameterObjectAsync<T>(method, parameters, cancel);
     }
 
     /// <summary>The rename is done, so the server can change the other files.</summary>

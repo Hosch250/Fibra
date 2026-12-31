@@ -485,7 +485,7 @@ code --install-extension fibra.fibra-vscode
 - **Styles:** `composes`. A relative `url(…)` hasn't been tested.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Testing:** elements inside `dangerouslySetInnerHTML`, and dragging.
-- **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations. In Visual Studio and Rider, errors in `.module.css` files, and renaming a class or animation from there. Its constant can be renamed. Find references that starts in a `.cs` file only reaches `.csxm` files in VS Code. Start in the `.csxm` file elsewhere.
+- **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations. In Visual Studio and Rider, errors in `.module.css` files, and renaming a class or animation from there. Its constant can be renamed. The number of references that they show above C# members also counts generated code. Find references has the real uses.
 
 ## Known build problem
 

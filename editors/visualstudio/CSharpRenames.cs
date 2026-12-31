@@ -24,6 +24,11 @@ public sealed class CSharpRenames : IVsRefactorNotify
         if (cRQNames != 1 || _prepared == (rglpszRQName[0], lpszNewName) || PathOf(pHier) is not { } project || !SolutionFiles.HasCsxm()) return VSConstants.S_OK;
         _prepared = null;
         // Visual Studio shows the message of an exception, and asks whether to rename in the .cs files anyway.
+        if (!Client.IsReady)
+        {
+            Client.LoadAsync().FileAndForget("fibra/load");
+            throw new InvalidOperationException("The .csxm files won't change, because the Fibra language server is still starting. To rename there too, try again in a moment.");
+        }
         try
         {
             ThreadHelper.JoinableTaskFactory.Run("Fibra", async (progress, cancel) =>

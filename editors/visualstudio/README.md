@@ -4,7 +4,7 @@ Support for `.csxm` files: [Fibra](https://github.com/Hosch250/Fibra), React-sty
 
 It has the features of [the extension for VS Code](../vscode/README.md), from the same language server: completion with Emmet abbreviations, errors in the Error List as you type, quick fixes, hover, go to definition, find references, rename, the parameters of a call, an outline, folding, a search for symbols, formatting, and tags that are closed and edited together.
 
-A rename in a `.cs` file changes the `.csxm` files too. Undo is separate for each file. Find references from a `.cs` file doesn't reach them.
+A rename in a `.cs` file changes the `.csxm` files too. Undo is separate for each file. Find All References in a `.cs` file lists the uses in both kinds of files. The number of references above a member also counts generated code.
 
 It needs Visual Studio 2026 (18.11 or newer) and the .NET 11 SDK. Build the solution once, so that its packages are there.
 

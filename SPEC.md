@@ -1121,12 +1121,14 @@ In Rider, the plugin does the same for renames. Rider sends them straight to its
 
 Visual Studio always renames in the `.cs` files itself, so there the server only does the others:
 
-- Visual Studio tells the projects before and after a rename, and the extension listens to that. Before, the server looks for uses in `.csxm` and CSS files. If the name can't be used there, Visual Studio shows why, and asks whether to go on.
+- Visual Studio tells the projects before and after a rename, and the extension listens to that. Before, the server looks for uses in `.csxm` and CSS files. If the name can't be used there, Visual Studio shows why, and asks whether to go on. It does the same while the server is still starting, because Visual Studio can't start it and wait for it at the same time.
 - It names the symbol in a format of its own, which `RqName` writes for the server's symbols too. Parameters have no such name, not even those of records, which are properties too. For these, the extension notes where the rename starts, and waits until it ends.
 - The server gets the `.cs` files from the disk. So after a rename, it makes the same changes in its own copy of them, or there would be errors until they are saved.
 - Undo is separate for the `.cs` files and each `.csxm` file.
 
-**Known limitation: find references in Visual Studio and Rider.** Started in a `.cs` file, it only covers `.cs` files, because an extension can't add to the C# support in this way. Started in a `.csxm` file, it works across all files. A full fix needs CSX built into Roslyn itself, as Razor did ("cohosting"). That's later work.
+**Find references in Visual Studio and Rider.** Their C# support finds uses in `.csxm` files, but in the generated code, which nobody can read. An extension can't change those rows. So ours is asked first, with `fibra/references`: the server gives the uses in all files, `.cs` files too, and the extension shows them in the editor's own window. When no `.csxm` or CSS file has the symbol, the server says so, and the editor searches as always. Visual Studio sends the text of `.cs` files that aren't saved, and Rider saves them. Visual Studio's own list also tells reads from writes, and ours doesn't.
+
+**Known limitation: the rest of the C# support.** What else the editors count or list for `.cs` files, such as the number of references above a member, still includes the generated code. A full fix needs CSX built into Roslyn itself, as Razor did ("cohosting"). That's later work.
 
 ### 9.4 Diagnostic quality
 
@@ -1261,7 +1263,7 @@ samples/  tests/  docs/
 | Browser APIs | `Fibra.Browser`, generated from `lib.dom.d.ts` | 5.7 |
 | Culture | from `navigator.language` | 5.8 |
 | Duplicate diagnostics in the IDE | signatures only in design-time builds | 9.3 |
-| Refactoring started in `.cs` files | rename works in all three editors, find references only in VS Code | 9.3 |
+| Refactoring started in `.cs` files | rename and find references work in all three editors | 9.3 |
 | MSBuild logger | turned on by a `Directory.Build.rsp` from the templates | 9.4 |
 | Refs into components | a `Ref<T>? @ref` parameter, as in React 19 | 2.3 |
 | Rendering with React, or compiling to JavaScript | no; it would be a worse TSX | 1 |

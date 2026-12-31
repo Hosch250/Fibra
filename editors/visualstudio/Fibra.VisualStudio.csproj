@@ -5,6 +5,7 @@
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
     <!-- Fibra.pkgdef is written by hand, for the grammar. -->
     <GeneratePkgDefFile>false</GeneratePkgDefFile>
     <!-- They're all part of Visual Studio. -->

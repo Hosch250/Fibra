@@ -22,9 +22,13 @@ internal static class CSharpFiles
     public static async Task<List<SourceSpan>> ElsewhereAsync(Snapshot snapshot, ISymbol symbol, bool withDeclaration, CancellationToken cancel)
     {
         var found = await SymbolFinding.ReferencesAsync(snapshot, symbol, cancel);
-        if (withDeclaration) found.InsertRange(0, [.. await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel), .. await StylesFeatures.UsesInCssAsync(snapshot, symbol, cancel)]);
+        if (withDeclaration) found.InsertRange(0, await DeclarationsElsewhereAsync(snapshot, symbol, cancel));
         return [.. found.Where(span => !IsCSharp(span.Path)).Distinct()];
     }
+
+    /// <summary>In .csxm files, and in the CSS file of a constant.</summary>
+    public static async Task<List<SourceSpan>> DeclarationsElsewhereAsync(Snapshot snapshot, ISymbol symbol, CancellationToken cancel) =>
+        [.. (await SymbolFinding.DeclarationsAsync(snapshot, symbol, cancel)).Where(span => !IsCSharp(span.Path)), .. await StylesFeatures.UsesInCssAsync(snapshot, symbol, cancel)];
 
     /// <summary>Null when no .csxm or CSS file has the name. The editor's C# support can then rename it, and knows more about C#.</summary>
     public static async Task<PrepareRename?> PrepareRenameAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel)
@@ -46,8 +50,8 @@ internal static class CSharpFiles
     public static async Task<ISymbol?> TargetAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel) =>
         await FindAsync(snapshot, path, position, cancel) is var (symbol, name) ? Rename.Target(symbol, name.Name) : null;
 
-    /// <summary>Roslyn also finds the same symbol in other projects that have the file.</summary>
-    private static async Task<(ISymbol Symbol, SourceSpan Name)?> FindAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel)
+    /// <summary>What has its name at the position. Roslyn also finds the same symbol in other projects that have the file.</summary>
+    public static async Task<(ISymbol Symbol, SourceSpan Name)?> FindAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel)
     {
         if (snapshot.DocumentAt(path) is not { } document) return null;
         var text = await document.GetTextAsync(cancel);

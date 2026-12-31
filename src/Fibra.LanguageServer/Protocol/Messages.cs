@@ -37,6 +37,8 @@ public sealed record RenameParams(DocumentId TextDocument, Position Position, st
 public sealed record SymbolRenameParams(string RqName, string NewName, string Project);
 public sealed record PositionRenameParams(DocumentItem TextDocument, Position Position);
 public sealed record RenamedParams(string NewName);
+/// <param name="Unsaved">Documents with changes that aren't on disk, which the server can't know of.</param>
+public sealed record AllReferencesParams(DocumentId TextDocument, Position Position, DocumentItem[] Unsaved);
 public sealed record FormattingParams(DocumentId TextDocument, Range? Range, FormattingOptions Options);
 public sealed record FormattingOptions(int TabSize, bool InsertSpaces);
 public sealed record CompletionParams(DocumentId TextDocument, Position Position, CompletionContext? Context);
@@ -50,6 +52,14 @@ public sealed record MarkupContent(string Value, string Kind = "markdown");
 public sealed record Hover(MarkupContent Contents, Range Range);
 public sealed record PrepareRename(Range Range, string Placeholder);
 public sealed record DocumentHighlight(Range Range);
+/// <param name="Symbol">With its type, as "Todo.Text".</param>
+public sealed record AllReferences(string Symbol, List<Reference> References);
+/// <param name="Type">The type that it's in, and <paramref name="Member"/> the member, or the component. Null outside of them.</param>
+/// <param name="Line">The line of code.</param>
+public sealed record Reference(Location Location, string Project, string? Type, string? Member, List<CodePart> Line);
+/// <param name="Classification">One of Roslyn's names, or "text".</param>
+/// <param name="IsReference">For the name itself, not the code around it.</param>
+public sealed record CodePart(string Text, string Classification, bool IsReference);
 public sealed record LinkedEditingRanges(Range[] Ranges);
 public sealed record SemanticTokens(List<int> Data);
 

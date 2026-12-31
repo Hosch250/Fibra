@@ -249,6 +249,13 @@ internal sealed class Server
         }
     }, cancel);
 
+    /// <summary>
+    /// For editors that can't add to the list of their C# support, as VS Code does. Null when only .cs files have the symbol.
+    /// </summary>
+    [JsonRpcMethod("fibra/references", UseSingleObjectParameterDeserialization = true)]
+    public async Task<AllReferences?> AllReferences(AllReferencesParams parameters, CancellationToken cancel) => await AllReferencesFinder.FindAsync(
+        await _workspace.GetSnapshotAsync(cancel), Conversions.ToPath(parameters.TextDocument.Uri), parameters.Position, parameters.Unsaved, cancel);
+
     /// <summary>Visual Studio is going to rename something in the .cs files. Returns whether other files have to change too.</summary>
     [JsonRpcMethod("fibra/renaming", UseSingleObjectParameterDeserialization = true)]
     public async Task<bool> Renaming(SymbolRenameParams parameters, CancellationToken cancel)

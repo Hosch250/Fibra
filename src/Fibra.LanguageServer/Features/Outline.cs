@@ -18,6 +18,9 @@ internal sealed class Outline
     public static List<DocumentSymbol> Of(SourceText source, CodeSyntax code, CSharpParseOptions options, CancellationToken cancel) =>
         new Outline(source).Symbols(TopLevelCode.Parse(CodeWithoutMarkup.Of(source, code), options, cancel).Members);
 
+    /// <summary>The same for a .cs file.</summary>
+    public static List<DocumentSymbol> Of(SourceText source, CompilationUnitSyntax code) => new Outline(source).Symbols(code.Members);
+
     private List<DocumentSymbol> Symbols(IEnumerable<SyntaxNode> nodes) => [.. nodes.SelectMany(SymbolsOf)];
 
     private IEnumerable<DocumentSymbol> SymbolsOf(SyntaxNode node) => node switch

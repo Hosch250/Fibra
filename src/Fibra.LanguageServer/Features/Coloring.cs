@@ -15,19 +15,25 @@ internal static class Coloring
 
     public static async Task<SemanticTokens> GetAsync(Snapshot snapshot, CsxFile file, CancellationToken cancel)
     {
-        var document = snapshot.DocumentOf(file);
-        var classified = await Classifier.GetClassifiedSpansAsync(document, new(0, file.Code.Text.Length), cancel);
-        // The names of HTML elements and attributes would look like methods and parameters.
-        var markup = file.Elements.SelectMany(e => e.Attributes.Select(a => a.NameSpan).Concat(e.IsIntrinsic ? [e.NameSpan] : [])).ToHashSet();
-        var tokens = classified
-            .Select(c => (Type: TypeOf(c.ClassificationType), Span: file.Code.ToCopiedSource(c.TextSpan)))
-            .Where(t => t is { Type: >= 0, Span.IsEmpty: false } && !markup.Contains(t.Span.Value))
-            .Select(t => (t.Type, Span: t.Span!.Value))
-            .Concat(file.Elements.Where(e => !e.IsIntrinsic && e.CloseNameSpan is not null).Select(e => (Type: Array.IndexOf(TokenTypes, "class"), Span: e.CloseNameSpan!.Value)))
-            .Where(t => t.Span.Length > 0)
+        var tokens = (await ClassifyAsync(snapshot, file, cancel))
+            .Select(c => (Type: TypeOf(c.Classification), c.Span))
+            .Where(t => t.Type >= 0)
             // Of a prop's copies, the last is the parameter that the body sees.
             .Reverse().DistinctBy(t => t.Span.Start).OrderBy(t => t.Span.Start);
         return new(Encode(file.Text, tokens));
+    }
+
+    /// <summary>Roslyn's classifications of the C# in a file, and of the names of components.</summary>
+    public static async Task<List<(string Classification, TextSpan Span)>> ClassifyAsync(Snapshot snapshot, CsxFile file, CancellationToken cancel)
+    {
+        var classified = await Classifier.GetClassifiedSpansAsync(snapshot.DocumentOf(file), new(0, file.Code.Text.Length), cancel);
+        // The names of HTML elements and attributes would look like methods and parameters.
+        var markup = file.Elements.SelectMany(e => e.Attributes.Select(a => a.NameSpan).Concat(e.IsIntrinsic ? [e.NameSpan] : [])).ToHashSet();
+        return [.. classified
+            .Select(c => (c.ClassificationType, Span: file.Code.ToCopiedSource(c.TextSpan) ?? default))
+            .Where(c => !markup.Contains(c.Span))
+            .Concat(file.Elements.Where(e => !e.IsIntrinsic && e.CloseNameSpan is not null).Select(e => (ClassificationTypeNames.ClassName, Span: e.CloseNameSpan!.Value)))
+            .Where(c => c.Span.Length > 0)];
     }
 
     /// <summary>The protocol's format: five numbers per token, with positions relative to the token before.</summary>
