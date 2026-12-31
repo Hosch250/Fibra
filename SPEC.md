@@ -739,6 +739,7 @@ Node CurrentPage() => Routing.UseAddress().Segments switch {
 
 - **Why a package:** `Fibra.Core` doesn't know the browser, and `Fibra.Dom` is the renderer, which component libraries don't reference. A library can have links by referencing only the router. Apps without pages don't need it, and another router can take its place, because ours only uses public API.
 - **No route table.** Matching is a C# `switch` on `Address.Segments`, the parts of the path without escapes. A table would let the router preload pages and their data, but a `switch` passes typed props and needs nothing new. If many apps want a table, someone can write another router, or put a table on top of this one: it's all public API.
+- **Numbers and Guids.** `["orders", { AsInt: int id }]` only matches a whole number, and `{ AsGuid: Guid id }` a `Guid`. Other text goes on to the next arm. `AsInt` and `AsGuid` are extension properties of `string`, so segments stay strings. A union of `string` and `int` would allow `["orders", int id]`, but C# assumes that a value is only one of the two: after an arm such as `["orders", "new"]`, `int id` would never match.
 - **No `Outlet`.** The page appears where the component with the `switch` is. A layout that several pages share is a component with `children`. It keeps its state while its pages change, because it stays in the same place in the tree:
 
   ```csharp

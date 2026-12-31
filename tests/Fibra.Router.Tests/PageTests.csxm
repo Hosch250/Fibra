@@ -17,6 +17,15 @@ public class PageTests {
   [InlineData("/nothing/here", "Not found")]
   public void ShowsThePageOfTheAddress(string address, string title) => Assert.Equal(title, Open(address).GetByRole("heading").Text);
 
+  [Theory]
+  [InlineData("/items/new", "New item")]
+  [InlineData("/items/5", "Number 6")]
+  [InlineData("/items/6f9619ff-8b86-d011-b42d-00c04fc964ff", "Guid 6f9619ff-8b86-d011-b42d-00c04fc964ff")]
+  [InlineData("/items/five", "Text five")]
+  [InlineData("/items/5/edit", "Edit 5")]
+  public void ReadsSegmentsAsOtherTypes(string address, string title) =>
+    Assert.Equal(title, Open(address, <Router><Items/></Router>).GetByRole("heading").Text);
+
   [Fact]
   public void FollowsLinksAndTheBackButton() {
     var screen = Open("/");
@@ -141,6 +150,15 @@ Node Shop() {
   };
   return <><nav><Link to="/">Home</Link><Link to="/orders">Orders</Link></nav>{page}</>;
 }
+
+Node Items() => Routing.UseAddress().Segments switch {
+  ["items", "new"] => <h1>New item</h1>,
+  ["items", { AsInt: int id }] => <h1>Number {id + 1}</h1>,
+  ["items", { AsGuid: Guid id }] => <h1>Guid {id.ToString()}</h1>,
+  ["items", var name] => <h1>Text {name}</h1>,
+  ["items", var name, "edit"] => <h1>Edit {name}</h1>,
+  _ => <h1>Not found</h1>
+};
 
 Node Notebook() => Routing.UseAddress().Segments switch {
   ["notes"] => <NotesLayout><Link to="/notes/1">First</Link></NotesLayout>,

@@ -152,7 +152,7 @@ What the compiler does catch, but needs a different idea:
 | React Router | Fibra |
 |---|---|
 | layout route with `<Outlet/>` | a component with `children`, around the page: `<ProductsLayout><ProductList/></ProductsLayout>` |
-| `useParams()` | a prop: `["products", var id] => <ProductPage id={id}/>` |
+| `useParams()` | a prop: `["products", var id] => <ProductPage id={id}/>`. If the page made it a number: `["products", { AsInt: int id }]` |
 | `useSearchParams()` | `address.Query["q"]`, and `navigation.To(address.WithQuery("q", text))` |
 | `useNavigate()` | `Routing.UseNavigation().To(…)` |
 | `<NavLink>` | `<Link>` with CSS for `[aria-current]`. It's only set on exactly that address. If it should stay on for the pages below, compare `address.Segments` yourself |

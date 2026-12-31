@@ -9,6 +9,25 @@ public class AddressTests
     [InlineData("/caf%C3%A9/a%2Fb", new[] { "café", "a/b" })]
     public void Segments(string address, string[] expected) => Assert.Equal(expected, Address.Parse(address).Segments);
 
+    [Theory]
+    [InlineData("5", 5)]
+    [InlineData("-5", -5)]
+    [InlineData("0", 0)]
+    [InlineData("99999999999", null)]
+    [InlineData("5.0", null)]
+    [InlineData("1,000", null)]
+    [InlineData(" 5", null)]
+    [InlineData("five", null)]
+    public void Int_segments(string segment, int? expected) => Assert.Equal(expected, segment.AsInt);
+
+    [Theory]
+    [InlineData("6f9619ff-8b86-d011-b42d-00c04fc964ff", true)]
+    [InlineData("6F9619FF8B86D011B42D00C04FC964FF", true)]
+    [InlineData("6f9619ff", false)]
+    [InlineData("5", false)]
+    public void Guid_segments(string segment, bool isGuid) =>
+        Assert.Equal(isGuid ? new Guid("6f9619ff-8b86-d011-b42d-00c04fc964ff") : null, segment.AsGuid);
+
     [Fact]
     public void Parts()
     {

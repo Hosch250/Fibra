@@ -121,6 +121,7 @@ Node CurrentPage() => Routing.UseAddress().Segments switch {
 };
 ```
 
+- **Numbers and Guids:** `["orders", { AsInt: int id }] => <OrderPage id={id}/>` gives the page an `int`, and only matches when that part is a whole number. `{ AsGuid: Guid id }` does the same for a `Guid`. Anything else goes on to the next line of the `switch`.
 - **There's no `Outlet`.** The page appears where `<CurrentPage/>` is. For a layout that several pages share, write a component with `children`, such as `["orders"] => <OrdersLayout><OrdersPage/></OrdersLayout>`. It keeps its state while its pages change.
 - `address.Query["page"]` reads `?page=2`, and `<Link to={address.WithQuery("page", "3")}>` changes it.
 - `Routing.UseNavigation().To("/orders")` goes somewhere from code. For a page's own back button, `CanGoBack` says whether `Back()` stays in the app.
