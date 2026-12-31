@@ -33,6 +33,11 @@ internal sealed class AppUrls
     public Uri? Resolve(string link, Uri current)
     {
         var isInApp = link.StartsWith('/') && !link.StartsWith("//", StringComparison.Ordinal);
-        return Uri.TryCreate(current, isInApp ? _root.AbsolutePath + link[1..] : link, out var url) ? url : null;
+        return Uri.TryCreate(current, isInApp ? _root.AbsolutePath + link[1..] : link, out var url) ? WithOneSlash(url) : null;
     }
+
+    /// <summary>Without its site, "https://…//example.com" would lead to example.com. A relative link has the path of the current URL.</summary>
+    private static Uri WithOneSlash(Uri url) => url.AbsolutePath.StartsWith("//", StringComparison.Ordinal)
+        ? new(url, "/" + url.AbsolutePath.TrimStart('/') + url.Query + url.Fragment)
+        : url;
 }

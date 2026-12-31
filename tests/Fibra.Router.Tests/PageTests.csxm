@@ -113,6 +113,17 @@ public class PageTests {
     Assert.Equal("/", Url);
   }
 
+  [Theory]
+  [InlineData("http://localhost//example.com")]
+  [InlineData("http://localhost///example.com")]
+  [InlineData("http://localhost/\\example.com")]
+  public void LinksStayInTheAppAtAnAddressLikeAnotherSite(string address) {
+    var screen = Open(address, <Router><LinksFromHere/></Router>);
+    Assert.All(screen.GetAllByRole("link"), link => Assert.Equal("/example.com?page=2", link.Attribute("href")));
+    screen.GetByRole("link", "Relative").Click();
+    Assert.Equal("/example.com?page=2", Url);
+  }
+
   [Fact]
   public void WorksInAFolder() {
     var screen = new TestScreen();
@@ -189,6 +200,9 @@ Node Navigator(Action<Navigation> found) {
   UseEffect(() => found(navigation), [found, navigation]);
   return null;
 }
+
+Node LinksFromHere() =>
+  <><Link to={Routing.UseAddress().WithQuery("page", "2")}>Address</Link><Link to="?page=2">Relative</Link></>;
 
 Node Hash() => <output>{Routing.UseAddress().Hash}</output>;
 

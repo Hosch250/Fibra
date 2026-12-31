@@ -9,6 +9,20 @@ public class AddressTests
     [InlineData("/caf%C3%A9/a%2Fb", new[] { "café", "a/b" })]
     public void Segments(string address, string[] expected) => Assert.Equal(expected, Address.Parse(address).Segments);
 
+    /// <summary>A browser would take these for the address of another site.</summary>
+    [Theory]
+    [InlineData("//example.com/a?b=1")]
+    [InlineData("///example.com/a?b=1")]
+    [InlineData("/\\example.com/a?b=1")]
+    [InlineData("\\\\example.com/a?b=1")]
+    [InlineData("/\t/example.com/a?b=1")]
+    [InlineData("\n//example.com/a?b=1")]
+    public void Starts_with_one_slash(string address)
+    {
+        Assert.Equal("/example.com/a?b=1", Address.Parse(address));
+        Assert.Equal("/example.com/a?b=2", Address.Parse(address).WithQuery("b", "2"));
+    }
+
     [Theory]
     [InlineData("5", 5)]
     [InlineData("-5", -5)]

@@ -8,6 +8,12 @@ namespace Fibra;
 /// </summary>
 public sealed class Address : IEquatable<Address>
 {
+    /// <summary>
+    /// Browsers read "//example.com" as another site, and so do links with the address in them. They take "\" for "/", and
+    /// skip tabs and line breaks.
+    /// </summary>
+    private static readonly char[] IgnoredAtStart = ['/', '\\', '\t', '\r', '\n'];
+
     private Address(string path, QueryValues query, string hash)
     {
         Path = path;
@@ -35,7 +41,7 @@ public sealed class Address : IEquatable<Address>
     {
         var (beforeHash, hash) = Split(address, '#');
         var (path, query) = Split(beforeHash, '?');
-        return new(path.StartsWith('/') ? path : "/" + path, QueryValues.Parse(query), Uri.UnescapeDataString(hash));
+        return new("/" + path.TrimStart(IgnoredAtStart), QueryValues.Parse(query), Uri.UnescapeDataString(hash));
     }
 
     /// <summary>The same page with one query value changed, or without it when the value is null. The hash is left out.</summary>
