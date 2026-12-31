@@ -24,6 +24,12 @@ Node CounterPage() => (
 
 A component is a function that returns markup, and its parameters are its props. If you know React, you already know most of CSX. If you know C#, everything between the tags is the language you use every day.
 
+## See it running
+
+[Geo.Games](https://geographygame-dev.agreeablewave-006e12e6.eastus.azurecontainerapps.io/) is a multiplayer geography game with a Fibra client and an ASP.NET Core server.
+
+[![The home page of Geo.Games, with a tree of the continents to play](docs/images/geo-games.png)](https://geographygame-dev.agreeablewave-006e12e6.eastus.azurecontainerapps.io/)
+
 ## Why Fibra?
 
 - **One language for the whole app.** Share records, validation and business logic between your ASP.NET Core server and the browser. There's no API client to generate, and no second set of types to keep in step.
@@ -78,10 +84,6 @@ public void CountsClicks() {
 - **[Routing](docs/guide.md#pages-and-links):** pages are a C# `switch` on the address.
 - **Support in [VS Code](editors/vscode/README.md), [Visual Studio](editors/visualstudio/README.md) and [Rider](editors/rider/README.md):** completion, errors as you type, quick fixes, go to definition, rename and formatting.
 - **[Component libraries](docs/guide.md#projects-and-packages):** ordinary NuGet packages. Add one, and use its tags.
-
-## See it running
-
-[Geo.Games](https://geographygame-dev.agreeablewave-006e12e6.eastus.azurecontainerapps.io/) is a multiplayer geography game with a Fibra client and an ASP.NET Core server.
 
 ## Try it
 
