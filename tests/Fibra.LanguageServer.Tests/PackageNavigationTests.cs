@@ -62,6 +62,22 @@ public class PackageNavigationTests
     public void Source_link_urls(string path, string? url) => Assert.Equal(url, SourceLink.FindUrl(
         """{"documents":{"C:\\repo\\*":"https://host/abc/*","C:\\repo\\lib\\*":"https://other/*","C:\\repo\\One.cs":"https://host/one"}}"""u8.ToArray(), path));
 
+    /// <summary>Names come from the package, which nobody has checked.</summary>
+    [Theory]
+    [InlineData("../../Evil.cs")]
+    [InlineData("/Evil.cs")]
+    [InlineData("..\\..\\Evil.cs")]
+    [InlineData("C:\\Evil.cs")]
+    [InlineData("C:Evil.cs")]
+    [InlineData("..")]
+    [InlineData(".")]
+    [InlineData("")]
+    public void Copies_stay_in_their_folder(string fileName)
+    {
+        var path = Path.GetFullPath(SourceFiles.CopyPath("key", fileName));
+        Assert.Equal(Path.GetFullPath(Path.Combine(SourceFiles.Folder, "key")), Path.GetDirectoryName(path));
+    }
+
     [Fact]
     public void Copies_are_deleted_when_nobody_opens_them()
     {

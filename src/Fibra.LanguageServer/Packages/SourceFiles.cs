@@ -70,7 +70,15 @@ internal static class SourceFiles
         || (document.HashAlgorithm == Sha1 && SHA1.HashData(content).AsSpan().SequenceEqual(document.Hash));
 
     /// <param name="key">Files with the same name and different content need different ones.</param>
-    public static string CopyPath(string key, string fileName) => Path.Combine(Folder, key[..Math.Min(16, key.Length)], fileName);
+    /// <param name="fileName">From the package, so it can be anything.</param>
+    public static string CopyPath(string key, string fileName) => Path.Combine(Folder, key[..Math.Min(16, key.Length)], SafeName(fileName));
+
+    /// <summary>A name with "/" or "C:" in it, or "..", would lead out of the folder.</summary>
+    private static string SafeName(string fileName)
+    {
+        var name = string.Join('-', fileName.Split(Path.GetInvalidFileNameChars()));
+        return name.Trim('.', ' ') == "" ? "source" : name;
+    }
 
     public static void Write(string path, byte[] content)
     {
