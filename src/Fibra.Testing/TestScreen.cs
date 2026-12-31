@@ -14,7 +14,7 @@ namespace Fibra.Testing;
 /// </para>
 /// </summary>
 /// <param name="time">Runs Window.SetTimeout and SetInterval, for tests that don't want to wait.</param>
-public sealed class TestScreen(TimeProvider? time = null) : TestQueries, IDisposable
+public sealed partial class TestScreen(TimeProvider? time = null) : TestQueries, IDisposable
 {
     private bool _isDisposed;
 

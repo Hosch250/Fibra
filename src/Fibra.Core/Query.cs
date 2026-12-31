@@ -40,7 +40,11 @@ public sealed class Query<TKey, T>(Func<TKey, CancellationToken, Task<T>> load) 
     public void Invalidate() => QueryCache.ForEach(QueryCache.Current.AllOf(this), entry => entry.Invalidate());
 
     internal QueryEntry<T> EntryOf(TKey key, QueryCache cache) =>
-        (QueryEntry<T>)cache.GetOrAdd(this, key, () => new QueryEntry<T>(cache, cancel => load(key, cancel), KeepFor));
+        (QueryEntry<T>)cache.GetOrAdd(this, key, () => new QueryEntry<T>(cache, cancel => LoadOf(cache)(key, cancel), KeepFor));
+
+    /// <summary>Looks each time, because a test can replace it after the first load.</summary>
+    private Func<TKey, CancellationToken, Task<T>> LoadOf(QueryCache cache) =>
+        cache.Stubs.TryGetValue(this, out var stub) ? (Func<TKey, CancellationToken, Task<T>>)stub : load;
 }
 
 /// <summary>Data that components share and that depends on nothing, such as the current user. Read it with <c>UseTask(query)</c>.</summary>
@@ -57,8 +61,9 @@ public sealed class Query<T>(Func<CancellationToken, Task<T>> load)
     /// <inheritdoc cref="Query{TKey, T}.KeepFor"/>
     public TimeSpan KeepFor { get; init; } = TimeSpan.FromMinutes(5);
 
-    /// <summary>The same with a key that has only one value.</summary>
-    internal Query<ValueTuple, T> Inner => _inner ??= new((_, cancel) => _load(cancel)) { KeepFor = KeepFor };
+    /// <summary>The same with a key that has only one value. Tests that run at the same time must get the same one.</summary>
+    internal Query<ValueTuple, T> Inner =>
+        LazyInitializer.EnsureInitialized(ref _inner, () => new((_, cancel) => _load(cancel)) { KeepFor = KeepFor });
 
     /// <inheritdoc cref="Query{TKey, T}.Preload"/>
     public void Preload() => Inner.Preload(default);

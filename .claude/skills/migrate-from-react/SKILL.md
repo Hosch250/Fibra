@@ -233,6 +233,7 @@ partial class SalesJson : JsonSerializerContext;
 | `<MemoryRouter initialEntries={["/cart"]}>` | `var screen = new TestScreen(); Window.Location.Href = "/cart"; screen.Render(<App/>);` |
 | `localStorage.setItem` first | the same after `new TestScreen()`: each one has an empty page |
 | mocked `fetch`, `msw` | an `HttpMessageHandler`, passed in with the `HttpClient` |
+| `queryClient.setQueryData` before rendering, or a mocked `queryFn` | `new TestScreen().Stub(Data.Orders, id => orders)`, then `Render` (after 0.4) |
 | `useFakeTimers()` | `new TestScreen(time)` with a `FakeTimeProvider` from `Microsoft.Extensions.TimeProvider.Testing`, then `screen.Act(() => time.Advance(…))` |
 | snapshot | compare `screen.Html`, or better, what the snapshot was for |
 

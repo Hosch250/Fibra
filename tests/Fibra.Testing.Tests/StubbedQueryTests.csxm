@@ -1,0 +1,91 @@
+public class StubbedQueryTests {
+  private static readonly Query<int, string[]> Orders = new(id => Task.FromException<string[]>(new InvalidOperationException("The real server")));
+  private static readonly Query<string?> User = new(() => Task.FromResult<string?>("The real user"));
+
+  [Fact]
+  public void ReplacesTheDataForEachKey() {
+    var screen = new TestScreen().Stub(Orders, id => [$"Tea {id}", "Milk"]).Stub(User, "Ana");
+    screen.Render(<Suspense><StubbedOrders query={Orders} id={7}/><StubbedUser query={User}/></Suspense>);
+    Assert.Equal("<p>Tea 7, Milk</p><h1>Ana</h1>", screen.Html);
+  }
+
+  [Fact]
+  public void IsOnlyForItsScreen() {
+    var stubbed = new TestScreen().Stub(User, "Ana");
+    var other = Render(<Suspense><StubbedUser query={User}/></Suspense>);
+    stubbed.Render(<Suspense><StubbedUser query={User}/></Suspense>);
+    Assert.Equal("<h1>Ana</h1>", stubbed.Html);
+    Assert.Equal("<h1>The real user</h1>", other.Html);
+  }
+
+  [Fact]
+  public void CanBeNull() {
+    var screen = new TestScreen().Stub(User, null);
+    screen.Render(<Suspense><StubbedUser query={User}/></Suspense>);
+    Assert.Equal("<h1>Nobody</h1>", screen.Html);
+  }
+
+  [Fact]
+  public void ALaterOneIsForTheNextLoad() {
+    var screen = new TestScreen().Stub(User, "Ana");
+    screen.Render(<Suspense><StubbedUser query={User}/></Suspense>);
+    screen.Stub(User, "Ben");
+    Assert.Equal("<h1>Ana</h1>", screen.Html);
+    screen.Act(() => User.Invalidate());
+    Assert.Equal("<h1>Ben</h1>", screen.Html);
+  }
+
+  [Fact]
+  public void StaysWhenAllDataIsCleared() {
+    var screen = new TestScreen().Stub(User, "Ana");
+    screen.Render(<Suspense><StubbedUser query={User}/></Suspense>);
+    screen.Act(Query.Clear);
+    Assert.Equal("<h1>Ana</h1>", screen.Html);
+  }
+
+  [Fact]
+  public void ShowsTheFallbackUntilTheTestAnswers() {
+    var answer = new TaskCompletionSource<string[]>();
+    var screen = new TestScreen().Stub(Orders, _ => answer.Task);
+    screen.Render(<Suspense fallback={<i>Loading</i>}><StubbedOrders query={Orders} id={1}/></Suspense>);
+    Assert.Equal("<i>Loading</i>", screen.Html);
+    screen.Act(() => answer.SetResult(["Tea"]));
+    Assert.Equal("<p>Tea</p>", screen.GetByText("Tea").ToString());
+  }
+
+  [Fact]
+  public void ShowsAnError() {
+    var screen = new TestScreen().Stub(Orders, id => throw new InvalidOperationException($"No customer {id}"));
+    screen.Render(<ErrorBoundary fallback={(error, reset) => <b>{error.Message}</b>}><Suspense><StubbedOrders query={Orders} id={3}/></Suspense></ErrorBoundary>);
+    Assert.Equal("<b>No customer 3</b>", screen.Html);
+  }
+
+  [Fact]
+  public void CancelsTheLoadWhenNothingWaits() {
+    var token = CancellationToken.None;
+    var screen = new TestScreen().Stub(User, async cancel => { token = cancel; await Task.Delay(-1, cancel); return (string?)""; });
+    screen.Render(<Suspense><StubbedUser query={User}/></Suspense>);
+    Assert.False(token.IsCancellationRequested);
+    screen.Unmount();
+    Assert.True(token.IsCancellationRequested);
+  }
+
+  [Fact]
+  public void WorksWithSeveralQueriesAtOnce() {
+    var screen = new TestScreen().Stub(Orders, async id => { await Task.Yield(); return ["Tea"]; }).Stub(User, () => Task.FromResult<string?>("Ana"));
+    screen.Render(<Suspense><StubbedBoth orders={Orders} user={User}/></Suspense>);
+    Assert.Equal("<h1>Ana: Tea</h1>", screen.Html);
+  }
+}
+
+Node StubbedOrders(Query<int, string[]> query, int id) => <p>{string.Join(", ", UseTask(query, id))}</p>;
+Node StubbedUser(Query<string?> query) => <h1>{UseTask(query) ?? "Nobody"}</h1>;
+
+Node StubbedBoth(Query<int, string[]> orders, Query<string?> user) {
+  var (name, items) = UseTask(async (data, _) => {
+    var name = data.Get(user);
+    var items = data.Get(orders, 1);
+    return (await name, await items);
+  }, [orders, user]);
+  return <h1>{name}: {string.Join(", ", items)}</h1>;
+}

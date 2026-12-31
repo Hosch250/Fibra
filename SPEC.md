@@ -620,7 +620,7 @@ var (orders, user) = UseTask(async (data, cancel) => {   // several at once
 - **Several queries in one component:** two hooks load one after the other, as above. A function with a `QueryReader`, the `data` above, starts them together, and can also use the data of one as the key of another, or load something else. When the data of a query that it has read changes, it runs again. The old result stays until the new one is there, and also when the function fails, which is reported as unhandled.
 - **`Query.Clear()`** forgets the data of all queries. Components that show some don't keep it, but show the fallback until the new data is there.
 - **Errors:** without any data, all components that wait throw, and the first `reset` loads again for all of them. `Invalidate` doesn't, because a boundary only goes on after its `reset`. When loading again fails, the old data stays, and the error is reported as unhandled.
-- **Where the data is:** not in the query, which is a static field, but with the running app. In `Fibra.Testing`, each screen has its own.
+- **Where the data is:** not in the query, which is a static field, but with the running app. In `Fibra.Testing`, each screen has its own, and can replace what a query loads (10).
 - **Left out** until someone needs them: polling, loading again when the window gets the focus, paging, and trying again after an error.
 
 **How it works.** `UseTask(query, key)` is made of the other `UseTask`, which waits for the first data of a key, and `UseSyncExternalStore`, which follows what comes later. So is the one with a `QueryReader`, which remembers what the function has read.
@@ -1179,6 +1179,7 @@ Tests are `.csxm` files in any xUnit, NUnit or MSTest project that uses `Fibra.S
 - **Hidden elements aren't found**, except by test id. This is stricter than React Testing Library, which only skips them by role.
 - **Each screen is a page of its own**, so tests can run in parallel. The exception is `Culture.Set`, which is for the whole process.
 - **Not simulated:** layout (every size is 0) and CSS files. HTML from `dangerouslySetInnerHTML` is kept as text, and queries don't look into it. JavaScript doesn't run: `screen.StubModule("./editor.js")` stands in for the module of a `<JsComponent>` (5.14). It has the props, and can send events and answer commands. The values go through JSON there too, so a type that's missing from the context fails in a test. A browser function that the page lacks throws `NotSupportedException`; `screen.Stub("navigator.share", …)` adds it.
+- **`screen.Stub(query, …)`** replaces what a `Query` loads (5.9), on that screen only, so tests can still run in parallel. It takes the data or a function, which can return the data or a task, or throw. The rest works as in the app: suspending, `Invalidate`, errors. A stub that comes after the first load is for the next one. `Query.Clear()` keeps it.
 
 ## 11. Repository layout
 

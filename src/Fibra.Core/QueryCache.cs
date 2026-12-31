@@ -15,6 +15,9 @@ internal sealed class QueryCache(TimeProvider time)
 
     public static QueryCache Current => Finder() ?? Default;
 
+    /// <summary>For each query that a test has replaced, the function that loads instead. Clear keeps them.</summary>
+    public Dictionary<object, Delegate> Stubs { get; } = [];
+
     /// <summary>How many keys it has data for, or loads it.</summary>
     public int Count => _entries.Count;
 

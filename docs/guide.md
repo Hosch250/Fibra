@@ -240,7 +240,7 @@ This applies to all queries:
 - **After logging out,** call `Query.Clear()`. It forgets the data of all queries, so that the next user doesn't see it.
 - **If the first load fails,** the `<ErrorBoundary>` shows its fallback, and only its `reset` loads again. `Invalidate` doesn't.
 - **If loading again fails,** the old data stays, and the error goes to the console.
-- **In tests,** each `TestScreen` has its own data. Call `Invalidate` and `Preload` inside `screen.Act(…)`.
+- **In tests,** each `TestScreen` has its own data, and can [replace what a query loads](#replace-loaded-data-in-a-test). Call `Invalidate` and `Preload` inside `screen.Act(…)`.
 
 ## Load pages on demand
 
@@ -401,6 +401,23 @@ public class CounterTests {
   ```
 
   Components are internal unless they say `public`. Apps and libraries from the templates let the project with their name and `.Tests` use them anyway. For other names, and in older projects, add `<InternalsVisibleTo Include="…" />` to the app's project file.
+
+### Replace loaded data in a test
+
+`Stub` sets what a [`Query`](#share-loaded-data) loads, on that screen only, so tests don't need a server and can run in parallel:
+
+```csharp
+var screen = new TestScreen()
+  .Stub(Data.CurrentUser, new User("Ana"))
+  .Stub(Data.Orders, customerId => [new Order(customerId, "Tea")]);
+screen.Render(<App/>);
+```
+
+- **To test an error,** throw in the function: `id => throw new HttpRequestException()`.
+- **To test the fallback,** return a task that the test finishes. With `var answer = new TaskCompletionSource<Order[]>();`, that's `_ => answer.Task`, and later `screen.Act(() => answer.SetResult([]))`.
+- **To test a save,** call `Stub` again with the new data. It's there after the app calls `Invalidate`.
+
+### Tests in `.cs` files
 
 Tests that render something are `.csxm` files because they contain markup, which only the CSX compiler understands. Use `.cs` for the rest, such as [a stand-in for a server](../samples/Notes/Tests/FakeServer.cs). A `.cs` file can render too, by calling the method that a tag compiles to, but that gets clumsy once there are children:
 
