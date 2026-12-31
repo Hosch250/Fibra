@@ -6,6 +6,7 @@ export const apps = {
   lazy: { project: "samples/Lazy/App", port: 5412 },
   routes: { project: "samples/Routes", port: 5413 },
   editor: { project: "samples/Editor", port: 5416 },
+  menu: { project: "samples/Menu", port: 5417 },
 };
 
 export const repo = fileURLToPath(new URL("../../", import.meta.url));

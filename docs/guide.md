@@ -19,6 +19,7 @@ Each sample teaches one thing. This is a good order to read them in:
 | `samples/Forms` | functions as a form's actions |
 | `samples/Hooks` | each hook, in a small demo |
 | `samples/Browser` | listeners, elements, measuring and animation, and functions as a ref |
+| `samples/Menu` | a dropdown menu with a popover, which the browser places, shows on top and closes |
 | `samples/Todo/App` | an app of several components, with a reducer, styles and [tests](../samples/Todo/Tests) |
 | `samples/Routes` | pages, links, a shared layout, state in the address, and asking before leaving a page |
 | `samples/Lazy/App` | code that is downloaded when it's needed, and what to show until then |

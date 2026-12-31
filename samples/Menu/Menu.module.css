@@ -1,0 +1,30 @@
+.button { font: inherit; }
+
+.menu {
+  /* Below the button, with the left edges in line. Above it or to the other side where there's no room. */
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  /* The browser centers a popover with these. */
+  inset: auto;
+  margin: .25rem 0;
+
+  min-width: 10rem;
+  padding: .25rem;
+  border: 1px solid #ccc;
+  border-radius: .5rem;
+  box-shadow: 0 .25rem 1rem rgb(0 0 0 / .15);
+
+  > button {
+    display: block;
+    width: 100%;
+    padding: .5rem .75rem;
+    border: 0;
+    border-radius: .25rem;
+    background: none;
+    font: inherit;
+    text-align: left;
+
+    &:hover, &:focus { background: #e8f0fe; outline: none; }
+  }
+  > hr { margin: .25rem 0; border: 0; border-top: 1px solid #ddd; }
+}

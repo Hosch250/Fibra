@@ -76,7 +76,7 @@ To serve the app from an ASP.NET Core server, as `samples/Notes` does:
 | `React.lazy` | `[Lazy] public Node X()` in a separate project, inside `<Suspense>`. What only that project needs, packages and CSS included, loads with it. A layout goes around the `<Suspense>`, so that it stays while a page loads. Shared code goes in a third project, as `public` components. The setting `FibraExperimentalSplitting` does it without separate projects, but it's experimental: only use it if the user asks (guide, "Load pages on demand") |
 | `createContext`, `useContext` | a class, see below |
 | React Router | `Fibra.Router`, see Pages |
-| `createPortal` | `<Portal target={Document.Body}>` |
+| `createPortal` | `<Portal target={Document.Body}>`. Not for dropdown menus (`popover`, copy `samples/Menu`) or modals (`<dialog>` with `ShowModal()`, as in `samples/Routes`) |
 | error boundary class | `<ErrorBoundary fallback={(error, reset) => <p>{error.Message}</p>}>` |
 | `import styles from` | generated constants, see Styles |
 

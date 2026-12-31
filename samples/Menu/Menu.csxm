@@ -1,0 +1,49 @@
+/// <summary>
+/// A button that opens a menu. The menu is a popover, so the browser shows it above everything else, closes it with
+/// Escape or a click elsewhere, and then gives the focus back to the button.
+/// </summary>
+Node Menu(string label, Children children) {
+  var id = UseId();
+  var button = UseRef<HtmlButtonElement>();
+  var menu = UseRef<HtmlDivElement>();
+
+  void OpenWithArrow(KeyboardEvent e) {
+    if (e.Key != "ArrowDown") return;
+    e.PreventDefault();
+    // Not ShowPopover: only a click tells the browser which button to put the menu next to.
+    button.Current?.Click();
+  }
+
+  void OnToggle(ToggleEvent e) {
+    if (e.NewState == "open" && menu.Current is { } opened) MenuKeys.Items(opened).FirstOrDefault()?.Focus();
+  }
+
+  void OnKeyDown(KeyboardEvent e) {
+    if (menu.Current is not { } opened) return;
+    // The focus goes back to the button, and Tab goes on from there.
+    if (e.Key == "Tab") opened.HidePopover();
+    if (MenuKeys.Target(opened, e.Key) is not { } item) return;
+    // The page would scroll.
+    e.PreventDefault();
+    item.Focus();
+  }
+
+  return (
+    <>
+      <button ref={button} className={MenuStyles.Button} popoverTarget={id} aria-haspopup="menu" onKeyDown={OpenWithArrow}>{label}</button>
+      <div ref={menu} id={id} popover="auto" role="menu" aria-label={label} className={MenuStyles.Menu} onToggle={OnToggle} onKeyDown={OnKeyDown}>
+        <MenuId value={id}>{children}</MenuId>
+      </div>
+    </>
+  );
+}
+
+/// <summary>Something to do. It closes the menu.</summary>
+Node MenuItem(Action onSelect, Children children) => (
+  <button role="menuitem" tabIndex={-1} popoverTarget={MenuId.Use()} popoverTargetAction="hide" onClick={onSelect}>{children}</button>
+);
+
+/// <summary>The menu that an item is in.</summary>
+internal sealed partial class MenuId : Context<string> {
+  public static string Default => throw new InvalidOperationException("Put MenuItem inside a Menu.");
+}

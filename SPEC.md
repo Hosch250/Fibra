@@ -631,17 +631,18 @@ var (orders, user) = UseTask(async (data, cancel) => {   // several at once
 
 ### 5.10 Portals
 
-Modals, tooltips and dropdowns need to render into a different DOM node, such as the end of `<body>`, while staying part of the component tree. Fibra has a built-in `Portal`, the counterpart of React's `createPortal`:
+Some content has to be in a different DOM node, such as `<head>` or an element that another script made, while staying part of the component tree. Fibra has a built-in `Portal`, the counterpart of React's `createPortal`:
 
 ```csharp
-<Portal target={Document.Body}>
-  <Modal onClose={close}/>
+<Portal target={Document.Head}>
+  <meta name="description" content={summary}/>
 </Portal>
 ```
 
 - `target` is a `Fibra.Browser` element (5.7).
 - The children stay in the component tree. They read contexts from their component ancestors, are caught by error boundaries above the portal, and their events bubble through the component tree, not the DOM tree, as in React.
 - When the portal unmounts, its children are removed from `target`.
+- **Menus, tooltips and modals don't need one.** The browser shows a `popover`, and a `<dialog>` opened with `ShowModal()`, above the whole page, so no parent can cut them off. It also closes them with Escape and gives the focus back. A `popover="auto"` closes with a click elsewhere too, and CSS can put it next to its button (`position-area`). `samples/Menu` is a menu, and `samples/Routes` has a modal.
 
 ### 5.11 Lazy loading code: `[Lazy]` and `<Suspense>`
 

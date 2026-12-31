@@ -1,0 +1,33 @@
+using System.Collections.Immutable;
+
+/// <summary>A list where each row has a menu.</summary>
+Node FilesPage() {
+  var (files, setFiles) = UseState<ImmutableList<string>>(["Budget", "Letter", "Photos"]);
+
+  void Duplicate(string file) {
+    var name = $"{file} copy";
+    while (files.Contains(name)) name += " copy";
+    setFiles(files.Insert(files.IndexOf(file) + 1, name));
+  }
+
+  void MoveToTop(string file) => setFiles(files.Remove(file).Insert(0, file));
+
+  return (
+    <main>
+      <h1>Files</h1>
+      <ul className={FilesPageStyles.Files}>
+        {files.Select(file => (
+          <li key={file}>
+            <span>{file}</span>
+            <Menu label={$"Actions for {file}"}>
+              <MenuItem onSelect={() => Duplicate(file)}>Duplicate</MenuItem>
+              <MenuItem onSelect={() => MoveToTop(file)}>Move to top</MenuItem>
+              <hr/>
+              <MenuItem onSelect={() => setFiles(files.Remove(file))}>Delete</MenuItem>
+            </Menu>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}

@@ -1,0 +1,10 @@
+.files {
+  /* It doesn't cut off the menus, because the browser shows popovers above the page. */
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: .5rem;
+
+  > li { display: flex; align-items: center; justify-content: space-between; padding: .5rem .75rem; }
+  > li + li { border-top: 1px solid #ddd; }
+}
