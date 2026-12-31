@@ -50,9 +50,4 @@
     </ItemGroup>
   </Target>
 
-  <ItemGroup>
-    <!-- Only for VsixPublisher.exe, which release.yml publishes with. Try a real upload before changing the version: 18.13.1091
-         can't upload (VS30063). -->
-    <PackageDownload Include="Microsoft.VSSDK.BuildTools" Version="[18.12.1606]" />
-  </ItemGroup>
 </Project>

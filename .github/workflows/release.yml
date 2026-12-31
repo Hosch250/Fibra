@@ -220,29 +220,16 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 11.0.x
       - uses: actions/download-artifact@v8
         with:
           name: visualstudio
-      # The tool for publishing comes in a package that the project downloads.
-      - run: dotnet restore editors/visualstudio
-      - name: Publish
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          # VsixPublisher can do this itself with -oidc, but no version gets through: up to 18.12 it asks for the token in a way that
-          # the Marketplace refuses (VsixPub0047), and 18.13 gets the token but can't upload (VS30063). vsce does the same as this.
-          $github = Invoke-RestMethod "$env:ACTIONS_ID_TOKEN_REQUEST_URL&audience=marketplace.visualstudio.com" -Headers @{ Authorization = "Bearer $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN" }
-          $marketplace = Invoke-RestMethod "https://marketplace.visualstudio.com/_apis/gallery/token?api-version=7.2-preview.1" -Method Post `
-            -Headers @{ Authorization = "FederatedToken $($github.value)" } -SkipHeaderValidation -ContentType "application/json" -Body '{"publisherName":"fibra"}'
-          if (-not $marketplace.credential) { throw "The Marketplace returned no token." }
-          Write-Output "::add-mask::$($marketplace.credential)"
-
-          $tool = Get-Item "$HOME/.nuget/packages/microsoft.vssdk.buildtools/18.12.1606/tools/VSSDK/bin/VsixPublisher.exe"
-          & $tool publish -payload Fibra.VisualStudio.vsix -publishManifest editors/visualstudio/publishManifest.json -personalAccessToken $marketplace.credential
-          exit $LASTEXITCODE
+      # No version of Microsoft's VsixPublisher works by itself: 18.12 can't sign in (VsixPub0031), and 18.13 can't upload (VS30063).
+      # This gets the token and repairs 18.12. It's fixed to v2.2.3, because it can publish in our name.
+      - uses: madskristensen/publish-marketplace@13c084dbc985120c3e88f5cb194df3b97f39ad3b
+        with:
+          extension-file: Fibra.VisualStudio.vsix
+          publish-manifest-file: editors/visualstudio/publishManifest.json
+          oidc: true
 
   publish-rider:
     if: contains(vars.PUBLISH_TO, 'rider')
