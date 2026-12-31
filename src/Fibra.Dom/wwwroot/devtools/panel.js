@@ -1,16 +1,15 @@
-// DevTools: a panel in the page that shows its components. InspectorJson.cs describes what .NET sends.
+// DevTools: a panel in the page that shows its components. InspectorJson.cs and RecordingJson.cs describe what .NET sends.
 
-import { createDetails } from "./details.js";
+import { createComponents } from "./components.js";
 import { element } from "./element.js";
+import { createHighlights } from "./highlights.js";
 import { createOutline } from "./outline.js";
 import { startPicking } from "./picker.js";
+import { createRenders } from "./renders.js";
 import { addResizing } from "./resize.js";
 import { settings } from "./settings.js";
 import { styles } from "./styles.js";
-import { createTree } from "./tree.js";
 
-const MIN_DELAY = 100; // ms between updates, because an app can render on every frame
-const MAX_REST = 1000; // ms after a slow update
 const NAME = "fibra-devtools";
 
 /**
@@ -19,17 +18,27 @@ const NAME = "fibra-devtools";
  * @param dotnet The [JSExport] methods of Fibra.Dom.
  */
 export function createPanel(roots, dotnet) {
-  const ask = (method, root, ...args) => JSON.parse(dotnet[method](root, ...args) || "null");
+  const ask = (method, ...args) => JSON.parse(dotnet[method](...args) || "null");
   const outline = createOutline(roots);
-  let isOpen = false, restUntil = 0, timer, treeTimer, stopPicking, selected;
+  const highlights = createHighlights({ roots, ask });
+  const hover = item => outline.show(item && ask("DescribePlace", item.root, item.id), item?.root);
+  const components = createComponents({ roots, ask, hover });
+  const renders = createRenders({ ask, hover, openComponent });
+  let isOpen = false, isRecording = false, tab = components, stopPicking;
 
-  const tree = createTree({ select, hover: item => outline.show(item && ask("DescribePlace", item.root, item.id), item?.root) });
-  const details = createDetails();
-  const pick = element("button", { ariaPressed: "false", title: "Click something in the page to find its component", onclick: togglePicking }, "Pick in page");
+  const button = (text, title, onclick) => element("button", { ariaPressed: "false", title, onclick }, text);
+  const tabs = new Map([
+    [components, button("Components", "The components of this page", () => showTab(components))],
+    [renders, button("Renders", "What rendered, why, and how long it took", () => showTab(renders))],
+  ]);
+  const record = button("Record", "List each update of the page in Renders", toggleRecording);
+  const highlight = button("Highlight renders", "Flash the components that render, while this panel is open", toggleHighlights);
+  const pick = button("Pick in page", "Click something in the page to find its component", togglePicking);
   const close = element("button", { ariaLabel: "Close", title: "Close (Alt+Shift+D)", onclick: toggle }, "✕");
   const grip = element("div", { className: "grip", role: "separator", tabIndex: 0, ariaLabel: "Height of the panel" });
   const panel = element("section", { className: "panel", ariaLabel: "Fibra DevTools", hidden: true },
-    grip, element("header", {}, element("b", {}, "Fibra DevTools"), pick, close), tree.node, details.node);
+    grip, element("header", {}, element("b", {}, "Fibra DevTools"), ...tabs.values(), element("i", {}), record, highlight, pick, close),
+    ...components.nodes, ...renders.nodes);
   const open = element("button", { className: "open", title: "Show the components of this page (Alt+Shift+D)", onclick: toggle }, "Fibra DevTools");
   // It would only be in the way of tests that drive the browser. The keys still work there.
   if (navigator.webdriver) open.style.display = "none";
@@ -38,12 +47,14 @@ export function createPanel(roots, dotnet) {
     panel.style.height = `${height}px`;
     if (isOpen) makeRoom(height);
   });
-  addToPage(open, outline.node, panel);
+  addToPage(open, highlights.node, outline.node, panel);
   addEventListener("keydown", event => {
     if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.code !== "KeyD") return;
     event.preventDefault();
     toggle();
   }, { capture: true });
+  highlight.ariaPressed = `${Boolean(settings.highlights)}`;
+  showTab(components);
   if (settings.isOpen) toggle();
 
   function toggle() {
@@ -51,10 +62,42 @@ export function createPanel(roots, dotnet) {
     [panel.hidden, open.hidden] = [!isOpen, isOpen];
     stopPicking?.();
     outline.hide();
+    highlights.turn(isOpen && Boolean(settings.highlights));
     if (isOpen) {
       setHeight();
-      refresh();
+      tab.show();
     } else makeRoom(0);
+  }
+
+  function showTab(next) {
+    tab = next;
+    outline.hide();
+    for (const [other, button] of tabs) {
+      button.ariaPressed = `${other === tab}`;
+      for (const node of other.nodes) node.hidden = other !== tab;
+    }
+    if (isOpen) tab.show();
+  }
+
+  function openComponent(component) {
+    showTab(components);
+    components.select(component);
+  }
+
+  /** It goes on while the panel is closed, so that the whole page can be used. */
+  function toggleRecording() {
+    isRecording = !isRecording;
+    record.ariaPressed = `${isRecording}`;
+    record.textContent = isRecording ? "Stop recording" : "Record";
+    open.textContent = isRecording ? "Fibra DevTools (recording)" : "Fibra DevTools";
+    showTab(renders);
+    renders.record(isRecording);
+  }
+
+  function toggleHighlights() {
+    settings.highlights = !settings.highlights;
+    highlight.ariaPressed = `${settings.highlights}`;
+    highlights.turn(settings.highlights);
   }
 
   function togglePicking() {
@@ -63,7 +106,7 @@ export function createPanel(roots, dotnet) {
     stopPicking = startPicking({
       isOwn: event => event.composedPath().some(node => node.localName === NAME),
       hover(node) { const found = find(node); outline.show(found, found?.root); },
-      pick(node) { const found = find(node); if (found) select(found); },
+      pick(node) { const found = find(node); if (found) openComponent(found); },
       end() {
         stopPicking = null;
         pick.ariaPressed = "false";
@@ -82,43 +125,12 @@ export function createPanel(roots, dotnet) {
     return null;
   }
 
-  function select({ root, id }) {
-    selected = { root, id };
-    refresh({ scrolls: true });
-  }
-
-  function refresh({ scrolls = false } = {}) {
-    refreshTree(scrolls);
-    refreshDetails();
-  }
-
-  function refreshDetails() {
-    clearTimeout(timer);
-    timer = undefined;
-    details.show(selected && ask("DescribeDetails", selected.root, selected.id));
-  }
-
-  function refreshTree(scrolls = false) {
-    clearTimeout(treeTimer);
-    treeTimer = undefined;
-    const start = performance.now();
-    const items = roots.flatMap(root => (ask("DescribeTree", root.id) ?? []).map(item => ({ ...item, root: root.id })));
-    if (!items.some(item => item.id === selected?.id)) {
-      selected = items[0];
-      refreshDetails();
-    }
-    tree.show(items, selected?.id, scrolls);
-    // With thousands of components this takes a while, and most of the time has to stay with the app.
-    const end = performance.now();
-    restUntil = end + Math.min(MAX_REST, 4 * (end - start));
-  }
-
   return {
     /** Called after each commit. */
     update() {
       if (!isOpen) return;
-      timer ??= setTimeout(refreshDetails, MIN_DELAY);
-      treeTimer ??= setTimeout(refreshTree, Math.max(MIN_DELAY, restUntil - performance.now()));
+      tab.update();
+      highlights.update();
     },
   };
 }

@@ -12,6 +12,7 @@ public sealed partial class Root
     internal void Reload(Type[]? types)
     {
         (_edits ??= new()).Add(types);
+        if (DevTools.IsSupported) Inspector?.Triggers?.Add("Hot reload");
         _renderAll = true;
         RequestFlush();
     }

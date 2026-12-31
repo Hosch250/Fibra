@@ -1,6 +1,6 @@
 import { element } from "./element.js";
 
-/** The frame around a component on the page. */
+/** The frame around the component that the pointer is on. */
 export function createOutline(roots) {
   const label = element("span", {});
   const node = element("div", { className: "outline", hidden: true }, label);
@@ -9,19 +9,36 @@ export function createOutline(roots) {
   return {
     node,
     hide,
-    /** @param place A component from .NET, with the ids of its nodes. */
-    show(place, root) {
-      const boxes = (place?.nodes ?? []).map(id => boxOf(roots[root]?.nodes.get(id))).filter(box => box?.width || box?.height);
-      if (boxes.length === 0) return hide();
-      const [left, top] = [Math.min(...boxes.map(box => box.left)), Math.min(...boxes.map(box => box.top))];
-      const [right, bottom] = [Math.max(...boxes.map(box => box.right)), Math.max(...boxes.map(box => box.bottom))];
-      Object.assign(node.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
-      label.textContent = place.name;
+    /** @param component One from .NET, with the ids of its nodes. */
+    show(component, root) {
+      const bounds = boundsOf(component, root, roots);
+      if (!bounds) return hide();
+      place(node, bounds);
+      label.textContent = component.name;
       // Above the frame there's no room at the top of the window.
-      label.className = top < 24 ? "inside" : "";
+      label.className = bounds.top < 24 ? "inside" : "";
       node.hidden = false;
     },
   };
+}
+
+/** Where a component is in the window. Null when nothing of it is visible. */
+export function boundsOf(component, root, roots) {
+  const boxes = (component?.nodes ?? []).map(id => boxOf(roots[root]?.nodes.get(id))).filter(box => box?.width || box?.height);
+  if (boxes.length === 0) return null;
+  const bounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+  // Not Math.min(...boxes), which has a limit for the number of arguments.
+  for (const { left, top, right, bottom } of boxes) {
+    bounds.left = Math.min(bounds.left, left);
+    bounds.top = Math.min(bounds.top, top);
+    bounds.right = Math.max(bounds.right, right);
+    bounds.bottom = Math.max(bounds.bottom, bottom);
+  }
+  return bounds;
+}
+
+export function place(node, { left, top, right, bottom }) {
+  Object.assign(node.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
 }
 
 function boxOf(node) {

@@ -5,10 +5,28 @@ namespace Fibra;
 /// <summary>Connects DevTools to its panel, wwwroot/devtools.</summary>
 public static partial class Dom
 {
-    private static void StartDevTools(Root root)
+    /// <summary>The last one. It stays after its end, so that the panel can show it.</summary>
+    private static Recording? _recording;
+    private static bool _isRecording, _isHighlighting;
+
+    private static void StartDevTools(int id, Root root)
     {
-        root.Inspector = new(JsUpdateDevTools);
+        root.Inspector = new(JsUpdateDevTools) { Root = id };
+        ApplyTo(root.Inspector);
         JsStartDevTools();
+    }
+
+    private static void ApplyTo(Inspector inspector)
+    {
+        var recording = _isRecording ? _recording : null;
+        if (inspector.Recording != recording) inspector.Recording = recording;
+        inspector.Highlights = _isHighlighting ? inspector.Highlights ?? new() : null;
+    }
+
+    private static void ApplyToAll()
+    {
+        foreach (var root in Roots.Values)
+            if (root.Inspector is { } inspector) ApplyTo(inspector);
     }
 
     [JSImport("startDevTools", "fibra-dom")]
@@ -29,4 +47,32 @@ public static partial class Dom
 
     [JSExport]
     internal static string DescribeComponentOf(int root, int node) => !DevTools.IsSupported ? "" : Find(root)?.DescribeComponentOf(node) ?? "";
+
+    /// <summary>Starts a new recording, or ends it.</summary>
+    [JSExport]
+    internal static void Record(bool isOn)
+    {
+        if (!DevTools.IsSupported) return;
+        if (isOn) _recording = new();
+        _isRecording = isOn;
+        ApplyToAll();
+    }
+
+    [JSExport]
+    internal static string DescribeUpdates(int after) => !DevTools.IsSupported || _recording is null ? "" : RecordingJson.Updates(_recording, after);
+
+    [JSExport]
+    internal static string DescribeRenders(int update) =>
+        !DevTools.IsSupported || _recording?.Find(update) is not { } found ? "" : found.Renders[0].Fiber.Root.DescribeRenders(found);
+
+    [JSExport]
+    internal static void HighlightRenders(bool isOn)
+    {
+        if (!DevTools.IsSupported) return;
+        _isHighlighting = isOn;
+        ApplyToAll();
+    }
+
+    [JSExport]
+    internal static string DescribeHighlights(int root) => !DevTools.IsSupported ? "" : Find(root)?.DescribeHighlights() ?? "";
 }

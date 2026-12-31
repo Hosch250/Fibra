@@ -20,7 +20,7 @@ public static partial class Dom
         JsCreateRoot(id, selector);
         var root = new Root(new BrowserHost(id));
         Roots.Add(id, root);
-        if (DevTools.AreOn) StartDevTools(root);
+        if (DevTools.AreOn) StartDevTools(id, root);
         return root;
     }
 

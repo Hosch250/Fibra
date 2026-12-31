@@ -308,5 +308,5 @@ public class CounterTests {
 - Actions: `Click`, `Type("Milk\n")`, `Clear`, `Press("Escape")`, `Select`, `Upload`.
 - `screen.Warnings` has the renderer's warnings, such as missing or duplicate keys. Printing `screen` shows the HTML.
 - Replace a server with an `HttpMessageHandler`, as `samples/Notes/Tests/FakeServer.cs` does.
-- To see why a component renders too often, press Alt+Shift+D in the running app (not in Release builds): DevTools shows what changed, and whether `[Memo]` would help.
+- To see why a component renders too often, press Alt+Shift+D in the running app (not in Release builds): DevTools shows what changed, and whether `[Memo]` would help. Its Record button lists each update with the components that rendered and their times.
 - Layout and CSS files aren't simulated. For those, run the app with `dotnet watch` and look at it in a browser: it shows saved changes without a restart, and components keep their state unless their hooks change. Tests that run in a browser should use a Release build (`-c Release`), because a Debug build is much slower.

@@ -11,6 +11,7 @@ public sealed partial class Root
         if (!_committer.Elements.TryGetValue(node, out var target)) return;
         Batch(() =>
         {
+            using var cause = DevTools.IsSupported ? Inspector?.Triggers?.DuringEvent(type, target) : null;
             _events.Dispatch(target, type, native);
             if (type == "submit") _forms.Submit(target, ButtonOf(native), native);
         });
@@ -23,8 +24,12 @@ public sealed partial class Root
         submit.Get("submitter") is IJsObject button ? _committer.Elements.GetValueOrDefault(_host.GetId(button)) : null;
 
     /// <param name="from">The element that the pointer left, or 0 when it came from outside.</param>
-    internal void DispatchEnterLeave(string kind, int from, int to, IJsObject native) => Batch(() => _events.DispatchEnterLeave(
-        kind, _committer.Elements.GetValueOrDefault(from), _committer.Elements.GetValueOrDefault(to), native));
+    internal void DispatchEnterLeave(string kind, int from, int to, IJsObject native) => Batch(() =>
+    {
+        var (left, entered) = (_committer.Elements.GetValueOrDefault(from), _committer.Elements.GetValueOrDefault(to));
+        using var cause = DevTools.IsSupported ? Inspector?.Triggers?.DuringEvent($"{kind} move", entered ?? left) : null;
+        _events.DispatchEnterLeave(kind, left, entered, native);
+    });
 
     private void Batch(Action action)
     {

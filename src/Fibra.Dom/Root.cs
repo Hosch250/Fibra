@@ -72,6 +72,7 @@ public sealed partial class Root
             return;
         }
         if (_effects.IsRunning) _endlessEffects.Updated(fiber);
+        if (DevTools.IsSupported) Inspector?.Triggers?.Add(fiber, null, _effects.IsRunning);
         _transition.Discard();
         fiber.MarkDirty();
         RequestFlush();
@@ -82,6 +83,7 @@ public sealed partial class Root
         _transition.Park();
         // The render that removed it may still be thrown away.
         if (fiber.IsRemoved && Journal.Current is null) return;
+        if (DevTools.IsSupported) Inspector?.Triggers?.Add(fiber, lane, _effects.IsRunning);
         _transition.Add(lane, fiber, finish);
         // A component that sets its own state while it renders in a transition renders again at once.
         if (finish is not null && Journal.Current is not null && _renderer.IsRendering(fiber)) fiber.IsDirty = true;
@@ -95,6 +97,7 @@ public sealed partial class Root
     internal void ContinueAfterLoading(Fiber fiber, Task data)
     {
         _transition.Park();
+        using var cause = DevTools.IsSupported ? Inspector?.Triggers?.DuringLoad(fiber) : null;
         if (fiber.IsSuspended) RequestUpdate(fiber);
         _transition.Continue(data);
     }
@@ -146,8 +149,7 @@ public sealed partial class Root
 
         _afterCommit.AddRange(_transition.AfterCommit);
         _transition.AfterCommit.Clear();
-        _transition.Finish();
-        Commit();
+        Commit(_transition.Finish());
         if (_tree.HasDirtyDescendant) _effects.Flush();
         RenderChanges();
         ResetForms();
@@ -226,7 +228,8 @@ public sealed partial class Root
         _hasWarnedAboutSuspense = true;
     }
 
-    private void Commit()
+    /// <param name="lane">The transition that has rendered, if one did.</param>
+    private void Commit(TransitionLane? lane = null)
     {
         var failure = _failure;
         if (failure is not null) Clear();
@@ -238,7 +241,7 @@ public sealed partial class Root
         }
 
         _committer.Commit(_tree);
-        if (DevTools.IsSupported) Inspector?.Committed();
+        if (DevTools.IsSupported) Inspector?.Committed(lane);
         // What a transition waited for may be gone now. After several renders or an error, it isn't known what changed.
         if (_isHeldBack || failure is not null) _transition.RetryAll();
         else _transition.RetryAfter(_renderer.Changed);

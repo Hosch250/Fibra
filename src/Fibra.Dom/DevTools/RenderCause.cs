@@ -8,18 +8,18 @@ internal sealed record RenderChange(string Text, ShownValue? Before = null, Show
 /// <param name="IsUnneeded">Whether [Memo] would have skipped it.</param>
 internal sealed record RenderCause(IReadOnlyList<RenderChange> Changes, bool IsUnneeded = false)
 {
-    /// <summary>Only found when someone looks at the component, because this takes longer than most renders.</summary>
-    public static RenderCause? Of(Fiber fiber)
+    /// <summary>Only found when someone looks at the render, because this takes longer than most renders.</summary>
+    public static RenderCause Of(Fiber fiber, ShownRender render)
     {
-        if (fiber.Info is not { Last: { } now } info) return null;
-        if (info.Previous is not { } last) return Because("It's new on the page.");
+        var now = render.Now;
+        if (render.Before is not { } last) return Because("It's new on the page.");
         if (now.IsForAll) return Because("Everything rendered again, after hot reload or for another language.");
 
         RenderChange[] changes = [.. HookChanges(fiber, last, now), .. ContextChanges(last, now), .. PropChanges(last, now)];
         if (changes.Length > 0) return new(changes);
         if (now.IsOwn) return Because("One of its hooks asked for it, but no value that it shows has changed.");
 
-        var above = info.Source is { } parent ? $"<{ComponentNames.Of(parent.Type!)}> above it rendered" : "The app called Render again";
+        var above = render.Source is { } parent ? $"<{ComponentNames.Of(parent.Type!)}> above it rendered" : "The app called Render again";
         return new([new($"{above}. Its own props are equal.")], !now.Element.IsMemo && now.Element.HasSameProps(last.Element));
     }
 

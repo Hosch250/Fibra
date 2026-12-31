@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 
 namespace Fibra;
 
@@ -48,6 +49,13 @@ internal static class InspectedTree
         var type = fiber.Kind is FiberKind.Component or FiberKind.Context ? fiber.Type! : fiber.Kind;
         return Names.GetOrAdd(type, ComponentNames.Of);
     }
+
+    public static string? KeyOf(Fiber fiber) => fiber.Key switch
+    {
+        null => null,
+        int number => number.ToString(CultureInfo.InvariantCulture),
+        var key => ShownValue.Of(key).Text,
+    };
 
     /// <summary>The outermost DOM nodes of a component.</summary>
     public static IEnumerable<int> NodesOf(Fiber fiber)

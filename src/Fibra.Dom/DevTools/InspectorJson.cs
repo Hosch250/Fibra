@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
@@ -15,7 +14,7 @@ internal static class InspectorJson
         {
             var info = Inspector.InfoOf(fiber);
             json.WriteStartObject();
-            WriteName(json, fiber, info);
+            WriteNameAndTag(json, fiber);
             json.WriteNumber("depth", depth);
             json.WriteNumber("count", info.Count);
             if (info.Commit == commit && info.Count > 0) json.WriteBoolean("isLast", true);
@@ -26,10 +25,9 @@ internal static class InspectorJson
 
     public static string Details(Fiber fiber) => Write(json =>
     {
-        var info = Inspector.InfoOf(fiber);
         json.WriteStartObject();
-        WriteName(json, fiber, info);
-        if (RenderCause.Of(fiber) is { } cause) WriteCause(json, cause);
+        WriteNameAndTag(json, fiber);
+        if (fiber.Info?.Last is { } render) WriteCause(json, RenderCause.Of(fiber, render));
         if (fiber.Pending is ContextElement context) WriteValues(json, "value", [("value", context.Shown, "")]);
         if (fiber is { Kind: FiberKind.Component, Pending: ComponentElement element })
         {
@@ -44,18 +42,28 @@ internal static class InspectorJson
     public static string Place(Fiber fiber) => Write(json =>
     {
         json.WriteStartObject();
-        WriteName(json, fiber, Inspector.InfoOf(fiber));
-        json.WriteStartArray("nodes");
-        foreach (var node in InspectedTree.NodesOf(fiber)) json.WriteNumberValue(node);
-        json.WriteEndArray();
+        WriteName(json, fiber);
+        WriteNodes(json, fiber);
         json.WriteEndObject();
     });
 
-    private static void WriteName(Utf8JsonWriter json, Fiber fiber, RenderInfo info)
+    public static void WriteNodes(Utf8JsonWriter json, Fiber fiber)
     {
-        json.WriteNumber("id", info.Id);
+        json.WriteStartArray("nodes");
+        foreach (var node in InspectedTree.NodesOf(fiber)) json.WriteNumberValue(node);
+        json.WriteEndArray();
+    }
+
+    public static void WriteName(Utf8JsonWriter json, Fiber fiber)
+    {
+        json.WriteNumber("id", Inspector.InfoOf(fiber).Id);
         json.WriteString("name", InspectedTree.NameOf(fiber));
-        if (fiber.Key is { } key) json.WriteString("key", key is int number ? number.ToString(CultureInfo.InvariantCulture) : ShownValue.Of(key).Text);
+        if (InspectedTree.KeyOf(fiber) is { } key) json.WriteString("key", key);
+    }
+
+    private static void WriteNameAndTag(Utf8JsonWriter json, Fiber fiber)
+    {
+        WriteName(json, fiber);
         var tag = fiber switch
         {
             { IsSuspended: true } => "loading",
@@ -68,7 +76,7 @@ internal static class InspectorJson
         if (tag is not null) json.WriteString("tag", tag);
     }
 
-    private static void WriteCause(Utf8JsonWriter json, RenderCause cause)
+    public static void WriteCause(Utf8JsonWriter json, RenderCause cause)
     {
         json.WriteBoolean("isUnneeded", cause.IsUnneeded);
         json.WriteStartArray("changes");
@@ -105,7 +113,7 @@ internal static class InspectorJson
         json.WriteEndObject();
     }
 
-    private static string Write(Action<Utf8JsonWriter> write)
+    public static string Write(Action<Utf8JsonWriter> write)
     {
         using var stream = new MemoryStream();
         using (var json = new Utf8JsonWriter(stream)) write(json);

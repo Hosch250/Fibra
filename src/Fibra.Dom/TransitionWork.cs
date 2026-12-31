@@ -136,8 +136,8 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
         lane.Start = null;
     }
 
-    /// <summary>Makes the finished render the current state.</summary>
-    public void Finish()
+    /// <summary>Makes the finished render the current state, and returns the transitions that it was for.</summary>
+    public TransitionLane Finish()
     {
         var lane = _journal!.Lane;
         _journal.Forget();
@@ -152,6 +152,7 @@ internal sealed class TransitionWork(TreeRenderer renderer, IDomHost host)
         lane.Kept.Clear();
         foreach (var finish in lane.Finish) finish();
         lane.Finish.Clear();
+        return lane;
     }
 
     /// <summary>Drops all transitions and cancels what they load, because the root is gone.</summary>

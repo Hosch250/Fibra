@@ -12,6 +12,9 @@ public sealed partial class Root
     internal string DescribeComponentOf(int node) => Inspect(() =>
         _committer.Elements.TryGetValue(node, out var element) && InspectedTree.ComponentOf(element) is { } fiber ? InspectorJson.Place(fiber) : "");
 
+    internal string DescribeRenders(RecordedUpdate update) => Inspect(() => RecordingJson.Renders(update));
+    internal string DescribeHighlights() => Inspect(() => Inspector!.Highlights is { } highlights ? RecordingJson.Highlights(highlights.Take()) : "");
+
     private string Inspect(Func<string> describe)
     {
         if (Inspector is null) return "";

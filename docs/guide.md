@@ -106,6 +106,10 @@ While you develop, press Alt+Shift+D in the app, or click "Fibra DevTools" in th
 
 **Pick in page** goes the other way: click something in the app, and its component is selected. That click doesn't reach the app. Escape ends it.
 
+**Record** lists each update of the page under **Renders**, until you press it again: what asked for it, such as "Click in \<OrderRow>", and which components rendered, why, and how long their code took. Renders that `[Memo]` would have skipped have a hollow bar. Click a component to see it in the tree. A Debug build is much slower than a published app, so compare the times with each other.
+
+**Highlight renders** flashes each component on the page when it renders, while the panel is open.
+
 There's nothing to install, and published apps don't have it. To turn it off, add `<FibraDevTools>false</FibraDevTools>` to a `<PropertyGroup>` in the project.
 
 ## Styles
@@ -475,7 +479,7 @@ code --install-extension fibra.fibra-vscode
 
 ## What's missing
 
-- **DevTools:** a list of all renders with their times, changing values, and opening a component's file in the editor.
+- **DevTools:** recording from the first render of the page, changing values, and opening a component's file in the editor.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
 - **Styles:** `composes`. A relative `url(…)` hasn't been tested.

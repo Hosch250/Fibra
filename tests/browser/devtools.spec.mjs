@@ -96,4 +96,77 @@ test.describe("DevTools", () => {
     await button.click();
     await expect(panel(page)).toBeVisible();
   });
+
+  const updates = page => page.getByRole("listbox", { name: "Updates of the page" }).getByRole("option");
+  const renders = page => page.getByRole("listbox", { name: "Components that rendered" }).getByRole("option");
+
+  test("A recording lists the updates, and what rendered for each", async ({ page, open }) => {
+    await show(page, open);
+    const button = page.locator("#data-count");
+    await button.click(); // before the recording
+    await page.getByRole("button", { name: "Record", exact: true }).click();
+    await button.click();
+    await expect(updates(page).first()).toContainText("Click in <Loading>");
+    const count = await updates(page).count();
+    await page.keyboard.press("Alt+Shift+D"); // it goes on while the panel is closed
+    await button.click();
+    await page.keyboard.press("Alt+Shift+D");
+    await expect(updates(page)).toHaveCount(count + 1);
+
+    await page.getByRole("button", { name: "Stop recording" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Update ${count + 1}`);
+    await expect(renders(page).first()).toContainText("Loading");
+    await expect(renders(page).first()).toContainText("changed. 2 → 3");
+    await button.click();
+    await page.waitForTimeout(300);
+    await expect(updates(page)).toHaveCount(count + 1);
+
+    await renders(page).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Loading");
+    await expect(page.locator(".tree")).toBeVisible();
+    await expect(updates(page)).toHaveCount(0); // they're hidden
+  });
+
+  test("A new recording starts empty", async ({ page, open }) => {
+    await show(page, open);
+    const record = page.getByRole("button", { name: "Record", exact: true });
+    await record.click();
+    await page.locator("#data-count").click();
+    await expect(updates(page).first()).toBeVisible();
+    await page.getByRole("button", { name: "Stop recording" }).click();
+    await record.click();
+    await expect(updates(page)).toHaveCount(0);
+    await expect(page.locator(".hint")).toHaveText("Recording. Now use the app.");
+  });
+
+  test("Highlights flash what renders, while the panel is open", async ({ page, open }) => {
+    await show(page, open);
+    const button = page.locator("#data-count");
+    const flash = page.locator(".highlight").filter({ hasText: "Loading" });
+    const highlight = page.getByRole("button", { name: "Highlight renders" });
+    // They're gone soon, so this remembers how many there were.
+    await page.locator(".highlights").evaluate(node => {
+      window.flashes = 0;
+      new MutationObserver(changes => { window.flashes += changes.flatMap(change => [...change.addedNodes]).length; }).observe(node, { childList: true });
+    });
+    const flashes = () => page.evaluate(() => window.flashes);
+    await button.click();
+    await page.waitForTimeout(200);
+    expect(await flashes()).toBe(0);
+
+    await highlight.click();
+    await button.click();
+    await expect.poll(flashes).toBeGreaterThan(0);
+    await expect(flash).toHaveCount(0);
+
+    await page.keyboard.press("Alt+Shift+D");
+    const before = await flashes();
+    await button.click();
+    await page.waitForTimeout(200);
+    expect(await flashes()).toBe(before);
+    await page.reload(); // it's remembered
+    await expect(page.locator("fibra-devtools")).toBeAttached();
+    await page.keyboard.press("Alt+Shift+D");
+    await expect(highlight).toHaveAttribute("aria-pressed", "true");
+  });
 });

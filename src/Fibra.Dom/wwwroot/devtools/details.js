@@ -41,3 +41,6 @@ const values = list => element("dl", {}, ...list.flatMap(({ name, note, value: s
 ]));
 
 const value = ({ text, kind }) => element("span", { className: kind }, text);
+
+/** A change as plain text. */
+export const textOf = ({ text, before, after }) => (before ? `${text} ${before.text} → ${after.text}` : text);

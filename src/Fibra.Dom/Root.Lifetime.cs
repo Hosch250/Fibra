@@ -9,6 +9,7 @@ public sealed partial class Root
     public void Render(Node? tree)
     {
         if (_isUnmounted) throw new InvalidOperationException("This root was unmounted. Create a new one to render again.");
+        if (DevTools.IsSupported) Inspector?.Triggers?.Add(Inspector.Commit == 0 ? "First render" : "The app called Render");
         _transition.Discard();
         _failed = null;
         _tree.Pending = new[] { tree };
@@ -38,6 +39,7 @@ public sealed partial class Root
 
     private void OnCultureChanged()
     {
+        if (DevTools.IsSupported) Inspector?.Triggers?.Add("Another language");
         _renderAll = true;
         RequestFlush();
     }
