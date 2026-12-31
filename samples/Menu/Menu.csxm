@@ -28,9 +28,12 @@ Node Menu(string label, Children children) {
     item.Focus();
   }
 
+  // Safari doesn't focus a button when it's clicked, and the browser gives the focus back to what had it before.
+  void FocusButton() => button.Current?.Focus();
+
   return (
     <>
-      <button ref={button} className={MenuStyles.Button} popoverTarget={id} aria-haspopup="menu" onKeyDown={OpenWithArrow}>{label}</button>
+      <button ref={button} className={MenuStyles.Button} popoverTarget={id} aria-haspopup="menu" onClick={FocusButton} onKeyDown={OpenWithArrow}>{label}</button>
       <div ref={menu} id={id} popover="auto" role="menu" aria-label={label} className={MenuStyles.Menu} onToggle={OnToggle} onKeyDown={OnKeyDown}>
         <MenuId value={id}>{children}</MenuId>
       </div>

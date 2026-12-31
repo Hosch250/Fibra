@@ -3,9 +3,12 @@ Node Clipboards() {
   var (result, setResult) = UseState("");
   var text = UseRef<HtmlElement>();
   async Task Copy() {
-    var clipboard = Window.Navigator.Clipboard;
-    await clipboard.Write(ClipboardItem.Create(Blob.Create("<b>é</b>", "text/html"), Blob.Create("é")));
-    var item = (await clipboard.Read())[0];
+    await Window.Navigator.Clipboard.Write(ClipboardItem.Create(Blob.Create("<b>é</b>", "text/html"), Blob.Create("é")));
+    setResult("Copied");
+  }
+  // With a click of its own, because Safari only allows this right after one.
+  async Task Paste() {
+    var item = (await Window.Navigator.Clipboard.Read())[0];
     var (html, bytes) = (await item.GetBlob("text/html"), await (await item.GetBlob("text/plain")).Bytes());
     setResult($"{string.Join(" ", item.Types)}, {(await html.Text()).Contains("<b>é</b>")}, {string.Join(" ", bytes)}");
   }
@@ -22,6 +25,7 @@ Node Clipboards() {
     <section>
       <p><span id="to-select" ref={text}>Some <b>text</b></span></p>
       <button id="copy" onClick={Copy}>Copy</button>
+      <button id="paste" onClick={Paste}>Paste</button>
       <button id="select" onClick={Select}>Select</button>
       <output id="clipboard">{result}</output>
     </section>

@@ -54,8 +54,15 @@ jobs:
         run: dotnet build editors/visualstudio -c Release
 
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        # WebKit is the engine of Safari.
+        browser: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FIBRA_BROWSER: ${{ matrix.browser }}
     defaults:
       run:
         working-directory: tests/browser
@@ -69,13 +76,13 @@ jobs:
           node-version: 24
       - run: dotnet build ../../Fibra.slnx -p:UseSharedCompilation=false
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm test
       - run: npm run test:published
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-test-results
+          name: browser-test-results-${{ matrix.browser }}
           path: tests/browser/test-results
 
   vscode:

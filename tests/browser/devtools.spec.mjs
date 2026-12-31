@@ -1,4 +1,4 @@
-import { expect, test } from "./fixture.mjs";
+import { allowClipboard, expect, test } from "./fixture.mjs";
 
 // Publishing leaves DevTools out.
 const isPublished = process.env.npm_lifecycle_event === "test:published";
@@ -154,7 +154,7 @@ test.describe("DevTools", () => {
     await editor.selectOption("Open files in VS Code");
     await expect(file).toHaveAttribute("href", /^vscode:\/\/file\/.+\/tests\/browser\/app\/TestPage\.csxm:\d+$/);
 
-    if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await allowClipboard(context, browserName);
     await editor.selectOption("Copy paths of files");
     await file.click();
     await expect(page.getByText("Copied the path")).toBeVisible();

@@ -11,6 +11,8 @@ export const test = base.extend({
     page.on("console", message => {
       // .NET's development server asks for this file, whether it's there or not.
       if (!["error", "warning"].includes(message.type()) || message.location().url.endsWith("/hot-reload-settings.json")) return;
+      // Firefox says this about the lists of DevTools, which only have elements for what's visible.
+      if (message.text().includes("scroll-linked positioning effect")) return;
       errors.push(`${message.text()} (${message.location().url})`);
     });
     await use(errors);
@@ -23,6 +25,12 @@ export const test = base.extend({
     await expect(page.locator("#app > *").first()).toBeAttached({ timeout: 30_000 });
   }),
 });
+
+/** Lets the page read the clipboard. Each browser has its own way, and Firefox gets it from playwright.config.mjs. */
+export async function allowClipboard(context, browserName) {
+  if (browserName === "firefox") return;
+  await context.grantPermissions(browserName === "webkit" ? ["clipboard-read"] : ["clipboard-read", "clipboard-write"]);
+}
 
 /** Counts the listeners that Fibra has on an element. Call it before the page is opened. */
 export async function countListeners(page, selector) {

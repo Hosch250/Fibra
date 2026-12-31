@@ -38,6 +38,14 @@ dotnet build samples/Packages/pack.proj
 dotnet run --project samples/Packages/Shop
 ```
 
+## Browsers
+
+Each change to Fibra is tested in Chromium (the base of Chrome and Edge), Firefox and WebKit (the engine of Safari). Safari itself isn't tested. A few things differ between them, also without Fibra:
+
+- **Safari doesn't focus a button when it's clicked.** If something gives the focus back later, such as a menu that closes, focus the button in its `onClick`. `samples/Menu` does.
+- **Safari only lets a page use the clipboard right after a click.** Do one thing with it per click.
+- **An element that the app removes while it's being dragged gets no `dragend`,** in any browser. If a drop moves it to another list, clean up in `onDrop`.
+
 ## Hot reload
 
 Run an app with `dotnet watch` instead of `dotnet run`, and each change that you save to a `.csxm`, `.cs` or `.css` file shows on the page at once:

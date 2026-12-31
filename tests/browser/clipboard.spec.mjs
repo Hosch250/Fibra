@@ -1,10 +1,13 @@
-import { expect, test } from "./fixture.mjs";
+import { allowClipboard, expect, test } from "./fixture.mjs";
 
 test.beforeEach(({ open }) => open("app"));
 
-test("Copies several formats, and reads them again", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("Copies several formats, and reads them again", async ({ page, context, browserName }) => {
+  test.skip(browserName === "webkit", "Playwright's WebKit doesn't let a page copy HTML, also without Fibra.");
+  await allowClipboard(context, browserName);
   await page.click("#copy");
+  await expect(page.locator("#clipboard")).toHaveText("Copied");
+  await page.click("#paste");
   // "é" has two bytes in UTF-8.
   await expect(page.locator("#clipboard")).toHaveText(/^text\/\w+ text\/\w+, True, 195 169$/);
 });
