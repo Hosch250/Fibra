@@ -18,11 +18,13 @@ public abstract class ContextElement(Type context, Children children, object? ke
     public Type Context { get; } = context;
     public Children Children { get; } = children;
     public abstract bool HasSameValue(ContextElement other);
+    internal abstract object? Shown { get; }
 }
 
 public sealed class ContextElement<T>(Type context, T value, Children children, object? key) : ContextElement(context, children, key)
 {
     public T Value { get; } = value;
+    internal override object? Shown => Value;
     public override bool HasSameValue(ContextElement other) =>
         other is ContextElement<T> same && EqualityComparer<T>.Default.Equals(Value, same.Value);
 }

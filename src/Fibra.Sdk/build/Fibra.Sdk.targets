@@ -5,6 +5,10 @@
          environment is Development, the default for builds but not for publishing. -->
     <FibraDevelopmentWarnings Condition="'$(FibraDevelopmentWarnings)' == '' and '$(Configuration)' == 'Release' and '$(WasmApplicationEnvironmentName)' != 'Development'">false</FibraDevelopmentWarnings>
     <FibraDevelopmentWarnings Condition="'$(FibraDevelopmentWarnings)' == ''">true</FibraDevelopmentWarnings>
+    <!-- Whether the app has DevTools (spec 7.1), which only show in the same environment. They use reflection, which trimming
+         breaks, so no Release build has them on its own. -->
+    <FibraDevTools Condition="'$(FibraDevTools)' == '' and '$(Configuration)' == 'Release'">false</FibraDevTools>
+    <FibraDevTools Condition="'$(FibraDevTools)' == ''">true</FibraDevTools>
     <!-- Experimental (spec 5.11). Only an app can be split, so it isn't on for a library that has the property too. -->
     <FibraSplitsLazyCode>false</FibraSplitsLazyCode>
     <FibraSplitsLazyCode Condition="'$(FibraExperimentalSplitting)' == 'true' and '$(RuntimeIdentifier)' == 'browser-wasm'">true</FibraSplitsLazyCode>
@@ -75,6 +79,8 @@
     </AssemblyAttribute>
     <!-- Read by DevelopmentWarnings.cs. Trim makes publishing remove the code when it's off. -->
     <RuntimeHostConfigurationOption Include="Fibra.DevelopmentWarnings" Value="$(FibraDevelopmentWarnings)" Trim="true" />
+    <!-- The same for DevTools.cs. -->
+    <RuntimeHostConfigurationOption Include="Fibra.DevTools" Value="$(FibraDevTools)" Trim="true" />
   </ItemGroup>
 
   <Import Project="Fibra.Css.targets" />

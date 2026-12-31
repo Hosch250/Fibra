@@ -12,7 +12,7 @@ public interface IRefTarget<in T>
 }
 
 /// <summary>A box that keeps its value between renders. Changing it doesn't render anything.</summary>
-public sealed class Ref<T>(T? initial = default) : IRefTarget<T>
+public sealed class Ref<T>(T? initial = default) : IRefTarget<T>, IInspectable
 {
     public T? Current { get; set; } = initial;
 
@@ -21,9 +21,13 @@ public sealed class Ref<T>(T? initial = default) : IRefTarget<T>
         Current = value;
         return () => Current = default;
     }
+
+    string IInspectable.Hook => nameof(State.UseRef);
+    object? IInspectable.Shown => Current;
+    bool IInspectable.IsState => false;
 }
 
-internal sealed class MemoCell<T>(T value, Deps deps) : IHasDeps
+internal sealed class MemoCell<T>(T value, Deps deps) : IHasDeps, IInspectable
 {
     private readonly Journaled<(T Value, Deps Deps)> _state = new((value, deps));
 
@@ -37,6 +41,10 @@ internal sealed class MemoCell<T>(T value, Deps deps) : IHasDeps
     }
 
     public void ForgetDeps() => _state.Edit().Deps = Deps.None;
+
+    public string Hook => Value is Delegate ? nameof(State.UseCallback) : nameof(State.UseMemo);
+    public object? Shown => Value;
+    public bool IsState => false;
 }
 
 public static partial class State
@@ -60,28 +68,5 @@ public static partial class State
     {
         var dispatcher = Dispatcher.Required;
         return dispatcher.UseCell(_ => dispatcher.NewId());
-    }
-
-    /// <summary>Reads a value that lives outside Fibra, and re-renders when it changes.</summary>
-    /// <param name="subscribe">Gets a callback to call on each change, and returns the action that unsubscribes.</param>
-    public static T UseSyncExternalStore<T>(Func<Action, Action> subscribe, Func<T> getSnapshot)
-    {
-        var (_, setVersion) = UseState(0);
-        var latest = UseRef<(Func<T> Read, T Value)>();
-        var value = getSnapshot();
-        UseLayoutEffect(() => { latest.Current = (getSnapshot, value); }, Deps.None);
-        UseEffect(() =>
-        {
-            void Check()
-            {
-                var (read, last) = latest.Current;
-                if (EqualityComparer<T>.Default.Equals(read(), last)) return;
-                // At once, also from a transition: components that read the store must not show different values of it.
-                TransitionScope.Run(false, () => setVersion.Update(v => v + 1));
-            }
-            Check(); // It may have changed since the render.
-            return subscribe(Check);
-        }, [subscribe]);
-        return value;
     }
 }

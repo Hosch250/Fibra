@@ -238,6 +238,7 @@ public sealed partial class Root
         }
 
         _committer.Commit(_tree);
+        if (DevTools.IsSupported) Inspector?.Committed();
         // What a transition waited for may be gone now. After several renders or an error, it isn't known what changed.
         if (_isHeldBack || failure is not null) _transition.RetryAll();
         else _transition.RetryAfter(_renderer.Changed);

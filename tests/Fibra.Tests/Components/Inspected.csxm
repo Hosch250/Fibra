@@ -1,0 +1,51 @@
+// What DevToolsTests looks at.
+
+partial class Tint : Context<string> { public static string Default => "red"; }
+
+record Person(string Name, int Age) { public Person? Friend { get; set; } }
+
+static class Inspected {
+  public static (int count, Action more) UseCounter(int start) {
+    var (count, setCount) = UseState(start);
+    var isNew = UseRef(true);
+    return (count, () => setCount(count + 1));
+  }
+}
+
+Node InspectedApp() {
+  var (name, setName) = UseState("a; (b");
+  var (tint, setTint) = UseState("red");
+  var (_, setOther) = UseState(0);
+  UseEffect(() => { }, []);
+  return (
+    <Tint value={tint}>
+      <button onClick={() => setName("next")}>name</button>
+      <button onClick={() => setTint("blue")}>tint</button>
+      <button onClick={() => setOther(1)}>other</button>
+      <Label name={name}/>
+      <Kept/>
+      <Clicker onClick={() => setOther(2)}/>
+      <Counters start={5}/>
+    </Tint>
+  );
+}
+
+Node Label(string name) => <p>{name}</p>;
+
+[Memo]
+Node Kept() => <i>{Tint.Use()}</i>;
+
+Node Clicker(Action onClick) => <b onClick={onClick}>!</b>;
+
+Node Counters(int start) {
+  var id = UseId();
+  var (count, more) = Inspected.UseCounter(start);
+  var twice = UseMemo(() => count * 2, [count]);
+  return <button id={id} onClick={more}>{twice}</button>;
+}
+
+Node Loaded(Func<Task<int>> load) {
+  var answer = UseTask(load, []);
+  var (after, _) = UseState(true);
+  return <p>{answer}</p>;
+}

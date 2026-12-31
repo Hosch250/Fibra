@@ -20,7 +20,7 @@ internal abstract class LoadingCell
 /// The state behind UseTask. While a transition loads for new deps, urgent renders still need what the page shows, so
 /// there can be more than one load.
 /// </summary>
-internal sealed class TaskCell<T> : LoadingCell, IHasDeps
+internal sealed class TaskCell<T> : LoadingCell, IHasDeps, IInspectable
 {
     /// <summary>How often data may arrive for deps that no render has anymore.</summary>
     private const int MaxWasted = 10;
@@ -29,6 +29,8 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
     private int _wasted;
     /// <summary>What the last urgent render read, and the last one of a transition.</summary>
     private Load? _readUrgently, _readInLane;
+    /// <summary>What the current render read, for DevTools.</summary>
+    private readonly Journaled<(Load? Load, bool _)> _read = new(default);
 
     /// <param name="lane">The transition that it's for. Null once it's for what the page shows.</param>
     private sealed class Load(Deps deps, TransitionLane? lane)
@@ -48,6 +50,7 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
         var lane = Journal.Current?.Lane;
         var load = _loads.Find(load => load.Deps.IsSameAs(deps)) ?? Start(start, deps, lane);
         load.AskedIn = Journal.Current;
+        _read.Edit().Load = load;
         if (lane is null) _readUrgently = load;
         else _readInLane = load;
         if (_loads.Count > 1 || load.Lane is not null) Component.AfterCommit(() => Keep(load, lane));
@@ -63,6 +66,9 @@ internal sealed class TaskCell<T> : LoadingCell, IHasDeps
 
     public override void Stop() => Drop(_ => true);
     public void ForgetDeps() => Stop();
+
+    public string Hook => nameof(State.UseTask);
+    public object? Shown => _read.State.Load is { Task: { IsCompletedSuccessfully: true, Result: var data } } ? data : NotLoaded.Instance;
 
     private Load Start(Func<CancellationToken, Task<T>> start, Deps deps, TransitionLane? lane)
     {

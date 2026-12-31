@@ -110,6 +110,9 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     /// <summary>Whether hot reload changed its hooks, so that a new fiber must take its place.</summary>
     public bool IsOutdated { get; set; }
 
+    /// <summary>What DevTools knows about it, if it looked.</summary>
+    public RenderInfo? Info { get; set; }
+
     // Elements, text and portals.
     /// <summary>The DOM node, or a portal's target. 0 until mounted.</summary>
     public int NodeId { get; set; }

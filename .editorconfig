@@ -29,6 +29,10 @@ dotnet_diagnostic.SYSLIB1045.severity = none
 # These test the conversions to Node.
 dotnet_diagnostic.IDE0221.severity = none
 
+[src/Fibra.Dom/DevTools/*.cs]
+# Two of them are parts of Root and Dom, and all belong to the renderer.
+dotnet_diagnostic.IDE0130.severity = none
+
 [src/Fibra.LanguageServer/Formatting/FileIndentation.cs]
 # The Visual Studio extension compiles it too, for .NET Framework, which has no ranges.
 dotnet_diagnostic.IDE0057.severity = none

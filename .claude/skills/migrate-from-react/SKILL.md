@@ -239,6 +239,7 @@ partial class SalesJson : JsonSerializerContext;
 - A fake server that answers at once never shows "Loading…". Start its answer with `await Task.Yield();`, or let the test answer, as `FakeServer.cs` in `samples/Notes/Tests` does.
 - After `Unmount()`, a screen can't be used again. Create a new one.
 - Hidden elements aren't found, and layout and CSS files aren't simulated.
+- Instead of the React DevTools extension, the running app has a panel of its own in development: Alt+Shift+D. It shows components, props, hooks and why each rendered.
 - Playwright and Cypress tests run against the new app as they are, apart from the address. Use them if they exist, on a Release build: a Debug build is much slower.
 
 ## 10. Finish

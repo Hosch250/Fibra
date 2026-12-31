@@ -15,7 +15,7 @@ Status: draft spec, v0.4 (2026-12-24)
 
 - Blazor or Razor patterns: no `@code`, no component classes holding state in fields, no `RenderTreeBuilder`, no `[Parameter]` properties, no `StateHasChanged`.
 - Server-side rendering. Every component would have to run in two places, and plain files would no longer be enough to host an app. It pays off for public pages, which ASP.NET Core can render already. Fibra is for apps that people keep open.
-- React Native and DevTools in v1.
+- React Native.
 - Compiling to JavaScript, or rendering with React. The result would be a worse TSX: only part of C# and few NuGet packages would work, and TypeScript already does that job. What Fibra adds is all of C# and .NET in the browser.
 
 ## 2. File format
@@ -261,7 +261,7 @@ Style uses target-typed `new` instead of a JavaScript object literal:
 | `UseEffectEvent` | `Action UseEffectEvent(Action)`, also for functions with up to two parameters, with or without a result | the latest state in an effect (below) |
 | `UseId`, `UseSyncExternalStore` | as in React | |
 
-**Left out on purpose:** `UseImperativeHandle` (take a `Ref` as a prop, 2.3, and fill it in a layout effect), `UseInsertionEffect` (it's for libraries that create CSS while the app runs; see 5.12) and `UseDebugValue` (there are no DevTools).
+**Left out on purpose:** `UseImperativeHandle` (take a `Ref` as a prop, 2.3, and fill it in a layout effect), `UseInsertionEffect` (it's for libraries that create CSS while the app runs; see 5.12) and `UseDebugValue` (DevTools show what a custom hook is made of, 7.1).
 
 `Deps` has `[CollectionBuilder]` so that `[a, b]` works (C# 12). The `None` and `Once` statics stand for React's "no array" and `[]`.
 
@@ -991,6 +991,21 @@ Rider refuses to start an app when the browser of its run configuration isn't Ch
 - The commit phase writes DOM operations (create, set attribute, insert, remove, set text) into one binary buffer. A JavaScript host of about 300 lines applies the buffer in a single interop call per commit.
 - Events are delegated: one listener per event type on the root, sent to .NET by handler id, as React does.
 
+### 7.1 DevTools
+
+**Built:** a panel at the bottom of the page. It shows the tree of components, and for the selected one its props, hooks, contexts and why it rendered last. "Pick in page" finds the component behind an element. It needs no browser extension and no setup, because people who first have to install something would go without it.
+
+- **When it's there.** In .NET's application environment `Development` (3.4), and not in Release builds. Publishing those removes its C# code. The panel's JavaScript files, about 20 KB, are still in the published folder, but nothing loads them. `<FibraDevTools>` in the project turns it on or off. It's closed at first, and opens with the button in the corner or Alt+Shift+D. Browsers that a test drives (`navigator.webdriver`) don't get the button, which could be in the way of a click.
+- **Kept apart from the app.** The panel is JavaScript (`wwwroot/devtools`), in a closed shadow root next to `<body>`. The app's CSS doesn't reach it, tests don't find its buttons, and the app gets no clicks and keys from it.
+- **Why it rendered.** `Inspector` keeps the last two renders of each component that reached the page, and compares their props, hooks and contexts once someone looks. Doing that at each commit made rendering 4,000 components three times as slow. Now it takes about 20% longer. When nothing of its own changed, the reason is the component above that started it. If the props are equal too, `[Memo]` would have skipped the render, and the panel says so.
+- **Names of hooks** come from `HookSignature`, which hot reload needs anyway (6.5). It doesn't tell how many hooks a custom one calls. So names are matched from both ends, and what's left belongs to the custom hook if there's only one. With several, their hooks are shown without names.
+- **Values are text.** Records are written by DevTools itself, because their own `ToString` never ends when they refer to each other in a circle. An `IEnumerable` that isn't a collection isn't gone through, because that could run a query.
+- **Speed while it's open.** The selected component usually follows a change within about 100 ms, or half a second when the tree is being described just then. The tree is described as a whole, which takes about 0.3 s for 8,000 components in a Debug build, so in large apps it follows up to a second later.
+- It uses reflection, which is fine because trimmed code doesn't have it.
+- While a modal `<dialog>` is open, the browser doesn't let the panel be clicked. Alt+Shift+D and the panel's display still work.
+
+Not built: a list of all renders with their times, changing values, collapsing parts of the tree, and opening a component's file in the editor.
+
 ## 8. NuGet component libraries
 
 - A library is a class library that uses `Fibra.Sdk`. Components are `internal` unless marked `public` (2.3). Public components compile to public types that implement `IComponent<TProps>` and carry `[Fibra.Component]`.
@@ -1196,7 +1211,7 @@ samples/  tests/  docs/
 | Rider (built) | the language server in Rider (9.3) | what works in VS Code works there |
 | Hot reload (built) | changes to components and styles in the running app, with Fast Refresh semantics (6.5) | an edit under `dotnet watch` shows without a new page, and the state is still there |
 | Loading data (built) | `UseTask` with `<Suspense>` (5.9), transitions that finish separately (4.6) | random updates, answers and interruptions end with the right data, and leave no load behind |
-| 5. Later | DevTools | |
+| DevTools (built) | a panel in the page: the tree, props, hooks, why a component rendered, pick in page (7.1) | it needs no setup, and a published app doesn't download any of it |
 
 ## 13. Decisions
 

@@ -41,8 +41,8 @@ public static partial class State
     {
         var component = Dispatcher.Required.UseCell(component => new QueryUser(component)).Component;
         var subscribe = UseMemo<Func<Action, Action>>(() => onChange => use(component, onChange), [source]);
-        return UseSyncExternalStore(subscribe, read).Value;
+        return UseStore(subscribe, read, nameof(UseTask), latest => latest.Value).Value;
     }
 
-    private sealed record QueryUser(IComponentInstance Component);
+    private sealed record QueryUser(IComponentInstance Component) : IQueryHook;
 }

@@ -8,6 +8,7 @@ import { createLazyLoader } from "./lazy.js";
 
 const roots = [];
 let dotnetDom; // the [JSExport] methods of Fibra.Dom
+let devTools; // a promise of the panel, in development
 
 // The browser handles input and paints between messages. Timers would do that too, but they wait for 4 ms each.
 const transitionChannel = new MessageChannel();
@@ -23,7 +24,13 @@ export async function connect(runtime) {
     releaseRoot(id) {
       roots[id].release();
       delete roots[id];
+      updateDevTools();
     },
+    startDevTools() {
+      devTools ??= import("./devtools/panel.js").then(module => module.createPanel(roots, dotnetDom));
+      devTools.catch(error => console.debug("Fibra: DevTools aren't available.", error));
+    },
+    updateDevTools,
     commit: (root, memory) => roots[root].commit(memory.slice()), // copies out of WebAssembly memory
     scheduleFlush: root => queueMicrotask(() => dotnetDom.Flush(root)),
     // A task queued just before a frame runs right after that frame is painted. In a hidden tab there are no frames.
@@ -54,6 +61,10 @@ export async function connect(runtime) {
 async function prepareHotReload(runtime) {
   if (globalThis.__DOTNET_WATCH_HOT_RELOAD_AGENT?.applyHotReloadDeltas) globalThis.Blazor ??= {};
   else if (document.querySelector("script[src*='aspnetcore-browser-refresh']")) await (await import("./hot-reload.js")).startAgent(runtime);
+}
+
+function updateDevTools() {
+  devTools?.then(panel => panel.update(), () => { /* said when it failed */ });
 }
 
 class Root {

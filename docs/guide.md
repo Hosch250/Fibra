@@ -76,6 +76,18 @@ For Visual Studio and Rider, a new app from the template is ready. In an older a
 ```
 
 
+## DevTools
+
+While you develop, press Alt+Shift+D in the app, or click "Fibra DevTools" in the corner. A panel shows the components on the page, how often each has rendered, and for the selected one:
+
+- its props, hooks and contexts, with their values;
+- why it rendered last, such as "State search changed", with the old and the new value;
+- whether `[Memo]` would have skipped that render.
+
+**Pick in page** goes the other way: click something in the app, and its component is selected. That click doesn't reach the app. Escape ends it.
+
+There's nothing to install, and published apps don't have it. To turn it off, add `<FibraDevTools>false</FibraDevTools>` to a `<PropertyGroup>` in the project.
+
 ## Styles
 
 Put `Card.module.css` next to `Card.csxm`, and its class names become constants: `.is-open` is `CardStyles.IsOpen`. Renaming the constant also renames the class. The names in the bundle are unique, so components can't clash. `index.html` loads the styles of the app and its libraries with one link, named after the app's project:
@@ -443,6 +455,7 @@ code --install-extension fibra.fibra-vscode
 
 ## What's missing
 
+- **DevTools:** a list of all renders with their times, changing values, and opening a component's file in the editor.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
 - **Styles:** `composes`. A relative `url(…)` hasn't been tested.

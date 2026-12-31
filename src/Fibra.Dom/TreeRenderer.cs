@@ -167,6 +167,7 @@ internal sealed class TreeRenderer(Root root, Fiber tree)
         if (!mustRender && element.IsMemo && fiber.Rendered is ComponentElement last && element.HasSameProps(last)) return;
         var content = _hooks.Render(fiber, element, out var isSuspended);
         fiber.NeedsUpdate |= fiber.HasPendingEffects;
+        if (DevTools.IsSupported) root.Inspector?.Rendered(fiber, element, isOwn: mustRender && !_renderAll, isForAll: _renderAll);
         if (isSuspended)
         {
             var suspense = SuspenseOf(fiber);

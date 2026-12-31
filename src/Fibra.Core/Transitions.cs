@@ -4,7 +4,7 @@ namespace Fibra;
 public delegate void TransitionStarter(Action action);
 
 /// <summary>Knows whether the transitions that a component started are done.</summary>
-internal sealed class TransitionCell
+internal sealed class TransitionCell : IInspectable
 {
     private readonly StateCell<bool> _isPending;
     private readonly IComponentInstance _component;
@@ -19,6 +19,9 @@ internal sealed class TransitionCell
 
     public bool IsPending => _isPending.Value;
     public TransitionStarter Starter { get; }
+
+    public string Hook => nameof(State.UseTransition);
+    public object? Shown => IsPending;
 
     private void Start(Action action)
     {
@@ -54,7 +57,7 @@ internal sealed class TransitionCell
 }
 
 /// <summary>Holds on to a value until a transition has rendered with the next one.</summary>
-internal sealed class DeferredCell<T>(T initial, IComponentInstance component)
+internal sealed class DeferredCell<T>(T initial, IComponentInstance component) : IInspectable
 {
     /// <summary>Next is the value that a transition of its own is going to show, if HasNext.</summary>
     private readonly Journaled<(T Value, bool HasRendered, bool HasNext, T Next)> _state = new((initial, false, false, initial));
@@ -83,6 +86,9 @@ internal sealed class DeferredCell<T>(T initial, IComponentInstance component)
         TransitionScope.Run(true, () => component.RequestTransition(component.BeginUpdate()!, null), source: this);
         return last;
     }
+
+    public string Hook => nameof(State.UseDeferredValue);
+    public object? Shown => _state.State.Value;
 
     private static bool AreEqual(T a, T b) => EqualityComparer<T>.Default.Equals(a, b);
 }

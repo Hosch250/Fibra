@@ -1,7 +1,7 @@
 namespace Fibra;
 
 /// <summary>The state behind UseActionState. Its actions run one after another.</summary>
-internal sealed class ActionStateCell<TState, TInput>
+internal sealed class ActionStateCell<TState, TInput> : IInspectable
 {
     private readonly IComponentInstance _component;
     private readonly StateCell<TState> _state;
@@ -29,6 +29,9 @@ internal sealed class ActionStateCell<TState, TInput>
     public Func<TInput, Task> Run { get; }
     /// <summary>The one from the latest render.</summary>
     public Func<TState, TInput, Task<TState>> Action { set => _action.Edit().Value = value; }
+
+    public string Hook => "UseActionState";
+    public object? Shown => State;
 
     private Task Enqueue(TInput input)
     {

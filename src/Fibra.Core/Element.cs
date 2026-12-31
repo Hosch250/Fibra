@@ -26,6 +26,7 @@ public abstract class ComponentElement(object? key) : Element(key)
     public abstract bool HasSameProps(ComponentElement other);
     /// <inheritdoc cref="IComponent{TProps}.HookSignature"/>
     public abstract string HookSignature { get; }
+    internal abstract object? Props { get; }
     public abstract Node? Render();
 }
 
@@ -42,6 +43,7 @@ public sealed class ComponentElement<TComponent, TProps>(TProps props, object? k
     public override bool HasSameProps(ComponentElement other) =>
         other is ComponentElement<TComponent, TProps> same && EqualityComparer<TProps>.Default.Equals(_props, same._props);
     public override string HookSignature => TComponent.HookSignature;
+    internal override object? Props => _props;
     public override Node? Render() => TComponent.Render(_props);
 }
 

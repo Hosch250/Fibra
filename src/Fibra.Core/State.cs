@@ -10,7 +10,7 @@ public delegate void Setter<T>(T value);
 /// that sets it is pending there are two values: one without what it set, for all other renders, and one with all updates
 /// in order.
 /// </summary>
-public sealed class StateCell<T>
+public sealed class StateCell<T> : IInspectable
 {
     private readonly IComponentInstance _component;
     private readonly Action _finish;
@@ -78,12 +78,15 @@ public sealed class StateCell<T>
         _lane = null;
     }
 
+    string IInspectable.Hook => nameof(State.UseState);
+    object? IInspectable.Shown => Value;
+
     private bool IsChange(T old, T next) => !(Comparer ?? EqualityComparer<T>.Default).Equals(old, next);
     private static bool IsSameObject(T first, T second) => !typeof(T).IsValueType && ReferenceEquals(first, second);
 }
 
 /// <summary>State that changes only through a reducer.</summary>
-internal sealed class ReducerCell<TState, TAction>
+internal sealed class ReducerCell<TState, TAction> : IInspectable
 {
     private readonly StateCell<TState> _state;
     private readonly Journaled<(Func<TState, TAction, TState> Value, bool _)> _reducer = new(((state, _) => state, false));
@@ -99,6 +102,10 @@ internal sealed class ReducerCell<TState, TAction>
     /// <summary>The one from the latest render.</summary>
     public Func<TState, TAction, TState> Reducer { get => _reducer.State.Value; set => _reducer.Edit().Value = value; }
     public Action<TAction> Dispatch { get; }
+
+    // Not nameof(State.UseReducer): "State" is the property here.
+    public string Hook => "UseReducer";
+    public object? Shown => State;
 }
 
 /// <summary>A type without values, so that only a literal null converts to it.</summary>
