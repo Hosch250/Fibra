@@ -16,5 +16,8 @@ internal object FibraFiles {
 
     fun isCsxm(file: VirtualFile?) = file?.extension.equals("csxm", ignoreCase = true)
 
+    /** A CSS file whose classes and animations are constants in C#. Rider keeps its own support for them. */
+    fun isStyles(file: VirtualFile?) = file?.name.orEmpty().endsWith(".module.css", ignoreCase = true)
+
     fun isCSharp(file: VirtualFile?) = file?.extension.equals("cs", ignoreCase = true)
 }

@@ -8,7 +8,7 @@ internal class FibraCustomization : LspCustomization() {
     override val completionCustomizer = SnippetIndentation()
 
     override val formattingCustomizer = object : LspFormattingSupport() {
-        // Rider has no formatter of its own for these files.
-        override fun shouldFormatThisFileExclusivelyByServer(file: VirtualFile, ideCanFormatThisFileItself: Boolean, serverExplicitlyWantsToFormatThisFile: Boolean) = true
+        // Rider has no formatter of its own for .csxm files, and the server has none for CSS.
+        override fun shouldFormatThisFileExclusivelyByServer(file: VirtualFile, ideCanFormatThisFileItself: Boolean, serverExplicitlyWantsToFormatThisFile: Boolean) = FibraFiles.isCsxm(file)
     }
 }

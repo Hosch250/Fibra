@@ -12,10 +12,11 @@ import com.intellij.platform.lsp.api.LspIntegrationProvider.LspClientStarter
 import com.intellij.platform.lsp.api.lsWidget.LspClientWidgetItem
 import com.intellij.psi.search.FilenameIndex
 
-/** Starts the language server with the first .csxm file, or .cs file next to those, and shows it in the status bar. */
+/** Starts the language server with the first .csxm file, or .cs or .module.css file next to those, and shows it in the status bar. */
 internal class FibraIntegrationProvider : LspIntegrationProvider {
     override fun fileOpened(project: Project, file: VirtualFile, clientStarter: LspClientStarter) {
-        if (FibraFiles.isCsxm(file) || FibraFiles.isCSharp(file) && hasCsxm(project)) clientStarter.ensureClientStarted(FibraClientDescriptor(project))
+        val needsServer = FibraFiles.isCsxm(file) || (FibraFiles.isCSharp(file) || FibraFiles.isStyles(file)) && hasCsxm(project)
+        if (needsServer) clientStarter.ensureClientStarted(FibraClientDescriptor(project))
     }
 
     /** A rename in a .cs file needs the server (see CSharpRename), and it takes a while to load the projects. */

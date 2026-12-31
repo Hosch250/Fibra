@@ -22,7 +22,7 @@ internal class RunTests : ProjectActivity {
         // Suggestions only stay open in a window that has the focus.
         withContext(Dispatchers.EDT) { ProjectUtil.focusProjectWindow(project, true) }
         val editor = TestEditor(project)
-        val tests = csharpRenameTests + csharpUsagesTests + grammarTests + editorTests
+        val tests = csharpRenameTests + csharpUsagesTests + stylesTests + grammarTests + editorTests
         for ((name, test) in tests.filterKeys { System.getenv("FIBRA_TEST_FILTER").orEmpty() in it }) {
             val (error, time) = measureTimedValue { runCatching { withContext(Dispatchers.EDT) { editor.test() } }.exceptionOrNull() }
             // Without this, every test that is left would fail with the same error.

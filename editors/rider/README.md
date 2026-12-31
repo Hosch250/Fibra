@@ -8,6 +8,7 @@ Support for `.csxm` files: [Fibra](https://github.com/Hosch250/Fibra), React-sty
 - The parameters of a call as you type it, the file's structure, folding, and a search for symbols
 - Formatting of the file or the selection. A file keeps the indentation it has, or gets the one from a section for `.csxm` files in `.editorconfig`
 - Close tags added as you type, and both tags of an element edited together
+- Errors in `.module.css` files
 - Breakpoints, and hot reload of `.csxm` and `.css` files, with Debug and with Run. The run configuration needs a Chromium-based browser, such as Edge or Chrome
 
 Rider itself keeps handling `.cs` files. A rename that starts there changes the `.csxm` files too. It then asks for the new name in a dialog, and doesn't rename the file of a class. Find Usages and Show Usages list the uses in both kinds of files. The number of usages that Rider shows above a member also counts generated code.

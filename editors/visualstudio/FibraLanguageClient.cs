@@ -2,6 +2,7 @@ using System.ComponentModel.Composition;
 using System.Diagnostics;
 using System.IO;
 using Microsoft.VisualStudio.LanguageServer.Client;
+using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Threading;
 using Microsoft.VisualStudio.Utilities;
@@ -10,8 +11,8 @@ using StreamJsonRpc;
 namespace Fibra.VisualStudio;
 
 /// <summary>
-/// Starts the language server when a .csxm file is opened, or a .cs file next to those. Visual Studio does the rest: the features are its own, and what
-/// it does differently from other editors is in the server (VisualStudio.cs).
+/// Starts the language server when a .csxm file is opened, or a .cs or .module.css file next to those. Visual Studio does the
+/// rest: the features are its own, and what it does differently from other editors is in the server (VisualStudio.cs).
 /// </summary>
 [Export, Export(typeof(ILanguageClient)), ContentType(CsxmContentType.Name)]
 [method: ImportingConstructor]
@@ -19,6 +20,7 @@ internal sealed class FibraLanguageClient(ILanguageClientBroker broker) : ILangu
 {
     private TaskCompletionSource<JsonRpc> _server = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private JsonRpc? _starting;
+    private JsonRpc? _ready;
     private Task? _loading;
 
     public string Name => "Fibra";
@@ -30,6 +32,9 @@ internal sealed class FibraLanguageClient(ILanguageClientBroker broker) : ILangu
 
     public event AsyncEventHandler<EventArgs>? StartAsync;
     public event AsyncEventHandler<EventArgs>? StopAsync { add { } remove { } }
+
+    /// <summary>Also when the server starts again. Not on the UI thread.</summary>
+    public event Action? Started;
 
     public Task OnLoadedAsync() => StartAsync?.InvokeAsync(this, EventArgs.Empty) ?? Task.CompletedTask;
 
@@ -46,7 +51,9 @@ internal sealed class FibraLanguageClient(ILanguageClientBroker broker) : ILangu
     {
         // Visual Studio starts the server again when it stops.
         if (_server.Task.IsCompleted) _server = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        _server.SetResult(_starting!);
+        _ready = _starting!;
+        _server.SetResult(_ready);
+        Started?.Invoke();
         return Task.CompletedTask;
     }
 
@@ -77,7 +84,10 @@ internal sealed class FibraLanguageClient(ILanguageClientBroker broker) : ILangu
         return AskAsync<AllReferences?>("fibra/references", new { textDocument = new { uri = UriOf(path) }, position = PositionOf(at), unsaved }, cancel);
     }
 
-    private static string UriOf(string path) => new Uri(path).AbsoluteUri;
+    /// <summary>Tells the server something, in the order of the calls. Does nothing before it's ready.</summary>
+    public void Notify(string method, object parameters) => _ready?.NotifyWithParameterObjectAsync(method, parameters).FileAndForget("fibra/notify");
+
+    public static string UriOf(string path) => new Uri(path).AbsoluteUri;
 
     private static object PositionOf(SnapshotPoint point)
     {

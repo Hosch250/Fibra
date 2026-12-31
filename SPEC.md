@@ -1086,7 +1086,7 @@ Editor ──LSP──► Fibra.LanguageServer
 | Search for symbols | the server: the outlines of all `.csxm` files. Those of `.cs` files are left to the editor's C# support |
 | Folding | the server: elements, blocks, brackets, comments, `#region` and using directives. Editors then don't fold by indentation |
 | Signature help | the server, from Roslyn's symbols, because Roslyn's own isn't public. In calls and `new` within C#; for a component, completion and hover show the props |
-| Diagnostics | parser errors (CSX0xxx) + mapped Roslyn errors (CSxxxx) + analyzers (CSX1xxx and up). In VS Code also the errors in `.module.css` files, open or not (5.12) |
+| Diagnostics | parser errors (CSX0xxx) + mapped Roslyn errors (CSxxxx) + analyzers (CSX1xxx and up). Also the errors in `.module.css` files, open or not (5.12) |
 | Semantic coloring | the Roslyn classifier for C# spans, the server for markup |
 | Formatting | the server formats markup; C# goes through Roslyn's formatter, with a placeholder for each element (9.6) |
 | Debugging | `#line` maps (6.2) |
@@ -1132,6 +1132,8 @@ Visual Studio always renames in the `.cs` files itself, so there the server only
 - It names the symbol in a format of its own, which `RqName` writes for the server's symbols too. Parameters have no such name, not even those of records, which are properties too. For these, the extension notes where the rename starts, and waits until it ends.
 - The server gets the `.cs` files from the disk. So after a rename, it makes the same changes in its own copy of them, or there would be errors until they are saved.
 - Undo is separate for the `.cs` files and each `.csxm` file.
+
+**CSS files.** The errors in `.module.css` files come from our server too. Everything else about CSS stays with the editor. Visual Studio only tells a server about the content types that it's for, and CSS would bring all CSS files along, so the extension itself sends what's typed in `.module.css` files.
 
 **Find references in Visual Studio and Rider.** Their C# support finds uses in `.csxm` files, but in the generated code, which nobody can read. An extension can't change those rows. So ours is asked first, with `fibra/references`: the server gives the uses in all files, `.cs` files too, and the extension shows them in the editor's own window. When no `.csxm` or CSS file has the symbol, the server says so, and the editor searches as always. Visual Studio sends the text of `.cs` files that aren't saved, and Rider saves them. Visual Studio's own list also tells reads from writes, and ours doesn't.
 

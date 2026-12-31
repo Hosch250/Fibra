@@ -10,9 +10,9 @@ import org.eclipse.lsp4j.InitializeResult
 
 /** How to run the language server, and what to ask it. */
 internal class FibraClientDescriptor(project: Project) : ProjectWideLspClientDescriptor(project, "Fibra") {
-    override fun isSupportedFile(file: VirtualFile) = FibraFiles.isCsxm(file)
+    override fun isSupportedFile(file: VirtualFile) = FibraFiles.isCsxm(file) || FibraFiles.isStyles(file)
 
-    override fun getLanguageId(file: VirtualFile) = "csxm"
+    override fun getLanguageId(file: VirtualFile) = if (FibraFiles.isStyles(file)) "css" else "csxm"
 
     override fun createCommandLine(): GeneralCommandLine {
         val settings = FibraSettings.current
