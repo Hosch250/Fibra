@@ -5,7 +5,7 @@ internal sealed class PropsWriter(DomBuffer buffer, Action<string> listen, Actio
 {
     private static readonly IReadOnlyDictionary<string, string> NoStyle = new Dictionary<string, string>();
     private static readonly IReadOnlyDictionary<string, string?> NoAttributes = new Dictionary<string, string?>();
-    private static readonly HashSet<string> UrlAttributes = ["href", "src", "action", "formaction", "xlink:href", "data"];
+    private static readonly HashSet<string> UrlAttributes = [with(StringComparer.OrdinalIgnoreCase), "href", "src", "action", "formaction", "xlink:href", "data"];
 
     public void Write(int node, Html.ElementProps? old, Html.ElementProps? props)
     {
@@ -24,12 +24,12 @@ internal sealed class PropsWriter(DomBuffer buffer, Action<string> listen, Actio
         foreach (var (name, value) in after)
         {
             if (value is null || value == before.GetValueOrDefault(name)) continue;
-            if (!IsScriptUrl(name, value))
+            if (ScriptIn(name, value) is not { } script)
             {
                 buffer.SetAttribute(node, name, value);
                 continue;
             }
-            warn($"A javascript: URL was blocked in the attribute \"{name}\". Use an event handler instead.");
+            warn($"{script} was blocked in the attribute \"{name}\". Use an event handler instead.");
             buffer.RemoveAttribute(node, name);
         }
         foreach (var (name, value) in before)
@@ -83,6 +83,15 @@ internal sealed class PropsWriter(DomBuffer buffer, Action<string> listen, Actio
         if (control.Checked is { } isChecked) buffer.SetChecked(node, isChecked);
         if (control.Selected is { } selected) buffer.SetSelected(node, selected);
     }
+
+    /// <summary>
+    /// What would run as JavaScript, or null. An app can set attributes by any name, as in ["onclick"], and browsers ignore
+    /// the case of names in HTML.
+    /// </summary>
+    private static string? ScriptIn(string attribute, string value) =>
+        attribute.StartsWith("on", StringComparison.OrdinalIgnoreCase) ? "JavaScript"
+        : IsScriptUrl(attribute, value) ? "A javascript: URL"
+        : null;
 
     /// <summary>Reads the URL as browsers do: they skip leading control characters, and tabs and line breaks anywhere.</summary>
     private static bool IsScriptUrl(string attribute, string value)

@@ -37,6 +37,17 @@ public class DomTests
         Assert.Equal("""<a href="/javascript:x"></a>""", _host.Render(Html.a(new() { href = "/javascript:x" })));
     }
 
+    [Theory]
+    [InlineData("HREF", "javascript:x")]
+    [InlineData("FormAction", "javascript:x")]
+    [InlineData("onclick", "x()")]
+    [InlineData("OnClick", "x()")]
+    public void Attributes_by_name_cant_run_scripts(string name, string value)
+    {
+        Assert.Equal("<a></a>", _host.Render(Html.a(new() { [name] = value })));
+        Assert.Contains($"\"{name}\"", Assert.Single(_host.Warnings));
+    }
+
     [Fact]
     public void Svg_elements_get_their_namespace()
     {
