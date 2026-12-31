@@ -4,7 +4,7 @@ namespace Fibra;
 internal sealed class PropsWriter(DomBuffer buffer, Action<string> listen, Action<string> warn)
 {
     private static readonly IReadOnlyDictionary<string, string> NoStyle = new Dictionary<string, string>();
-    private static readonly IReadOnlyDictionary<string, string?> NoAttributes = new Dictionary<string, string?>();
+    private static readonly Dictionary<string, string?> NoAttributes = [];
     private static readonly HashSet<string> UrlAttributes = [with(StringComparer.OrdinalIgnoreCase), "href", "src", "action", "formaction", "xlink:href", "data"];
 
     public void Write(int node, Html.ElementProps? old, Html.ElementProps? props)
@@ -13,8 +13,9 @@ internal sealed class PropsWriter(DomBuffer buffer, Action<string> listen, Actio
         WriteAttributes(node, old, props);
         WriteStyle(node, old?.StyleValue?.Values ?? NoStyle, props?.StyleValue?.Values ?? NoStyle);
         if (props?.InnerHtmlValue != old?.InnerHtmlValue) buffer.SetHtml(node, props?.InnerHtmlValue ?? "");
-        foreach (var (type, _) in props?.Handlers.Keys ?? []) listen(type);
-        if (props?.SubmitAction is not null) listen("submit");
+        if (props is null) return;
+        foreach (var (type, _) in props.Handlers.Keys) listen(type);
+        if (props.SubmitAction is not null) listen("submit");
     }
 
     private void WriteAttributes(int node, Html.ElementProps? old, Html.ElementProps? props)
@@ -60,6 +61,8 @@ internal sealed class PropsWriter(DomBuffer buffer, Action<string> listen, Actio
     /// <param name="old">Null for a new element.</param>
     public void WriteControl(int node, ControlState control, ControlState? old)
     {
+        // Most elements aren't form controls.
+        if (control == ControlState.None && (old is null || old == ControlState.None)) return;
         WriteDefaults(node, control, old);
         if (control.IsControlled) listen("change");
         RestoreControl(node, control);

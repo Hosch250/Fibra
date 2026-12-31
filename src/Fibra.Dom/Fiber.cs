@@ -66,6 +66,8 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     {
         get
         {
+            // Removing a subtree asks each of its fibers, and few have any.
+            if (!HasDeletions) return [];
             var fibers = new List<Fiber>();
             for (var deletion = State.Deletions; deletion is not null; deletion = deletion.Previous) fibers.Add(deletion.Fiber);
             fibers.Reverse();
@@ -132,7 +134,7 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     /// <summary>A lazy component's code.</summary>
     public Task? Loading { get; set; }
 
-    public IEnumerable<EffectCell> Effects => Cells?.OfType<EffectCell>() ?? [];
+    public IEnumerable<EffectCell> Effects => Cells is { Count: > 0 } cells ? cells.OfType<EffectCell>() : [];
     /// <summary>A loop and not LINQ, because this runs for every component that renders.</summary>
     public bool HasPendingEffects
     {
@@ -189,8 +191,9 @@ internal sealed class Fiber : Journaled<FiberState>, IComponentInstance, IDiscar
     public void MarkRemoved()
     {
         IsRemoved = true;
-        foreach (var cell in Cells ?? [])
-            if (cell is LoadingCell loading) AfterCommit(loading.Stop);
+        if (Cells is { } cells)
+            foreach (var cell in cells)
+                if (cell is LoadingCell loading) AfterCommit(loading.Stop);
         for (var child = Child; child is not null; child = child.Sibling) child.MarkRemoved();
     }
 

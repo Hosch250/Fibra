@@ -15,9 +15,11 @@ internal sealed class DomBuffer
     /// <summary>For <see cref="Insert"/>: at the end.</summary>
     public const int AtEnd = 0;
 
-    private readonly MemoryStream _stream = new();
+    // An array and not a MemoryStream, because this runs for every node that is created.
+    private byte[] _bytes = new byte[1024];
+    private int _length;
 
-    public bool IsEmpty => _stream.Length == 0;
+    public bool IsEmpty => _length == 0;
 
     public void CreateElement(int node, string tag, bool isSvg) => Write(isSvg ? DomOperation.CreateSvgElement : DomOperation.CreateElement, node, tag);
     public void CreateText(int node, string text) => Write(DomOperation.CreateText, node, text);
@@ -62,29 +64,47 @@ internal sealed class DomBuffer
     /// <summary>Returns what was written and starts over.</summary>
     public byte[] Take()
     {
-        var bytes = _stream.ToArray();
-        _stream.SetLength(0);
+        var bytes = _bytes.AsSpan(0, _length).ToArray();
+        _length = 0;
         return bytes;
     }
 
-    private void Write(DomOperation op, int node, params ReadOnlySpan<string> texts)
+    private void Write(DomOperation op, int node)
     {
-        _stream.WriteByte((byte)op);
+        MakeRoom(5);
+        _bytes[_length++] = (byte)op;
         Write(node);
-        foreach (var text in texts) Write(text);
+    }
+
+    private void Write(DomOperation op, int node, string text)
+    {
+        Write(op, node);
+        Write(text);
+    }
+
+    private void Write(DomOperation op, int node, string name, string value)
+    {
+        Write(op, node, name);
+        Write(value);
     }
 
     private void Write(int value)
     {
-        Span<byte> bytes = stackalloc byte[4];
-        BinaryPrimitives.WriteInt32LittleEndian(bytes, value);
-        _stream.Write(bytes);
+        MakeRoom(4);
+        BinaryPrimitives.WriteInt32LittleEndian(_bytes.AsSpan(_length), value);
+        _length += 4;
     }
 
     private void Write(string value)
     {
-        var bytes = Encoding.UTF8.GetBytes(value);
-        Write(bytes.Length);
-        _stream.Write(bytes);
+        MakeRoom(4 + Encoding.UTF8.GetMaxByteCount(value.Length));
+        var count = Encoding.UTF8.GetBytes(value, _bytes.AsSpan(_length + 4));
+        Write(count);
+        _length += count;
+    }
+
+    private void MakeRoom(int count)
+    {
+        if (_bytes.Length - _length < count) Array.Resize(ref _bytes, Math.Max(_bytes.Length * 2, _length + count));
     }
 }

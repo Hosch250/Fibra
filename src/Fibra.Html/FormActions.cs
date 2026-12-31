@@ -57,7 +57,7 @@ public static partial class Html
         {
             if (action?.Value is null) return;
             SubmitAction = SubmitAction.Create(action);
-            _attributes[name] = action?.Value as string;
+            Set(name, action?.Value as string);
         }
     }
 

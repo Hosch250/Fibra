@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Fibra;
 
-/// <summary>Matches a fiber's children with a new list of nodes: React's algorithm, with keys.</summary>
+/// <summary>Matches a fiber's children with a new list of nodes: React's algorithm with keys, but it moves as few of them as possible.</summary>
 internal static class ChildReconciler
 {
     public static void Reconcile(Fiber parent, IReadOnlyList<Node?> nodes)
@@ -64,8 +64,6 @@ internal static class ChildReconciler
     private ref struct Pass(Fiber parent, object?[] values)
     {
         private Fiber? _previous;
-        /// <summary>The highest old position among the children kept in place so far.</summary>
-        private int _lastPlaced;
 
         public void Run()
         {
@@ -124,6 +122,7 @@ internal static class ChildReconciler
             }
 
             HashSet<object>? keys = null;
+            var kept = new List<(Fiber Fiber, int OldIndex)>();
             for (; index < values.Length; index++)
             {
                 if (values[index] is not { } value) continue;
@@ -133,8 +132,10 @@ internal static class ChildReconciler
                 var match = remaining.GetValueOrDefault(slot);
                 var fiber = Match(match, value);
                 if (fiber == match) remaining.Remove(slot);
+                if (fiber.IsMounted) kept.Add((fiber, fiber.Index));
                 Place(fiber, index);
             }
+            foreach (var fiber in Moves.Fewest(kept)) fiber.NeedsPlacement = true;
             foreach (var fiber in remaining.Values) Remove(parent, fiber);
         }
 
@@ -155,10 +156,7 @@ internal static class ChildReconciler
 
         private void Place(Fiber fiber, int index)
         {
-            // The children whose old positions keep rising can stay where they are; the others move.
-            if (!fiber.IsMounted || fiber.Index < _lastPlaced) fiber.NeedsPlacement = true;
-            else _lastPlaced = fiber.Index;
-
+            if (!fiber.IsMounted) fiber.NeedsPlacement = true;
             fiber.Index = index;
             fiber.Sibling = null;
             if (_previous is null) parent.Child = fiber;

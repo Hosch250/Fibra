@@ -63,7 +63,9 @@ public class KeyTests
     [InlineData("abcde", "abced", 1)]
     [InlineData("abcde", "abcde", 0)]
     [InlineData("abcde", "acde", 0)]
-    [InlineData("abcde", "eabcd", 4)] // React's algorithm also moves the four here.
+    [InlineData("abcde", "eabcd", 1)] // React's algorithm moves the other four.
+    [InlineData("abcdefgh", "agcdefbh", 2)]
+    [InlineData("abcde", "edcba", 4)]
     public void Only_children_out_of_order_move(string before, string after, int moves)
     {
         Render(before);
@@ -71,6 +73,20 @@ public class KeyTests
         Render(after);
         Assert.Equal(moves, _host.Operations.Count(o => o == "move"));
         Assert.DoesNotContain("create", _host.Operations);
+    }
+
+    [Fact]
+    public void No_order_needs_more_moves_than_necessary()
+    {
+        var random = new Random(1);
+        for (var i = 0; i < 200; i++)
+        {
+            var order = Enumerable.Range(0, 7).ToArray();
+            random.Shuffle(order);
+            var longest = Enumerable.Range(0, 1 << order.Length).Select(set => order.Where(n => (set >> n & 1) == 1).ToArray())
+                .Where(series => series.SequenceEqual(series.Order())).Max(series => series.Length);
+            Assert.Equal(order.Length - longest, Moves.Fewest([.. order.Select(n => (n, n))]).Count);
+        }
     }
 
     [Fact]

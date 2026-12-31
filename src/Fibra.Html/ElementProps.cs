@@ -7,13 +7,17 @@ public static partial class Html
     /// <summary>What HTML and SVG elements share. Records only what was set, under its DOM name.</summary>
     public abstract partial class ElementProps
     {
-        private readonly Dictionary<string, string?> _attributes = [];
-        private readonly Dictionary<(string Type, bool Capture), EventBinding> _handlers = [];
+        private static readonly Dictionary<string, string?> NoAttributes = [];
+        private static readonly Dictionary<(string Type, bool Capture), EventBinding> NoHandlers = [];
+
+        // Only made when they're needed, because most elements have just one of them.
+        private Dictionary<string, string?>? _attributes;
+        private Dictionary<(string Type, bool Capture), EventBinding>? _handlers;
 
         /// <summary>By DOM name. Null means set to nothing, so that a spread can turn an attribute off.</summary>
-        internal IReadOnlyDictionary<string, string?> Attributes => _attributes;
+        internal Dictionary<string, string?> Attributes => _attributes ?? NoAttributes;
         /// <summary>By DOM event type, such as "click". React's onChange has the type "change".</summary>
-        internal IReadOnlyDictionary<(string Type, bool Capture), EventBinding> Handlers => _handlers;
+        internal Dictionary<(string Type, bool Capture), EventBinding> Handlers => _handlers ?? NoHandlers;
         internal Style? StyleValue { get; private set; }
         internal string? InnerHtmlValue { get; private set; }
         internal bool HasAutoFocus { get; private set; }
@@ -41,13 +45,13 @@ public static partial class Html
             {
                 if (value is null) return;
                 key = value.key ?? key;
-                foreach (var (name, text) in value._attributes)
+                foreach (var (name, text) in value.Attributes)
                 {
-                    _attributes[name] = text;
+                    Set(name, text);
                     // A URL replaces a function too.
                     if (name is "action" or "formaction") SubmitAction = value.SubmitAction;
                 }
-                foreach (var (type, handler) in value._handlers) _handlers[type] = handler;
+                foreach (var (type, handler) in value.Handlers) (_handlers ??= [])[type] = handler;
                 StyleValue = value.StyleValue ?? StyleValue;
                 InnerHtmlValue = value.InnerHtmlValue ?? InnerHtmlValue;
                 HasAutoFocus |= value.HasAutoFocus;
@@ -56,9 +60,11 @@ public static partial class Html
             }
         }
 
+        private void Set(string name, string? value) => (_attributes ??= [])[name] = value;
+
         private protected void Attribute(string name, string? value)
         {
-            if (value is not null) _attributes[name] = value;
+            if (value is not null) Set(name, value);
         }
 
         private protected void Attribute(string name, double? value) => Attribute(name, AttributeText.Of(value));
@@ -67,12 +73,12 @@ public static partial class Html
         /// <summary>Present or absent, such as disabled. False is recorded, because it overrides an earlier true.</summary>
         private protected void Flag(string name, BoolOrString? value)
         {
-            if (value is not null) _attributes[name] = value.Value.Value is bool flag ? (flag ? "" : null) : (string?)value.Value.Value;
+            if (value is not null) Set(name, value.Value.Value is bool flag ? (flag ? "" : null) : (string?)value.Value.Value);
         }
 
         private protected void Flag(string name, bool? value)
         {
-            if (value is { } flag) _attributes[name] = flag ? "" : null;
+            if (value is { } flag) Set(name, flag ? "" : null);
         }
 
         /// <summary>The word "true" or "false", such as draggable.</summary>
@@ -86,7 +92,7 @@ public static partial class Html
 
         private protected void Listen<E>(string type, Handler<E>? handler, bool capture = false) where E : Event, IEvent<E>
         {
-            if (EventBinding.Create(handler) is { } binding) _handlers[(type, capture)] = binding;
+            if (EventBinding.Create(handler) is { } binding) (_handlers ??= [])[(type, capture)] = binding;
         }
     }
 

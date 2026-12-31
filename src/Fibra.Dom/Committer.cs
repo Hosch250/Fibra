@@ -193,6 +193,11 @@ internal sealed class Committer
     private void Place(Fiber fiber, int container)
     {
         var before = FindNext(fiber);
+        if (fiber.Kind is FiberKind.Host or FiberKind.Text)
+        {
+            _buffer.Insert(container, fiber.NodeId, before);
+            return;
+        }
         foreach (var node in TopNodes(fiber).AsEnumerable().Reverse())
         {
             _buffer.Insert(container, node, before);
