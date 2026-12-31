@@ -13,6 +13,9 @@ test.describe.configure({ mode: "default" });
 test.setTimeout(180_000);
 test.skip(process.env.npm_lifecycle_event === "test:published", "Published apps have no hot reload.");
 
+/** DevTools load after the app has rendered. Firefox warns when the page or the server goes away during that. */
+const devToolsLoad = page => expect(page.locator("fibra-devtools")).toBeAttached({ timeout: 30_000 });
+
 /** A copy of an app that the test can edit, with "dotnet watch" running on it. */
 const watched = test.extend({
   app: async ({ page }, use) => {
@@ -41,6 +44,7 @@ const watched = test.extend({
       await expect.poll(() => log).toContain("Waiting for changes");
       await page.goto(url);
       await expect(page.locator("#app > *").first()).toBeAttached({ timeout: 30_000 });
+      await devToolsLoad(page);
       await use({
         edit(from, to, file = "App/App.csxm") {
           const path = join(folder, file);
@@ -149,6 +153,7 @@ watched("Edits to the CSS of libraries show, also after a reload", async ({ page
   for (let i = 0; i < 3; i++) {
     await page.reload();
     await showLatest();
+    await devToolsLoad(page);
     await page.waitForTimeout(500);
     await showLatest();
     await editAll();
@@ -185,6 +190,7 @@ watched("A changed composes starts the app again", async ({ page, app, errors })
   await expect(label).toHaveClass(/^label_\w+ wide_\w+$/);
   expect(await isSamePage()).toBe(false);
 
+  await devToolsLoad(page);
   await markPage();
   app.edit("composes: wide;", "composes: wider;", "App/App.module.css");
   await spacingIs("5px");
