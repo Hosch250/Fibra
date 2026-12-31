@@ -24,7 +24,7 @@ Each sample teaches one thing. This is a good order to read them in:
 | `samples/Routes` | pages, links, a shared layout, state in the address, and asking before leaving a page |
 | `samples/Lazy/App` | code that is downloaded when it's needed, and what to show until then |
 | `samples/Editor` | [a JavaScript library](#use-a-javascript-library) from npm, ProseMirror, with a toolbar in Fibra |
-| `samples/Notes/Server` | shared state in a context, and an ASP.NET Core server, with [tests](../samples/Notes/Tests) that stand in for it |
+| `samples/Notes/Server` | loading and saving data that components share, and an ASP.NET Core server, with [tests](../samples/Notes/Tests) that stand in for it |
 | `samples/Packages/Shop` | a component library, `Acme.Ui`, that an app gets from a NuGet package |
 
 For `Notes`, open the address that the server prints. Run the tests with `dotnet test samples/Todo/Tests` and `dotnet test samples/Notes/Tests`.
@@ -233,14 +233,38 @@ var (orders, user) = UseTask(async (data, cancel) => {
 This applies to all queries:
 
 - **One request for all:** components with the same key share the data.
-- **After a save,** call `Data.Orders.Invalidate(customerId)`, or `Data.Orders.Invalidate()` for all customers. Components that show the data load it again, and keep the old data until the new is there.
+- **To save a change,** use [`UpdateAsync`](#save-a-change), which shows it at once.
+- **When the data has changed in another way,** call `Data.Orders.Invalidate(customerId)`, or `Data.Orders.Invalidate()` for all customers. Components that show the data load it again, and keep the old data until the new is there.
 - **Load early** with `Data.Orders.Preload(customerId)`, such as when the pointer moves over a link: `<Link to={address} onMouseEnter={() => Data.Orders.Preload(id)}>`.
 - **Going back to a page** shows its data at once, and loads it again in the background if it's older than ten seconds. Data that nothing shows is kept for five minutes. Change that with `new(…) { KeepFor = TimeSpan.FromMinutes(1) }`.
 - **For several values,** use a tuple or a record as the key: `Query<(int Customer, int Page), Order[]>`, and `UseTask(Data.Orders, (customerId, page))`.
 - **After logging out,** call `Query.Clear()`. It forgets the data of all queries, so that the next user doesn't see it.
 - **If the first load fails,** the `<ErrorBoundary>` shows its fallback, and only its `reset` loads again. `Invalidate` doesn't.
 - **If loading again fails,** the old data stays, and the error goes to the console.
-- **In tests,** each `TestScreen` has its own data, and can [replace what a query loads](#replace-loaded-data-in-a-test). Call `Invalidate` and `Preload` inside `screen.Act(…)`.
+- **In tests,** each `TestScreen` has its own data, and can [replace what a query loads](#replace-loaded-data-in-a-test). Call `Invalidate`, `Preload` and `UpdateAsync` inside `screen.Act(…)`.
+
+### Save a change
+
+`UpdateAsync` shows a change at once, in all components that use the data. Then it saves, and loads the data again:
+
+```csharp
+async Task Add(Order order) {
+  try {
+    await Data.Orders.UpdateAsync(customerId,
+      orders => [.. orders, order],        // on the page at once
+      () => Api.SaveOrderAsync(order));    // then saved
+  } catch (HttpRequestException) {
+    setError("The order couldn't be saved.");
+  }
+}
+```
+
+- **Without a key,** leave out the first argument: `Data.CurrentUser.UpdateAsync(user => user with { Name = name }, () => …)`.
+- **The save has to throw when it fails.** `HttpClient` only does that for a refused request if you call `response.EnsureSuccessStatusCode()`. The change then goes away by itself, and you tell the user.
+- **Return new data** from the first function, as with state. Don't change the old.
+- **The `await` ends with the save.** The data loads again after that, and the change stays on the page until then.
+
+[The Notes sample](../samples/Notes/App/Data.cs) does this. For data that isn't in a query, use `UseOptimistic`.
 
 ## Load pages on demand
 
@@ -415,7 +439,10 @@ screen.Render(<App/>);
 
 - **To test an error,** throw in the function: `id => throw new HttpRequestException()`.
 - **To test the fallback,** return a task that the test finishes. With `var answer = new TaskCompletionSource<Order[]>();`, that's `_ => answer.Task`, and later `screen.Act(() => answer.SetResult([]))`.
-- **To test a save,** call `Stub` again with the new data. It's there after the app calls `Invalidate`.
+- **To test a save,** add `.StubSave(Data.Orders)`. `UpdateAsync` then doesn't call your save function, and what it saved stays in the stubbed data.
+- **To test a save that fails,** pass a function that throws: `.StubSave(Data.Orders, () => throw new HttpRequestException())`. It can also return a task that the test ends, to look at the page during the save.
+- **To check what is sent to the server,** don't stub the save, and [stand in for the server](../samples/Notes/Tests/FakeServer.cs) instead.
+- **To test other changes,** call `Stub` again with the new data. It's there after an `Invalidate`.
 
 ### Tests in `.cs` files
 

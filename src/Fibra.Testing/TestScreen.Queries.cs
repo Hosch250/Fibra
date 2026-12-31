@@ -45,4 +45,19 @@ public sealed partial class TestScreen
     /// <summary>For a test that looks at when the load is cancelled.</summary>
     /// <inheritdoc cref="Stub{T}(Query{T}, Func{Task{T}})"/>
     public TestScreen Stub<T>(Query<T> query, Func<CancellationToken, Task<T>> load) => Stub(query.Inner, (_, cancel) => load(cancel));
+
+    /// <summary>
+    /// Replaces the save function that the app passes to UpdateAsync of a query, on this screen only. What is saved this
+    /// way stays in the data when it loads again, until the next Stub for the query.
+    /// </summary>
+    /// <param name="query">Such as Data.Orders.</param>
+    /// <param name="save">Null for a save that works at once. To test an error, it can throw. To look at the page during the save, return a task that the test ends.</param>
+    public TestScreen StubSave<TKey, T>(Query<TKey, T> query, Func<Task>? save = null) where TKey : notnull
+    {
+        Page.Queries.SaveStubs[query] = save ?? (() => Task.CompletedTask);
+        return this;
+    }
+
+    /// <inheritdoc cref="StubSave{TKey, T}(Query{TKey, T}, Func{Task})"/>
+    public TestScreen StubSave<T>(Query<T> query, Func<Task>? save = null) => StubSave(query.Inner, save);
 }

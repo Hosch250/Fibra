@@ -39,10 +39,46 @@ public sealed class Query<TKey, T>(Func<TKey, CancellationToken, Task<T>> load) 
     /// <inheritdoc cref="Invalidate(TKey)"/>
     public void Invalidate() => QueryCache.ForEach(QueryCache.Current.AllOf(this), entry => entry.Invalidate());
 
+    /// <summary>
+    /// Shows a change at once in all components that show the data for a key, and saves it. Then the data loads again. If
+    /// the save fails, the change goes away, and the exception comes from here.
+    /// </summary>
+    /// <param name="key">The key of the data to change.</param>
+    /// <param name="change">Returns the changed data, and leaves the old as it is. Isn't called when there's no data yet.</param>
+    /// <param name="save">Changes the data on the server, and throws if that fails. The task here ends with it.</param>
+    public async Task UpdateAsync(TKey key, Func<T, T> change, Func<Task> save)
+    {
+        var cache = QueryCache.Current;
+        var entry = (QueryEntry<T>?)cache.Find(this, key);
+        var shown = entry?.Change(change);
+        var stub = cache.SaveStubs.GetValueOrDefault(this);
+        try { await ((stub ?? save)() ?? throw new InvalidOperationException("The save function of UpdateAsync returned null instead of a task.")); }
+        catch when (shown is not null)
+        {
+            entry!.TakeBack(shown);
+            throw;
+        }
+        shown?.IsSaved = true;
+        if (stub is not null) KeepInStub(cache, key, change);
+        // The data may have been cleared meanwhile, and be another entry now.
+        cache.Find(this, key)?.Invalidate();
+    }
+
     internal QueryEntry<T> EntryOf(TKey key, QueryCache cache) =>
         (QueryEntry<T>)cache.GetOrAdd(this, key, () => new QueryEntry<T>(cache, cancel => LoadOf(cache)(key, cancel), KeepFor));
 
     /// <summary>Looks each time, because a test can replace it after the first load.</summary>
+    /// <summary>Without a server, later loads in a test wouldn't have what was saved.</summary>
+    private void KeepInStub(QueryCache cache, TKey key, Func<T, T> change)
+    {
+        var before = LoadOf(cache);
+        cache.Stubs[this] = async Task<T> (TKey asked, CancellationToken cancel) =>
+        {
+            var data = await before(asked, cancel);
+            return EqualityComparer<TKey>.Default.Equals(asked, key) ? change(data) : data;
+        };
+    }
+
     private Func<TKey, CancellationToken, Task<T>> LoadOf(QueryCache cache) =>
         cache.Stubs.TryGetValue(this, out var stub) ? (Func<TKey, CancellationToken, Task<T>>)stub : load;
 }
@@ -73,4 +109,11 @@ public sealed class Query<T>(Func<CancellationToken, Task<T>> load)
     /// until the new is there.
     /// </summary>
     public void Invalidate() => Inner.Invalidate();
+
+    /// <summary>
+    /// Shows a change at once in all components that show the data, and saves it. Then the data loads again. If the save
+    /// fails, the change goes away, and the exception comes from here.
+    /// </summary>
+    /// <inheritdoc cref="Query{TKey, T}.UpdateAsync"/>
+    public Task UpdateAsync(Func<T, T> change, Func<Task> save) => Inner.UpdateAsync(default, change, save);
 }

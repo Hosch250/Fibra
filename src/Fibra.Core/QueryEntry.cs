@@ -11,6 +11,7 @@ internal sealed class QueryEntry<T>(QueryCache cache, Func<CancellationToken, Ta
     private static readonly TimeSpan NewFor = TimeSpan.FromSeconds(10);
 
     private readonly List<(IComponentInstance Component, Action OnChange)> _users = [];
+    private readonly QueryChanges<T> _data = new();
     /// <summary>Done once there's data, or an error instead. Without the data, or the first one would stay in memory.</summary>
     private TaskCompletionSource<bool> _first = new();
     private CancellationTokenSource? _loading;
@@ -23,7 +24,7 @@ internal sealed class QueryEntry<T>(QueryCache cache, Func<CancellationToken, Ta
     private TimeSpan _loadedAt, _unusedSince = cache.Now;
 
     /// <summary>The latest data. Only when <see cref="WaitAsync"/> is done.</summary>
-    public T Value { get; private set; } = default!;
+    public T Value => _data.Value;
 
     /// <summary>Whether the cache doesn't have it anymore. Then the components need another one.</summary>
     public bool IsForgotten { get; private set; }
@@ -32,7 +33,7 @@ internal sealed class QueryEntry<T>(QueryCache cache, Func<CancellationToken, Ta
 
     public bool IsExpired(TimeSpan now)
     {
-        if (_users.Count > 0 || _loading is not null) return false;
+        if (_users.Count > 0 || _loading is not null || _data.IsSaving) return false;
         var unused = now - (_loadedAt > _unusedSince ? _loadedAt : _unusedSince);
         return unused > keepFor && unused > NewFor;
     }
@@ -64,9 +65,27 @@ internal sealed class QueryEntry<T>(QueryCache cache, Func<CancellationToken, Ta
         else if (_loading is not null || _users.Count > 0) Load();
     }
 
+    /// <summary>Shows a change before it's saved. Null when there's no data to change.</summary>
+    public QueryChange<T>? Change(Func<T, T> apply)
+    {
+        if (!HasValue || IsForgotten) return null;
+        var change = _data.Add(apply);
+        NotifyUsers();
+        return change;
+    }
+
+    /// <summary>For a change that couldn't be saved.</summary>
+    public void TakeBack(QueryChange<T> change)
+    {
+        if (!_data.Remove(change, ReportError)) return;
+        NotifyUsers();
+        LoadAgainIf(_isStale);
+    }
+
     public void Forget()
     {
         IsForgotten = true;
+        _data.Clear();
         var loading = _loading;
         End();
         _first.TrySetResult(true);
@@ -91,7 +110,11 @@ internal sealed class QueryEntry<T>(QueryCache cache, Func<CancellationToken, Ta
     private void LoadIfNeeded()
     {
         // After an error, and when nothing shows the old data, it starts over.
-        if (_first.Task.IsFaulted || (HasValue && _isStale && _users.Count == 0)) _first = new();
+        if (_first.Task.IsFaulted || (HasValue && _isStale && _users.Count == 0))
+        {
+            _first = new();
+            _data.Clear();
+        }
         if (!_first.Task.IsCompleted && (_loading is null || _loadsAgain)) Load();
     }
 
@@ -104,9 +127,15 @@ internal sealed class QueryEntry<T>(QueryCache cache, Func<CancellationToken, Ta
         loading?.Cancel();
     }
 
-    /// <summary>Loads now, instead of what is loading.</summary>
+    /// <summary>Loads now, instead of what is loading. During a save, it waits for that.</summary>
     private void Load()
     {
+        if (_data.IsSaving)
+        {
+            (_isStale, _loadsAgain) = (true, _loading is not null);
+            return;
+        }
+        _data.BeginLoad();
         var last = _loading;
         (_loading, _loadsAgain) = (new(), false);
         // Not "async void", which xUnit would wait for.
@@ -126,8 +155,10 @@ internal sealed class QueryEntry<T>(QueryCache cache, Func<CancellationToken, Ta
         }
         // Another load has taken its place, or nothing needs it anymore.
         if (loading != _loading) return;
-        var loadsAgain = _loadsAgain;
-        (Value, _loadedAt, _isStale) = (value, cache.Now, loadsAgain);
+        var loadsAgain = _loadsAgain || _data.HasNew;
+        // With new changes, the page keeps what it shows. On top of this answer, they could be there twice.
+        if (!_data.HasNew) _data.Set(value);
+        (_loadedAt, _isStale) = (cache.Now, loadsAgain);
         End();
         _first.TrySetResult(true);
         NotifyUsers();
@@ -157,8 +188,13 @@ internal sealed class QueryEntry<T>(QueryCache cache, Func<CancellationToken, Ta
             // It may have been a preload, which nothing waits for.
             _ = _first.Task.Exception;
         }
-        else if (_users.Count > 0) _users[0].Component.ReportUnhandled(error);
+        else ReportError(error);
         LoadAgainIf(loadsAgain);
+    }
+
+    private void ReportError(Exception error)
+    {
+        if (_users.Count > 0) _users[0].Component.ReportUnhandled(error);
     }
 
     private void End() => (_loading, _loadsAgain, _waiting, _isPreloading) = (null, false, 0, false);

@@ -2,20 +2,17 @@ using System.Net;
 using NotesSample;
 using NotesShared;
 
-/// <summary>Each test gets an instance of its own, and so its own server.</summary>
+/// <summary>Each test gets a server of its own. That works because xUnit runs the tests of one class one after another.</summary>
 public class NotesAppTests {
   private readonly FakeServer server = new();
+
+  public NotesAppTests() => Data.Http = server.Client;
 
   private static Note NewNote(string text) => new(Guid.NewGuid(), text);
   private static string[] Shown(TestScreen screen) => screen.QueryAllByRole("listitem").Select(item => item.Text).ToArray();
 
-  /// <summary>The app after its first download.</summary>
-  private async Task<TestScreen> RenderWith(params Note[] notes) {
-    var screen = Render(<NotesApp http={server.Client}/>);
-    server.Take("GET").Answer(notes);
-    await screen.FindByRole("list");
-    return screen;
-  }
+  /// <summary>The app with these notes. For what it loads, no server is needed.</summary>
+  private static TestScreen RenderWith(params Note[] notes) => new TestScreen().Stub(Data.Notes, [.. notes]).Render(<NotesApp/>);
 
   private static void Add(TestScreen screen, string text) {
     screen.GetByLabelText("New note").Type(text);
@@ -23,19 +20,26 @@ public class NotesAppTests {
   }
 
   [Fact]
-  public async Task DownloadsTheNotes() {
-    var screen = Render(<NotesApp http={server.Client}/>);
+  public void ShowsTheNotes() {
+    var screen = RenderWith(NewNote("Milk"), NewNote("Bread"));
+    Assert.Equal("Notes (2)", screen.GetByRole("heading").Text);
+    Assert.Equal(["Milk", "Bread"], Shown(screen));
+  }
+
+  [Fact]
+  public async Task DownloadsTheNotesOnce() {
+    var screen = Render(<NotesApp/>);
     Assert.NotNull(screen.QueryByText("Loading…"));
 
-    server.Take("GET").Answer(NewNote("Milk"), NewNote("Bread"));
-    await screen.FindByRole("heading", "Notes (2)");
-    Assert.Equal(["Milk", "Bread"], Shown(screen));
+    server.Take("GET").Answer(NewNote("Milk"));
+    await screen.FindByText("Milk");
     Assert.Null(screen.QueryByText("Loading…"));
+    Assert.False(server.HasRequests);
   }
 
   [Fact]
   public async Task DownloadsAgainAfterAFailure() {
-    var screen = Render(<NotesApp http={server.Client}/>);
+    var screen = Render(<NotesApp/>);
     server.Take("GET").Answer(HttpStatusCode.InternalServerError);
     var alert = await screen.FindByRole("alert");
     Assert.StartsWith("The notes couldn't be loaded.", alert.Text);
@@ -48,32 +52,38 @@ public class NotesAppTests {
 
   [Fact]
   public async Task ShowsANewNoteBeforeItIsSaved() {
-    var screen = await RenderWith(NewNote("Milk"));
+    var screen = RenderWith(NewNote("Milk"));
     Add(screen, "Bread");
 
     // The server hasn't answered yet.
     Assert.Equal(["Milk", "Bread"], Shown(screen));
+    Assert.Equal("Notes (2)", screen.GetByRole("heading").Text);
     Assert.Equal("", screen.GetByLabelText("New note").Value);
     var request = server.Take("POST");
     Assert.Equal("Bread", (await request.ReadNote())!.Text);
+
+    // Then the notes load again.
+    screen.Stub(Data.Notes, [NewNote("Milk"), NewNote("Bread"), NewNote("From someone else")]);
     request.Answer(HttpStatusCode.NoContent);
+    await screen.FindByText("From someone else");
+    Assert.Equal(3, Shown(screen).Length);
   }
 
   [Fact]
   public async Task TakesANoteBackWhenTheServerRefusesIt() {
-    var screen = await RenderWith(NewNote("Milk"));
+    var screen = RenderWith(NewNote("Milk"));
     Add(screen, "Bread");
     server.Take("POST").Answer(HttpStatusCode.BadRequest);
 
     var alert = await screen.FindByRole("alert");
-    Assert.StartsWith("'Bread' couldn't be saved.", alert.Text);
+    Assert.Equal("'Bread' couldn't be saved.", alert.Text);
     Assert.Equal(["Milk"], Shown(screen));
     Assert.Equal("Notes (1)", screen.GetByRole("heading").Text);
   }
 
   [Fact]
-  public async Task NeedsATextToAdd() {
-    var screen = await RenderWith();
+  public void NeedsATextToAdd() {
+    var screen = RenderWith();
     var add = screen.GetByRole("button", "Add");
     Assert.True(add.IsDisabled);
     screen.GetByLabelText("New note").Type("  ");
@@ -84,17 +94,9 @@ public class NotesAppTests {
 
   [Fact]
   public void StopsTheDownloadWhenItIsRemoved() {
-    var screen = Render(<NotesApp http={server.Client}/>);
+    var screen = Render(<NotesApp/>);
     var request = server.Take("GET");
     screen.Unmount();
     Assert.True(request.IsCanceled);
-  }
-
-  /// <summary>A test can also give a component a context of its own, without the provider and its requests.</summary>
-  [Fact]
-  public void ShowsWhatIsInTheContext() {
-    var store = new NotesStore([NewNote("Milk")], IsLoading: false, Error: null, Add: _ => { }, Reload: () => { });
-    var screen = Render(<NotesContext value={store}><NoteCount/></NotesContext>);
-    Assert.Equal("Notes (1)", screen.GetByRole("heading").Text);
   }
 }

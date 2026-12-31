@@ -13,6 +13,8 @@ internal sealed class FakeServer : HttpMessageHandler
     /// <summary>For the app.</summary>
     public HttpClient Client { get; }
 
+    public bool HasRequests => _requests.Count > 0;
+
     /// <summary>The oldest request that the test hasn't taken yet.</summary>
     public FakeRequest Take(string method)
     {

@@ -18,6 +18,9 @@ internal sealed class QueryCache(TimeProvider time)
     /// <summary>For each query that a test has replaced, the function that loads instead. Clear keeps them.</summary>
     public Dictionary<object, Delegate> Stubs { get; } = [];
 
+    /// <summary>For each query, the function that a test has save instead.</summary>
+    public Dictionary<object, Func<Task>> SaveStubs { get; } = [];
+
     /// <summary>How many keys it has data for, or loads it.</summary>
     public int Count => _entries.Count;
 

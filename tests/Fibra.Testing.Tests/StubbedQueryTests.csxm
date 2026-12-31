@@ -76,6 +76,75 @@ public class StubbedQueryTests {
     screen.Render(<Suspense><StubbedBoth orders={Orders} user={User}/></Suspense>);
     Assert.Equal("<h1>Ana: Tea</h1>", screen.Html);
   }
+
+  private static Task AddMilk(int customer = 1) => Orders.UpdateAsync(customer, all => [.. all, "Milk"], () => throw new InvalidOperationException("The real server"));
+
+  [Fact]
+  public void KeepsWhatIsSavedInTheStub() {
+    var screen = new TestScreen().Stub(Orders, _ => ["Tea"]).StubSave(Orders);
+    screen.Render(<Suspense><StubbedOrders query={Orders} id={1}/><StubbedOrders query={Orders} id={2}/></Suspense>);
+    screen.Act(() => _ = AddMilk());
+    Assert.Equal("<p>Tea, Milk</p><p>Tea</p>", screen.Html);
+    screen.Act(() => _ = AddMilk(2));
+    screen.Act(() => Orders.Invalidate());
+    Assert.Equal("<p>Tea, Milk</p><p>Tea, Milk</p>", screen.Html);
+
+    screen.Stub(Orders, _ => ["Juice"]);
+    screen.Act(() => Orders.Invalidate());
+    Assert.Equal("<p>Juice</p><p>Juice</p>", screen.Html);
+  }
+
+  [Fact]
+  public void ShowsTheChangeDuringTheSave() {
+    var save = new TaskCompletionSource();
+    var loads = 0;
+    var screen = new TestScreen().Stub(Orders, _ => { loads++; return ["Tea"]; }).StubSave(Orders, () => save.Task);
+    screen.Render(<Suspense><StubbedOrders query={Orders} id={1}/></Suspense>);
+    screen.Act(() => _ = AddMilk());
+    Assert.Equal("<p>Tea, Milk</p>", screen.Html);
+    Assert.Equal(1, loads);
+    screen.Act(save.SetResult);
+    Assert.Equal("<p>Tea, Milk</p>", screen.Html);
+    Assert.Equal(2, loads);
+  }
+
+  [Fact]
+  public void TakesTheChangeBackWhenTheSaveThrows() {
+    var screen = new TestScreen().Stub(User, "Ana").StubSave(User, () => throw new HttpRequestException("No server"));
+    screen.Render(<Suspense><StubbedUser query={User}/><StubbedRename query={User}/></Suspense>);
+    screen.GetByRole("button").Click();
+    Assert.Equal("<h1>Ana</h1><button>No server</button>", screen.Html);
+    screen.StubSave(User);
+    screen.GetByRole("button").Click();
+    Assert.Equal("<h1>Ben</h1><button>Saved</button>", screen.Html);
+  }
+
+  [Fact]
+  public void OtherScreensSaveForReal() {
+    var stubbed = new TestScreen().StubSave(User);
+    var other = new TestScreen().Stub(User, "Ana");
+    other.Render(<Suspense><StubbedUser query={User}/><StubbedRename query={User}/></Suspense>);
+    other.GetByRole("button").Click();
+    Assert.Equal("<h1>Ana</h1><button>The real server</button>", other.Html);
+    stubbed.Render(<Suspense><StubbedUser query={User}/><StubbedRename query={User}/></Suspense>);
+    stubbed.GetByRole("button").Click();
+    Assert.Equal("<h1>Ben</h1><button>Saved</button>", stubbed.Html);
+  }
+}
+
+Node StubbedRename(Query<string?> query) {
+  var (status, setStatus) = UseState("Rename");
+
+  async Task Save() {
+    try {
+      await query.UpdateAsync(_ => "Ben", () => throw new HttpRequestException("The real server"));
+      setStatus("Saved");
+    } catch (HttpRequestException error) {
+      setStatus(error.Message);
+    }
+  }
+
+  return <button onClick={Save}>{status}</button>;
 }
 
 Node StubbedOrders(Query<int, string[]> query, int id) => <p>{string.Join(", ", UseTask(query, id))}</p>;

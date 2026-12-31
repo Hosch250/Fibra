@@ -604,6 +604,7 @@ var orders = UseTask(Data.Orders, customerId);   // in any component
 Data.Orders.Invalidate(customerId);              // after a save. Without a key, for all keys
 Data.Orders.Preload(customerId);                 // before a component needs it
 Query.Clear();                                   // after logging out
+await Data.Orders.UpdateAsync(customerId, all => [.. all, order], () => Api.SaveAsync(order));   // shows, saves, loads again
 
 var (orders, user) = UseTask(async (data, cancel) => {   // several at once
   var orders = data.Get(Data.Orders, customerId);
@@ -618,6 +619,11 @@ var (orders, user) = UseTask(async (data, cancel) => {   // several at once
 - **Data that comes back to the page** shows at once, and loads again if it's older than ten seconds. That limit is there for data that was just preloaded, or that moved from one page to another.
 - **Data that nothing shows** is kept for `KeepFor`, five minutes by default. There's no timer: it goes the next time that another key is needed.
 - **Several queries in one component:** two hooks load one after the other, as above. A function with a `QueryReader`, the `data` above, starts them together, and can also use the data of one as the key of another, or load something else. When the data of a query that it has read changes, it runs again. The old result stays until the new one is there, and also when the function fails, which is reported as unhandled.
+- **`UpdateAsync`** shows a change in all components with the data before it's saved. Its task ends with the save. Then the data loads again, and the change stays until the new data is there, also when that load fails.
+  - **When the save fails,** only its own change goes away, and the exception goes to the caller. Later changes are applied again without it. One that throws then goes too, and its exception is reported as unhandled.
+  - **During a save, the data doesn't load,** and an answer from a load that began before isn't shown. Nobody knows whether it has the change already, and on top of it a new item could be there twice. So with several saves at once, the data loads after the last one.
+  - **Without data,** such as during the first load, it only saves, and the data loads again after that.
+  - `UseOptimistic` (4.7) is for data that isn't in a query. Only the component that calls it sees the change, and it ends with the action, before a query has loaded again.
 - **`Query.Clear()`** forgets the data of all queries. Components that show some don't keep it, but show the fallback until the new data is there.
 - **Errors:** without any data, all components that wait throw, and the first `reset` loads again for all of them. `Invalidate` doesn't, because a boundary only goes on after its `reset`. When loading again fails, the old data stays, and the error is reported as unhandled.
 - **Where the data is:** not in the query, which is a static field, but with the running app. In `Fibra.Testing`, each screen has its own, and can replace what a query loads (10).
@@ -1179,7 +1185,7 @@ Tests are `.csxm` files in any xUnit, NUnit or MSTest project that uses `Fibra.S
 - **Hidden elements aren't found**, except by test id. This is stricter than React Testing Library, which only skips them by role.
 - **Each screen is a page of its own**, so tests can run in parallel. The exception is `Culture.Set`, which is for the whole process.
 - **Not simulated:** layout (every size is 0) and CSS files. HTML from `dangerouslySetInnerHTML` is kept as text, and queries don't look into it. JavaScript doesn't run: `screen.StubModule("./editor.js")` stands in for the module of a `<JsComponent>` (5.14). It has the props, and can send events and answer commands. The values go through JSON there too, so a type that's missing from the context fails in a test. A browser function that the page lacks throws `NotSupportedException`; `screen.Stub("navigator.share", …)` adds it.
-- **`screen.Stub(query, …)`** replaces what a `Query` loads (5.9), on that screen only, so tests can still run in parallel. It takes the data or a function, which can return the data or a task, or throw. The rest works as in the app: suspending, `Invalidate`, errors. A stub that comes after the first load is for the next one. `Query.Clear()` keeps it.
+- **`screen.Stub(query, …)`** replaces what a `Query` loads (5.9), on that screen only, so tests can still run in parallel. It takes the data or a function, which can return the data or a task, or throw. The rest works as in the app: suspending, `Invalidate`, errors. A stub that comes after the first load is for the next one. `Query.Clear()` keeps it. `screen.StubSave(query, …)` replaces the save function of `UpdateAsync`. What is saved then stays in the stubbed data, as on a server.
 
 ## 11. Repository layout
 
