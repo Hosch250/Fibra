@@ -557,7 +557,7 @@ code --install-extension fibra.fibra-vscode
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Editors:** the number of references that Visual Studio and Rider show above C# members also counts generated code. Find references has the real uses.
-- **AI suggestions:** Copilot and similar tools can mix up Fibra with React while you type, such as `useState` for `UseState`, or `FontWeight` for `fontWeight`. No quick fix corrects that yet.
+- **AI suggestions:** Copilot and similar tools can mix up Fibra with React while you type, such as `useState` for `UseState`, or `FontWeight` for `fontWeight`.
 - **DevTools:** a click on a component's file can't open Visual Studio. It [copies the path](#devtools) instead.
 - **.NET 12:** Fibra is made for .NET 11. .NET 12 is to change the runtime in the browser, and debugging [works differently there](#breakpoints-when-your-own-server-serves-the-app).
 
