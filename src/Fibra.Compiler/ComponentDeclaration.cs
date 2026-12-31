@@ -34,9 +34,14 @@ internal sealed record ComponentDeclaration(
         {
             var rest = Props.FirstOrDefault(p => p.IsRest);
             var kind = rest is null ? RestKind.None : rest.IsIntrinsicProps ? RestKind.Intrinsic : RestKind.Component;
+            var children = Props.FirstOrDefault(p => p.PlainName == "children");
+            var childrenType = children?.Type.ToString().TrimEnd('?');
             return new(Name, [.. Props.Where(p => p != rest).Select(p => p.PlainName)], rest?.Name ?? "", kind, rest?.TypeName ?? "", IsLazy,
-                Props.FirstOrDefault(p => p.PlainName == "children" && p.IsFunction)?.Type.ToString().TrimEnd('?'),
-                [.. Props.Where(p => p.IsCallback).Select(p => p.PlainName)]);
+                children is { IsFunction: true } ? childrenType : null,
+                [.. Props.Where(p => p.IsCallback).Select(p => p.PlainName)])
+            {
+                ChildrenType = children is { IsFunction: false, TypeName: not "" } ? (children.TypeName, childrenType!) : null,
+            };
         }
     }
 
@@ -60,7 +65,7 @@ internal sealed record Prop(ParameterSyntax Parameter)
     /// <summary>[Rest] for an HTML element's props, such as "Html.ButtonProps?", and not for a component's "Card.Props".</summary>
     public bool IsIntrinsicProps => TypeName is not "Props" && TypeName.EndsWith("Props", StringComparison.Ordinal);
 
-    /// <summary>Only for .NET's own delegates: whether another type is one isn't known before C# binds names.</summary>
+    /// <summary>Only for .NET's own delegates. For others, see <see cref="ComponentIndex.WithDelegates"/>.</summary>
     public bool IsFunction => TypeName is "Func" or "Action";
 
     /// <summary>An Action&lt;T&gt;.</summary>

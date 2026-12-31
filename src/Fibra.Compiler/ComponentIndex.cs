@@ -16,8 +16,12 @@ public sealed record ComponentSignature(
     /// <summary>All parameters as text, for <see cref="ComponentIndex.DescribeAll"/>. Only for those of the same project, and empty in editors.</summary>
     public string Parameters { get; init; } = "";
 
+    /// <summary>The type of its "children" prop as written, and that type's last name, if it isn't known to be a function.</summary>
+    public (string Name, string Text)? ChildrenType { get; init; }
+
     public bool Equals(ComponentSignature? other) =>
         other is not null && (Name, RestName, Rest, RestType, IsLazy, ChildrenFunction, Parameters) == (other.Name, other.RestName, other.Rest, other.RestType, other.IsLazy, other.ChildrenFunction, other.Parameters)
+        && ChildrenType == other.ChildrenType
         && Props.SequenceEqual(other.Props) && Callbacks.SequenceEqual(other.Callbacks);
 
     public override int GetHashCode() => Name.GetHashCode();
@@ -44,6 +48,15 @@ public sealed class ComponentIndex : IEquatable<ComponentIndex>
     }
 
     public HtmlCatalog? Html { get; }
+
+    /// <summary>With the content checked of the components whose "children" is a delegate of the project itself.</summary>
+    /// <param name="types">Those of the project. Without some of them, C# reports wrong content.</param>
+    public ComponentIndex WithDelegates(IEnumerable<DeclaredType> types)
+    {
+        // By name, as for components. A name that something else has too could be that.
+        var delegates = new HashSet<string>(types.GroupBy(type => type.Name).Where(named => named.All(type => type.Kind == DeclaredType.Delegate)).Select(named => named.Key));
+        return new(_all.Select(s => s.ChildrenType is var (name, text) && delegates.Contains(name) ? s with { ChildrenFunction = text } : s), Html);
+    }
 
     public ComponentIndex Concat(ComponentIndex other) => new(_all.Concat(other._all), Html ?? other.Html);
 

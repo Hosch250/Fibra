@@ -62,7 +62,7 @@ A top-level function that returns anything other than `Node` is error **CSX0302*
 
   - It lowers to the same named argument as any other prop: `List.Create(items: orders, children: o => …)`. So `T` is inferred from `items`, and the lambda's parameter is typed, with completion inside it.
   - Anything else between the tags is error **CSX0311**, which names the expected delegate type. That includes text, more than one child, and markup that isn't a lambda.
-  - The lowering recognizes only a lambda here. Pass a method or a variable as a named prop: `children={renderOrder}`. The language server offers that as a code fix. In the same project, the lowering knows only `Func` and `Action` as delegate types; with another one, wrong content is Roslyn's error that a collection can't convert to it.
+  - The lowering recognizes only a lambda here. Pass a method or a variable as a named prop: `children={renderOrder}`. The language server offers that as a code fix. The lowering knows a delegate type of the same project by its name. For one that's declared inside of another type, wrong content is Roslyn's error that a collection can't convert to it.
   - It's only syntax: passing the same function as a named prop works too. React developers will expect `<List>{item => …}</List>` to work, and since hooks arrived React code uses render props much less, so custom hooks are often the simpler choice.
 - **Remaining props: `[Rest]`.** One parameter can be marked `[Rest]`. It collects every attribute the caller passes that isn't a declared parameter, the counterpart of React's `{ variant, ...rest }`:
 

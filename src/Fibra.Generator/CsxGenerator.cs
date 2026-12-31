@@ -31,11 +31,12 @@ public sealed class CsxGenerator : IIncrementalGenerator
             if (loadsOnDemand) output.AddSource("LazyAssembly.g.cs", Lowering.LazyAssemblyCode);
         });
 
-        var components = ownComponents
+        var types = FindTypes(context, declarations);
+        var components = ownComponents.Combine(types).Select((both, _) => new ComponentIndex(both.Left).WithDelegates(both.Right))
             .Combine(context.CompilationProvider.Select((compilation, _) => LibraryComponents.Find(compilation)))
-            .Select((both, _) => new ComponentIndex(both.Left).Concat(both.Right));
+            .Select((both, _) => both.Left.Concat(both.Right));
 
-        var clashes = FindClashes(context, declarations);
+        var clashes = types.Select((all, _) => NameClashes.Find(all));
         var isDebugLibrary = context.CompilationProvider.Select((compilation, _) =>
             compilation.Options is { OptimizationLevel: OptimizationLevel.Debug, OutputKind: OutputKind.DynamicallyLinkedLibrary });
         var inputs = files.Combine(components).Combine(clashes).Combine(settings).Combine(parseOptions).Combine(isDebugLibrary);
@@ -48,13 +49,14 @@ public sealed class CsxGenerator : IIncrementalGenerator
         });
     }
 
-    private static IncrementalValueProvider<NameClashes> FindClashes(IncrementalGeneratorInitializationContext context, IncrementalValuesProvider<FileDeclarations> declarations)
+    /// <summary>All of the project, from .csxm and .cs files.</summary>
+    private static IncrementalValueProvider<IEnumerable<DeclaredType>> FindTypes(IncrementalGeneratorInitializationContext context, IncrementalValuesProvider<FileDeclarations> declarations)
     {
         var csharpTypes = context.SyntaxProvider.CreateSyntaxProvider(
             (node, _) => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax,
             (found, _) => DeclaredType.From(found.Node, found.Node.SyntaxTree.FilePath)).Where(type => type is not null);
         return declarations.SelectMany((found, _) => found.Types).Collect().Combine(csharpTypes.Collect())
-            .Select((both, _) => NameClashes.Find(both.Left.Concat(both.Right.Select(type => type!))));
+            .Select((both, _) => both.Left.Concat(both.Right.Select(type => type!)));
     }
 
     private static void Generate(SourceProductionContext output, AdditionalText file, LoweringOptions options, ProjectSettings project)

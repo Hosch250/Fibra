@@ -8,7 +8,7 @@ namespace Fibra.Compiler;
 /// <param name="Kind">As an error message names it: "record" or "component", for example.</param>
 public sealed record DeclaredType(string Namespace, string Name, int Arity, string Kind, string Path)
 {
-    public const string Component = "component", PartialClass = "partial class";
+    public const string Component = "component", PartialClass = "partial class", Delegate = "delegate";
 
     /// <summary>Null for a node that isn't a type, or is one in another type.</summary>
     /// <param name="defaultNamespace">Used when the type isn't in a namespace declaration.</param>
@@ -21,7 +21,7 @@ public sealed record DeclaredType(string Namespace, string Name, int Arity, stri
         {
             TypeDeclarationSyntax t => new(space, t.Identifier.ValueText, t.TypeParameterList?.Parameters.Count ?? 0, KindOf(t), path),
             EnumDeclarationSyntax e => new(space, e.Identifier.ValueText, 0, "enum", path),
-            DelegateDeclarationSyntax d => new(space, d.Identifier.ValueText, d.TypeParameterList?.Parameters.Count ?? 0, "delegate", path),
+            DelegateDeclarationSyntax d => new(space, d.Identifier.ValueText, d.TypeParameterList?.Parameters.Count ?? 0, Delegate, path),
             _ => null,
         };
     }

@@ -533,7 +533,6 @@ code --install-extension fibra.fibra-vscode
 
 - **DevTools:** recording from the first render of the page, changing values, and opening a component's file in the editor.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
-- **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
 - **Styles:** `composes`.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Testing:** elements inside `dangerouslySetInnerHTML`, and dragging.

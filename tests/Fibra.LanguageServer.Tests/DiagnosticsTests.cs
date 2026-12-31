@@ -52,6 +52,18 @@ public class DiagnosticsTests
     }
 
     [Fact]
+    public async Task Content_for_a_delegate_follows_its_declaration()
+    {
+        const string source = "Node Row(Render children) => children(1);\nNode A(Render r) => <Row>{r$$}</Row>;";
+        var workspace = await TestWorkspace.CreateAsync(("Test.csxm", source), ("Types.cs", "namespace App; public delegate Node Render(int item);"));
+        Assert.StartsWith("CSX0311 '{r}' ", Assert.Single(await workspace.DiagnosticsAsync()));
+        Assert.Equal("Pass it as 'children'", Assert.Single(await workspace.FixesAsync()).Title);
+        await workspace.ChangeAsync("Types.cs", "namespace App;");
+        await workspace.ChangeAsync("Test.csxm", "delegate Node Render(int item);\n" + source);
+        Assert.StartsWith("CSX0311", Assert.Single(await workspace.DiagnosticsAsync()));
+    }
+
+    [Fact]
     public async Task Follow_changes_in_other_files_and_projects()
     {
         var workspace = await TestWorkspace.CreateAsync(

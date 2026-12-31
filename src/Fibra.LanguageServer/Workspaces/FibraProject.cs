@@ -14,8 +14,14 @@ internal sealed record FibraProject(
     ProjectId Id, ProjectSettings Settings, CSharpParseOptions ParseOptions, DocumentId LazyDocument,
     ImmutableSortedDictionary<string, FileDeclarations> Declarations, ComponentIndex LibraryComponents)
 {
-    public ComponentIndex Index => new ComponentIndex(OwnComponents).Concat(LibraryComponents);
-    private IEnumerable<ComponentSignature> OwnComponents => Declarations.Values.SelectMany(d => d.Components);
+    public ComponentIndex Index => IndexWith(Types);
+
+    /// <param name="types">All that are known of the project.</param>
+    public ComponentIndex IndexWith(IEnumerable<DeclaredType> types) => new ComponentIndex(OwnComponents).WithDelegates(types).Concat(LibraryComponents);
+
+    /// <summary>Those in .csxm files.</summary>
+    public IEnumerable<DeclaredType> Types => Declarations.Values.SelectMany(d => d.Types);
+    public IEnumerable<ComponentSignature> OwnComponents => Declarations.Values.SelectMany(d => d.Components);
 
     public SourceText LazyAssemblyCode => SourceText.From(!Settings.SplitsLazy && OwnComponents.Any(c => c.IsLazy) ? Lowering.LazyAssemblyCode : "");
 

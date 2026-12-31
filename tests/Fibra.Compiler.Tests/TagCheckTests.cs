@@ -31,6 +31,26 @@ public class TagCheckTests
     public Task Content_must_be_the_function(string content) => Harness.Expect(
         $"{List}Node A(Func<int, Node> render) => <List items={{new[] {{ 1 }}}}>{content}</List>;", "CSX0311");
 
+    /// <summary>In a .cs file, or in the .csxm file itself.</summary>
+    [Theory]
+    [InlineData("Render", "public delegate Node Render(int item);", true)]
+    [InlineData("Render", "delegate Node Render(int item);", false)]
+    [InlineData("Shared.Render<int>?", "namespace Shared { public delegate Node Render<T>(T item); }", true)]
+    public async Task Content_must_be_a_delegate_of_the_project(string type, string declaration, bool isInCSharp)
+    {
+        var (inCSharp, before) = isInCSharp ? (declaration.StartsWith("namespace") ? declaration : $"namespace App; {declaration}", "") : ("", declaration + "\n");
+        var result = await CompileAsync("text");
+        var error = Assert.Single(result.Diagnostics);
+        Assert.Equal("CSX0311", error.Id);
+        Assert.StartsWith($"The content of <Row> must be one lambda, of type '{type.TrimEnd('?')}'.", error.GetMessage());
+        Assert.Empty((await CompileAsync("{i => <b>{i}</b>}")).Diagnostics);
+
+        Task<Harness.Result> CompileAsync(string content) => Harness.Compile(new()
+        {
+            ["A.csxm"] = $"{before}Node Row({type} children) => <p>{{children?.Invoke(1)}}</p>;\nNode A() => <Row>{content}</Row>;", ["Types.cs"] = inCSharp,
+        });
+    }
+
     [Theory]
     [InlineData("<List items={new[] { 1 }}>{i => <li key={i}/>}</List>")]
     [InlineData("<List items={new[] { 1 }} children={render}/>")]
