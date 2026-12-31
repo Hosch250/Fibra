@@ -52,7 +52,7 @@ internal static class AccessibleName
 
     private static string? ContentOf(PageNode node, string tag) => node.Children.FirstOrDefault(child => child.Tag == tag) is { } child ? Content(child) : null;
 
-    private static string Content(PageNode node) => node.InnerHtml is null ? string.Concat(node.Children.Select(Part)) : node.TextContent;
+    private static string Content(PageNode node) => string.Concat(node.Children.Select(Part));
 
     private static string Part(PageNode node)
     {

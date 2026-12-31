@@ -57,7 +57,7 @@ internal sealed partial class PageNode
     }
 
     public bool IsDefaultChecked { get; private set; }
-    private bool IsDefaultSelected { get; set; }
+    public bool IsDefaultSelected { get; set; }
 
     public IEnumerable<PageNode> Options => Elements.Where(e => e.Tag == "option");
 

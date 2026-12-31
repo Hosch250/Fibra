@@ -1,0 +1,81 @@
+/// <summary>What queries and actions do with HTML from dangerouslySetInnerHTML.</summary>
+public class InnerHtmlTests {
+  private static TestScreen Show(string html) => Render(<div data-testid="html" dangerouslySetInnerHTML={new() { __html = html }}/>);
+
+  [Fact]
+  public void QueriesFindWhatIsInIt() {
+    var screen = Show("""<h2>News</h2><p>See <a href="#more">more</a>.</p><img src="a.png" alt="Map"><label>Name <input value="Ada"></label><p hidden>Secret</p>""");
+    Assert.Equal("h2", screen.GetByText("News").TagName);
+    Assert.Equal("#more", screen.GetByRole("link", "more").Attribute("href"));
+    Assert.Equal("a.png", screen.GetByAltText("Map").Attribute("src"));
+    Assert.Equal("Ada", screen.GetByLabelText("Name").Value);
+    Assert.Null(screen.QueryByText("Secret"));
+    Assert.Equal("See more.", screen.GetByText("See .").Text);
+  }
+
+  [Theory]
+  [InlineData("<b>a</b>  <br/>&nbsp;x &amp; y<!-- z -->")]
+  [InlineData("<p style='color:red'>a<p>b")]
+  [InlineData("<input checked disabled=''>")]
+  public void HtmlStaysAsItWasSet(string html) =>
+    Assert.Equal($"<div data-testid=\"html\">{html}</div>", Show(html).Html);
+
+  [Fact]
+  public void BrokenHtmlIsReadAsInABrowser() {
+    var screen = Show("<p>a<p>b<ul><li>c<li>d</ul><td>e");
+    Assert.Equal(["a", "b"], screen.GetAllByRole("paragraph").Select(p => p.Text));
+    Assert.Equal(["c", "d"], screen.GetAllByRole("listitem").Select(item => item.Text));
+    Assert.Empty(screen.QueryAllByRole("cell"));
+    var table = Render(<table><tbody dangerouslySetInnerHTML={new() { __html = "<tr><td>e" }}/></table>);
+    Assert.Equal("e", table.GetByRole("cell").Text);
+  }
+
+  [Fact]
+  public void SvgKeepsItsNames() {
+    var screen = Render(<svg dangerouslySetInnerHTML={new() { __html = "<title>Chart</title><linearGradient id='a'/>" }}/>);
+    Assert.Equal("Chart", screen.GetByText("Chart").Text);
+    Assert.Contains("linearGradient", screen.ToString());
+  }
+
+  [Fact]
+  public void ClicksReachTheElementsAroundIt() {
+    List<string> log = [];
+    var screen = Render((
+      <div onClick={e => log.Add($"{e.Target!.TagName} {e.IsDefaultPrevented}")}>
+        <p dangerouslySetInnerHTML={new() { __html = "<b>a</b>" }}/>
+      </div>));
+    screen.GetByText("a").Click();
+    Assert.Equal(["B False"], log);
+  }
+
+  [Fact]
+  public void ControlsInItWork() {
+    var screen = Show("""<input type="checkbox" checked><select><option>a<option selected>b</select><textarea>c</textarea><input>""");
+    Assert.True(screen.GetByRole("checkbox").IsChecked);
+    screen.GetByRole("checkbox").Click();
+    Assert.False(screen.GetByRole("checkbox").IsChecked);
+    Assert.Equal("b", screen.GetByRole("combobox").Value);
+    var boxes = screen.GetAllByRole("textbox");
+    Assert.Equal("c", boxes[0].Value);
+    boxes[1].Type("d");
+    Assert.EndsWith("<input value=\"d\"></div>", screen.Html);
+  }
+
+  [Fact]
+  public void StylesHideWhatIsInIt() {
+    var screen = Show("<p style=\"background: url('data:image/png;base64,x'); DISPLAY: none\">a</p><p style=\"background: url(data:a;b)\">c</p>");
+    Assert.Null(screen.QueryByText("a"));
+    Assert.NotNull(screen.QueryByText("c"));
+  }
+
+  [Fact]
+  public void NewHtmlReplacesTheOld() {
+    var screen = Show("<p>a</p>");
+    var old = screen.GetByText("a");
+    screen.Render(<div data-testid="html" dangerouslySetInnerHTML={new() { __html = "<i>b</i>" }}/>);
+    Assert.False(old.IsOnPage);
+    Assert.Equal("b", screen.GetByTestId("html").Text);
+    screen.Render(<div data-testid="html"><u>c</u></div>);
+    Assert.Equal("<div data-testid=\"html\"><u>c</u></div>", screen.Html);
+  }
+}

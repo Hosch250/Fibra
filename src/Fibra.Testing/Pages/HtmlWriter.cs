@@ -8,7 +8,13 @@ internal static class HtmlWriter
     private static readonly HashSet<string> Void = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"];
 
     public static string Outer(PageNode node) => node.Tag == "" ? Escape(node.Text) : OpenTag(node) + (IsVoid(node) ? "" : $"{Inner(node)}</{node.Tag}>");
-    public static string Inner(PageNode node) => node.InnerHtml ?? (node.Tag == "textarea" ? Escape(node.Value) : string.Concat(node.Children.Select(Outer)));
+
+    /// <summary>HTML from dangerouslySetInnerHTML is the app's own text, as long as nothing in it has changed.</summary>
+    public static string Inner(PageNode node)
+    {
+        var html = node.Tag == "textarea" ? Escape(node.Value) : string.Concat(node.Children.Select(Outer));
+        return node.Html is { } set && set.Written == html ? set.Source : html;
+    }
 
     public static string OpenTag(PageNode node)
     {

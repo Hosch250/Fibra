@@ -6,8 +6,8 @@ internal sealed partial class PageNode(string tag) : PageObject($"<{tag}>")
     public string Tag { get; } = tag;
     public bool IsSvg { get; init; }
     public string Text { get; set; } = "";
-    /// <summary>From dangerouslySetInnerHTML. It isn't parsed, so queries don't look into it.</summary>
-    public string? InnerHtml { get; set; }
+    /// <summary>The text from dangerouslySetInnerHTML, and how <see cref="HtmlWriter"/> writes what was read from it.</summary>
+    public (string Source, string Written)? Html { get; private set; }
     /// <summary>Whether a Suspense shows its fallback instead.</summary>
     public bool IsHeldBack { get; set; }
 
@@ -35,13 +35,7 @@ internal sealed partial class PageNode(string tag) : PageObject($"<{tag}>")
     public PageNode? Closest(params string[] tags) => Path.FirstOrDefault(node => tags.Contains(node.Tag));
     public string? Attribute(string name) => Attributes.GetValueOrDefault(name);
 
-    public string TextContent => Tag == "" ? (IsHeldBack ? "" : Text) : InnerHtml is { } html ? TextIn(html) : string.Concat(Children.Select(child => child.TextContent));
-
-    private static string TextIn(string html) =>
-        System.Net.WebUtility.HtmlDecode(Tags.Replace(html, ""));
-
-    [System.Text.RegularExpressions.GeneratedRegex("<[^>]*>")]
-    private static partial System.Text.RegularExpressions.Regex Tags { get; }
+    public string TextContent => Tag == "" ? (IsHeldBack ? "" : Text) : string.Concat(Children.Select(child => child.TextContent));
 
     public void Insert(PageNode child, PageNode? before)
     {
@@ -56,6 +50,19 @@ internal sealed partial class PageNode(string tag) : PageObject($"<{tag}>")
     {
         Parent?.Children.Remove(this);
         Parent = null;
+    }
+
+    public void RemoveChildren()
+    {
+        foreach (var child in Children.ToList()) child.Remove();
+    }
+
+    public void SetHtml(string html)
+    {
+        RemoveChildren();
+        Html = null;
+        foreach (var node in HtmlReader.Read(html, this)) Insert(node, null);
+        if (html != "") Html = (html, HtmlWriter.Inner(this));
     }
 
     /// <summary>An empty value removes the property.</summary>

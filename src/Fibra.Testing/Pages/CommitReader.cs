@@ -28,7 +28,7 @@ internal sealed class CommitReader(byte[] bytes, Dictionary<int, PageNode> nodes
             case DomOperation.SetAttribute: nodes[id].Attributes[String()] = String(); break;
             case DomOperation.RemoveAttribute: nodes[id].Attributes.Remove(String()); break;
             case DomOperation.SetStyle: nodes[id].SetStyle(String(), String()); break;
-            case DomOperation.SetHtml: nodes[id].InnerHtml = String(); break;
+            case DomOperation.SetHtml: nodes[id].SetHtml(String()); break;
             case DomOperation.SetValue: nodes[id].ShowValue(String()); break;
             case DomOperation.SetDefaultValue: nodes[id].SetDefaultValue(String(), shows: Int() == 1); break;
             case DomOperation.SetChecked: nodes[id].IsChecked = Int() == 1; break;

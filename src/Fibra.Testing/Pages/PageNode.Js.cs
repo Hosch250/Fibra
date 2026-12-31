@@ -62,10 +62,10 @@ internal sealed partial class PageNode
             case "selectionStart": Selection = ((int)Js.Number(value), Math.Max((int)Js.Number(value), Selection.End)); break;
             case "selectionEnd": Selection = (Math.Min(Selection.Start, (int)Js.Number(value)), (int)Js.Number(value)); break;
             case "textContent" or "innerText":
-                foreach (var child in Children.ToList()) child.Remove();
+                RemoveChildren();
                 Insert(new("") { Text = Js.String(value) }, null);
                 break;
-            case "innerHTML": InnerHtml = Js.String(value); break;
+            case "innerHTML": SetHtml(Js.String(value)); break;
             case var flag when Flags.Contains(flag.ToLowerInvariant()):
                 if (Js.Bool(value)) Attributes[flag.ToLowerInvariant()] = "";
                 else Attributes.Remove(flag.ToLowerInvariant());
