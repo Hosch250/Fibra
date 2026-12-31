@@ -13,6 +13,8 @@ export const test = base.extend({
       if (!["error", "warning"].includes(message.type()) || message.location().url.endsWith("/hot-reload-settings.json")) return;
       // Firefox says this about the lists of DevTools, which only have elements for what's visible.
       if (message.text().includes("scroll-linked positioning effect")) return;
+      // And this about "dotnet watch", when the page is left or loads again.
+      if (/dotnet-browser-tools\/connect was interrupted/.test(message.text())) return;
       errors.push(`${message.text()} (${message.location().url})`);
     });
     await use(errors);

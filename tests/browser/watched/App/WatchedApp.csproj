@@ -5,4 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Library/WatchedLibrary.csproj" />
+    <ProjectReference Include="../Lazy/WatchedLazy.csproj" />
+  </ItemGroup>
 </Project>

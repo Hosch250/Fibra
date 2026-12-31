@@ -1,13 +1,17 @@
 // Shows edited .css files without loading the page again. Only hot reload makes the app load this.
 
+const BUNDLE = /\.(styles|bundle\.scp)\.css$/; // of an app, and of a library
+
 const bundles = new Map(); // style sheet -> its parts, one for each .css file, with the number of rules in it
-const edits = new Map(); // a file's name in the bundle of another project -> its name in the own bundle, and its text
+const edits = new Map(); // a file's name in its bundle -> its folder, and its text
 let last = Promise.resolve();
 
-/** Replaces the rules of a file, where they are in the bundle, so that the order of the files stays the same. */
-export function updateStyles(assembly, path, css) {
-  const name = path.replace(/\.css$/i, "");
-  edits.set(`_content/${assembly}/${name}`, { ownName: `/${name}`, css });
+/**
+ * Replaces the rules of a file, where they are in the bundle, so that the order of the files stays the same.
+ * @param folder Where the files of a library are, such as "_content/Acme.Ui". Empty for the app itself.
+ */
+export function updateStyles(folder, path, css) {
+  edits.set(`${folder}/${path.replace(/\.css$/i, "")}`, { folder, css });
   return showEdits();
 }
 
@@ -16,25 +20,60 @@ document.addEventListener("load", ({ target }) => { if (target.rel === "styleshe
 
 function showEdits() {
   last = last.then(async () => {
-    await readBundles(document.styleSheets);
-    for (const [name, { ownName, css }] of edits) {
-      let places = find(name);
-      if (!places.length) places = find(ownName);
-      if (!places.length) places = [addFile(name)];
-      for (const place of places) replace(place, css);
+    await moveImports();
+    await readBundles();
+    for (const [name, { folder, css }] of edits) {
+      // A lazy library's code can be there before its styles. Once they have loaded, this runs again.
+      if (isLoading(folder)) continue;
+      const places = find(name);
+      for (const place of places.length ? places : [addFile(name, folder)]) replace(place, place.sheet.href ? css : withFolder(css, folder));
     }
   }).catch(error => console.error("Fibra: changed styles couldn't be shown.", error));
   return last;
 }
 
-/** Also those that a style sheet imports, as an app's does with those of its libraries. */
-async function readBundles(sheets) {
-  for (const sheet of sheets) {
-    if (!sheet.href || new URL(sheet.href).origin !== location.origin) continue;
-    if (!bundles.has(sheet)) bundles.set(sheet, partsOf(await (await fetch(sheet.href)).text()));
-    await readBundles([...sheet.cssRules].map(rule => rule.styleSheet).filter(imported => imported));
+const pathOf = address => new URL(address, document.baseURI).pathname;
+const isOwn = sheet => sheet.href && new URL(sheet.href).origin === location.origin;
+const links = () => [...document.querySelectorAll("link[rel=stylesheet]")];
+/** The first link for an address. More than one while Rider loads the style sheets again. */
+const linkTo = path => links().find(link => pathOf(link.href) === path);
+
+/**
+ * An app's bundle imports those of its libraries. Gives each a link of its own in front of the app's, which keeps the order:
+ * in Chromium, edits to an imported style sheet don't show anymore once the one that imports it was edited too.
+ */
+async function moveImports() {
+  for (const link of links()) {
+    const { sheet } = link;
+    // Without its imports, a link that is still loading would never tell that it's done. It's done once the old one is gone.
+    if (!sheet || !isOwn(sheet) || linkTo(pathOf(link.href)) !== link) continue;
+    const isBundle = rule => rule.styleSheet !== undefined && BUNDLE.test(pathOf(new URL(rule.href, sheet.href)));
+    await Promise.all([...sheet.cssRules].filter(isBundle).map(rule => addLink(new URL(rule.href, sheet.href).href, link)));
+    // Only now, so that the page never misses them.
+    for (let i = sheet.cssRules.length - 1; i >= 0; i--) if (isBundle(sheet.cssRules[i])) sheet.deleteRule(i);
   }
 }
+
+function addLink(href, next) {
+  // It's there already when Rider has loaded the app's bundle again.
+  if (linkTo(pathOf(href))) return null;
+  return new Promise(resolve => {
+    const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href, onload: resolve });
+    link.onerror = () => {
+      link.remove(); // or it would count as one that is still loading
+      resolve();
+    };
+    next.before(link);
+  });
+}
+
+async function readBundles() {
+  for (const sheet of bundles.keys()) if (!sheet.ownerNode?.isConnected) bundles.delete(sheet);
+  for (const sheet of document.styleSheets)
+    if (isOwn(sheet) && !bundles.has(sheet)) bundles.set(sheet, partsOf(await (await fetch(sheet.href)).text()));
+}
+
+const isLoading = folder => folder !== "" && links().some(link => !link.sheet && pathOf(link.href).includes(`/${folder}/`));
 
 /** The .NET SDK writes a comment with the name before each file. */
 function partsOf(text) {
@@ -49,13 +88,19 @@ function find(name) {
   return [...bundles].flatMap(([sheet, parts]) => parts.flatMap((part, index) => part.name === name ? [{ sheet, parts, index }] : []));
 }
 
-/** For a file that is newer than the bundle. */
-function addFile(name) {
-  const { sheet } = document.head.appendChild(document.createElement("style"));
-  const parts = [{ name, count: 0 }];
+/** For a file that is newer than the bundle. It goes where the next build puts it, which sorts the files by name. */
+function addFile(name, folder) {
+  const bundle = [...bundles].find(([, parts]) => parts.some(part => part.name.startsWith(`${folder}/`)));
+  const [sheet, parts] = bundle ?? [document.head.appendChild(document.createElement("style")).sheet, []];
   bundles.set(sheet, parts);
-  return { sheet, parts, index: 0 };
+  let index = parts.findIndex(part => part.name > name);
+  if (index < 0) index = parts.length;
+  parts.splice(index, 0, { name, count: 0 });
+  return { sheet, parts, index };
 }
+
+/** Makes addresses count from the library's folder, as in its bundle. Only needed when it had no files, and so no bundle. */
+const withFolder = (css, folder) => css.replace(/(url\(\s*["']?)(?![a-z][a-z\d+.-]*:|[/#"'])/gi, `$1${new URL(`${folder}/`, document.baseURI)}`);
 
 function replace({ sheet, parts, index }, css) {
   // From the end, because a bundle can start with imports.

@@ -1,3 +1,5 @@
+using WatchedLibrary;
+
 Node App() {
   var (count, setCount) = UseState(0);
   return (
@@ -6,6 +8,8 @@ Node App() {
       <ErrorBoundary fallback={(error, _) => <p id="error">{error.Message}</p>}>
         <Label text="label" />
       </ErrorBoundary>
+      <Badge />
+      {count > 0 ? <Suspense fallback="wait"><WatchedLazy.Late /></Suspense> : null}
     </main>
   );
 }

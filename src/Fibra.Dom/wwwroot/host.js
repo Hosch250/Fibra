@@ -9,6 +9,7 @@ import { createLazyLoader } from "./lazy.js";
 const roots = [];
 let dotnetDom; // the [JSExport] methods of Fibra.Dom
 let devTools; // a promise of the panel, in development
+let hotStyles; // a promise of hot-styles.js, once a style sheet has been edited
 
 // The browser handles input and paints between messages. Timers would do that too, but they wait for 4 ms each.
 const transitionChannel = new MessageChannel();
@@ -50,7 +51,8 @@ export async function connect(runtime) {
     getNode: (root, id) => roots[root]?.nodes.get(id),
     getId: (root, element) => roots[root]?.ids.get(element) ?? 0,
     loadAssembly: createLazyLoader(runtime),
-    updateStyles: async (...file) => (await import("./hot-styles.js")).updateStyles(...file),
+    // One promise for all, because those of several imports can end in any order. The last text of a file has to win.
+    updateStyles: (...file) => (hotStyles ??= import("./hot-styles.js")).then(module => module.updateStyles(...file)),
   });
   dotnetDom = (await runtime.getAssemblyExports("Fibra.Dom")).Fibra.Dom;
   dotnetDom.Start(navigator.language, runtime.getConfig().applicationEnvironment);

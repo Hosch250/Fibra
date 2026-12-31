@@ -72,7 +72,7 @@ public static partial class Dom
 
     /// <summary>For hot reload.</summary>
     [JSImport("updateStyles", "fibra-dom")]
-    internal static partial void UpdateStyles(string assembly, string path, string css);
+    internal static partial void UpdateStyles(string folder, string path, string css);
 
     [JSImport("loadAssembly", "fibra-dom")]
     private static partial Task JsLoadAssembly(string name);
@@ -84,6 +84,7 @@ public static partial class Dom
         DevelopmentWarnings.IsDevelopment = environment == "Development";
         Js.Runtime = new JsRuntime();
         LazyAssembly.Loader = JsLoadAssembly;
+        if (HotReload.IsSupported) HotReload.Start();
         try { Culture.Set(language); }
         catch (CultureNotFoundException) { /* The app has no data for it, so .NET's own choice stays. */ }
     }

@@ -1,0 +1,1 @@
+public Node Badge() => <b id="badge" className={BadgeStyles.Badge}>new</b>;

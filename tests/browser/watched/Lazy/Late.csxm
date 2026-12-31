@@ -1,0 +1,2 @@
+[Lazy]
+public Node Late() => <i id="late" className={LateStyles.Late}>late</i>;
