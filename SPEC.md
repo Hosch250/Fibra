@@ -982,6 +982,15 @@ Visual Studio can't debug WebAssembly in Firefox. With F5 the app starts there, 
 
 Rider refuses to start an app when the browser of its run configuration isn't Chromium-based, and the default one of the system counts too.
 
+**Apps that an ASP.NET Core server serves** need the proxy in that server: `UseWebAssemblyDebugging`, from `Microsoft.AspNetCore.Components.WebAssembly.Server`. The `fibra` debugger type can start the server's project. Tested in Edge with a breakpoint in a `.csxm` file, over the proxy but without VS Code.
+
+**Known limitation: .NET 12.** ASP.NET Core is dropping the proxy that `inspectUri` connects to.
+
+- .NET 11 marks `UseWebAssemblyDebugging` obsolete ([ASPDEPR011](https://github.com/dotnet/core/blob/main/release-notes/11.0/preview/preview7/aspnetcore.md)). The warning says to remove it and any `inspectUri`, because Visual Studio and VS Code now start Blazor's debugger themselves.
+- For .NET 12, [a merged change](https://github.com/dotnet/aspnetcore/pull/71166) makes the method do nothing and removes `/_framework/debug`. The proxy is Mono's, and Blazor WebAssembly then only runs on CoreCLR.
+- That covers apps with a server. Whether `WasmAppHost`, which serves the others, keeps its proxy is still to be checked. All three editors depend on `inspectUri`.
+- VS Code's C# extension has the newer debugger, but only takes projects with the SDK `Microsoft.NET.Sdk.BlazorWebAssembly`. Our extension would have to start it in another way.
+
 ## 7. The renderer (`Fibra.Dom`)
 
 - A C# reconciler on the React design: a fiber tree, keyed diffing of children, hooks stored on each fiber, and render and commit phases. Updates are batched.

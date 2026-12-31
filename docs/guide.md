@@ -76,6 +76,26 @@ For Visual Studio and Rider, a new app from the template is ready. In an older a
 ```
 
 
+### Breakpoints when your own server serves the app
+
+An app that calls its own ASP.NET Core server, such as `samples/Notes`, has to run from that server. For breakpoints in the app's code, the server needs .NET's debugging proxy, which `dotnet run` on the app alone brings by itself. Add the package `Microsoft.AspNetCore.Components.WebAssembly.Server` to the server, and this to its `Program.cs`, before `UseHttpsRedirection`:
+
+```csharp
+if (app.Environment.IsDevelopment()) {
+#pragma warning disable ASPDEPR011 // Fibra's debugging still needs it
+  app.UseWebAssemblyDebugging();
+#pragma warning restore ASPDEPR011
+}
+```
+
+In VS Code, set `project` in `.vscode/launch.json` to the server's project:
+
+```json
+{ "type": "fibra", "request": "launch", "name": "My app", "project": "${workspaceFolder}/Server/Server.csproj" }
+```
+
+**This won't work on .NET 12.** Microsoft made `UseWebAssemblyDebugging` obsolete in .NET 11, because Visual Studio and VS Code start Blazor's debugger themselves. In .NET 12 it still compiles but does nothing, so breakpoints stop working without an error.
+
 ## DevTools
 
 While you develop, press Alt+Shift+D in the app, or click "Fibra DevTools" in the corner. A panel shows the components on the page, how often each has rendered, and for the selected one:
