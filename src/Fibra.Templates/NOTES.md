@@ -15,7 +15,7 @@ The package has three templates, and is on nuget.org.
 ```
 dotnet build samples/Packages/pack.proj
 dotnet nuget add source <full path of the repo>/artifacts/packages -n fibra-local
-dotnet new install artifacts/packages/Fibra.Templates.0.4.0.nupkg
+dotnet new install artifacts/packages/Fibra.Templates.0.5.0.nupkg
 ```
 
 The source is needed because the new projects get the Fibra packages from NuGet. nuget.org only has the published versions. To undo it all: `dotnet new uninstall Fibra.Templates` and `dotnet nuget remove source fibra-local`.

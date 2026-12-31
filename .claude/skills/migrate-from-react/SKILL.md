@@ -79,7 +79,7 @@ public static class ButtonVariants {
 
 A `switch` over an enum needs the `_`, even when it names every member. Ids, codes and keys into data stay strings.
 
-**`use(promise)`, `useQuery` and `useSWR`** become `UseTask` inside a `<Suspense>` and an `<ErrorBoundary>` (since 0.3, in the `fibra` skill). For `queryKey`, `invalidateQueries`, `prefetchQuery` and `queryClient.clear` (after 0.3), use a `Query` in a static field, with `UseTask(query, key)`, `Invalidate(key)`, `Preload(key)` and `Query.Clear()`. It has no polling, no loading again on focus and no retries. `useMutation` with `onMutate`, `onError` and `onSettled` becomes one `await Data.Orders.UpdateAsync(id, change, save)` (after 0.4), which shows the change, takes it back after an error, and loads again. Other mutations are a form action or `startTransition.Async`, with `Invalidate` at the end.
+**`use(promise)`, `useQuery` and `useSWR`** become `UseTask` inside a `<Suspense>` and an `<ErrorBoundary>` (since 0.3, in the `fibra` skill). For `queryKey`, `invalidateQueries`, `prefetchQuery` and `queryClient.clear` (after 0.3), use a `Query` in a static field, with `UseTask(query, key)`, `Invalidate(key)`, `Preload(key)` and `Query.Clear()`. It has no polling, no loading again on focus and no retries. `useMutation` with `onMutate`, `onError` and `onSettled` becomes one `await Data.Orders.UpdateAsync(id, change, save)` (since 0.5), which shows the change, takes it back after an error, and loads again. Other mutations are a form action or `startTransition.Async`, with `Invalidate` at the end.
 
 **If the old page has its own loading states, unions work for them**, and make the page a `switch`:
 
@@ -233,7 +233,7 @@ partial class SalesJson : JsonSerializerContext;
 | `<MemoryRouter initialEntries={["/cart"]}>` | `var screen = new TestScreen(); Window.Location.Href = "/cart"; screen.Render(<App/>);` |
 | `localStorage.setItem` first | the same after `new TestScreen()`: each one has an empty page |
 | mocked `fetch`, `msw` | an `HttpMessageHandler`, passed in with the `HttpClient` |
-| `queryClient.setQueryData` before rendering, or a mocked `queryFn` | `new TestScreen().Stub(Data.Orders, id => orders)`, then `Render` (after 0.4) |
+| `queryClient.setQueryData` before rendering, or a mocked `queryFn` | `new TestScreen().Stub(Data.Orders, id => orders)`, then `Render` (since 0.5) |
 | `useFakeTimers()` | `new TestScreen(time)` with a `FakeTimeProvider` from `Microsoft.Extensions.TimeProvider.Testing`, then `screen.Act(() => time.Advance(…))` |
 | snapshot | compare `screen.Html`, or better, what the snapshot was for |
 

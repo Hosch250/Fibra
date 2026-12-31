@@ -522,7 +522,7 @@ dotnet new install Fibra.Templates
 
 Without the templates:
 
-- An app is `<Project Sdk="Fibra.Sdk/0.4.0">`, like [Shop](../samples/Packages/Shop/Shop.csproj).
+- An app is `<Project Sdk="Fibra.Sdk/0.5.0">`, like [Shop](../samples/Packages/Shop/Shop.csproj).
 - A library uses `Microsoft.NET.Sdk` with a `PackageReference` to `Fibra.Sdk`, like [Acme.Ui](../samples/Packages/Acme.Ui/Acme.Ui.csproj). `dotnet pack` makes a package that apps can add with `dotnet add package`.
 - A test project uses `Microsoft.NET.Sdk` with a `PackageReference` to `Fibra.Sdk`, `Fibra.Testing` and your test framework. If the path of your app has a space in it, set `StaticWebAssetsEnabled` to `false` there: the .NET SDK has a bug with that.
 
