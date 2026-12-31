@@ -130,8 +130,8 @@ export function createPanel(roots, dotnet, { editor, solution, isRecording, reco
   /** The component that a node on the page belongs to. */
   function find(node) {
     for (; node; node = node.parentNode ?? node.host) {
-      const root = roots.find(root => root?.ids.has(node));
-      const found = root && ask("DescribeComponentOf", root.id, root.ids.get(node));
+      const root = roots.find(root => root?.idAt(node));
+      const found = root && ask("DescribeComponentOf", root.id, root.idAt(node));
       if (found) return { ...found, root: root.id };
     }
     return null;

@@ -11,6 +11,7 @@ class Reader {
     this.bytes = bytes;
     this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     this.position = 0;
+    this.names = [];
   }
   get isDone() { return this.position >= this.bytes.length; }
   byte() { return this.bytes[this.position++]; }
@@ -20,6 +21,12 @@ class Reader {
     this.position += length;
     return utf8.decode(this.bytes.subarray(this.position - length, this.position));
   }
+  /** Of a tag, an attribute or a style. Its text only comes the first time. */
+  name() {
+    const number = this.int();
+    if (number === this.names.length) this.names.push(this.string());
+    return this.names[number];
+  }
   strings() { return Array.from({ length: this.int() }, () => this.string()); }
 }
 
@@ -27,13 +34,13 @@ class Reader {
 // Each gets (root, id, reader).
 const operations = [
   null,
-  /* CreateElement */ (root, id, r) => root.add(id, document.createElement(r.string())),
-  /* CreateSvgElement */ (root, id, r) => root.add(id, document.createElementNS(SVG, r.string())),
+  /* CreateElement */ (root, id, r) => root.add(id, document.createElement(r.name())),
+  /* CreateSvgElement */ (root, id, r) => root.add(id, document.createElementNS(SVG, r.name())),
   /* CreateText */ (root, id, r) => root.add(id, document.createTextNode(r.string())),
   /* SetText */ (root, id, r) => setText(root.nodes.get(id), r.string()),
-  /* SetAttribute */ (root, id, r) => setAttribute(root.nodes.get(id), r.string(), r.string()),
-  /* RemoveAttribute */ (root, id, r) => removeAttribute(root.nodes.get(id), r.string()),
-  /* SetStyle */ (root, id, r) => setStyle(root.nodes.get(id), r.string(), r.string()),
+  /* SetAttribute */ (root, id, r) => setAttribute(root.nodes.get(id), r.name(), r.string()),
+  /* RemoveAttribute */ (root, id, r) => removeAttribute(root.nodes.get(id), r.name()),
+  /* SetStyle */ (root, id, r) => setStyle(root.nodes.get(id), r.name(), r.string()),
   /* SetHtml */ (root, id, r) => { root.nodes.get(id).innerHTML = r.string(); },
   /* SetValue */ (root, id, r) => setValue(root.nodes.get(id), r.string()),
   /* SetDefaultValue */ (root, id, r) => setDefault(root.nodes.get(id), "value", "defaultValue", r.string(), r.int()),

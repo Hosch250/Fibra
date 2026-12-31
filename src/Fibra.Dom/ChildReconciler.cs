@@ -49,8 +49,8 @@ internal static class ChildReconciler
 
     private static (FiberKind Kind, object? Type) Identify(object value) => value switch
     {
+        // The most common ones first. A list comes last, because asking for a generic interface is slow.
         string => (FiberKind.Text, null),
-        IReadOnlyList<Node?> => (FiberKind.Fragment, null),
         IntrinsicElement element => (FiberKind.Host, element.Tag),
         ComponentElement element => (FiberKind.Component, element.ComponentType),
         ContextElement element => (FiberKind.Context, element.Context),
@@ -58,6 +58,7 @@ internal static class ChildReconciler
         LazyElement element => (FiberKind.Lazy, element.Component),
         ErrorBoundary => (FiberKind.ErrorBoundary, null),
         Suspense => (FiberKind.Suspense, null),
+        IReadOnlyList<Node?> => (FiberKind.Fragment, null),
         _ => throw new InvalidOperationException($"Can't render a {value.GetType()}."),
     };
 

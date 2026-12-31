@@ -84,6 +84,7 @@ internal sealed class FakeNode : FakeObject
 /// <summary>Applies commit buffers to fake nodes, like wwwroot/commit.js. The format is in DomBuffer.cs.</summary>
 internal sealed class CommitReader(byte[] bytes, Dictionary<int, FakeNode> nodes, HashSet<(int, string)> listeners, List<string> log)
 {
+    private readonly List<string> _names = [];
     private int _position;
 
     public void Apply()
@@ -99,13 +100,13 @@ internal sealed class CommitReader(byte[] bytes, Dictionary<int, FakeNode> nodes
     {
         switch (operation)
         {
-            case DomOperation.CreateElement: nodes[id] = new() { Tag = String() }; Log("create"); break;
-            case DomOperation.CreateSvgElement: nodes[id] = new() { Tag = String(), IsSvg = true }; Log("create"); break;
+            case DomOperation.CreateElement: nodes[id] = new() { Tag = Name() }; Log("create"); break;
+            case DomOperation.CreateSvgElement: nodes[id] = new() { Tag = Name(), IsSvg = true }; Log("create"); break;
             case DomOperation.CreateText: nodes[id] = new() { Text = String() }; Log("create"); break;
             case DomOperation.SetText: nodes[id].Text = String(); Log("text"); break;
-            case DomOperation.SetAttribute: nodes[id].Attributes[String()] = String(); Log("attribute"); break;
-            case DomOperation.RemoveAttribute: nodes[id].Attributes.Remove(String()); Log("attribute"); break;
-            case DomOperation.SetStyle: SetStyle(nodes[id].Style, String(), String()); break;
+            case DomOperation.SetAttribute: nodes[id].Attributes[Name()] = String(); Log("attribute"); break;
+            case DomOperation.RemoveAttribute: nodes[id].Attributes.Remove(Name()); Log("attribute"); break;
+            case DomOperation.SetStyle: SetStyle(nodes[id].Style, Name(), String()); break;
             case DomOperation.SetHtml: nodes[id].InnerHtml = String(); break;
             case DomOperation.SetValue: nodes[id].Value = String(); break;
             case DomOperation.SetDefaultValue: nodes[id].Set("defaultValue", String()); Int(); break;
@@ -163,6 +164,13 @@ internal sealed class CommitReader(byte[] bytes, Dictionary<int, FakeNode> nodes
     {
         _position += 4;
         return BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(_position - 4));
+    }
+
+    private string Name()
+    {
+        var number = Int();
+        if (number == _names.Count) _names.Add(String());
+        return _names[number];
     }
 
     private string String()

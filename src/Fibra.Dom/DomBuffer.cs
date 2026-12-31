@@ -6,7 +6,8 @@ namespace Fibra;
 /// <summary>
 /// The DOM operations of one commit, in one binary buffer. wwwroot/commit.js decodes it; keep the two in step.
 /// Each operation is a <see cref="DomOperation"/> and a node id, followed by its own arguments. Integers are 32-bit
-/// little-endian. Strings are a byte count followed by UTF-8.
+/// little-endian. Strings are a byte count followed by UTF-8. Names of tags, attributes and styles are numbered from 0
+/// within the commit: each is its number, followed by the string the first time.
 /// </summary>
 internal sealed class DomBuffer
 {
@@ -18,16 +19,18 @@ internal sealed class DomBuffer
     // An array and not a MemoryStream, because this runs for every node that is created.
     private byte[] _bytes = new byte[1024];
     private int _length;
+    /// <summary>The numbers of the names so far. Only for one commit, so that one that fails can't mix up those after it.</summary>
+    private readonly Dictionary<string, int> _names = [];
 
     public bool IsEmpty => _length == 0;
 
-    public void CreateElement(int node, string tag, bool isSvg) => Write(isSvg ? DomOperation.CreateSvgElement : DomOperation.CreateElement, node, tag);
+    public void CreateElement(int node, string tag, bool isSvg) => WriteNamed(isSvg ? DomOperation.CreateSvgElement : DomOperation.CreateElement, node, tag);
     public void CreateText(int node, string text) => Write(DomOperation.CreateText, node, text);
     public void SetText(int node, string text) => Write(DomOperation.SetText, node, text);
-    public void SetAttribute(int node, string name, string value) => Write(DomOperation.SetAttribute, node, name, value);
-    public void RemoveAttribute(int node, string name) => Write(DomOperation.RemoveAttribute, node, name);
+    public void SetAttribute(int node, string name, string value) => WriteNamed(DomOperation.SetAttribute, node, name, value);
+    public void RemoveAttribute(int node, string name) => WriteNamed(DomOperation.RemoveAttribute, node, name);
     /// <summary>An empty value removes the property.</summary>
-    public void SetStyle(int node, string name, string value) => Write(DomOperation.SetStyle, node, name, value);
+    public void SetStyle(int node, string name, string value) => WriteNamed(DomOperation.SetStyle, node, name, value);
     public void SetHtml(int node, string html) => Write(DomOperation.SetHtml, node, html);
 
     public void SetValue(int node, string value) => Write(DomOperation.SetValue, node, value);
@@ -66,6 +69,7 @@ internal sealed class DomBuffer
     {
         var bytes = _bytes.AsSpan(0, _length).ToArray();
         _length = 0;
+        _names.Clear();
         return bytes;
     }
 
@@ -82,10 +86,23 @@ internal sealed class DomBuffer
         Write(text);
     }
 
-    private void Write(DomOperation op, int node, string name, string value)
+    private void WriteNamed(DomOperation op, int node, string name, string value)
     {
-        Write(op, node, name);
+        WriteNamed(op, node, name);
         Write(value);
+    }
+
+    private void WriteNamed(DomOperation op, int node, string name)
+    {
+        Write(op, node);
+        if (_names.TryGetValue(name, out var number))
+        {
+            Write(number);
+            return;
+        }
+        Write(_names.Count);
+        Write(name);
+        _names.Add(name, _names.Count);
     }
 
     private void Write(int value)

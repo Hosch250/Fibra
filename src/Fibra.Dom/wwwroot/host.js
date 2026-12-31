@@ -49,7 +49,7 @@ export async function connect(runtime) {
     },
     registerContainer: (root, id, element) => { roots[root].nodes.set(id, element); },
     getNode: (root, id) => roots[root]?.nodes.get(id),
-    getId: (root, element) => roots[root]?.ids.get(element) ?? 0,
+    getId: (root, element) => roots[root]?.idAt(element) ?? 0,
     loadAssembly: createLazyLoader(runtime),
     // One promise for all, because those of several imports can end in any order. The last text of a file has to win.
     updateStyles: (...file) => (hotStyles ??= import("./hot-styles.js")).then(module => module.updateStyles(...file)),
@@ -90,7 +90,7 @@ function updateDevTools() {
 
 class Root {
   nodes = new Map(); // id -> DOM node; 0 is the container
-  ids = new WeakMap(); // DOM node -> id, without the containers
+  idKey = Symbol("fibra.id"); // where a DOM node has its id. Much faster to fill than a WeakMap
   listeners = new Map(); // container id -> what ends its listeners
   isCommitting = false;
   focusIds = [];
@@ -107,7 +107,7 @@ class Root {
 
   add(id, node) {
     this.nodes.set(id, node);
-    this.ids.set(node, id);
+    node[this.idKey] = id;
   }
 
   commit(bytes) {
@@ -136,10 +136,13 @@ class Root {
     this.listeners.delete(id);
   }
 
+  /** The id of a node that this root rendered, or undefined. A container has none. */
+  idAt(node) { return node[this.idKey]; }
+
   /** The id of the closest element that this root rendered, or 0. */
   idOf(node) {
     for (; node; node = node.parentNode) {
-      const id = this.ids.get(node);
+      const id = this.idAt(node);
       if (id && node.nodeType === Node.ELEMENT_NODE) return id;
     }
     return 0;

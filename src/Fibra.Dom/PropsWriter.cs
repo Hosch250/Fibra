@@ -22,6 +22,8 @@ internal sealed class PropsWriter(DomBuffer buffer, Action<string> listen, Actio
     {
         var before = old?.Attributes ?? NoAttributes;
         var after = props?.Attributes ?? NoAttributes;
+        // Many elements have none, and going through an empty dictionary takes time too.
+        if (before.Count == 0 && after.Count == 0) return;
         foreach (var (name, value) in after)
         {
             if (value is null || value == before.GetValueOrDefault(name)) continue;

@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using File = System.IO.File;
 
@@ -16,6 +17,45 @@ public class ProtocolTests
 
         Assert.Equal(Enum.GetValues<DomOperation>().Select((operation, i) => (i + 1, $"{operation}")), names.Select((name, i) => (i + 1, name)));
         Assert.Equal(Enumerable.Range(1, Enum.GetValues<DomOperation>().Length), Enum.GetValues<DomOperation>().Select(o => (int)o));
+    }
+
+    [Fact]
+    public void A_commit_has_each_name_once()
+    {
+        var buffer = new DomBuffer();
+        for (var node = 1; node <= 3; node++)
+        {
+            buffer.CreateElement(node, "section", isSvg: false);
+            buffer.SetAttribute(node, "title", $"{node}");
+        }
+        var bytes = buffer.Take();
+
+        Assert.Equal((1, 1), (Count(bytes, "section"), Count(bytes, "title")));
+        Assert.Equal(["1", "2", "3"], Read(bytes).Select(node => node.Attributes["title"]));
+    }
+
+    [Fact]
+    public void Each_commit_can_be_read_without_those_before_it()
+    {
+        var buffer = new DomBuffer();
+        buffer.CreateElement(1, "div", isSvg: false);
+        buffer.SetAttribute(1, "title", "a");
+        buffer.Take(); // as if it had failed
+        buffer.CreateElement(1, "p", isSvg: false);
+        buffer.SetAttribute(1, "class", "b");
+        buffer.SetAttribute(1, "title", "p");
+        buffer.RemoveAttribute(1, "class");
+        buffer.SetStyle(1, "color", "red");
+        Assert.Equal("""<p title="p" style="color: red"></p>""", Assert.Single(Read(buffer.Take())).Html);
+    }
+
+    private static int Count(byte[] bytes, string name) => Regex.Count(Encoding.UTF8.GetString(bytes), name);
+
+    private static IEnumerable<FakeNode> Read(byte[] bytes)
+    {
+        Dictionary<int, FakeNode> nodes = [];
+        new CommitReader(bytes, nodes, [], []).Apply();
+        return nodes.Values;
     }
 
     private static string CommitScript([CallerFilePath] string path = "") =>
