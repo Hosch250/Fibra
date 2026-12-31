@@ -2,8 +2,17 @@
 export function installMeasuring() {
   const element = selector => document.querySelector(selector);
 
-  // Most updates are done when the event returns. If not, each later change of the page is looked at.
-  const until = (isDone, step) => new Promise((resolve, reject) => {
+  // Fibra and Blazor are done when the event returns, and React a moment later, in a microtask. Only after that is each
+  // change of the page looked at, because watching it makes the changes slower.
+  const until = async (isDone, step) => {
+    for (let i = 0; i < 5; i++) {
+      if (isDone()) return;
+      await null;
+    }
+    await untilChanged(isDone, step);
+  };
+
+  const untilChanged = (isDone, step) => new Promise((resolve, reject) => {
     if (isDone()) return resolve();
     setTimeout(() => reject(new Error(`This never ended: ${step}`)), 15_000);
     const observer = new MutationObserver(() => {
@@ -14,6 +23,9 @@ export function installMeasuring() {
     observer.observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
   });
 
+  // React remembers what a script assigns to an input's value, and then ignores the event. Typing doesn't go through that.
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+
   window.measure = async ({ click, type, done }) => {
     const target = element(click ?? type);
     const isDone = new Function("before", `return ${done}`);
@@ -21,7 +33,7 @@ export function installMeasuring() {
     const start = performance.now();
     if (click) target.click();
     else {
-      target.value += "x";
+      setValue.call(target, target.value + "x");
       target.dispatchEvent(new InputEvent("input", { bubbles: true, data: "x", inputType: "insertText" }));
     }
     await until(() => isDone(before), done);

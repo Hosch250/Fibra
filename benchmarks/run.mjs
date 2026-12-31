@@ -55,12 +55,12 @@ function firstDifference(a, b) {
 async function readMemory({ page, session }) {
   await session.send("HeapProfiler.collectGarbage");
   const js = await page.evaluate(() => performance.memory.usedJSHeapSize);
-  const wasm = await page.evaluate(() => globalThis.getDotnetRuntime(0).Module.HEAPU8.length);
+  const wasm = await page.evaluate(() => globalThis.getDotnetRuntime?.(0).Module.HEAPU8.length ?? 0);
   return (js + wasm) / 1e6;
 }
 
 const browser = await chromium.launch({ channel: process.env.FIBRA_BROWSER || undefined, args: ["--enable-precise-memory-info"] });
-const apps = await Promise.all(["Fibra", "Blazor"].map(async name => ({ name, server: await serve(folder(name)), times: {}, start: [], bytes: 0, memory: {} })));
+const apps = await Promise.all(["Fibra", "React", "Blazor"].map(async name => ({ name, server: await serve(folder(name)), times: {}, start: [], bytes: 0, memory: {} })));
 const shown = {};
 try {
   for (let round = 0; round < ROUNDS; round++) {
@@ -81,7 +81,7 @@ try {
           const text = await page.evaluate(() => window.describe(document.querySelector("#app")));
           const other = shown[scenario.name + round] ??= text;
           if (other !== text) console.error(firstDifference(other, text));
-          if (other !== text) throw new Error(`"${scenario.name}" doesn't show the same in both apps.`);
+          if (other !== text) throw new Error(`"${scenario.name}" doesn't show the same in all apps.`);
         }
         if (name === "rows" && !round) app.memory.end = await readMemory(opened);
         await context.close();
@@ -93,16 +93,18 @@ try {
   for (const { server } of apps) server.close();
 }
 
-const [fibra, blazor] = apps;
-const line = (name, f, b, unit, digits = 1) => `| ${name} | ${f.toFixed(digits)} ${unit} | ${b.toFixed(digits)} ${unit} | ${(f / b).toFixed(2)} |`;
+const line = (name, read, unit, digits = 1) => {
+  const [fibra, ...others] = apps.map(read);
+  return `| ${name} | ${[fibra, ...others].map(value => `${value.toFixed(digits)} ${unit}`).join(" | ")} | ${others.map(other => (fibra / other).toFixed(2)).join(" | ")} |`;
+};
 const range = times => { const all = times.map(({ update }) => update); return `${Math.min(...all).toFixed(1)}–${Math.max(...all).toFixed(1)}`; };
-console.log("| | Fibra | Blazor | Fibra / Blazor |\n|---|---|---|---|");
-for (const { name } of chosen) console.log(line(name, median(fibra.times[name].map(({ update }) => update)), median(blazor.times[name].map(({ update }) => update)), "ms"));
-if (fibra.start.length) {
-  console.log(line("Download, compressed", fibra.bytes / 1e6, blazor.bytes / 1e6, "MB", 2));
-  console.log(line("Start, from this computer", median(fibra.start), median(blazor.start), "ms", 0));
-  console.log(line("Memory at the start", fibra.memory.start, blazor.memory.start, "MB"));
-  console.log(line("Memory after all steps with rows", fibra.memory.end, blazor.memory.end, "MB"));
+console.log("| | Fibra | React | Blazor | Fibra / React | Fibra / Blazor |\n|---|---|---|---|---|---|");
+for (const { name } of chosen) console.log(line(name, app => median(app.times[name].map(({ update }) => update)), "ms"));
+if (apps[0].start.length) {
+  console.log(line("Download, compressed", app => app.bytes / 1e6, "MB", 2));
+  console.log(line("Start, from this computer", app => median(app.start), "ms", 0));
+  console.log(line("Memory at the start", app => app.memory.start, "MB"));
+  console.log(line("Memory after all steps with rows", app => app.memory.end, "MB"));
 }
 console.log("\nLowest and highest, and the median with layout:");
 for (const { name } of chosen) console.log(`${name}: ${apps.map(app => `${app.name} ${range(app.times[name])}, ${median(app.times[name].map(({ total }) => total)).toFixed(1)}`).join("; ")}`);

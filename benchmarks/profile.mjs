@@ -10,7 +10,7 @@ const REPEATS = 10;
 const scenario = scenarios.find(({ name }) => name.toLowerCase().includes((process.argv[2] ?? "").toLowerCase()));
 
 const browser = await chromium.launch({ channel: process.env.FIBRA_BROWSER || undefined });
-for (const app of ["Fibra", "Blazor"]) {
+for (const app of ["Fibra", "React", "Blazor"]) {
   const server = await serve(fileURLToPath(new URL(`../artifacts/benchmarks/${app}/wwwroot`, import.meta.url)));
   const context = await browser.newContext();
   const page = await context.newPage();
