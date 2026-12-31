@@ -119,10 +119,12 @@ internal sealed partial class MarkupLowering(string source, ComponentIndex compo
         if (element.Children.Count == 0) return;
         // C# reports a component that takes no children at this name.
         output.Add(separator).AddFor(element.NameSpan, "children").Add(assign);
-        if (element.Children is [MarkupHole hole] && Lower(hole.Code) is var code && IsLambda(code))
+        // Lowered only once: with nested components, doing it again would double the time at each level.
+        var onlyHole = element.Children is [MarkupHole hole] ? Lower(hole.Code) : null;
+        if (onlyHole is not null && IsLambda(onlyHole))
         {
             // A render prop (spec 2.3).
-            output.Add(code);
+            output.Add(onlyHole);
             return;
         }
         var content = ContentOf(element);
@@ -141,7 +143,8 @@ internal sealed partial class MarkupLowering(string source, ComponentIndex compo
         for (var i = 0; i < element.Children.Count; i++)
         {
             if (i > 0) output.Add(", ");
-            LowerChild(output, element.Children[i]);
+            if (onlyHole is not null) AddHole(output, onlyHole);
+            else LowerChild(output, element.Children[i]);
         }
         output.Add("]");
     }
@@ -160,10 +163,12 @@ internal sealed partial class MarkupLowering(string source, ComponentIndex compo
         switch (child)
         {
             case MarkupText text: output.Add(Literal(text.Text)); break;
-            case MarkupHole hole: output.Add("global::Fibra.Html.Child(").Add(Lower(hole.Code)).Add(")"); break;
+            case MarkupHole hole: AddHole(output, Lower(hole.Code)); break;
             case MarkupElement element: LowerElement(output, element); break;
         }
     }
+
+    private static void AddHole(MappedText.Builder output, MappedText code) => output.Add("global::Fibra.Html.Child(").Add(code).Add(")");
 
     /// <summary>
     /// An object initializer. Spreads and names with "-" go through indexers on HtmlProps, which keeps the source order.
@@ -212,8 +217,8 @@ internal sealed partial class MarkupLowering(string source, ComponentIndex compo
 
     private void AddIntrinsicProperty(MappedText.Builder output, MarkupAttribute attribute, string? propsType, string? control)
     {
-        CheckSafety(attribute);
         var value = LowerValue(attribute);
+        CheckSafety(attribute, value);
         output.AddName(attribute.NameSpan).Add(" = ");
         // Html.onClick.Of accepts every handler shape (spec 5.3), and Html.action.Of every form action. A literal null would be ambiguous there.
         var isHandler = attribute.Name is ['o', 'n', >= 'A' and <= 'Z', ..] or "action" or "formAction" && attribute.Value is MarkupHole && value.Text.Trim() != "null";
@@ -225,19 +230,20 @@ internal sealed partial class MarkupLowering(string source, ComponentIndex compo
     }
 
     /// <summary>Spec 5.5.</summary>
-    private void CheckSafety(MarkupAttribute attribute)
+    private void CheckSafety(MarkupAttribute attribute, MappedText value)
     {
         if (attribute.Name == "dangerouslySetInnerHTML")
             Report(DiagnosticIds.RawHtml, "This HTML isn't escaped. Make sure that none of it comes from a user.", attribute.NameSpan);
+        if (attribute.Name is not ("href" or "src" or "action" or "formAction" or "xlinkHref" or "data")) return;
         var constant = attribute.Value switch
         {
             MarkupText text => text.Text,
-            MarkupHole hole when SyntaxFactory.ParseExpression(Lower(hole.Code).Text) is LiteralExpressionSyntax literal => literal.Token.ValueText,
+            MarkupHole when SyntaxFactory.ParseExpression(value.Text) is LiteralExpressionSyntax literal => literal.Token.ValueText,
             _ => "",
         };
         // The renderer blocks the same ones (PropsWriter). Browsers skip control characters at the start, and these three anywhere.
         constant = string.Concat(constant.SkipWhile(c => c <= ' ').Where(c => c is not ('\t' or '\r' or '\n')));
-        if (attribute.Name is "href" or "src" or "action" or "formAction" or "xlinkHref" or "data" && constant.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
+        if (constant.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
             Report(DiagnosticIds.ScriptUrl, "javascript: URLs are blocked. Use an event handler instead.", attribute.Value!.Span);
     }
 

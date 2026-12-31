@@ -19,6 +19,21 @@ public class LoweringTests
     public void Rewrites_updaters_only_on_tracked_setters(string body, bool rewritten) =>
         Assert.Equal(rewritten, LowerBody(body).Contains(".Update"));
 
+    /// <summary>Lowering something twice reports it twice, and doubles the time at each level.</summary>
+    [Theory]
+    [InlineData("<Box>{", "}</Box>")]
+    [InlineData("<Box>{a ? ", " : null}</Box>")]
+    [InlineData("<Box>{items.Select(i => ", ")}</Box>")]
+    [InlineData("<Box>{() => ", "}</Box>")]
+    [InlineData("<a title={F(", ")}/>")]
+    [InlineData("<a href={F(", ")}/>")]
+    public void Nested_markup_is_lowered_once(string open, string close)
+    {
+        var markup = string.Concat(Enumerable.Repeat(open, 3)) + "<p dangerouslySetInnerHTML={html}/>" + string.Concat(Enumerable.Repeat(close, 3));
+        var result = Lowering.Lower($"Node A() => {markup};", new("A.csxm", "App", ComponentIndex.Empty));
+        Assert.Equal("CSX0202", Assert.Single(result.Diagnostics).Id);
+    }
+
     private const string Pickers = """
         Node Pick(Action<int> onPick, int size = 1) => <p>{size}</p>;
         Node MaybePick(Action<int>? onPick = null) => null;
