@@ -26,6 +26,25 @@ public sealed class CssBuildTests : IDisposable
         Assert.Equal([Constant("card2"), "global", Constant("home")], BundledNames());
     }
 
+    [Fact]
+    public async Task Missing_files_in_urls_are_warnings()
+    {
+        _project.Write("wwwroot/img/a.png", "");
+        _project.Write("Pages/b.png", "");
+        _project.Write("Pages/Home.module.css", ".home { background: url(img/a.png), url('dist/late.png');\n  mask: url(b.png) }");
+        _project.Write("Global.css", ".global { background: url(img/none.png) }");
+        // Another tool writes this one during the build.
+        _project.Write("Directory.Build.targets", File.ReadAllText(Path.Combine(_project.Folder, "Directory.Build.targets")).Replace("</Project>", """
+            <Target Name="Late" AfterTargets="CoreCompile"><WriteLinesToFile File="wwwroot/dist/late.png" Lines="x" /></Target></Project>
+            """));
+        var (succeeded, output) = await _project.BuildAsync();
+        Assert.True(succeeded, output);
+        var warnings = Regex.Matches(output, @"(\w+)(?:\.module)?\.css\((\d+,\d+)[^)]*\): warning (CSX0403): (There's no '[^']+')").Select(m => $"{m.Groups[1]} {m.Groups[2]} {m.Groups[4]}").Distinct().Order();
+        Assert.Equal(["Global 1,23 There's no 'wwwroot/img/none.png'", "Home 2,9 There's no 'wwwroot/b.png'"], warnings);
+        Assert.Contains("move it to wwwroot", output);
+        Assert.Equal(2, Regex.Matches(output, "CSX0403").Count / 2);
+    }
+
     private async Task BuildAsync()
     {
         var (succeeded, output) = await _project.BuildAsync();

@@ -724,6 +724,7 @@ In a real game with four lazy pages, the app's own part of the first download we
 - **Animations.** `@keyframes spin` is the constant `SpinnerStyles.Keyframes.Spin`, for a `style` or to compare with `AnimationEvent.AnimationName`. It's in a class of its own because `.spin` often has an animation `spin`. `animation` and `animation-name` in the same file get the new name if the file has the `@keyframes`. Other names stay, so an animation from an ordinary `.css` file still works. In `animation`, a word such as `ease-in` is the easing the first time, and a name the second time, as in browsers. Names in the fallback of `var()` and the results of `if()` count too. A name in a custom property (`--enter: spin 1s`) stays too, because nothing tells what the property is for. Write `animation-name` where the animation is used instead.
 - **`:global(.name)`** keeps the names inside it, for classes that other code sets. `@keyframes :global(spin)` and `animation: :global(spin) 1s` do the same for animations. Without parentheses it's error **CSX0402**.
 - Two class names that would get the same constant, such as `is-done` and `isDone`, are error **CSX0401**. The same goes for two `@keyframes`. So is a constant with the name of the class that it's in, and a class `.keyframes` in a file with `@keyframes`.
+- **`url(…)`** counts from the project's `wwwroot`, not from the CSS file, because that's where the bundle is: `url(img/a.png)` is `wwwroot/img/a.png`. That works in every folder that the app is served from, and in libraries. A file that isn't there is warning **CSX0403**, in the build and in the editor. The build looks at the end, because npm and other tools can write files to `wwwroot` meanwhile. Not checked are addresses that start with `/`, with a scheme or with `_content/`, and `#…`.
 - **Other `.css` files** next to components are bundled unchanged, for global styles. Those in `wwwroot` aren't bundled.
 - **Every file is included**, whether or not a component uses it.
 - **The bundle.** A page loads one file, `{PackageId}.styles.css`, with a `<link>` in its `index.html`. It imports one bundle for each library, from a project or a package. Files are in alphabetical order, so a style shouldn't depend on coming after one from another file.
@@ -1152,7 +1153,7 @@ Visual Studio always renames in the `.cs` files itself, so there the server only
 | CSX0001–0199 | markup syntax: unclosed tag, mismatched close tag, bad attribute, markup after a cast, several elements without a fragment |
 | CSX0200–0299 | intrinsic elements and HTML safety: unknown element or attribute, raw HTML, `javascript:` URLs |
 | CSX0300–0399 | top-level declarations: a component name that starts lowercase, a top-level function that doesn't return `Node`, a reserved prop name, name clashes |
-| CSX0400–0499 | `.module.css` files: names that clash, a bare `:global` |
+| CSX0400–0499 | `.module.css` files: names that clash, a bare `:global`, a missing file in `url(…)` |
 | CSX1000–1099 | rules of hooks |
 | CSX1200–1299 | keys and lists |
 | CSX1300–1399 | state and immutability |

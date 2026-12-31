@@ -136,6 +136,14 @@ In C#, that animation is `SpinnerStyles.Keyframes.Spin`:
 
 To share an animation between components, put its `@keyframes` in an ordinary `.css` file, where names stay as they are. A name in a custom property, such as `--enter: spin 1s`, isn't changed either, so it doesn't find the animation of a `.module.css` file.
 
+**Images and fonts** go into `wwwroot`, and `url(…)` counts from there, not from the CSS file. This is `wwwroot/img/paper.png`, in an app and in a library:
+
+```css
+.card { background: url(img/paper.png); }
+```
+
+Leave out the `/` at the start, or it breaks when the app is served from a folder, such as `example.com/shop/`. When the file is missing, the build and the editor warn (CSX0403).
+
 See [the spec](../SPEC.md#512-styles-css-files-next-to-components) for global styles and the details.
 
 ## Pages and links
@@ -526,7 +534,7 @@ code --install-extension fibra.fibra-vscode
 - **DevTools:** recording from the first render of the page, changing values, and opening a component's file in the editor.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Checks:** a `children` prop whose type is a delegate declared in the same project, instead of `Func` or `Action`, gets Roslyn's error for wrong content instead of CSX0311.
-- **Styles:** `composes`. A relative `url(…)` hasn't been tested.
+- **Styles:** `composes`.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).
 - **Testing:** elements inside `dangerouslySetInnerHTML`, and dragging.
 - **Editors:** `lorem` and shorthands such as `input:email` in Emmet abbreviations. In Visual Studio and Rider, errors in `.module.css` files, and renaming a class or animation from there. Its constant can be renamed. The number of references that they show above C# members also counts generated code. Find references has the real uses.

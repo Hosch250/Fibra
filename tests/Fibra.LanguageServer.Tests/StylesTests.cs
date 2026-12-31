@@ -221,6 +221,13 @@ public class StylesTests
         Assert.Empty(Diagnosed(await CssAsync(workspace)));
     }
 
+    [Fact]
+    public async Task Missing_files_in_urls_are_found()
+    {
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p/>;"), ("Card.module.css", ".Card { background: url(#a) url(/b.png) }\n.x { mask: url( \"none.png\" ) }"));
+        Assert.Equal(["CSX0403 1:11-1:28"], Diagnosed(await CssAsync(workspace)));
+    }
+
     private static IEnumerable<string> Diagnosed(StylesFile file) => StylesFeatures.Diagnose(file)
         .Select(d => $"{d.Code} {d.Range.Start.Line}:{d.Range.Start.Character}-{d.Range.End.Line}:{d.Range.End.Character}");
 

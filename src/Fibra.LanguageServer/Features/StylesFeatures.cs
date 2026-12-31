@@ -30,5 +30,12 @@ internal static class StylesFeatures
     /// <summary>What a build reports.</summary>
     public static List<Diagnostic> Diagnose(StylesFile file) =>
         [.. StylesWriter.Write(file.Path, file.Text.ToString(), file.Project.Settings).Diagnostics
-            .Select(d => new Diagnostic(file.Text.ToRange(d.Span), DiagnosticSeverity.Error, d.Id, "csx", d.Message))];
+            .Select(d => new Diagnostic(file.Text.ToRange(d.Span), DiagnosticSeverity.Error, d.Id, "csx", d.Message)), .. MissingFiles(file)];
+
+    /// <summary>What CheckCssUrls in Fibra.Build reports.</summary>
+    private static IEnumerable<Diagnostic> MissingFiles(StylesFile file) =>
+        from url in CssUrl.In(file.Text.ToString())
+        let error = url.FindError(file.Project.Settings.Directory, Path.GetDirectoryName(file.Path)!, File.Exists)
+        where error is not null
+        select new Diagnostic(file.Text.ToRange(new(url.Start, url.Length)), DiagnosticSeverity.Warning, CssUrl.MissingFile, "csx", error);
 }
