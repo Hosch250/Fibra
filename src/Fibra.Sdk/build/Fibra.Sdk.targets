@@ -22,6 +22,9 @@
     <_FibraIsVisualStudioBuild Condition="'$(DesignTimeBuild)' == 'true' and '$(DevEnvDir)' != '' and '$(DevEnvDir)' != '*Undefined*'">true</_FibraIsVisualStudioBuild>
     <_FibraIsRiderBuild Condition="'$(DesignTimeBuild)' == 'true' and '$(JetBrainsDesignTimeBuild)' == 'true'">true</_FibraIsRiderBuild>
     <FibraSignaturesOnly Condition="'$(DesignTimeBuild)' == 'true' and '$(_FibraIsWatchBuild)$(_FibraIsVisualStudioBuild)$(_FibraIsRiderBuild)' == ''">true</FibraSignaturesOnly>
+    <!-- Before it starts an app, Rider skips the build when no file that it knows has changed. It doesn't know .csxm and .css
+         files, so the app would start with the old code. UpToDateCheckInput items don't help. -->
+    <DisableFastUpToDateCheck Condition="'$(DisableFastUpToDateCheck)' == '' and '$(_FibraIsRiderBuild)' == 'true'">true</DisableFastUpToDateCheck>
     <!-- "dotnet watch" then builds again without asking first after a change that .NET can't apply to a running app. -->
     <HotReloadAutoRestart Condition="'$(HotReloadAutoRestart)' == '' and '$(RuntimeIdentifier)' == 'browser-wasm'">true</HotReloadAutoRestart>
     <FibraBuildTasks Condition="'$(FibraBuildTasks)' == ''">$(MSBuildThisFileDirectory)../tasks/Fibra.Build.dll</FibraBuildTasks>

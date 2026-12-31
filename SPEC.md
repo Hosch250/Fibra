@@ -987,6 +987,7 @@ Visual Studio can't debug WebAssembly in Firefox. With F5 the app starts there, 
 - **Styles.** The script also loads all style sheets again, as the last build left them. `hot-styles.js` then puts the edits back.
 - **Hot reload after Run,** without the debugger. Rider only connects to the page when the project refers to Blazor's older development server, `Microsoft.AspNetCore.Components.WebAssembly.DevServer`. So apps do, in the same way as for Visual Studio.
 - The project is compiled with component bodies (9.3). Rider sets `JetBrainsDesignTimeBuild`.
+- **Each start builds.** Rider skips the build when it thinks that nothing changed, and it doesn't notice edits in `.csxm` and `.css` files. So the SDK sets `DisableFastUpToDateCheck` in Rider, for libraries too. MSBuild then finds out by itself what is up to date.
 
 Rider refuses to start an app when the browser of its run configuration isn't Chromium-based, and the default one of the system counts too.
 

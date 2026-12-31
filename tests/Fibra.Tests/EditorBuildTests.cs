@@ -23,6 +23,14 @@ public sealed class EditorBuildTests
     public async Task Each_editor_has_a_settings_file_of_its_own(string expected, params string[] properties) =>
         Assert.EndsWith(expected, await ReadAsync(["-t:SeparateDesignTimeEditorConfig", "-getProperty:GeneratedMSBuildEditorConfigFile", "-p:DesignTimeBuild=true", .. properties]));
 
+    /// <summary>Rider doesn't notice edits in .csxm and .css files, and would start the app with the old code.</summary>
+    [Theory]
+    [InlineData("true", "-p:DesignTimeBuild=True", "-p:JetBrainsDesignTimeBuild=True")]
+    [InlineData("", "-p:DesignTimeBuild=true", "-p:DevEnvDir=C:/VisualStudio/")]
+    [InlineData("")]
+    public async Task Only_Rider_builds_before_each_start(string expected, params string[] properties) =>
+        Assert.Equal(expected, await ReadAsync(["-getProperty:DisableFastUpToDateCheck", .. properties]));
+
     /// <summary>Without it, Visual Studio opens no browser.</summary>
     [Fact]
     public async Task Visual_Studio_takes_an_app_for_a_web_app() =>
