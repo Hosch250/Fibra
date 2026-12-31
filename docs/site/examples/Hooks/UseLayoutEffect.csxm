@@ -1,0 +1,14 @@
+Node UnderlinedTitle(string title = "Fibra") {
+  var text = UseRef<HtmlSpanElement>();
+  var (width, setWidth) = UseState(0.0);
+
+  // Runs before the browser paints, so the line never shows with the old width.
+  UseLayoutEffect(() => setWidth(text.Current!.OffsetWidth), [title]);
+
+  return (
+    <>
+      <h2><span ref={text}>{title}</span></h2>
+      <div style={new() { width = width, borderTop = "2px solid" }}/>
+    </>
+  );
+}

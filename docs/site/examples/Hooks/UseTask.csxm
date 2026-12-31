@@ -1,0 +1,17 @@
+Node OrdersPage() {
+  var (customerId, setCustomerId) = UseState(1);
+  var (isPending, startTransition) = UseTransition();
+
+  return (
+    <ErrorBoundary fallback={(_, reset) => <p role="alert">The orders couldn't be loaded. <button onClick={reset}>Try again</button></p>}>
+      {/* In a transition, the old orders stay until the new ones are there. */}
+      <button disabled={isPending} onClick={() => startTransition(() => setCustomerId(id => id + 1))}>Next customer</button>
+      <Suspense fallback={<p>Loading…</p>}><OrderList customerId={customerId}/></Suspense>
+    </ErrorBoundary>
+  );
+}
+
+Node OrderList(int customerId) {
+  var orders = UseTask(cancel => Api.GetOrdersAsync(customerId, cancel), [customerId]);
+  return <ul>{orders.Select(order => <li key={order.Id}>{order.Name}</li>)}</ul>;
+}

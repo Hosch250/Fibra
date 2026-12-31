@@ -1,0 +1,10 @@
+Node SearchBox() {
+  var input = UseRef<HtmlInputElement>();
+
+  return (
+    <>
+      <input ref={input} type="search" aria-label="Search"/>
+      <button onClick={() => input.Current?.Focus()}>Search</button>
+    </>
+  );
+}

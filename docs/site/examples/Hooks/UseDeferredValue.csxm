@@ -1,0 +1,18 @@
+Node NumberSearch() {
+  var (text, setText) = UseState("");
+  // The box shows each key at once. The list follows when there's time.
+  var search = UseDeferredValue(text);
+
+  return (
+    <>
+      <input type="search" aria-label="Find numbers" value={text} onChange={e => setText(e.Target.Value)}/>
+      <FoundNumbers search={search}/>
+    </>
+  );
+}
+
+/// <summary>Without [Memo], this would render with each key anyway.</summary>
+[Memo]
+Node FoundNumbers(string search) => (
+  <ul>{Enumerable.Range(1, 2000).Where(n => $"{n}".Contains(search)).Select(n => <li key={n}>{n}</li>)}</ul>
+);

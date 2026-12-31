@@ -1,0 +1,14 @@
+Node Terms() => (
+  <dl>
+    <Term name="Hook" meaning="A function that gives a component state and more."/>
+    <Term name="Prop" meaning="A parameter of a component."/>
+  </dl>
+);
+
+/// <summary>Returns two elements without one around them, which a dl wouldn't allow.</summary>
+Node Term(string name, string meaning) => (
+  <>
+    <dt>{name}</dt>
+    <dd>{meaning}</dd>
+  </>
+);

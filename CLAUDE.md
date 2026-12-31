@@ -8,6 +8,7 @@ To write or change `.csxm` files, use the `fibra` skill in `.claude/skills/fibra
 
 | Folder | |
 |---|---|
+| `docs/site` | the documentation site, built with DocFX: `dotnet run docs/site/build.cs`. CONTRIBUTING.md describes it. Its examples are a project of their own |
 | `src/Fibra.Compiler` | parser and lowering from `.csxm` to C#. `ExpressionTracker` decides where markup can start. `ErrorWording` rewords compiler errors. `FibraSymbols` recognizes Fibra's own types: use it instead of comparing names |
 | `src/Fibra.Generator` | the source generator, which runs the compiler |
 | `src/Fibra.Analyzers`, `src/Fibra.CodeFixes` | rules on the lowered C# (CSX1xxx), and their fixes |
@@ -20,7 +21,7 @@ To write or change `.csxm` files, use the `fibra` skill in `.claude/skills/fibra
 | `src/Fibra.Logger`, `src/Fibra.Templates` | the error wording for `dotnet build`, and `dotnet new` templates. Read `NOTES.md` in `Fibra.Templates` before changing either |
 | `src/Fibra.LanguageServer`, `editors/vscode`, `editors/visualstudio`, `editors/rider` | the editor support. The other two use the grammar in `editors/vscode` too |
 
-Samples and tests get the SDK from source, through `src/Fibra.Sdk/FromSource.targets`.
+Samples, tests and the examples on the site get the SDK from source, through `src/Fibra.Sdk/FromSource.targets`.
 
 ## Build and test
 
@@ -62,8 +63,9 @@ After one build, run these at the same time with `--no-build`. Don't run several
 - The parser must recover from half-typed markup and still produce C#, or completion stops working while people type.
 - Trimming breaks reflection, so code that runs in the browser doesn't use it.
 - A new place where markup can start needs a change in `ExpressionTracker`, in the TextMate grammar in `editors/vscode/syntaxes`, and in the spec (3.1).
+- A new hook or built-in component needs a page and an example in `docs/site`. Every public member needs an XML comment, or the build fails.
 - A new diagnostic needs a code from the ranges in the spec (9.5) and a test, and often a code fix.
-- The `.csxm` files in `samples` must be formatted: a language server test checks them.
+- The `.csxm` files in `samples` and `docs/site/examples` must be formatted: a language server test checks them.
 
 ## Style
 

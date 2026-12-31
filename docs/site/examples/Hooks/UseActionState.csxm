@@ -1,0 +1,12 @@
+Node SignUp() {
+  // Gets what it returned last and the form's fields, and returns what to show next.
+  var (answer, send, _) = UseActionState<string, FormData>(async (last, data) => await Api.SignUpAsync(data.Get("name")), "");
+
+  return (
+    <form action={send}>
+      <input name="name" aria-label="Name" required/>
+      <SendButton/>
+      <output>{answer}</output>
+    </form>
+  );
+}

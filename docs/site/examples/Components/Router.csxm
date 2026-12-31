@@ -1,0 +1,13 @@
+Node App() => (
+  <Router>
+    <nav><Link to="/">Home</Link> <Link to="/orders">Orders</Link></nav>
+    <main><CurrentPage/></main>
+  </Router>
+);
+
+Node CurrentPage() => Routing.UseAddress().Segments switch {
+  [] => <h1>Home</h1>,
+  ["orders"] => <h1>Orders</h1>,
+  ["orders", { AsInt: int id }] => <h1>Order {id}</h1>,
+  _ => <h1>Page not found</h1>
+};

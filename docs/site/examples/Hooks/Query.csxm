@@ -1,0 +1,24 @@
+using System.Collections.Immutable;
+
+public static class Data {
+  public static readonly Query<int, ImmutableArray<Order>> Orders = new((customerId, cancel) => Api.GetOrdersAsync(customerId, cancel));
+}
+
+Node SharedOrders() => (
+  <Suspense fallback={<p>Loading…</p>}>
+    <OrderCount customerId={1}/>
+    <AddOrder customerId={1}/>
+  </Suspense>
+);
+
+/// <summary>Both components get their orders from one request.</summary>
+Node OrderCount(int customerId) => <p>{UseTask(Data.Orders, customerId).Length} orders</p>;
+
+Node AddOrder(int customerId) {
+  var next = new Order(UseTask(Data.Orders, customerId).Length + 1, "Cocoa");
+
+  // The first function changes the page at once, in both components. The second saves. Then the data loads again.
+  Task Add() => Data.Orders.UpdateAsync(customerId, orders => orders.Add(next), () => Api.SaveOrderAsync(customerId, next));
+
+  return <button onClick={Add}>Add {next.Name}</button>;
+}

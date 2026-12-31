@@ -1,0 +1,12 @@
+Node SafePage() => (
+  <>
+    <h1>Shop</h1>
+    <ErrorBoundary onError={error => Console.WriteLine(error.Message)}
+                   fallback={(error, reset) => <p role="alert">Something went wrong. <button onClick={reset}>Try again</button></p>}>
+      <Discount percent="ten"/>
+    </ErrorBoundary>
+  </>
+);
+
+/// <summary>Throws for text that isn't a number. Without the boundary, the whole page would go away.</summary>
+Node Discount(string percent) => <p>{int.Parse(percent)} % off</p>;

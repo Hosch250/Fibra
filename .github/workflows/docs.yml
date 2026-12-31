@@ -1,0 +1,44 @@
+name: Documentation
+
+# Publishes the site in docs/site to GitHub Pages. release.yml runs it with each release, so that the site fits the packages.
+on:
+  workflow_call:
+  # To publish a correction without a release. Choose the tag of the latest release, or "main" to also show what's new there.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  MSBUILDDISABLENODEREUSE: 1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet build Fibra.slnx -p:UseSharedCompilation=false
+      - run: dotnet run docs/site/build.cs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/site/bin/site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: publish

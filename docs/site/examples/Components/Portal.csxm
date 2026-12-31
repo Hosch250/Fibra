@@ -1,0 +1,15 @@
+Node Notice() {
+  var (isOpen, setIsOpen) = UseState(false);
+
+  return (
+    <div style={new() { overflow = "hidden" }}>
+      <button onClick={() => setIsOpen(true)}>Save</button>
+      {/* In the body, so that this div doesn't cut it off. */}
+      {isOpen ? (
+        <Portal target={Document.Body}>
+          <p role="status">Saved. <button onClick={() => setIsOpen(false)}>Close</button></p>
+        </Portal>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,27 @@
+using System.Collections.Immutable;
+
+public abstract record TodoAction {
+  public sealed record Add(string Text) : TodoAction;
+  public sealed record RemoveLast : TodoAction;
+}
+
+public static class Todos {
+  /// <summary>Returns the next state, and doesn't change the old one.</summary>
+  public static ImmutableList<string> Reduce(ImmutableList<string> todos, TodoAction action) => action switch {
+    TodoAction.Add add => todos.Add(add.Text),
+    TodoAction.RemoveLast => todos.RemoveAt(todos.Count - 1),
+    _ => todos
+  };
+}
+
+Node TodoList() {
+  var (todos, dispatch) = UseReducer<ImmutableList<string>, TodoAction>(Todos.Reduce, []);
+
+  return (
+    <>
+      <button onClick={() => dispatch(new TodoAction.Add("Buy milk"))}>Add</button>
+      <button disabled={todos.IsEmpty} onClick={() => dispatch(new TodoAction.RemoveLast())}>Undo</button>
+      <output>{string.Join(", ", todos)}</output>
+    </>
+  );
+}

@@ -1,0 +1,4 @@
+#logo { width: 32px; height: 32px; margin-right: 8px; }
+
+/* The names in the lists are long, such as UseSyncExternalStore. */
+.toc a { overflow-wrap: anywhere; }

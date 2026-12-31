@@ -1,0 +1,18 @@
+- name: Loading and errors
+  items:
+  - { name: Suspense, href: suspense.md }
+  - { name: ErrorBoundary, href: errorboundary.md }
+- name: Structure
+  items:
+  - { name: Fragment, href: fragment.md }
+  - { name: Portal, href: portal.md }
+- name: Pages
+  items:
+  - { name: Router and Link, href: router.md }
+- name: JavaScript
+  items:
+  - { name: JsComponent, href: jscomponent.md }
+- name: Attributes
+  items:
+  - { name: "[Memo]", href: memo.md }
+  - { name: "[Lazy]", href: lazy.md }

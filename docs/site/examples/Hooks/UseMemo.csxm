@@ -1,0 +1,8 @@
+Node PrimeCount(int limit = 10_000) {
+  var (isBold, setIsBold) = UseState(false);
+
+  // Counts again when limit changes, but not when isBold does.
+  var count = UseMemo(() => Enumerable.Range(2, limit - 1).Count(n => Enumerable.Range(2, (int)Math.Sqrt(n) - 1).All(d => n % d != 0)), [limit]);
+
+  return <p onClick={() => setIsBold(!isBold)} style={new() { fontWeight = isBold ? "bold" : "normal" }}>{count} primes up to {limit}</p>;
+}

@@ -1,0 +1,12 @@
+Node StepCounter() {
+  var (total, setTotal) = UseState(0);
+  var (step, setStep) = UseState(1);
+
+  // Always sees the latest step.
+  var onTick = UseEffectEvent(() => setTotal(t => t + step));
+
+  // With step in the deps instead, each click would start the timer again.
+  UseEffect(() => Window.SetInterval(onTick, 1000), []);
+
+  return <button onClick={() => setStep(s => s + 1)}>{total}, adding {step} each second</button>;
+}

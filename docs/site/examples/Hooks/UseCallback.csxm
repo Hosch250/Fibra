@@ -1,0 +1,16 @@
+Node ColorPicker() {
+  var (picked, setPicked) = UseState("nothing");
+
+  // The same function in each render. A new one would be a changed prop, and all buttons would render again.
+  var pick = UseCallback((string color) => setPicked(color), Deps.Once);
+
+  return (
+    <>
+      {new[] { "Red", "Green", "Blue" }.Select(color => <ColorButton key={color} color={color} onPick={pick}/>)}
+      <output>Picked {picked}</output>
+    </>
+  );
+}
+
+[Memo]
+Node ColorButton(string color, Action<string> onPick) => <button onClick={() => onPick(color)}>{color}</button>;

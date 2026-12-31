@@ -1,0 +1,13 @@
+Node LikeButton() {
+  var (likes, setLikes) = UseState(5);
+  var (shown, show) = UseOptimistic(likes);
+  var (isPending, startTransition) = UseTransition();
+
+  void Like() => startTransition.Async(async () => {
+    show(likes + 1); // on the page at once, until this function is done
+    await Api.SaveLikeAsync();
+    setLikes(n => n + 1);
+  });
+
+  return <button disabled={isPending} onClick={Like}>{shown} likes</button>;
+}

@@ -1,0 +1,10 @@
+Node HelpButton() {
+  var (isOpen, setIsOpen) = UseState(false);
+
+  return (
+    <>
+      <button onPointerEnter={LazyHelp.HelpText.Preload} onClick={() => setIsOpen(!isOpen)}>Help</button>
+      {isOpen ? <Suspense fallback={<p>Loading…</p>}><LazyHelp.HelpText/></Suspense> : null}
+    </>
+  );
+}

@@ -1,0 +1,6 @@
+Node PagedList() {
+  var address = Routing.UseAddress();
+  var page = int.TryParse(address.Query["page"], out var number) ? number : 1;
+
+  return <p>Page {page}. <Link to={address.WithQuery("page", $"{page + 1}")}>Next</Link></p>;
+}

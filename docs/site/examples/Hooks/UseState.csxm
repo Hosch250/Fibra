@@ -1,0 +1,16 @@
+Node Counter() {
+  var (count, setCount) = UseState(0);
+
+  void AddThree() {
+    // Each of these gets the latest value, so they add 3.
+    for (var i = 0; i < 3; i++) setCount(c => c + 1);
+  }
+
+  return (
+    <>
+      <button onClick={() => setCount(count + 1)}>Add 1</button>
+      <button onClick={AddThree}>Add 3</button>
+      <output>{count}</output>
+    </>
+  );
+}

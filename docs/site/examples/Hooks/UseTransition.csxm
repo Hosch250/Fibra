@@ -1,0 +1,15 @@
+Node Tables() {
+  var (number, setNumber) = UseState(1);
+  var (isPending, startTransition) = UseTransition();
+
+  return (
+    <>
+      <button onClick={() => startTransition(() => setNumber(n => n + 1))}>Next</button>
+      <output>Multiples of {number}{isPending ? ", the next list is coming…" : ""}</output>
+      <Multiples of={number}/>
+    </>
+  );
+}
+
+[Memo]
+Node Multiples(int of) => <ol>{Enumerable.Range(1, 2000).Select(n => <li key={n}>{n * of}</li>)}</ol>;

@@ -1,0 +1,25 @@
+# What the API pages leave out: members that C# writes by itself, and what only markup is compiled to.
+apiRules:
+- exclude:
+    uidRegex: \.(Equals|GetHashCode|ToString|Deconstruct|op_Equality|op_Inequality|BeginInvoke|EndInvoke|Invoke)(\(.*)?$
+- exclude:
+    uidRegex: \.(PrintMembers|EqualityContract|<Clone>\$)
+- exclude:
+    uidRegex: ^Fibra\.Html\.(on[A-Z]\w*|(input|select|textarea)OnChange|action|formAction)$
+- exclude:
+    uidRegex: ^Fibra\.(Node|BoolOrString|FormAction|Handler`1|SelectValue|StringOrNumber)\.(#ctor|Value)
+- exclude:
+    uidRegex: ^Fibra\.(\w+Attribute|Context`1|Fragment(\.Props)?|PropsBase|InnerHtml|JsComponent(\.Props)?|Link(\.Props)?|Router(\.Props)?|Browser\.ListenOptions)\.#ctor
+- exclude:
+    uidRegex: ^Fibra\.(Setter`1|TransitionStarter)\.#ctor
+- exclude:
+    uidRegex: ^Fibra\.(Link|Router|Fragment|JsComponent)\.(Component|CreateFrom|Create|Render)
+- exclude:
+    uidRegex: ^Fibra\.(HandlerOverloads`1|RefOverloads`1|FormActionOverloads)$
+- exclude:
+    uidRegex: ^Fibra\.Html\.\w+Props\.(Ref|#ctor)$
+- exclude:
+    uidRegex: ^Fibra\.Browser\.\w+\.(Wrap\(.*|#ctor\(Fibra\.Browser\.IJsObject\))$
+# Inherited from .NET.
+- exclude:
+    uidRegex: ^System\.(Object|ValueType|Delegate|MulticastDelegate|Attribute)\.

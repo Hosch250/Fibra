@@ -124,11 +124,11 @@ public class FormattingTests
     public async Task A_file_with_syntax_errors_stays_as_it_is(string source) => Assert.Equal(source, await Format(source));
 
     [Fact]
-    public async Task The_samples_are_formatted_already_and_come_back_from_no_indentation()
+    public async Task The_samples_and_examples_are_formatted_already_and_come_back_from_no_indentation()
     {
         var root = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(root, "Fibra.slnx"))) root = Path.GetDirectoryName(root)!;
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "samples"), "*.csxm", SearchOption.AllDirectories))
+        foreach (var path in new[] { "samples", "docs/site/examples" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*.csxm", SearchOption.AllDirectories)))
         {
             var source = await File.ReadAllTextAsync(path);
             Assert.Equal(source, await Format(source));

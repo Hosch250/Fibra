@@ -1,0 +1,13 @@
+Node Stopwatch() {
+  var (isRunning, setIsRunning) = UseState(false);
+  var (seconds, setSeconds) = UseState(0);
+
+  UseEffect(() => {
+    if (!isRunning) return null;
+    // SetInterval returns the action that stops the timer. As the cleanup, it runs when isRunning changes,
+    // and when the component goes away.
+    return Window.SetInterval(() => setSeconds(s => s + 1), 1000);
+  }, [isRunning]);
+
+  return <button onClick={() => setIsRunning(!isRunning)}>{seconds} s</button>;
+}

@@ -1,0 +1,13 @@
+Node CityMap(string city) {
+  var map = UseRef<JsCommands>();
+
+  return (
+    <>
+      <button onClick={() => map.Current?.Call("zoomIn")}>Zoom in</button>
+      <JsComponent module="./map.js" json={MapJson.Default} props={new MapProps(city)}
+                   events={[JsEvent.On("click", (MapClick at) => Console.WriteLine($"{at.X}, {at.Y}"))]} ref={map} className="map"/>
+    </>
+  );
+}
+
+Node MapPage() => <CityMap city="Rome"/>;

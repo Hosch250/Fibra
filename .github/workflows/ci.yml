@@ -45,6 +45,9 @@ jobs:
       - name: Check the style
         if: runner.os == 'Linux'
         run: dotnet format style Fibra.slnx --severity info --verify-no-changes --no-restore
+      - name: Build the documentation site
+        if: runner.os == 'Linux'
+        run: dotnet run docs/site/build.cs
       - name: Build the packages, and an app that uses them
         run: |
           dotnet build samples/Packages/pack.proj

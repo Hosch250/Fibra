@@ -1,0 +1,9 @@
+<!-- The examples on the site, so that the build checks them. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Fibra.Router/Fibra.Router.csproj" />
+    <!-- For the page on [Lazy]: a lazy component has to come from another project. -->
+    <ProjectReference Include="../../../samples/Lazy/Help/LazyHelp.csproj" />
+  </ItemGroup>
+  <Import Project="../../../src/Fibra.Sdk/FromSource.targets" />
+</Project>

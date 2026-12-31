@@ -1,0 +1,17 @@
+Node DraftEditor() {
+  var (text, setText) = UseState("");
+  var (saved, setSaved) = UseState("");
+
+  UseEffect(async cancel => {
+    // Each key cancels the token of the one before it, so this saves once the user stops typing.
+    await Task.Delay(500, cancel);
+    setSaved(text);
+  }, [text]);
+
+  return (
+    <>
+      <textarea aria-label="Draft" value={text} onChange={e => setText(e.Target.Value)}/>
+      <output>{text == saved ? "Saved" : "Saving…"}</output>
+    </>
+  );
+}

@@ -1,0 +1,6 @@
+Node WindowWidth() {
+  // The first function subscribes, and returns the action that unsubscribes. The second returns the value.
+  var width = UseSyncExternalStore(changed => Window.Listen("resize", _ => changed()), () => Window.InnerWidth);
+
+  return <p>{width} pixels wide</p>;
+}

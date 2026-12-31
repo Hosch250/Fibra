@@ -123,6 +123,7 @@ Fibra is in beta release. It's ready to try and to build side projects with, but
 
 ## Learn more
 
+- [The documentation](https://hosch250.github.io/Fibra/): the guide, a page for each hook and component, and the API.
 - [The guide](docs/guide.md): samples, styles, routing, testing, languages and packages.
 - [The spec](SPEC.md): how everything works, and why.
 - [Contributing](CONTRIBUTING.md): how to test and change Fibra itself.

@@ -34,6 +34,23 @@ npm ci
 npm run generate
 ```
 
+## Build the documentation site
+
+[The site](https://hosch250.github.io/Fibra/) is in `docs/site`, and [DocFX](https://dotnet.github.io/docfx/) builds it. Build `Fibra.slnx` first:
+
+```
+dotnet run docs/site/build.cs
+cd docs/site
+dotnet docfx serve bin/site --open-browser
+```
+
+- **The guide** is `docs/guide.md`. The build makes a page of each `##` part.
+- **Hooks and components** have a page each, in `hooks` and `components`. Add new ones to the `toc.yml` there.
+- **Examples** are in `examples`, a project in `Fibra.slnx`, so that they keep compiling. A test in `Fibra.Testing.Tests` renders them.
+- **The API pages** come from the XML comments. The build fails for a public member without one. `filter.yml` has what is left out.
+
+A broken link is an error.
+
 ## Try the VS Code extension
 
 This builds it and installs it in your VS Code (needs Node), from `editors/vscode`:
@@ -55,7 +72,7 @@ The readmes of [the Visual Studio extension](editors/visualstudio/README.md) and
 1. Change the version (above), and push it to `main`.
 2. Tag that commit and push the tag: `git tag v0.1.1`, then `git push origin v0.1.1`.
 
-`.github/workflows/release.yml` then runs all tests, builds everything, and makes a release on GitHub with the files. It also publishes to the stores that the repository variable `PUBLISH_TO` names, such as `nuget vscode openvsx visualstudio rider`. Without the variable, it publishes nothing. If a store fails, run only that job again.
+`.github/workflows/release.yml` then runs all tests, builds everything, and makes a release on GitHub with the files. It also publishes to the stores, and the documentation site, that the repository variable `PUBLISH_TO` names, such as `nuget vscode openvsx visualstudio rider docs`. Without the variable, it publishes nothing. If a store fails, run only that job again.
 
 Each store needs some setup first. Make an environment called `release` in the settings of the repository on GitHub. Where a store asks for a trusted publisher, enter the repository, the workflow `release.yml` and the environment `release`.
 
@@ -65,6 +82,8 @@ Each store needs some setup first. Make an environment called `release` in the s
 | Visual Studio Marketplace | `vscode`, `visualstudio` | `fibra.fibra-vscode`, `fibra.visualstudio` | the publisher `fibra`, with a trusted publishing policy |
 | Open VSX | `openvsx` | `fibra.fibra-vscode` | own the namespace `fibra`, publish the first version by hand, then add a trusted publisher |
 | JetBrains Marketplace | `rider` | `fibra` | upload the first version by hand, then add the secrets `JETBRAINS_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD` |
+
+For `docs`, turn on GitHub Pages in the settings of the repository, with "GitHub Actions" as the source. Then allow tags named `v*` in the environment `github-pages`, which only lets `main` publish at first. To publish the site without a release, run the workflow "Documentation" by hand.
 
 To sign the first version of the Rider plugin, set the last three of those as environment variables and run `./gradlew signPlugin` in `editors/rider`. [JetBrains says](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html) how to make the key. Never commit it.
 

@@ -1,0 +1,35 @@
+- name: State
+  items:
+  - { name: UseState, href: usestate.md }
+  - { name: UseReducer, href: usereducer.md }
+  - { name: UseOptimistic, href: useoptimistic.md }
+- name: Effects
+  items:
+  - { name: UseEffect, href: useeffect.md }
+  - { name: UseLayoutEffect, href: uselayouteffect.md }
+  - { name: UseEffectEvent, href: useeffectevent.md }
+- name: Data and forms
+  items:
+  - { name: UseTask, href: usetask.md }
+  - { name: UseActionState, href: useactionstate.md }
+  - { name: UseFormStatus, href: useformstatus.md }
+- name: Refs and ids
+  items:
+  - { name: UseRef, href: useref.md }
+  - { name: UseId, href: useid.md }
+- name: Speed
+  items:
+  - { name: UseMemo, href: usememo.md }
+  - { name: UseCallback, href: usecallback.md }
+  - { name: UseTransition, href: usetransition.md }
+  - { name: UseDeferredValue, href: usedeferredvalue.md }
+- name: Shared values
+  items:
+  - { name: Contexts, href: context.md }
+  - { name: UseSyncExternalStore, href: usesyncexternalstore.md }
+  - { name: Your own hooks, href: custom-hooks.md }
+- name: Pages
+  items:
+  - { name: UseAddress, href: useaddress.md }
+  - { name: UseNavigation, href: usenavigation.md }
+  - { name: UseBlocker, href: useblocker.md }

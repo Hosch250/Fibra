@@ -1,0 +1,18 @@
+Node Letter() {
+  var (text, setText) = UseState("");
+  var blocked = Routing.UseBlocker(when: text != "");
+
+  return (
+    <>
+      <textarea aria-label="Letter" value={text} onChange={e => setText(e.Target.Value)}/>
+      <Link to="/">Home</Link>
+      {blocked is null ? null : (
+        <div role="alertdialog" aria-label="Unsaved changes">
+          <p>Leave without saving?</p>
+          <button onClick={blocked.Proceed}>Leave</button>
+          <button onClick={blocked.Stay}>Stay</button>
+        </div>
+      )}
+    </>
+  );
+}

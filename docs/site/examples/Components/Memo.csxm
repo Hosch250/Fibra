@@ -1,0 +1,14 @@
+Node Dashboard() {
+  var (clicks, setClicks) = UseState(0);
+
+  return (
+    <>
+      <button onClick={() => setClicks(clicks + 1)}>Clicked {clicks} times</button>
+      {/* A click renders the dashboard, but not the chart: its props are equal. */}
+      <Chart title="Orders" height={200}/>
+    </>
+  );
+}
+
+[Memo]
+Node Chart(string title, int height) => <svg role="img" aria-label={title} height={height}/>;

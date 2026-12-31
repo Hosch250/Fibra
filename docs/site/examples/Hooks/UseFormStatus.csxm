@@ -1,0 +1,5 @@
+/// <summary>Works in every form, because it asks the form around it.</summary>
+Node SendButton() {
+  var isPending = UseFormStatus().IsPending;
+  return <button disabled={isPending}>{isPending ? "Sending…" : "Send"}</button>;
+}

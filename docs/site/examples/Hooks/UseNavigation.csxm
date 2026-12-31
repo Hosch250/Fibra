@@ -1,0 +1,15 @@
+Node NewOrder() {
+  var navigation = Routing.UseNavigation();
+
+  async Task Save() {
+    await Api.SaveOrderAsync(1, new(3, "Cocoa"));
+    navigation.To("/orders");
+  }
+
+  return (
+    <form action={Save}>
+      <button>Save</button>
+      <button type="button" onClick={() => { if (navigation.CanGoBack) navigation.Back(); else navigation.To("/orders"); }}>Back</button>
+    </form>
+  );
+}

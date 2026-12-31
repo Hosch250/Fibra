@@ -18,6 +18,8 @@
     <ProjectReference Include="../../src/Fibra.Testing/Fibra.Testing.csproj" />
     <!-- A lazy component has to come from another project. -->
     <ProjectReference Include="../../samples/Lazy/Help/LazyHelp.csproj" />
+    <!-- DocsExamplesTests renders them. -->
+    <ProjectReference Include="../../docs/site/examples/Examples.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- dragging.spec.mjs drags on it in a browser. -->

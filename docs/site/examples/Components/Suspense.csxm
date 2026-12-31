@@ -1,0 +1,14 @@
+Node OrderSummary() => (
+  <section>
+    <h2>Orders</h2>
+    {/* The heading shows at once. The fallback takes the place of what's inside. */}
+    <Suspense fallback={<p>Loading…</p>}>
+      <FirstOrder/>
+    </Suspense>
+  </section>
+);
+
+Node FirstOrder() {
+  var orders = UseTask(cancel => Api.GetOrdersAsync(1, cancel), Deps.Once);
+  return <p>{orders[0].Name}</p>;
+}

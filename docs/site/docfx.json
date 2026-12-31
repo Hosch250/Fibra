@@ -1,0 +1,44 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../../src",
+          "files": [
+            "Fibra.Core/bin/Debug/net11.0/Fibra.Core.dll",
+            "Fibra.Html/bin/Debug/net11.0/Fibra.Html.dll",
+            "Fibra.Browser/bin/Debug/net11.0/Fibra.Browser.dll",
+            "Fibra.Dom/bin/Debug/net11.0/Fibra.Dom.dll",
+            "Fibra.Router/bin/Debug/net11.0/Fibra.Router.dll",
+            "Fibra.Testing/bin/Debug/net11.0/Fibra.Testing.dll"
+          ]
+        }
+      ],
+      "output": "obj/api",
+      "filter": "filter.yml"
+    }
+  ],
+  "build": {
+    "content": [
+      { "files": ["index.md", "toc.yml", "hooks/*", "components/*"] },
+      { "src": "obj/guide", "files": ["*"], "dest": "guide" },
+      { "src": "obj/api", "files": ["*.yml"], "dest": "api" }
+    ],
+    "resource": [
+      { "src": "../../editors/vscode", "files": ["icon.svg"], "dest": "images" }
+    ],
+    "output": "bin/site",
+    "template": ["default", "modern", "template"],
+    "sitemap": { "baseUrl": "https://hosch250.github.io/Fibra" },
+    "globalMetadata": {
+      "_appName": "Fibra",
+      "_appTitle": "Fibra",
+      "_appLogoPath": "images/icon.svg",
+      "_appFaviconPath": "images/icon.svg",
+      "_appFooter": "Fibra has the Apache 2.0 license.",
+      "_enableSearch": true,
+      "_disableContribution": true,
+      "_lang": "en"
+    }
+  }
+}

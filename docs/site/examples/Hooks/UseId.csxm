@@ -1,0 +1,10 @@
+Node Field(string label) {
+  var id = UseId();
+  return (
+    <p>
+      <label htmlFor={id}>{label}</label> <input id={id}/>
+    </p>
+  );
+}
+
+Node NameFields() => <><Field label="First name"/><Field label="Last name"/></>;

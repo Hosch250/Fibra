@@ -1,0 +1,18 @@
+public sealed record Theme(string Name, string Color);
+
+public sealed partial class ThemeContext : Context<Theme> {
+  /// <summary>Where nothing provides a value.</summary>
+  public static Theme Default => new("light", "black");
+}
+
+Node ThemedText() {
+  var theme = ThemeContext.Use();
+  return <p style={new() { color = theme.Color }}>The theme is {theme.Name}.</p>;
+}
+
+Node ThemedPage() => (
+  <>
+    <ThemedText/>
+    <ThemeContext value={new Theme("dark", "white")}><ThemedText/></ThemeContext>
+  </>
+);
