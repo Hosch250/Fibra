@@ -37,6 +37,8 @@ public sealed record RenameParams(DocumentId TextDocument, Position Position, st
 public sealed record SymbolRenameParams(string RqName, string NewName, string Project);
 public sealed record PositionRenameParams(DocumentItem TextDocument, Position Position);
 public sealed record RenamedParams(string NewName);
+/// <param name="Unsaved">As in <see cref="AllReferencesParams"/>.</param>
+public sealed record RenameAndApplyParams(DocumentId TextDocument, Position Position, string NewName, DocumentItem[] Unsaved);
 /// <param name="Unsaved">Documents with changes that aren't on disk, which the server can't know of.</param>
 public sealed record AllReferencesParams(DocumentId TextDocument, Position Position, DocumentItem[] Unsaved);
 public sealed record FormattingParams(DocumentId TextDocument, Range? Range, FormattingOptions Options);

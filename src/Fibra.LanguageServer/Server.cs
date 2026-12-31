@@ -231,7 +231,7 @@ internal sealed class Server
     [JsonRpcMethod("textDocument/prepareRename", UseSingleObjectParameterDeserialization = true)]
     public Task<PrepareRename?> PrepareRename(PositionParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument,
         (snapshot, file) => Features.Rename.PrepareAsync(snapshot, file, file.Text.ToOffset(parameters.Position), cancel),
-        (snapshot, path) => CSharpFiles.PrepareRenameAsync(snapshot, path, parameters.Position, cancel), cancel);
+        (snapshot, path) => OtherFiles.PrepareRenameAsync(snapshot, path, parameters.Position, cancel), cancel);
 
     [JsonRpcMethod("textDocument/rename", UseSingleObjectParameterDeserialization = true)]
     public Task<WorkspaceEdit?> Rename(RenameParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument, async (snapshot, file) =>
@@ -287,10 +287,27 @@ internal sealed class Server
             var (others, done) = await renaming.GetEditsAsync(parameters.NewName, cancel);
             // Otherwise there would be errors until the .cs files are saved.
             await _workspace.ApplyAsync(renaming.Before, done, cancel);
-            await _rpc.InvokeWithParameterObjectAsync("workspace/applyEdit", new { label = "Rename", edit = others }, cancel);
+            await ApplyInEditorAsync(others, cancel);
         }
         catch (ArgumentException error) { ShowError(error.Message); }
     }
+
+    /// <summary>A rename that starts in a CSS file, for Visual Studio, which can't apply the answer to "textDocument/rename" itself.</summary>
+    [JsonRpcMethod("fibra/rename", UseSingleObjectParameterDeserialization = true)]
+    public async Task RenameAndApply(RenameAndApplyParams parameters, CancellationToken cancel)
+    {
+        var snapshot = await (await _workspace.GetSnapshotAsync(cancel)).WithTextsAsync(parameters.Unsaved, cancel);
+        try
+        {
+            if (await OtherFiles.RenameAsync(snapshot, Conversions.ToPath(parameters.TextDocument.Uri), parameters.Position, parameters.NewName, cancel) is not { } edit) return;
+            await _workspace.ApplyAsync(snapshot, edit, cancel);
+            await ApplyInEditorAsync(edit, cancel);
+        }
+        catch (ArgumentException error) { throw new LocalRpcException(error.Message) { ErrorCode = -32803 /* RequestFailed */ }; }
+    }
+
+    private Task ApplyInEditorAsync(WorkspaceEdit edit, CancellationToken cancel) =>
+        _rpc.InvokeWithParameterObjectAsync("workspace/applyEdit", new { label = "Rename", edit }, cancel);
 
     [JsonRpcMethod("textDocument/linkedEditingRange", UseSingleObjectParameterDeserialization = true)]
     public Task<LinkedEditingRanges?> LinkedEditing(PositionParams parameters, CancellationToken cancel) => OnFile(parameters.TextDocument,

@@ -80,12 +80,22 @@ internal sealed class FibraLanguageClient(ILanguageClientBroker broker) : ILangu
     /// <summary>All uses of a symbol in a .cs file. Null when only .cs files have them.</summary>
     public Task<AllReferences?> ReferencesAsync(string path, SnapshotPoint at, IEnumerable<(string Path, string Text)> unsavedFiles, CancellationToken cancel)
     {
-        var unsaved = unsavedFiles.Select(file => new { uri = UriOf(file.Path), text = file.Text });
-        return AskAsync<AllReferences?>("fibra/references", new { textDocument = new { uri = UriOf(path) }, position = PositionOf(at), unsaved }, cancel);
+        return AskAsync<AllReferences?>("fibra/references", new { textDocument = new { uri = UriOf(path) }, position = PositionOf(at), unsaved = Items(unsavedFiles) }, cancel);
     }
+
+    /// <summary>The class or animation at a position in a CSS file.</summary>
+    public Task<StyleName?> StyleNameAsync(string path, SnapshotPoint at, CancellationToken cancel) =>
+        AskAsync<StyleName?>("textDocument/prepareRename", new { textDocument = new { uri = UriOf(path) }, position = PositionOf(at) }, cancel);
+
+    /// <summary>Renames it in all files.</summary>
+    /// <exception cref="RemoteInvocationException">The new name can't be used. The message is for the user.</exception>
+    public Task RenameStyleAsync(string path, SnapshotPoint at, string newName, IEnumerable<(string Path, string Text)> unsavedFiles, CancellationToken cancel) =>
+        AskAsync<object?>("fibra/rename", new { textDocument = new { uri = UriOf(path) }, position = PositionOf(at), newName, unsaved = Items(unsavedFiles) }, cancel);
 
     /// <summary>Tells the server something, in the order of the calls. Does nothing before it's ready.</summary>
     public void Notify(string method, object parameters) => _ready?.NotifyWithParameterObjectAsync(method, parameters).FileAndForget("fibra/notify");
+
+    private static IEnumerable<object> Items(IEnumerable<(string Path, string Text)> files) => files.Select(file => new { uri = UriOf(file.Path), text = file.Text });
 
     public static string UriOf(string path) => new Uri(path).AbsoluteUri;
 

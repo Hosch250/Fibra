@@ -14,9 +14,8 @@ import org.eclipse.lsp4j.jsonrpc.ResponseErrorException
 import org.eclipse.lsp4j.services.LanguageServer
 import java.util.concurrent.CompletableFuture
 
-/** Asks the language server about the name at the caret in a .cs file. Null when it's Rider's to answer. */
-internal fun <T : Any> askAboutCSharp(project: Project, editor: Editor, ask: (LanguageServer, TextDocumentPositionParams) -> CompletableFuture<T?>): T? {
-    if (!FibraFiles.isCSharp(FileDocumentManager.getInstance().getFile(editor.document))) return null
+/** Asks the language server about the name at the caret in a file that Rider has its own support for. Null when it's Rider's to answer. */
+internal fun <T : Any> askAboutName(project: Project, editor: Editor, ask: (LanguageServer, TextDocumentPositionParams) -> CompletableFuture<T?>): T? {
     val client = runningClient(project) ?: return null
     val at = client.paramsAt(editor.document, editor.caretModel.offset) ?: return null
     client.save(FileDocumentManager.getInstance().unsavedDocuments.toList())

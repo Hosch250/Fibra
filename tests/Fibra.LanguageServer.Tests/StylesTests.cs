@@ -82,6 +82,20 @@ public class StylesTests
         ExpectRenamed(await workspace.ApplyAsync((await StylesRename.FromCssAsync(workspace.Snapshot, file, position, newName, default))!), constant, newName.TrimStart('.'));
     }
 
+    [Theory]
+    [InlineData(".[|is-o$$pen|] {}", "is-open")]
+    [InlineData(".x { animation: [|sp$$in|] 1s } @keyframes spin {}", "spin")]
+    [InlineData(".x { col$$or: red }", null)]
+    [InlineData(":global(.is-o$$pen) {}", null)]
+    public async Task A_rename_in_the_css_file_starts_with_the_name_at_the_caret(string css, string? name)
+    {
+        var (text, caret, spans) = TestWorkspace.ReadMarks(css);
+        var workspace = await TestWorkspace.CreateAsync(("Card.csxm", "Node Card() => <p/>;"), ("Card.module.css", text));
+        var found = await OtherFiles.PrepareRenameAsync(workspace.Snapshot, TestWorkspace.FullPath("Card.module.css"), new(0, caret!.Value), default);
+        Assert.Equal(name, found?.Placeholder);
+        if (name is not null) Assert.Equal(new(new(0, spans[0].Start), new(0, spans[0].End)), found!.Range);
+    }
+
     /// <summary>C# isn't touched when the constant stays the same.</summary>
     private static void ExpectRenamed(Dictionary<string, string> files, string constant, string className)
     {

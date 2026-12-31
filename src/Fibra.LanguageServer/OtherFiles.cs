@@ -45,6 +45,13 @@ internal static class OtherFiles
         return await StylesFile.FindAsync(snapshot, path, cancel) is { } file ? await StylesFeatures.UsesInCodeAsync(snapshot, file, file.Text.ToOffset(position), cancel) : [];
     }
 
+    /// <summary>Null when there's nothing to rename, or the editor's own support for the language can do it.</summary>
+    public static async Task<PrepareRename?> PrepareRenameAsync(Snapshot snapshot, string path, Position position, CancellationToken cancel)
+    {
+        if (CSharpFiles.IsCSharp(path)) return await CSharpFiles.PrepareRenameAsync(snapshot, path, position, cancel);
+        return await StylesFile.FindAsync(snapshot, path, cancel) is { } file ? StylesRename.Prepare(file, file.Text.ToOffset(position)) : null;
+    }
+
     /// <exception cref="ArgumentException">The new name can't be used. The message is for the user.</exception>
     public static async Task<WorkspaceEdit?> RenameAsync(Snapshot snapshot, string path, Position position, string newName, CancellationToken cancel)
     {

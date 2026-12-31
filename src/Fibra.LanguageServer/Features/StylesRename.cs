@@ -9,6 +9,10 @@ namespace Fibra.LanguageServer.Features;
 /// <summary>Renames a class or an animation in its .module.css file, together with its constant in C#. It can start in either.</summary>
 internal static partial class StylesRename
 {
+    /// <summary>The class or animation at a position in the CSS file.</summary>
+    public static PrepareRename? Prepare(StylesFile file, int position) =>
+        file.NameAt(position) is { } use ? new(file.Text.ToRange(new(use.Start, use.Length)), use.Name) : null;
+
     /// <summary>From the CSS file, where the new name is one of CSS. VS Code offers a class with the dot. Null for anything else.</summary>
     /// <exception cref="ArgumentException">The new name can't be used. The message is for the user.</exception>
     public static async Task<WorkspaceEdit?> FromCssAsync(Snapshot snapshot, StylesFile file, int position, string newName, CancellationToken cancel) =>

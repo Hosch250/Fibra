@@ -25,7 +25,7 @@ internal class FibraClientDescriptor(project: Project) : ProjectWideLspClientDes
 
     override val lspServerListener = object : LspServerListener {
         override fun serverInitialized(params: InitializeResult) = invokeLater {
-            CSharpRename.install()
+            RenameInAllFiles.install()
             CSharpUsages.install()
         }
     }

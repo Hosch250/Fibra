@@ -1081,7 +1081,7 @@ Editor ──LSP──► Fibra.LanguageServer
 | Emmet | the server (9.2.1) |
 | Hover | Roslyn quick info. On a tag, the component signature and XML docs |
 | Go to definition and find references | Roslyn, mapped back to `.csxm`; for packages, see section 8. The definition of a style constant (5.12) is the first use of its class in the CSS file, or its `@keyframes`. Its references include the CSS file, and in VS Code, those of a name there include the C# |
-| Rename | the server, from Roslyn's references, plus the names in positional patterns such as `todo is (Id: 3, _)`, which Roslyn leaves out. A component or prop is several C# symbols (6.3), which are renamed as one; both tags of an element are renamed. A style constant and its class are renamed together: `IsOpen` to `IsShown` makes `.is-open` `.is-shown`, and camel case or underscores stay. In VS Code, that can start in the CSS file too |
+| Rename | the server, from Roslyn's references, plus the names in positional patterns such as `todo is (Id: 3, _)`, which Roslyn leaves out. A component or prop is several C# symbols (6.3), which are renamed as one; both tags of an element are renamed. A style constant and its class are renamed together: `IsOpen` to `IsShown` makes `.is-open` `.is-shown`, and camel case or underscores stay. That can start in the CSS file too |
 | Outline | the server, from the C# as it's written: components with their local functions, and types with their members. Elements aren't in it |
 | Search for symbols | the server: the outlines of all `.csxm` files. Those of `.cs` files are left to the editor's C# support |
 | Folding | the server: elements, blocks, brackets, comments, `#region` and using directives. Editors then don't fold by indentation |
@@ -1133,7 +1133,7 @@ Visual Studio always renames in the `.cs` files itself, so there the server only
 - The server gets the `.cs` files from the disk. So after a rename, it makes the same changes in its own copy of them, or there would be errors until they are saved.
 - Undo is separate for the `.cs` files and each `.csxm` file.
 
-**CSS files.** The errors in `.module.css` files come from our server too. Everything else about CSS stays with the editor. Visual Studio only tells a server about the content types that it's for, and CSS would bring all CSS files along, so the extension itself sends what's typed in `.module.css` files.
+**CSS files.** The errors in `.module.css` files, and renames of their classes and animations, come from our server too. Everything else about CSS stays with the editor. VS Code asks the server for a rename by itself. Rider and Visual Studio ask for the new name in a dialog of the extension. Visual Studio only tells a server about the content types that it's for, and CSS would bring all CSS files along, so the extension itself sends what's typed in `.module.css` files.
 
 **Find references in Visual Studio and Rider.** Their C# support finds uses in `.csxm` files, but in the generated code, which nobody can read. An extension can't change those rows. So ours is asked first, with `fibra/references`: the server gives the uses in all files, `.cs` files too, and the extension shows them in the editor's own window. When no `.csxm` or CSS file has the symbol, the server says so, and the editor searches as always. Visual Studio sends the text of `.cs` files that aren't saved, and Rider saves them. Visual Studio's own list also tells reads from writes, and ours doesn't.
 

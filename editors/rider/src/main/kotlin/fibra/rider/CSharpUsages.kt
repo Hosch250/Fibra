@@ -29,8 +29,8 @@ internal class CSharpUsages private constructor(rider: AnAction, private val sho
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project
         val editor = e.getData(CommonDataKeys.EDITOR)
-        if (project == null || editor == null) return super.actionPerformed(e)
-        val found = askAboutCSharp(project, editor) { server, at -> (server as FibraLanguageServer).references(AllReferencesParams(at.textDocument, at.position)) }
+        if (project == null || editor == null || !FibraFiles.isCSharp(FileDocumentManager.getInstance().getFile(editor.document))) return super.actionPerformed(e)
+        val found = askAboutName(project, editor) { server, at -> (server as FibraLanguageServer).references(AllReferencesParams(at.textDocument, at.position)) }
             ?: return super.actionPerformed(e)
         show(editor, found.symbol, found.references.mapNotNull { reference -> usageAt(project, reference.location)?.let { FoundUsage(it, reference.line) } })
     }
@@ -44,7 +44,7 @@ internal class CSharpUsages private constructor(rider: AnAction, private val sho
     }
 
     companion object {
-        /** For the same reason at the same time as [CSharpRename.install]. */
+        /** For the same reason at the same time as [RenameInAllFiles.install]. */
         fun install() {
             install(IdeActions.ACTION_FIND_USAGES) { editor, symbol, usages -> showInWindow(editor.project!!, symbol, usages.map { it.usage }) }
             install("ShowUsages", UsagesPopup::show)

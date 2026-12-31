@@ -55,7 +55,7 @@ internal val csharpRenameTests = mapOf<String, suspend TestEditor.() -> Unit>(
 )
 
 /** The dialog keeps the test from going on, so this has to be there before it. */
-private fun answerWith(name: String) = answer { dialog ->
+internal fun answerWith(name: String) = answer { dialog ->
     check(dialog.isOurs()) { "Rider asked for the name." }
     dialog.contentPane.all().filterIsInstance<JTextField>().first().text = name
     dialog.close(DialogWrapper.OK_EXIT_CODE)

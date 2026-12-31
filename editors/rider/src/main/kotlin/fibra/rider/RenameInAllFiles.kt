@@ -22,30 +22,32 @@ import org.eclipse.lsp4j.RenameParams
 import org.eclipse.lsp4j.WorkspaceEdit
 
 /**
- * Renames that start in a .cs file, and change .csxm files too. The language server is asked first, and says no when no .csxm
- * or CSS file has the name. Then Rider renames as always.
+ * Renames that start in a .cs or .module.css file, and change .csxm files too. The language server is asked first, and says no
+ * when it's a name of a .cs file that no .csxm or CSS file has. Then Rider renames as always.
  *
  * Rider's own action asks no one else, so this goes around it, for the shortcut and for all menus.
  */
-internal class CSharpRename private constructor(rider: AnAction) : AnActionWrapper(rider) {
+internal class RenameInAllFiles private constructor(rider: AnAction) : AnActionWrapper(rider) {
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project
         val editor = e.getData(CommonDataKeys.EDITOR)
         val name = if (project != null && editor != null) findName(project, editor) else null
         if (name == null) return super.actionPerformed(e)
         val old = name.document.getText(name.range)
-        val new = Messages.showInputDialog(project, "Rename '$old' in .cs and .csxm files to:", "Rename", null, old, null) ?: return
+        val new = Messages.showInputDialog(project, "Rename '$old' in ${name.files} files to:", "Rename", null, old, null) ?: return
         if (new != old) rename(name, new)
     }
 
-    private class Name(val client: LspClient, val document: Document, val range: TextRange, val params: PrepareRenameParams)
+    private class Name(val client: LspClient, val document: Document, val range: TextRange, val params: PrepareRenameParams, val files: String)
 
     /** Null when it's Rider's to rename. */
     private fun findName(project: Project, editor: Editor): Name? {
+        val file = FileDocumentManager.getInstance().getFile(editor.document)
+        val files = if (FibraFiles.isCSharp(file)) ".cs and .csxm" else if (FibraFiles.isStyles(file)) ".css and .csxm" else return null
         val client = runningClient(project) ?: return null
         val params = client.paramsAt(editor.document, editor.caretModel.offset)?.let { PrepareRenameParams(it.textDocument, it.position) } ?: return null
-        val found = askAboutCSharp(project, editor) { server, _ -> server.textDocumentService.prepareRename(params) }
-        return found?.second?.range?.let { getRangeInDocument(editor.document, it) }?.let { Name(client, editor.document, it, params) }
+        val found = askAboutName(project, editor) { server, _ -> server.textDocumentService.prepareRename(params) }
+        return found?.second?.range?.let { getRangeInDocument(editor.document, it) }?.let { Name(client, editor.document, it, params, files) }
     }
 
     private fun rename(name: Name, new: String) {
@@ -71,7 +73,7 @@ internal class CSharpRename private constructor(rider: AnAction) : AnActionWrapp
         fun install() {
             val actions = ActionManager.getInstance()
             val rename = actions.getAction(IdeActions.ACTION_RENAME)
-            if (rename !is CSharpRename) actions.replaceAction(IdeActions.ACTION_RENAME, CSharpRename(rename))
+            if (rename !is RenameInAllFiles) actions.replaceAction(IdeActions.ACTION_RENAME, RenameInAllFiles(rename))
         }
     }
 }

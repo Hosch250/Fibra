@@ -19,7 +19,7 @@ internal class FibraIntegrationProvider : LspIntegrationProvider {
         if (needsServer) clientStarter.ensureClientStarted(FibraClientDescriptor(project))
     }
 
-    /** A rename in a .cs file needs the server (see CSharpRename), and it takes a while to load the projects. */
+    /** A rename in these files needs the server (see RenameInAllFiles), and it takes a while to load the projects. */
     private fun hasCsxm(project: Project): Boolean {
         val dumb = DumbService.getInstance(project)
         if (!dumb.isDumb) return ApplicationManager.getApplication().runReadAction(Computable { FilenameIndex.getAllFilesByExt(project, "csxm").isNotEmpty() })

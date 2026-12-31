@@ -58,6 +58,15 @@ internal sealed record Snapshot(
         return new Snapshot(solution, added.ToImmutable(), Projects).LowerAll(state);
     }
 
+    /// <summary>For documents that the editor only sends along with a request.</summary>
+    public async Task<Snapshot> WithTextsAsync(IEnumerable<Protocol.DocumentItem> documents, CancellationToken cancel)
+    {
+        var snapshot = this;
+        foreach (var document in documents)
+            snapshot = await snapshot.WithTextAsync(Protocol.Conversions.ToPath(document.Uri), SourceText.From(document.Text), cancel);
+        return snapshot;
+    }
+
     public async Task<Snapshot> WithTextAsync(string path, SourceText text, CancellationToken cancel)
     {
         if (!Files.TryGetValue(path, out var file))

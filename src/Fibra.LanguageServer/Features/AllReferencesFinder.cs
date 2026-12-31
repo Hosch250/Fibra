@@ -25,8 +25,7 @@ internal sealed class AllReferencesFinder
     /// <summary>Null when no .csxm or CSS file has the symbol. The editor's own list has more details then.</summary>
     public static async Task<AllReferences?> FindAsync(Snapshot snapshot, string path, Position position, IEnumerable<DocumentItem> unsaved, CancellationToken cancel)
     {
-        foreach (var document in unsaved)
-            snapshot = await snapshot.WithTextAsync(Conversions.ToPath(document.Uri), SourceText.From(document.Text), cancel);
+        snapshot = await snapshot.WithTextsAsync(unsaved, cancel);
         if (await CSharpFiles.FindAsync(snapshot, path, position, cancel) is not var (symbol, _)) return null;
         // Editors don't list the declaration, but one in a .csxm file is hard to find without this.
         List<SourceSpan> found = [.. await CSharpFiles.DeclarationsElsewhereAsync(snapshot, symbol, cancel), .. await SymbolFinding.ReferencesAsync(snapshot, symbol, cancel)];

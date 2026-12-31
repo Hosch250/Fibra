@@ -4,7 +4,7 @@ Support for `.csxm` files: [Fibra](https://github.com/Hosch250/Fibra), React-sty
 
 It has the features of [the extension for VS Code](../vscode/README.md), from the same language server: completion with Emmet abbreviations, errors in the Error List as you type, quick fixes, hover, go to definition, find references, rename, the parameters of a call, an outline, folding, a search for symbols, formatting, and tags that are closed and edited together.
 
-It shows errors in `.module.css` files too.
+In `.module.css` files, it shows errors, and renames a class or animation together with its constant in C#.
 
 A rename in a `.cs` file changes the `.csxm` files too. Undo is separate for each file. Find All References in a `.cs` file lists the uses in both kinds of files. The number of references above a member also counts generated code.
 
