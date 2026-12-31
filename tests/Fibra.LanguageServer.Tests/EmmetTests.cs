@@ -37,6 +37,15 @@ public class EmmetTests
     [InlineData("i{$@-}*2", "<i>2</i>\n<i>1</i>")]
     [InlineData("i{$@5}*2", "<i>5</i>\n<i>6</i>")]
     [InlineData("Card[title=x]>p{y}", "<Card title=\"x\">\n\t<p>y</p>\n</Card>")]
+    [InlineData("input:email", "<input type=\"email\" name=\"$1\" id=\"$0\"/>")]
+    [InlineData("input:t[name=x].y", "<input className=\"y\" type=\"text\" id=\"$0\" name=\"x\"/>")]
+    [InlineData("form:post>btn:s{Send}", "<form method=\"post\"><button type=\"submit\">Send</button></form>")]
+    [InlineData("ul>li*2>a:link", "<ul>\n\t<li><a href=\"https://$1\">$2</a></li>\n\t<li><a href=\"https://$3\">$0</a></li>\n</ul>")]
+    [InlineData("p>lorem4", "<p>Lorem ipsum dolor sit.</p>")]
+    [InlineData("p*2>lorem3", "<p>Lorem ipsum dolor.</p>\n<p>Sit amet, consectetur.</p>")]
+    [InlineData("lorem5", "Lorem ipsum dolor sit amet.")]
+    [InlineData("ul>lorem2.x*2", "<ul>\n\t<li className=\"x\">Lorem ipsum.</li>\n\t<li className=\"x\">Dolor sit.</li>\n</ul>")]
+    [InlineData("div>h2{x}+lorem2", "<div>\n\t<h2>x</h2>\n\tLorem ipsum.\n</div>")]
     public async Task Expansions(string abbreviation, string expected, string? alternative = null) =>
         Assert.Contains(await ExpandAsync(abbreviation), new[] { expected, alternative }.OfType<string>());
 
@@ -58,6 +67,12 @@ public class EmmetTests
     [InlineData("div*1001")]
     [InlineData("div*100>p*100")]
     [InlineData("div*99999999999")]
+    [InlineData("lorem0")]
+    [InlineData("lorem99999999999")]
+    [InlineData("p*1000>lorem")]
+    [InlineData("lorem>b")]
+    [InlineData("div:x")]
+    [InlineData("note:")]
     public async Task Not_an_abbreviation(string text) => Assert.Null(await ExpandAsync(text));
 
     [Theory]
@@ -85,8 +100,26 @@ public class EmmetTests
     [InlineData("Node A(int[] c) => <p>{c.Select(p => p.b$$)}</p>;")]
     [InlineData("Node A(int x) => <p>{x\n.b$$}</p>;")]
     [InlineData("Node A() => p$$;")]
+    [InlineData("Node A() => lorem$$;")]
+    [InlineData("Node A() => (lorem)$$;")]
+    [InlineData("Node A(Func<int, Node> f) => <p>{f(link:$$)}</p>;")]
+    [InlineData("Node A(Func<int, Node> f) => <p>{f(a:link$$)}</p>;")]
+    [InlineData("Node A() => <p>\n  The input:$$\n</p>;")]
     [InlineData("Node A() => <p>{i$$}</p>;")]
     public async Task Not_offered(string source) => Assert.Null(await OfferAsync(("Test.csxm", source)));
+
+    [Fact]
+    public async Task Shorthands_are_listed_as_their_name_is_typed()
+    {
+        var workspace = await TestWorkspace.CreateAsync("Node A() => <div>p>input:$$</div>;");
+        var all = (await workspace.CompleteAsync(':')).Select(i => i.Label).ToList();
+        Assert.Contains("p>input:email", all);
+        Assert.DoesNotContain("p>input:t", all);
+        await workspace.ChangeAsync("Test.csxm", "Node A() => <div>p>input:da$$</div>;");
+        var list = await workspace.CompletionListAsync();
+        Assert.True(list.IsIncomplete);
+        Assert.Equal(["p>input:date", "p>input:datetime-local"], list.Items.Where(i => i.Detail == "Emmet").Select(i => i.Label));
+    }
 
     [Fact]
     public async Task Several_elements_in_CSharp_get_a_fragment() =>

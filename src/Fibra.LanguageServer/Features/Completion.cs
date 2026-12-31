@@ -40,8 +40,8 @@ internal static class Completion
         var emmet = await EmmetCompletion.GetAsync(snapshot, file, position, cancel);
         var others = trigger is { } typed && EmmetCompletion.IsTrigger(typed) ? [] : await GetNamesAsync(snapshot, file, position, trigger, csharp, cancel);
         // The editor has to ask again as more is typed: an abbreviation expands to something else, and types need a first letter.
-        var isIncomplete = emmet is not null || (Rename.NameAt(file.Text, position).IsEmpty && TypeCompletion.TakesTypes(others));
-        return new(isIncomplete, emmet is null ? [.. others] : [emmet, .. others]);
+        var isIncomplete = emmet.Count > 0 || (Rename.NameAt(file.Text, position).IsEmpty && TypeCompletion.TakesTypes(others));
+        return new(isIncomplete, [.. emmet, .. others]);
     }
 
     private static async Task<IReadOnlyList<CompletionItem>> GetNamesAsync(

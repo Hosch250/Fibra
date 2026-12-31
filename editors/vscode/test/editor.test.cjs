@@ -284,6 +284,13 @@ const tests = {
     assert.match(document.getText(), /<li className="x">a<\/li>\s+<li className="x">b<\/li>/);
   },
 
+  async "a shorthand of Emmet is offered while its name is typed"() {
+    const editor = await open("Counter.csxm");
+    const { document } = editor;
+    await type(editor, "|<p>Current", "div>input:ema");
+    await accept(() => /<div><input type="email" name="" id=""\/><\/div>/.test(document.getText()));
+  },
+
   async "a type from another namespace is completed with its using directive"() {
     const editor = await open("Counter.csxm");
     const { document } = editor;

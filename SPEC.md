@@ -1093,7 +1093,10 @@ Editor ──LSP──► Fibra.LanguageServer
 
 #### 9.2.1 Emmet abbreviations
 
-`ul.list>li*3` is offered as a completion that expands to the elements, with stops to fill in. The syntax is Emmet's: `>`, `+`, `^`, `*`, `(…)`, `.class`, `#id`, `[attributes]`, `{text}`, `$` for numbers, and names that are left out (`ul>.x` is an `li`). There's no `lorem`, and there are no shorthands such as `input:email`.
+`ul.list>li*3` is offered as a completion that expands to the elements, with stops to fill in. The syntax is Emmet's: `>`, `+`, `^`, `*`, `(…)`, `.class`, `#id`, `[attributes]`, `{text}`, `$` for numbers, and names that are left out (`ul>.x` is an `li`).
+
+- `lorem` is a text of 30 words, and `lorem10` one of ten. `ul>lorem*3` puts each in an element. The same abbreviation always gives the same text.
+- Of Emmet's other names, there are those for `input`, `button`, `a`, `link` and `form`, such as `input:email` and `btn:s`. The ones that fit are listed after the colon. In C#, a name with a colon is an argument, so it isn't offered there by itself.
 
 - What comes out is CSX: `className` and `htmlFor`, `<br/>`, and `[onClick={Save}]` for an expression. Components work like elements: `Card[title=x]>p`.
 - A class that's in the component's CSS file (5.12) becomes its constant: `li.is-done` in `TodoItem.csxm` is `<li className={TodoItemStyles.IsDone}>`.

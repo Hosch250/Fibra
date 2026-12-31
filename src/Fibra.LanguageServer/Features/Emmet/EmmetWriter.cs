@@ -10,7 +10,7 @@ namespace Fibra.LanguageServer.Features.Emmet;
 internal sealed partial class EmmetWriter(Func<string, bool> isTag, Func<string, string?> styleOf)
 {
     /// <summary>Marks a stop. From Unicode's private use area.</summary>
-    private const char Stop = '\uE000';
+    public const char Stop = '\uE000';
     private const int MaxElements = 1000;
 
     private static readonly HashSet<string> Void = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"];
@@ -25,6 +25,7 @@ internal sealed partial class EmmetWriter(Func<string, bool> isTag, Func<string,
         ["a"] = ["href"], ["img"] = ["src", "alt"], ["input"] = ["type"], ["label"] = ["htmlFor"], ["iframe"] = ["src"], ["option"] = ["value"],
     };
 
+    private readonly LoremText _lorem = new();
     private int _elements;
 
     /// <summary>The snippet and how it looks without stops, or null if a tag doesn't exist or there are too many.</summary>
@@ -34,6 +35,8 @@ internal sealed partial class EmmetWriter(Func<string, bool> isTag, Func<string,
     {
         _elements = 0;
         if (WriteAll(root.Children, parent, number: 1, count: 1) is not { } elements) return null;
+        // Text by itself isn't a value in C#.
+        if (isExpression && elements is [not ['<', ..]]) return null;
         var text = isExpression && elements.Count > 1 ? $"<>{Block(elements)}</>" : string.Join("\n", elements);
         return (ToSnippet(text), text.Replace(Stop.ToString(), "").Replace("\t", "  "));
     }
@@ -52,35 +55,47 @@ internal sealed partial class EmmetWriter(Func<string, bool> isTag, Func<string,
                     if (WriteAll(node.Children, parent, own, of) is not { } inner) return null;
                     written.AddRange(inner);
                 }
-                else if (WriteElement(node, parent, own, of) is { } element) written.Add(element);
+                else if ((IsText(node) ? _lorem.Next(node.Name!) : WriteElement(node, parent, own, of)) is { } element) written.Add(element);
                 else return null;
             }
         }
         return written;
     }
 
+    /// <summary>A "lorem" without anything else. With classes, or several times, it's in an element that's left out: "ul>lorem*3".</summary>
+    private static bool IsText(EmmetNode node) => LoremText.Is(node.Name) && node is { Repeat: null, Classes: [], Attributes: [], Children: [], Text: null };
+
     private string? WriteElement(EmmetNode node, string? parent, int number, int count)
     {
         string Fill(string text) => FillNumbers(text, number, count);
-        var name = node.Name is null ? ImpliedName(parent) : Fill(node.Name);
+        var isLorem = LoremText.Is(node.Name);
+        if (isLorem && (node.Text is not null || node.Children.Count > 0)) return null;
+        var name = Fill(TagOf(node, parent));
         if (!isTag(name) || WriteAll(node.Children, name, number, count) is not { } children) return null;
 
         var open = $"<{name}{ClassAttribute([.. node.Classes.Select(Fill)])}{string.Concat(AttributesOf(node, name).Select(a => Write(a, Fill)))}";
-        var text = node.Text is null ? "" : Fill(node.Text);
+        if ((isLorem ? _lorem.Next(node.Name!) : Fill(node.Text ?? "")) is not { } text) return null;
         if (children.Count == 0 && text == "")
             return Void.Contains(name) || char.IsUpper(name[0]) ? open + "/>" : $"{open}>{Stop}</{name}>";
-        var staysOnLine = children.Count == 0 || (node.Children is [{ IsGroup: false } only] && Inline.Contains(only.Name ?? ImpliedName(name)) && !children[0].Contains('\n'));
+        var staysOnLine = children.Count == 0 || (node.Children is [{ IsGroup: false } only] && (IsText(only) || Inline.Contains(TagOf(only, name))) && !children[0].Contains('\n'));
         return $"{open}>{(staysOnLine ? text + string.Concat(children) : Block(text == "" ? children : [text, .. children]))}</{name}>";
     }
 
     /// <summary>One step deeper, on lines of their own.</summary>
     private static string Block(IEnumerable<string> lines) => $"\n\t{string.Join("\n", lines).Replace("\n", "\n\t")}\n";
 
+    private static string TagOf(EmmetNode node, string? parent)
+    {
+        if (node.Name is null || LoremText.Is(node.Name)) return ImpliedName(parent);
+        return EmmetShorthands.Find(node.Name)?.Tag ?? node.Name;
+    }
+
     private static IEnumerable<EmmetAttribute> AttributesOf(EmmetNode node, string name)
     {
-        var usual = Usual.GetValueOrDefault(name, []);
+        var given = EmmetShorthands.Find(node.Name ?? "")?.Attributes ?? [];
+        var usual = given.Concat(Usual.GetValueOrDefault(name, []).Where(u => given.All(g => g.Name != u)).Select(u => new EmmetAttribute(u, null)));
         var written = node.Attributes.Select(a => a with { Name = a.Name switch { "class" => "className", "for" => "htmlFor", var other => other } }).ToList();
-        return usual.Where(u => written.All(w => w.Name != u)).Select(u => new EmmetAttribute(u, null)).Concat(written);
+        return usual.Where(u => written.All(w => w.Name != u.Name)).Concat(written);
     }
 
     private static string Write(EmmetAttribute attribute, Func<string, string> fill) => attribute.Value switch

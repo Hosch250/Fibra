@@ -1,7 +1,7 @@
 namespace Fibra.LanguageServer.Features.Emmet;
 
 /// <summary>An element of an abbreviation or, for "(…)", a group.</summary>
-/// <param name="Name">Null when it's left out, as in ".card", and for a group.</param>
+/// <param name="Name">Of the element, or one of <see cref="EmmetShorthands"/> or <see cref="LoremText"/>. Null when it's left out, as in ".card", and for a group.</param>
 internal sealed record EmmetNode(string? Name, bool IsGroup, EmmetNode? Parent)
 {
     public List<EmmetAttribute> Attributes { get; } = [];

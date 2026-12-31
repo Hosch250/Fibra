@@ -14,36 +14,54 @@ internal static class EmmetCompletion
     private const string Placeholder = "x_";
 
     /// <summary>Typing one of these can only complete an abbreviation. Letters ask for completion by themselves.</summary>
-    public static bool IsTrigger(char typed) => typed is >= '0' and <= '9' or ']' or '}' or ')' or '$';
+    public static bool IsTrigger(char typed) => typed is >= '0' and <= '9' or ']' or '}' or ')' or '$' or ':';
 
-    public static async Task<CompletionItem?> GetAsync(Snapshot snapshot, CsxFile file, int position, CancellationToken cancel)
+    /// <summary>One for the abbreviation, or several while the name of a shorthand is being typed, such as "input:".</summary>
+    public static async Task<List<CompletionItem>> GetAsync(Snapshot snapshot, CsxFile file, int position, CancellationToken cancel)
     {
         var start = FindStart(file, position);
-        if (start == position || (position < file.Text.Length && IsNamePart(file.Text[position]))) return null;
+        if (start == position || (position < file.Text.Length && IsNamePart(file.Text[position]))) return [];
         var span = TextSpan.FromBounds(start, position);
         var abbreviation = file.Text.ToString(span);
-        if (EmmetParser.Parse(abbreviation) is not { } root) return null;
-
-        if (!IsMarkup(snapshot, file, span, out var parent)) return null;
+        var all = Finished(abbreviation).Select(text => (Text: text, Root: EmmetParser.Parse(text))).Where(a => a.Root is not null).ToList();
+        if (all.Count == 0 || !IsMarkup(snapshot, file, span, out var parent)) return [];
         var isExpression = parent is null;
-        if (isExpression ? IsPlainName(root) : !IsAlone(file.Text, span)) return null;
+        // In C#, "link:" is the name of an argument.
+        if (isExpression ? all[0].Text != abbreviation || IsPlainName(all[0].Root!) : !IsAlone(file.Text, span)) return [];
 
-        if (await snapshot.DocumentOf(file).GetSemanticModelAsync(cancel) is not { } model || CodeBefore(file, start) is not { } inCode) return null;
+        if (await snapshot.DocumentOf(file).GetSemanticModelAsync(cancel) is not { } model || CodeBefore(file, start) is not { } inCode) return [];
         // "a.Name>5" is C# when there's a variable "a".
-        if (isExpression && root.Children[0].Name is { } first && !model.LookupSymbols(inCode, name: first).IsEmpty && char.IsLower(first[0])) return null;
+        if (isExpression && all[0].Root!.Children[0].Name is { } first && !model.LookupSymbols(inCode, name: first).IsEmpty && char.IsLower(first[0])) return [];
 
         var html = TagSymbols.HtmlTags(model.Compilation).Select(tag => tag.Name).ToHashSet();
-        var writer = new EmmetWriter(name => char.IsUpper(name[0]) ? IsComponent(model, inCode, name) : html.Contains(name), await StylesAsync(snapshot, file, model, inCode, cancel));
-        if (writer.Write(root, parent?.Name, isExpression) is not var (snippet, preview)) return null;
-        return new(abbreviation, CompletionItemKind.Snippet)
+        var styleOf = await StylesAsync(snapshot, file, model, inCode, cancel);
+        return [.. all.Select(a => Expand(a.Text, a.Root!)).OfType<CompletionItem>()];
+
+        CompletionItem? Expand(string text, EmmetNode root)
         {
-            Detail = "Emmet",
-            FilterText = abbreviation,
-            SortText = "0",
-            InsertTextFormat = InsertTextFormat.Snippet,
-            TextEdit = new(file.Text.ToRange(span), snippet),
-            Documentation = new($"```csxm\n{preview}\n```"),
-        };
+            var writer = new EmmetWriter(IsTag, styleOf);
+            if (writer.Write(root, parent?.Name, isExpression) is not var (snippet, preview)) return null;
+            return new(text, CompletionItemKind.Snippet)
+            {
+                Detail = "Emmet",
+                FilterText = text,
+                SortText = "0",
+                InsertTextFormat = InsertTextFormat.Snippet,
+                TextEdit = new(file.Text.ToRange(span), snippet),
+                Documentation = new($"```csxm\n{preview}\n```"),
+            };
+        }
+
+        bool IsTag(string name) => char.IsUpper(name[0]) ? IsComponent(model, inCode, name) : html.Contains(name);
+    }
+
+    /// <summary>The abbreviation itself, or if it ends with the start of a shorthand, one for each that it can become.</summary>
+    private static IEnumerable<string> Finished(string abbreviation)
+    {
+        var start = abbreviation.Length;
+        while (start > 0 && (IsNamePart(abbreviation[start - 1]) || abbreviation[start - 1] == ':')) start--;
+        var name = abbreviation[start..];
+        return !name.Contains(':') || EmmetShorthands.Find(name) is not null ? [abbreviation] : EmmetShorthands.StartingWith(name).Select(full => abbreviation[..start] + full);
     }
 
     /// <summary>Goes back over what can be in an abbreviation. Spaces only can in brackets.</summary>
@@ -63,9 +81,18 @@ internal static class EmmetCompletion
                 if (closers.Count == 0) break;
                 if (closers.Pop() != (c == '(' ? ')' : (char)(c + 2))) return position;
             }
+            else if (c == ':' && closers.All(closer => closer == ')') && IsShorthand(text, start - 1)) continue;
             else if (closers.All(closer => closer == ')') && (!IsAbbreviationPart(c) || (c == '>' && start >= 2 && text[start - 2] == '='))) break;
         }
         return closers.Count == 0 ? start : position;
+    }
+
+    private static bool IsShorthand(SourceText text, int colon)
+    {
+        var (start, end) = (colon, colon + 1);
+        while (start > 0 && IsNamePart(text[start - 1])) start--;
+        while (end < text.Length && IsNamePart(text[end])) end++;
+        return EmmetShorthands.CanStartWith(text.ToString(TextSpan.FromBounds(start, end)));
     }
 
     private static bool IsAbbreviationPart(char c) => IsNamePart(c) || c is '.' or '#' or '>' or '+' or '^' or '*' or '@';

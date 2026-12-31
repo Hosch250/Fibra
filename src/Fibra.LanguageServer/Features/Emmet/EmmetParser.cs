@@ -59,7 +59,7 @@ internal sealed class EmmetParser
         else
         {
             var start = _position;
-            var name = ReadName();
+            var name = ReadTagName();
             item = new(name == "" ? null : name, IsGroup: false, parent);
             if (!ReadDetails(item) || _position == start) return null;
         }
@@ -143,6 +143,13 @@ internal sealed class EmmetParser
 
     /// <summary>With "$" for a number, "@" after it for where to start.</summary>
     private string ReadName() => ReadWhile(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '$' or '@');
+
+    /// <summary>Also a shorthand, such as "input:email".</summary>
+    private string ReadTagName()
+    {
+        var name = ReadName();
+        return Take(':') ? $"{name}:{ReadName()}" : name;
+    }
 
     private string ReadWhile(Func<char, bool> isPart)
     {
