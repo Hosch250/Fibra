@@ -11,8 +11,16 @@ internal static class SourceFiles
     private static readonly Guid Sha256 = new("8829D00F-11B8-4213-878B-770E8597AC16");
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 10_000_000 };
 
-    /// <summary>For code that isn't the user's. Outside every project, and read-only.</summary>
-    private static readonly string Folder = Path.Combine(Path.GetTempPath(), "fibra-sources");
+    /// <summary>A copy that nobody opened for this long is deleted.</summary>
+    private static readonly TimeSpan KeptFor = TimeSpan.FromDays(30);
+    private static int _hasRemovedOld;
+
+    /// <summary>
+    /// For code that isn't the user's. Outside every project, and read-only. Not in the temp folder, which all users share
+    /// on Linux. Tests set another one.
+    /// </summary>
+    internal static string Folder { get; set; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "Fibra", "sources");
 
     /// <summary>Null when the content isn't available, or isn't what the package was built from.</summary>
     public static async Task<(string Path, SourceText Text)?> OpenAsync(SourceDocument document, CancellationToken cancel)
@@ -21,7 +29,10 @@ internal static class SourceFiles
         // On the computer that built the package, the file itself may still be there.
         foreach (var path in new[] { document.Path, copy })
             if (Path.IsPathFullyQualified(path) && File.Exists(path) && Matching(document, await File.ReadAllBytesAsync(path, cancel)) is { } there)
+            {
+                if (path == copy) MarkUsed(copy);
                 return (path, Decode(there));
+            }
 
         var content = document.Embedded ?? (document.Url is { } url ? await DownloadAsync(url, cancel) : null);
         if (content is null || Matching(document, content) is not { } original) return null;
@@ -63,9 +74,39 @@ internal static class SourceFiles
 
     public static void Write(string path, byte[] content)
     {
+        if (Interlocked.Exchange(ref _hasRemovedOld, 1) == 0) RemoveUnused(DateTime.UtcNow - KeptFor);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         if (File.Exists(path)) File.SetAttributes(path, FileAttributes.Normal);
         File.WriteAllBytes(path, content);
         File.SetAttributes(path, FileAttributes.ReadOnly);
+        MarkUsed(path);
+    }
+
+    /// <summary>The time of the folder says when a copy was opened last.</summary>
+    private static void MarkUsed(string copy)
+    {
+        try
+        {
+            Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(copy)!, DateTime.UtcNow);
+        }
+        // It may be deleted too early then, and is made again when it's needed.
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+    }
+
+    internal static void RemoveUnused(DateTime since)
+    {
+        if (!Directory.Exists(Folder)) return;
+        foreach (var folder in Directory.EnumerateDirectories(Folder))
+        {
+            try
+            {
+                if (Directory.GetLastWriteTimeUtc(folder) >= since) continue;
+                // Windows doesn't delete read-only files.
+                foreach (var file in Directory.EnumerateFiles(folder)) File.SetAttributes(file, FileAttributes.Normal);
+                Directory.Delete(folder, recursive: true);
+            }
+            // Another server is using or deleting it.
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        }
     }
 }

@@ -1010,7 +1010,7 @@ Rider refuses to start an app when the browser of its run configuration isn't Ch
   3. Source Link, over `https`. This is what `.cs` files usually need;
   4. decompiled C# (ICSharpCode.Decompiler).
 
-  It only shows a file whose hash matches the one in the PDB. Copies are read-only files in the temp folder.
+  It only shows a file whose hash matches the one in the PDB. Copies are read-only files in the user's folder for local app data. One that nobody opened for 30 days is deleted.
 
 ## 9. Editor support
 

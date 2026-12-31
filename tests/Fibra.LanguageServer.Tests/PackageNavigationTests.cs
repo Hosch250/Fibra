@@ -62,6 +62,22 @@ public class PackageNavigationTests
     public void Source_link_urls(string path, string? url) => Assert.Equal(url, SourceLink.FindUrl(
         """{"documents":{"C:\\repo\\*":"https://host/abc/*","C:\\repo\\lib\\*":"https://other/*","C:\\repo\\One.cs":"https://host/one"}}"""u8.ToArray(), path));
 
+    [Fact]
+    public void Copies_are_deleted_when_nobody_opens_them()
+    {
+        static string Copy(string key)
+        {
+            var path = SourceFiles.CopyPath(key, "A.cs");
+            SourceFiles.Write(path, [1]);
+            return path;
+        }
+        var (old, recent) = (Copy("unused-copy"), Copy("used-copy"));
+        Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(old)!, DateTime.UtcNow.AddDays(-31));
+        SourceFiles.RemoveUnused(DateTime.UtcNow.AddDays(-30));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(old)));
+        Assert.True(File.Exists(recent));
+    }
+
     [Theory]
     [InlineData("a\r\nb", "a\nb", true)]
     [InlineData("a\nb", "a\r\nb", true)]
