@@ -48,7 +48,7 @@ internal sealed record RenderCause(IReadOnlyList<RenderChange> Changes, bool IsU
     private static IEnumerable<RenderChange> PropChanges(ComponentRender last, ComponentRender now)
     {
         var before = PropList.Of(last.Element).ToDictionary(prop => prop.Name, prop => prop.Value);
-        foreach (var (name, value) in PropList.Of(now.Element))
+        foreach (var (name, value, _) in PropList.Of(now.Element))
         {
             var old = before.GetValueOrDefault(name);
             if (Equals(old, value)) continue;

@@ -3,9 +3,9 @@ import { throttle } from "./throttle.js";
 import { createTree } from "./tree.js";
 
 /** The tab with the tree of components, and what there is to know about the selected one. */
-export function createComponents({ roots, ask, hover, linkTo }) {
+export function createComponents({ roots, ask, send, hover, linkTo }) {
   const tree = createTree({ select, hover });
-  const details = createDetails({ linkTo });
+  const details = createDetails({ linkTo, change });
   let selected;
 
   // Not one after the other, because the tree of a large app takes a while and the details don't.
@@ -25,6 +25,15 @@ export function createComponents({ roots, ask, hover, linkTo }) {
     selected = { root, id };
     refreshTree.now({ scrolls: true });
     refreshDetails.now();
+  }
+
+  function change(list, name, index, text) {
+    const wrong = list === "props" ? send("SetProp", selected.root, selected.id, name, text) : send("SetState", selected.root, selected.id, index, text);
+    if (!wrong) {
+      details.forget();
+      refreshDetails.soon();
+    }
+    return wrong;
   }
 
   return {

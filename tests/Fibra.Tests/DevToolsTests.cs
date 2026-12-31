@@ -161,6 +161,86 @@ public class DevToolsTests
         Assert.Equal(("[]", ""), (_host.Root.DescribeTree(), _host.Root.DescribePlace(place.GetProperty("id").GetInt32())));
     }
 
+    private string Set(string name, int hook, string text) => Then(_host.Root.SetState(IdOf(name), hook, text));
+    private string Set(string name, string prop, string text) => Then(_host.Root.SetProp(IdOf(name), prop, text));
+    private string Then(string error)
+    {
+        _host.Settle();
+        return error;
+    }
+
+    [Fact]
+    public void State_can_be_changed()
+    {
+        _host.Render(Editable.Create());
+        Assert.Equal(["", "", "", ""], [Set("Editable", 0, "new"), Set("Editable", 1, "-2.25"), Set("Editable", 2, "true"), Set("Editable", 3, "Large")]);
+        Assert.Contains("one  new -2.25 True Large 1", _host.Html);
+        Assert.Equal("State kind changed. Size.Small > Size.Large", Cause("Editable"));
+    }
+
+    [Theory]
+    [InlineData(1, "1,5", "\"1,5\" isn't a value of type double.")]
+    [InlineData(2, "", "\"\" isn't a value of type bool.")]
+    [InlineData(3, "Huge", "\"Huge\" isn't a value of type Size.")]
+    public void Text_that_does_not_fit_changes_nothing(int hook, string text, string error)
+    {
+        _host.Render(Editable.Create());
+        var before = _host.Html;
+        Assert.Equal(error, Set("Editable", hook, text));
+        Assert.Equal((before, 1), (_host.Html, _updates));
+    }
+
+    [Fact]
+    public void Only_simple_values_can_be_changed()
+    {
+        _host.Render(Editable.Create());
+        var hooks = Details("Editable").GetProperty("hooks").EnumerateArray().Select(hook => hook.TryGetProperty("editor", out var editor) ? editor.GetRawText() : "");
+        Assert.Equal([
+            """{"text":null}""", """{"text":"1.5"}""", """{"text":"false","choices":["true","false"]}""",
+            """{"text":"Small","choices":["Small","Large"]}""", ""], hooks);
+    }
+
+    [Fact]
+    public void A_changed_prop_lasts_until_the_component_above_renders()
+    {
+        _host.Render(EditableApp.Create());
+        Assert.Equal("", Set("Editable", "size", "7"));
+        Assert.Equal("", Set("Editable", "title", "two"));
+        Assert.Contains("two 7 ", _host.Html);
+        Assert.Equal("Prop title changed. \"one\" > \"two\"", Cause("Editable"));
+        Assert.True(Details("Editable").GetProperty("hasChangedProps").GetBoolean());
+
+        Set("Editable", 2, "true"); // its own renders keep them
+        Assert.Contains("two 7 ", _host.Html);
+        Assert.Equal("", Set("Editable", "size", ""));
+        Assert.Contains("two  ", _host.Html);
+        Assert.Equal("\"99999999999\" is out of range for int?.", Set("Editable", "size", "99999999999"));
+
+        _host.Click("render");
+        Assert.Contains("one 1 ", _host.Html);
+        Assert.False(Details("Editable").TryGetProperty("hasChangedProps", out _));
+    }
+
+    [Fact]
+    public void A_change_starts_an_unfinished_transition_over()
+    {
+        Setter<int> set = null!;
+        _host.Render(Probe.Create(() =>
+        {
+            (var count, set) = UseState(0);
+            return Html.div(null, Label.Create($"{count}"), Label.Create("second"));
+        }));
+        _host.Tick = TimeSpan.FromMilliseconds(5);
+        StartTransition(() => set(1));
+        _host.ContinueTransition();
+        _host.Root.SetProp(IdOf("Label"), "name", "typed");
+        _host.Root.Flush();
+        Assert.Contains("typed", _host.Html);
+        _host.Settle();
+        Assert.DoesNotContain("typed", _host.Html);
+        Assert.Contains("<p>1</p>", _host.Html);
+    }
+
     private sealed class Rude
     {
         public override string ToString() => throw new InvalidOperationException();

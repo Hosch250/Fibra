@@ -44,6 +44,22 @@ Node Counters(int start) {
   return <button id={id} onClick={more}>{twice}</button>;
 }
 
+enum Size { Small, Large }
+
+Node Editable(string title = "one", int? size = null) {
+  var (text, _) = UseState<string?>(null);
+  var (price, _) = UseState(1.5);
+  var (isOn, setIsOn) = UseState(false);
+  var (kind, _) = UseState(Size.Small);
+  var (all, _) = UseState<int[]>([1]);
+  return <button onClick={() => setIsOn(true)}>{$"{title} {size} {text} {price} {isOn} {kind} {all.Length}"}</button>;
+}
+
+Node EditableApp() {
+  var (count, setCount) = UseState(0);
+  return <><button onClick={() => setCount(count + 1)}>render</button><Editable size={count}/></>;
+}
+
 Node Loaded(Func<Task<int>> load) {
   var answer = UseTask(load, []);
   var (after, _) = UseState(true);

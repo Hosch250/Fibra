@@ -64,6 +64,12 @@ dl { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap:
 dt { color: #c9a9f0; overflow-wrap: anywhere; }
 dd { margin: 0; overflow-wrap: anywhere; }
 small { margin-left: 8px; color: #a5acb8; font: 12px system-ui, sans-serif; }
+dd input, dd textarea { font: inherit; padding: 0 4px; border: 1px solid #5b6270; border-radius: 4px; background: #131519; max-width: 100%; }
+dd input:not([type]), dd textarea { field-sizing: content; min-width: 6em; }
+dd input[type=checkbox] { margin: 0; vertical-align: -2px; }
+dd select { padding: 0 2px; }
+dd [aria-invalid=true] { border-color: #ff8f8f; }
+.error { margin: 2px 0 4px; color: #ff8f8f; font: 13px/1.5 system-ui, sans-serif; }
 .string { color: #a7d49b; }
 .number { color: #f0c27b; }
 

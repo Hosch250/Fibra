@@ -23,11 +23,12 @@ const NAME = "fibra-devtools";
  */
 export function createPanel(roots, dotnet, { editor, solution, isRecording, recordFromStart }) {
   const ask = (method, ...args) => JSON.parse(dotnet[method](...args) || "null");
+  const send = (method, ...args) => dotnet[method](...args);
   const outline = createOutline(roots);
   const highlights = createHighlights({ roots, ask });
   const hover = item => outline.show(item && ask("DescribePlace", item.root, item.id), item?.root);
   const editors = createEditors({ editor, solution, onChange: () => components.updateLinks() });
-  const components = createComponents({ roots, ask, hover, linkTo: editors.linkTo });
+  const components = createComponents({ roots, ask, send, hover, linkTo: editors.linkTo });
   const renders = createRenders({ ask, hover, openComponent });
   let isOpen = false, tab = components, stopPicking;
 

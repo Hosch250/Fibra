@@ -10,7 +10,7 @@ public delegate void Setter<T>(T value);
 /// that sets it is pending there are two values: one without what it set, for all other renders, and one with all updates
 /// in order.
 /// </summary>
-public sealed class StateCell<T> : IInspectable
+public sealed class StateCell<T> : IInspectable, ISettable
 {
     private readonly IComponentInstance _component;
     private readonly Action _finish;
@@ -80,6 +80,8 @@ public sealed class StateCell<T> : IInspectable
 
     string IInspectable.Hook => nameof(State.UseState);
     object? IInspectable.Shown => Value;
+    Type ISettable.Type => typeof(T);
+    void ISettable.Set(object? value) => Set((T)value!);
 
     private bool IsChange(T old, T next) => !(Comparer ?? EqualityComparer<T>.Default).Equals(old, next);
     private static bool IsSameObject(T first, T second) => !typeof(T).IsValueType && ReferenceEquals(first, second);

@@ -6,6 +6,8 @@ internal sealed class RenderInfo
     private static int _lastId;
 
     public int Id { get; } = Interlocked.Increment(ref _lastId);
+    /// <summary>What the panel made of the component's element, with other props. Of no use once the fiber has another one.</summary>
+    public ComponentElement? Changed { get; set; }
     /// <summary>How many of its renders have reached the page.</summary>
     public int Count { get; private set; }
     /// <summary>The last one that did. Only components have it.</summary>

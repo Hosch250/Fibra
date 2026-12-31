@@ -1,0 +1,21 @@
+enum Mood { Calm, Busy }
+
+/// <summary>Values that DevTools can change.</summary>
+Node Editable() {
+  var (count, setCount) = UseState(0);
+  return (
+    <section>
+      <button id="editable-count" onClick={() => setCount(count + 1)}>{count}</button>
+      <EditableLabel text="first" size={count}/>
+    </section>
+  );
+}
+
+Node EditableLabel(string text, int size) {
+  var (note, _) = UseState("a\nb");
+  var (price, _) = UseState(1.5);
+  var (isOn, _) = UseState(false);
+  var (mood, _) = UseState(Mood.Calm);
+  var (seconds, setSeconds) = UseState(0);
+  return <p id="editable" onClick={() => setSeconds(seconds + 1)}>{$"{text} {size} {note} {price} {isOn} {mood}"}</p>;
+}

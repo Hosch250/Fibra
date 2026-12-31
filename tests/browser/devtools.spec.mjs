@@ -146,6 +146,73 @@ test.describe("DevTools", () => {
     await expect(stop).toBeHidden();
   });
 
+  const field = (page, name) => page.locator(".details").getByLabel(name, { exact: true });
+
+  /** Selects EditableLabel. The list only has the rows that are visible, and it's at the end. */
+  async function showLast(page, open) {
+    await show(page, open);
+    await row(page, "TestPage").click();
+    await page.keyboard.press("End");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("EditableLabel");
+  }
+
+  test("State can be changed", async ({ page, open }) => {
+    await showLast(page, open);
+    const text = page.locator("#editable");
+    await field(page, "price").fill("2.50");
+    await field(page, "price").press("Enter");
+    await expect(text).toHaveText("first 0 a b 2.5 False Calm");
+    await expect(field(page, "price")).toHaveValue("2.5");
+    await expect(field(page, "price")).toBeFocused();
+    await expect(page.locator(".why")).toContainText("State price changed.1.5 → 2.5");
+    await field(page, "isOn").check();
+    await expect(text).toContainText("True");
+    await field(page, "mood").selectOption("Busy");
+    await expect(text).toContainText("Busy");
+    await field(page, "note").fill("one\ntwo");
+    await field(page, "price").focus(); // leaving it is enough
+    await expect(text).toContainText("one two");
+  });
+
+  test("Text that doesn't fit is an error, and Escape takes it back", async ({ page, open }) => {
+    await showLast(page, open);
+    const price = field(page, "price");
+    await price.fill("a lot");
+    await price.press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: "type double" })).toHaveText("\"a lot\" isn't a value of type double.");
+    await expect(price).toHaveAttribute("aria-invalid", "true");
+    await price.press("Escape");
+    await expect(price).toHaveValue("1.5");
+    await expect(page.locator("#editable")).toContainText("1.5");
+  });
+
+  test("Text that someone is typing stays when the component renders", async ({ page, open }) => {
+    await showLast(page, open);
+    const note = field(page, "note");
+    await note.fill("half");
+    await page.locator("#editable").evaluate(node => node.click()); // without taking the focus
+    await expect(field(page, "seconds")).toHaveValue("1");
+    await expect(note).toHaveValue("half");
+    await expect(note).toBeFocused();
+    await expect(page.locator("#editable")).toContainText("a b");
+    await page.keyboard.type(" done");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#editable")).toContainText("half done");
+  });
+
+  test("A changed prop lasts until the component above renders", async ({ page, open }) => {
+    await showLast(page, open);
+    await field(page, "text").fill("typed");
+    await field(page, "text").press("Enter");
+    await expect(page.locator("#editable")).toContainText("typed 0");
+    const note = page.locator(".tip").filter({ hasText: "Changed here." });
+    await expect(note).toBeVisible();
+    await page.locator("#editable-count").click();
+    await expect(page.locator("#editable")).toContainText("first 1");
+    await expect(field(page, "text")).toHaveValue("first");
+    await expect(note).toHaveCount(0);
+  });
+
   test("The file of a component opens in the editor", async ({ page, open, context, browserName }) => {
     await show(page, open);
     await row(page, "TestPage").click();

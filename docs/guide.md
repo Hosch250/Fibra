@@ -112,6 +112,8 @@ While you develop, press Alt+Shift+D in the app, or click "Fibra DevTools" in th
 - why it rendered last, such as "State search changed", with the old and the new value;
 - whether `[Memo]` would have skipped that render.
 
+You can change state from `UseState` and props there, if they're text, numbers, `bool` or enums: type a value and press Enter. Escape takes back what you typed. A changed prop lasts until the component above renders again, because that sets it too.
+
 The link under its name, such as `OrderRow.csxm:12`, opens its code in the editor that you started the app from. To use another one, choose it from the list at the top of the panel. Visual Studio can't be opened from a page, so there a click copies the path of the file. Rider's links need a build of the solution, as Rider makes. Without one, a click copies the path too.
 
 **Pick in page** goes the other way: click something in the app, and its component is selected. That click doesn't reach the app. Escape ends it.
@@ -542,7 +544,6 @@ code --install-extension fibra.fibra-vscode
 
 ## What's missing
 
-- **DevTools:** changing values.
 - **Lazy loading:** splitting the app's own project is [experimental](#experimental-let-publishing-split-the-app), and doesn't split its styles.
 - **Styles:** `composes`.
 - **Culture:** downloading a language's formats when the app switches to it. Until then, apps that switch need [a setting](#languages).

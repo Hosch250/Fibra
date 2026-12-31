@@ -6,6 +6,9 @@ namespace Fibra;
 /// <summary>What the panel gets. The other side is wwwroot/devtools.</summary>
 internal static class InspectorJson
 {
+    /// <param name="Type">What can be set. Null when nothing can.</param>
+    private sealed record Row(string Name, object? Value, string Note = "", Type? Type = null);
+
     /// <summary>All rows of the tree, from top to bottom.</summary>
     public static string Tree(Fiber tree, int commit) => Write(json =>
     {
@@ -29,12 +32,13 @@ internal static class InspectorJson
         WriteNameAndTag(json, fiber);
         if (SourcePlace.Of(fiber) is { } place) WritePlace(json, place);
         if (fiber.Info?.Last is { } render) WriteCause(json, RenderCause.Of(fiber, render));
-        if (fiber.Pending is ContextElement context) WriteValues(json, "value", [("value", context.Shown, "")]);
+        if (fiber.Pending is ContextElement context) WriteValues(json, "value", [new("value", context.Shown)]);
         if (fiber is { Kind: FiberKind.Component, Pending: ComponentElement element })
         {
-            WriteValues(json, "props", PropList.Of(element).Select(prop => (prop.Name, prop.Value, "")));
-            WriteValues(json, "hooks", HookList.Of(fiber).Select(hook => (hook.Variable ?? "", hook.Cell is IInspectable cell ? cell.Shown : hook.Cell, hook.Hook)));
-            WriteValues(json, "contexts", (fiber.ContextsRead ?? []).Select(type => (ComponentNames.Of(type), ContextValue.For(fiber, type), "")));
+            if (element == fiber.Info?.Changed) json.WriteBoolean("hasChangedProps", true);
+            WriteValues(json, "props", PropList.Of(element).Select(prop => new Row(prop.Name, prop.Value, Type: prop.Property.CanWrite ? prop.Property.PropertyType : null)));
+            WriteValues(json, "hooks", HookList.Of(fiber).Select(hook => new Row(hook.Variable ?? "", hook.Cell is IInspectable cell ? cell.Shown : hook.Cell, hook.Hook, (hook.Cell as ISettable)?.Type)));
+            WriteValues(json, "contexts", (fiber.ContextsRead ?? []).Select(type => new Row(ComponentNames.Of(type), ContextValue.For(fiber, type))));
         }
         json.WriteEndObject();
     });
@@ -100,18 +104,33 @@ internal static class InspectorJson
         json.WriteEndArray();
     }
 
-    private static void WriteValues(Utf8JsonWriter json, string list, IEnumerable<(string Name, object? Value, string Note)> values)
+    private static void WriteValues(Utf8JsonWriter json, string list, IEnumerable<Row> rows)
     {
         json.WriteStartArray(list);
-        foreach (var (name, value, note) in values)
+        foreach (var (name, value, note, type) in rows)
         {
             json.WriteStartObject();
             json.WriteString("name", name);
             json.WriteString("note", note);
             WriteValue(json, "value", ShownValue.Of(value));
+            if (type is not null && TypedValue.IsEditable(type, value)) WriteEditor(json, type, value);
             json.WriteEndObject();
         }
         json.WriteEndArray();
+    }
+
+    /// <summary>What the panel needs to change the value.</summary>
+    private static void WriteEditor(Utf8JsonWriter json, Type type, object? value)
+    {
+        json.WriteStartObject("editor");
+        json.WriteString("text", TypedValue.Write(type, value));
+        if (TypedValue.Choices(type) is { } choices)
+        {
+            json.WriteStartArray("choices");
+            foreach (var choice in choices) json.WriteStringValue(choice);
+            json.WriteEndArray();
+        }
+        json.WriteEndObject();
     }
 
     private static void WriteValue(Utf8JsonWriter json, string name, ShownValue value)

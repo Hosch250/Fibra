@@ -62,10 +62,12 @@ test("The browser asks before a page with unsaved changes is closed", async ({ p
     questions.push(dialog.type());
     return dialog.accept();
   });
+  // Firefox warns about each module that a reload interrupts.
+  const reload = () => page.waitForLoadState("networkidle").then(() => page.reload());
   await page.getByLabel("Your notes").fill("Rings");
-  await page.reload();
+  await reload();
   await expect(page.getByLabel("Your notes")).toHaveValue("");
-  await page.reload();
+  await reload();
   expect(questions).toEqual(["beforeunload"]);
 });
 

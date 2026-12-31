@@ -13,6 +13,13 @@ internal interface IInspectable
     bool IsState => true;
 }
 
+/// <summary>State that DevTools can set, as the component's own setter does.</summary>
+internal interface ISettable
+{
+    Type Type { get; }
+    void Set(object? value);
+}
+
 /// <summary>What <see cref="IInspectable.Shown"/> is for data that isn't there yet.</summary>
 internal sealed class NotLoaded
 {

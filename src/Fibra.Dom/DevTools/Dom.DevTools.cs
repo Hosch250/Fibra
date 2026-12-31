@@ -52,6 +52,12 @@ public static partial class Dom
     [JSExport]
     internal static string DescribeComponentOf(int root, int node) => !DevTools.IsSupported ? "" : Find(root)?.DescribeComponentOf(node) ?? "";
 
+    [JSExport]
+    internal static string SetState(int root, int component, int hook, string text) => !DevTools.IsSupported ? "" : Find(root)?.SetState(component, hook, text) ?? "";
+
+    [JSExport]
+    internal static string SetProp(int root, int component, string name, string text) => !DevTools.IsSupported ? "" : Find(root)?.SetProp(component, name, text) ?? "";
+
     /// <summary>Starts a new recording, or ends it.</summary>
     [JSExport]
     internal static void Record(bool isOn)
