@@ -167,3 +167,32 @@ watched("Edits to the CSS of libraries show, also after a reload", async ({ page
   await has(badge, "background-image", /_content\/WatchedLibrary\/dot\.svg"\)$/);
   expect(errors).toEqual([]);
 });
+
+watched("A changed composes starts the app again", async ({ page, app, errors }) => {
+  const label = page.locator("#label");
+  const spacingIs = value => expect(label).toHaveCSS("letter-spacing", value, { timeout: 60_000 });
+  const markPage = () => page.evaluate(() => { window.isSamePage = true; });
+  const isSamePage = () => page.evaluate(() => window.isSamePage === true);
+
+  await markPage();
+  app.edit("color: rgb(1, 0, 0);", "color: rgb(2, 0, 0);", "App/App.module.css");
+  await expect(label).toHaveCSS("color", "rgb(2, 0, 0)", { timeout: 20_000 });
+  expect(await isSamePage()).toBe(true);
+
+  // The constant gets another value, which .NET can't change in a running app.
+  app.edit(".label {", ".wide { letter-spacing: 3px; }\n.wider { letter-spacing: 5px; }\n.label { composes: wide;", "App/App.module.css");
+  await spacingIs("3px");
+  await expect(label).toHaveClass(/^label_\w+ wide_\w+$/);
+  expect(await isSamePage()).toBe(false);
+
+  await markPage();
+  app.edit("composes: wide;", "composes: wider;", "App/App.module.css");
+  await spacingIs("5px");
+  await expect(label).toHaveClass(/^label_\w+ wider_\w+$/);
+  expect(await isSamePage()).toBe(false);
+  await expect(label).toHaveCSS("color", "rgb(2, 0, 0)");
+
+  // While the app is stopped, scripts of the .NET SDK lose their connection and keep asking for a file.
+  const others = errors.splice(0).filter(error => !/HotReload\.BrowserTools\.Config\.js|dotnet-browser-tools\/connect/.test(error));
+  expect(others).toEqual([]);
+});
